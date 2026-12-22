@@ -1,0 +1,42 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:ct="urn:ctosim:xforms">
+  <h:head>
+    <h:title>Corrected route</h:title>
+    <model>
+      <instance>
+        <data id="corrected-route">
+          <route/><before/><after/><stop/><quantity/><labelCopy/><blank/><total/><elapsed/>
+        </data>
+      </instance>
+      <instance id="stops">
+        <root>
+          <item><route>1</route><code>North</code></item>
+          <item><route>2</route><code>South</code></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/route" type="int" ct:minimum-seconds="120"/>
+      <bind nodeset="/data/before" type="string" relevant="/data/route = 1"/>
+      <bind nodeset="/data/after" type="string" relevant="/data/route = 2" ct:minimum-seconds="180"/>
+      <bind nodeset="/data/stop" type="string" ct:minimum-seconds="240"/>
+      <bind nodeset="/data/quantity" type="int" constraint=". = /data/route * 10" ct:minimum-seconds="300"/>
+      <bind nodeset="/data/labelCopy" type="string"/>
+      <bind nodeset="/data/blank" type="string"/>
+      <bind nodeset="/data/total" type="int" calculate="/data/quantity + /data/route"/>
+      <bind nodeset="/data/elapsed" type="int" calculate="duration()"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/route"><label>Route</label></input>
+    <input ref="/data/before"><label>Old route</label></input>
+    <input ref="/data/after"><label>New route</label></input>
+    <select1 ref="/data/stop">
+      <label>Stop</label>
+      <itemset nodeset="instance('stops')/root/item[route = /data/route]">
+        <value ref="code"/><label ref="code"/>
+      </itemset>
+    </select1>
+    <input ref="/data/quantity"><label>Quantity</label></input>
+    <input ref="/data/labelCopy"><label>Initial label</label></input>
+    <input ref="/data/blank"><label>Optional</label></input>
+  </h:body>
+</h:html>

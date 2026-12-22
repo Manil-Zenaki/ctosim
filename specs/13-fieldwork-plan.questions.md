@@ -1486,3 +1486,141 @@ passed, with none skipped or aborted and no failed containers. Logs are under
 `.codex-runs/fieldwork-dispute5/`: `maven-test.log`, `maven-detail.log`,
 `memory-compile.log` and `junit.log`. This does not establish a successful full
 Maven build. No production sources or build configuration were read or changed.
+
+## Amendment 8 — answers corrected after the interview
+
+The class names below all have the prefix `FieldworkAmendment8`.
+
+### 59. Eligible answers and replacement values
+
+**Question.** Do defaults count as answers, and are explicit values subject
+to the exclusions for generated replacements? How long should the walker
+search for a different answer?
+
+**Assumption.** A relevant editable question holding a default at first
+finalisation qualifies. An explicit accepted value can replace an override
+or be a special code. The three code lists in “Without one” apply to
+generated replacements. The tests use small pools with obvious alternatives
+or none. They prescribe neither a retry count nor an alternative distribution.
+They do not decide how to compare different spellings of the same typed
+value, or how to treat a special code inside a generated multi-selection.
+
+**Tests.** `AnswerTest`, especially the special-code, filtered choice,
+two-value pool and no-alternative cases.
+
+### 60. Eligibility snapshot and interactions
+
+**Question.** Can a correction make a previously skipped question eligible
+for another correction in the same session? What happens to conflicting
+edits, existing repeat rows and answers subject to new rules?
+
+**Assumption.** Eligibility is fixed at first finalisation. Newly relevant
+questions get ordinary answers even if named for correction. Existing
+valid answers and blanks survive changes in the effective override. Growing
+a counted repeat preserves its old rows. Tests avoid conflicting edits,
+shrinking repeats, and ambiguous names shared by distinct questions. Where
+repeat instances are blank, only filled instances participate. No instance
+means no correction.
+
+**Tests.** `LogicTest`, especially the route fixture and counted repeats.
+
+### 61. No change and warnings
+
+**Question.** Which diagnostics accompany skipped or unsuccessful edits,
+and what should be counted as answered after a successful edit?
+
+**Assumption.** An equal value, an unfilled question, or a draw that is
+not due has no effect. Rejection and failure to find an alternative leave
+the original submission intact except for submission warnings. Ignored
+fields produce configuration warnings in list order, following earlier
+configuration warnings. Tests check the required names, values and counts,
+without prescribing wording or the order of submission warnings. They do
+not prescribe `answered()` for reopened forms.
+
+**Tests.** `AnswerTest`, `ScopeTest` and the no-answered-instance cases
+in `LogicTest`.
+
+### 62. Session cost and observable times
+
+**Question.** What is the usual time for a changed answer? Are delays or
+opening overhead uniform? How is the last interview classified when the
+two delay ranges meet?
+
+**Assumption.** The ordinary 5–60 second advance and bind minimum apply
+once per answer given, including new and replacement answers. Opening
+overhead is charged once. The tests recover the opening instant by
+subtracting the increase in screen duration from the second end. They
+check ranges only for delays and overhead. Only non-last interviews with
+enough room for every immediate edit contribute to the 50/50 check. A
+five-minute wait on the last interview fits either rule. Forced deferral
+uses edits longer than any possible inter-interview gap. No equality at
+the next interview's start or scheduling conflict between two kinds of
+reopening is required.
+
+**Tests.** `TimingTest` and `LogicTest.editingTimeIncludesEachReplacementAndNewAnswerButNoUntouchedQuestion`.
+
+### 63. Calendar boundary and counting failures
+
+**Question.** Should another moment be tried when the selected moment
+would run past midnight? Is the warning count per field or per form?
+
+**Assumption.** Tests use dates where every moment fits or even the
+earliest possible finish is too late. No retry policy is assumed. Two
+edits that cannot fit on the same form count once. Calendar dates are
+those of the simulated local clock, including a first session that crosses
+New Year's midnight.
+
+**Tests.** The calendar-date and impossible-reopening cases in `TimingTest`.
+
+### 64. Problem carriers, faults and household history
+
+**Question.** Do reservations, duplicate originals and faulty enumerators
+prevent corrections? Which duration goes into the key?
+
+**Assumption.** Actual table problems exclude a submission, including
+outliers and left-open forms. A reservation that fell back to an ordinary
+interview does not. The extra original exclusion applies to resent copies
+only. Faulty enumerators remain eligible. Both duration columns include
+the second session for an exact `duration()` field. The tests do not
+require identical random draws for the clean duration or decide what to
+write without a duration field. A revisit can be corrected independently
+but replays the pre-edit identification.
+
+**Tests.** `ProblemTest` and the two visit cases in `ScopeTest`.
+
+### 65. Randomness and plan comparisons
+
+**Question.** Which draws must remain identical under configuration
+changes, and what statistical precision should be required?
+
+**Assumption.** With eligibility held constant, only the due decisions
+are compared across changes of form, plan size, enumerators, quota and
+correction order. Field names and seeds must be able to change those
+decisions. No particular random stream is required. Fixed-seed rate,
+repeat and timing checks use six binomial standard deviations. The
+unchanged-plan oracle uses the same form and settings with the corrections
+key omitted. It compares complete submissions only when unedited or
+reproducing the same run.
+
+**Tests.** `RandomnessTest`, the uniform repeat case in `LogicTest`, and
+the feasible-moments case in `TimingTest`.
+
+### Amendment 8 build verification
+
+The requested `.\mvnw.cmd -o -q test-compile` exited 1 during test
+compilation. The diagnostic run reported `java.nio.file.AccessDeniedException`
+while the JDK resolved the cached `slf4j-nop-1.7.33.jar` path. The request
+to retry outside the sandbox failed at the approval step. Resolving the
+existing repository path and trying a forked compiler also failed. No
+repository was copied, drive mapped, dependency installed or project
+configuration changed.
+
+As a separate check, the JDK compiler with `--release 17` compiled all
+seven new sources with their existing test helpers against the compiled
+project classes and cached dependencies, using an in-memory file manager.
+JUnit discovered and ran all 57 cases. All 57 stopped during configuration
+parsing because the current parser does not recognise `corrections`.
+Separate fixture probes with the setting omitted exercised the baseline
+forms, including the five-minute overlap precondition. The new correction
+behaviour remains unverified. Logs are under `.codex-runs/a8/`, including
+`test-compile.log`, `initial.log` and `junit.log`.
