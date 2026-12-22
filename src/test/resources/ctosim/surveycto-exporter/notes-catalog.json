@@ -1,0 +1,23 @@
+{
+  "form_id": "export_test",
+  "title": "Notes",
+  "version": "v4",
+  "fields": [
+    {"name":"welcome", "type":"note", "xpath":"/data/welcome", "row":2},
+    {"name":"panel", "type":"begin group", "xpath":"/data/panel", "row":3},
+    {"name":"caption", "type":"text", "xpath":"/data/panel/caption", "row":4},
+    {"name":"early", "type":"note", "xpath":"/data/panel/early", "row":5},
+    {"name":"late", "type":"note", "xpath":"/data/panel/late", "row":6},
+    {"name":"main", "type":"begin group", "xpath":"/data/main", "row":9},
+    {"name":"member", "type":"begin repeat", "xpath":"/data/main/member", "row":10},
+    {"name":"status", "type":"note", "xpath":"/data/main/member/status", "row":11},
+    {"name":"detail", "type":"begin group", "xpath":"/data/main/member/detail", "row":12},
+    {"name":"visit", "type":"begin repeat", "xpath":"/data/main/member/detail/visit", "row":13},
+    {"name":"alert", "type":"note", "xpath":"/data/main/member/detail/visit/alert", "row":14},
+    {"name":"optional", "type":"begin group", "xpath":"/data/main/member/detail/visit/optional", "row":15},
+    {"name":"extra", "type":"note", "xpath":"/data/main/member/detail/visit/optional/extra", "row":16},
+    {"name":"tail", "type":"note", "xpath":"/data/main/member/tail", "row":20},
+    {"name":"answer", "type":"text", "xpath":"/data/answer", "row":23},
+    {"name":"closing", "type":"note", "xpath":"/data/closing", "row":24}
+  ]
+}

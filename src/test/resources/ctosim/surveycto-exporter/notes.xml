@@ -1,0 +1,60 @@
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Notes</h:title><model>
+    <instance><data id="export_test">
+      <welcome/>
+      <panel><caption>Café, Est</caption><early/><late/></panel>
+      <main>
+        <member jr:template="">
+          <status/>
+          <detail>
+            <visit jr:template=""><alert/><optional><extra/></optional></visit>
+          </detail>
+          <tail/>
+        </member>
+      </main>
+      <answer/>
+      <closing/>
+      <meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+    <bind nodeset="/data/welcome" type="string" readonly="true()"/>
+    <bind nodeset="/data/panel/caption" type="string" readonly="true()"/>
+    <bind nodeset="/data/panel/early" type="string" readonly="true()"
+          relevant="string-length(/data/answer) = 0"/>
+    <bind nodeset="/data/panel/late" type="string" readonly="true()" relevant="/data/answer = 'yes'"/>
+    <bind nodeset="/data/answer" type="string"/>
+    <bind nodeset="/data/main/member/status" type="string" readonly="true()" relevant="position(..) = 2"/>
+    <bind nodeset="/data/main/member/detail/visit/alert" type="string" readonly="true()"
+          relevant="position(../../..) = 2 or position(..) = 1"/>
+    <bind nodeset="/data/main/member/detail/visit/optional" relevant="position(..) = 2"/>
+    <bind nodeset="/data/main/member/detail/visit/optional/extra" type="string" readonly="true()"
+          relevant="string-length(/data/answer) = 0"/>
+    <bind nodeset="/data/main/member/tail" type="string" readonly="true()" relevant="/data/answer = 'yes'"/>
+    <bind nodeset="/data/closing" type="string" readonly="true()" relevant="false()"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/welcome"><label>Welcome</label></input>
+    <group ref="/data/panel"><label>Introduction</label>
+      <input ref="/data/panel/caption"><label>Region</label></input>
+      <input ref="/data/panel/early"><label>Before answering</label></input>
+      <input ref="/data/panel/late"><label>After yes</label></input>
+    </group>
+    <group ref="/data/main"><label>Household</label>
+      <repeat nodeset="/data/main/member">
+        <input ref="/data/main/member/status"><label>Second member</label></input>
+        <group ref="/data/main/member/detail"><label>Details</label>
+          <repeat nodeset="/data/main/member/detail/visit">
+            <input ref="/data/main/member/detail/visit/alert"><label>Alert</label></input>
+            <group ref="/data/main/member/detail/visit/optional"><label>Follow up</label>
+              <input ref="/data/main/member/detail/visit/optional/extra"><label>Extra</label></input>
+            </group>
+          </repeat>
+        </group>
+        <input ref="/data/main/member/tail"><label>End of member</label></input>
+      </repeat>
+    </group>
+    <input ref="/data/answer"><label>Answer</label></input>
+    <input ref="/data/closing"><label>Hidden</label></input>
+  </h:body>
+</h:html>

@@ -1,0 +1,8 @@
+{
+  "seed": 2841,
+  "exportNotes": true,
+  "missingRate": 0,
+  "specialRate": 0,
+  "repeats": {"min": 2, "max": 2},
+  "fields": {"answer": {"value": "yes"}}
+}

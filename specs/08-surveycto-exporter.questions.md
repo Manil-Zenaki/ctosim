@@ -436,3 +436,9 @@ test classes, with no skips, aborts or failed containers. Logs:
 `.codex-runs/exporter-dispute3-junit.log`. The full Maven suite remains
 unverified. The ruling and the superseded expectation are recorded at the
 end of `08-surveycto-exporter.disputes.md`; no new spec assumption was needed.
+
+## Amendment 4
+
+20. Does a matching field name suffice if an earlier form put the note under a different group? I assume the whole path must match after normalizing optional non-repeat indices. `recordsForRetiredNotesAndSameNamedNotesUnderAnotherGroupAreIgnored` expects blank pairs for the moved notes.
+
+21. How can tests supply both spellings of a non-repeat step? I assume the public walker is the source of populated records since `Submission.of` has none and no factory accepts a note list. The grouped and nested tests compare the walker's spelling with unindexed catalog paths. They do not manufacture a second spelling through private APIs.
