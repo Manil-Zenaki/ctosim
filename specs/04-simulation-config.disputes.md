@@ -411,3 +411,24 @@ corrected. The configuration is refused in both cases.
 
 Requested: in both tests, keep the refusal and the source, and do not require
 the path.
+
+## Adjudication of Dispute 5 (2026-12-22)
+
+**Dispute 5 upheld on both points.** Amendment 19, clarification 101,
+classifies a repeated key in the same object as invalid JSON. Under
+“Errors”, parsing must throw `ConfigException` and identify the source and
+the line where parsing failed. A dotted path is optional. The revised
+inputs put the two occurrences on different lines.
+
+- `twoBlockerKeysAreInvalidEvenWithDistinctNames` now checks line 3.
+  The second `blocker` key is invalid even though its value differs.
+  The path rule for a repeated blocker name applies across rules.
+- `twoFixKeysAreInvalidEvenWithDisjointPreferences` now checks line 4.
+  The second `fix` key is invalid even though the arrays are disjoint.
+  The indexed path rule applies to a repeated name within one array.
+
+The same clarification covers the root object, so
+`theTopLevelRepairsKeyCannotBeRepeated` now checks line 2 instead of
+requiring the key name in the message. All three tests retain the
+exception and source checks. The path checks for repeated names remain
+unchanged.

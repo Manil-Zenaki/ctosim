@@ -25,6 +25,13 @@ class SimulationConfigRepairErrorsTest {
         reject("{\"repairs\":[" + elements + "]}", "repairs" + suffix);
     }
 
+    private static void rejectDuplicateKey(String json, int line) {
+        var error = assertThrows(ConfigException.class, () -> parse(json), json);
+        assertDiagnostic(error, SOURCE, null);
+        assertTrue(Pattern.compile("\\b" + line + "\\b").matcher(error.getMessage()).find(),
+                () -> "Expected line " + line + " in: " + error.getMessage());
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"null", "true", "0", "\"[]\"", "{\"blocker\":\"a\"}"})
     void repairsMustBeAnArray(String value) {
@@ -138,23 +145,31 @@ class SimulationConfigRepairErrorsTest {
 
     @Test
     void theTopLevelRepairsKeyCannotBeRepeated() {
-        reject("""
-                {"repairs":[],"repairs":[{"blocker":"q"}]}
-                """, "repairs");
+        rejectDuplicateKey("""
+                {"repairs":[],
+                 "repairs":[{"blocker":"q"}]}
+                """, 2);
     }
 
     @Test
     void twoBlockerKeysAreInvalidEvenWithDistinctNames() {
-        rejectRules("""
-                {"blocker":"a","blocker":"b"}
-                """, "[0].blocker");
+        rejectDuplicateKey("""
+                {"repairs":[
+                  {"blocker":"a",
+                   "blocker":"b"}
+                ]}
+                """, 3);
     }
 
     @Test
     void twoFixKeysAreInvalidEvenWithDisjointPreferences() {
-        rejectRules("""
-                {"blocker":"q","fix":["a"],"fix":["b"]}
-                """, "[0].fix");
+        rejectDuplicateKey("""
+                {"repairs":[
+                  {"blocker":"q",
+                   "fix":["a"],
+                   "fix":["b"]}
+                ]}
+                """, 4);
     }
 
     @Test
