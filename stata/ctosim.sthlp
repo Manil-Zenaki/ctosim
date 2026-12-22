@@ -599,12 +599,22 @@ of the questions to correct this way, each with:{p_end}
 {phang2}- {cmd:field}, the name of the question whose answer is corrected; it is required.{p_end}
 {phang2}- {cmd:value}, the new answer after the correction; it is optional. Without {cmd:value}, another answer is drawn for the correction.{p_end}
 {phang2}- {cmd:rate}, the probability that an interview's answer to the question is corrected; {cmd:rate} defaults to 5%.{p_end}
+{phang2}- {cmd:instance}, the repeat instance to correct, 1 being the first; it is optional. For nested repeats, give a list of positions, from the outermost repeat to the innermost: {cmd:[1, 3]}.{p_end}
+{phang2}- {cmd:if}, a condition that limits the correction to the interviews that meet it; it is optional. It is written as in the {cmd:when} rules and is checked on the answers before the correction. In a repeat, the condition is checked for each instance.{p_end}
 
 {pstd}
 For example, {cmd:"corrections": [{"field": "has_land", "value": "0", "rate": 0.1}, {"field": "hh_size"}]}
 corrects {cmd:has_land} to 0 in 10% of the interviews, and changes {cmd:hh_size}
 to another answer in 5% of them. An answer that already is {cmd:value} is not
 corrected.{p_end}
+
+{pstd}
+With {cmd:instance} and {cmd:if},
+{cmd:"corrections": [{"field": "job_code", "instance": 2, "value": "1", "rate": 1, "if": "${n_jobs} > 2"}]}
+corrects {cmd:job_code} to 1 in the second instance of its repeat, in the
+interviews where {cmd:n_jobs} is above 2. When there is no matching instance,
+or when the condition is false, nothing is corrected; the run report gives the
+number of such interviews.{p_end}
 
 {pstd}
 You name the questions to correct: no answer is corrected otherwise. The
