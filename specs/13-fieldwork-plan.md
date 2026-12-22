@@ -826,3 +826,26 @@ The corrections, their answers and their moments come from
 instance and end of a reopened submission are not those of
 `walk(n, visit)`, and an evening reopening depends on the interviews of the
 enumerator that day.
+
+Clarification (Amendment 8): assumptions 59–65 of the questions file are
+reviewed one by one. A default held at the first finalisation is an answer,
+an explicit `value` may go beyond the override or be a special value, and
+special values are excluded from drawn answers only (59, confirmed). What is
+due is fixed at the first finalisation; a counted repeat whose count is
+lowered keeps its instances, as SurveyCTO does ("Why a repeat_count value
+doesn't revise down"), and growing it adds instances after them (60,
+confirmed and completed). Skipped corrections are silent, except those of
+"The new answer"; `answered()` is not prescribed for reopened forms (61,
+confirmed). Only the ranges of the delays are prescribed; an evening
+reopening that would begin while the enumerator's last form of the day is
+reopened right away begins 1 minute or less after it, still within 5 to 60
+minutes of the latest first finalisation (62, confirmed and completed). A
+form is counted once in the warning, whatever its corrections, and no retry
+is prescribed beyond the evening of a form that does not fit right away
+(63, confirmed). A submission carries a problem when the answer key has a
+record of it for that submission: a reserved target that fell back can be
+corrected, as can the original of a `reinterview` (64, confirmed). The due
+decisions depend on the seed, the number and the field only; no random
+stream is prescribed (65, confirmed). The wait of an evening reopening is
+counted from the latest first finalisation of the day, usually another
+interview's, so it is not a whole number of minutes after the form's own.
