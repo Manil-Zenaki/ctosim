@@ -963,7 +963,9 @@ public record Correction(String field, String value, double rate,
   each position, up to `Integer.MAX_VALUE`. Errors are at
   `corrections[0].instance`, `corrections[0].instance[1]` or
   `corrections[0].if`.
+- The condition follows "Expressions" of Amendment 3: one that does not
+  parse is an error at `corrections[0].if`; whether its fields exist is not
+  checked here.
 - The parsed `instance()` is unmodifiable; `condition()` is kept as
-  written. The condition is not parsed here, and nothing is checked
-  against the form here. The record itself still enforces nothing.
+  written. The record itself still enforces nothing.
 - A `field` is still named by one element at most.
