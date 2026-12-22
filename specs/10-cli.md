@@ -463,3 +463,8 @@ Notes: <F>
 
 What the run prints on `out` does not change. Without the setting, the exports
 and the report are as before.
+
+Clarification (Amendment 7): questions 47 and 48 were reviewed one by one and
+confirmed: a note in a repeat keeps its counts of instances when they are zero
+(47); `--export-notes` turns the setting on whatever the configuration says, and
+only two occurrences of the option are an error (48).

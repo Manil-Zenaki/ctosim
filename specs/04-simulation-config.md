@@ -1041,3 +1041,8 @@ public SimulationConfig withExportNotes(boolean exportNotes);   // a copy; the o
 The rules of "Strictness" and "Errors" apply (a value that is not a JSON
 boolean is an error at `exportNotes`). Every other copy keeps the setting, and
 this copy keeps every other setting.
+
+Clarification (Amendment 20): questions 102 and 103 were reviewed one by one.
+`withExportNotes` always returns another object (102). An unknown key is named
+by its path; a repeated key is invalid JSON, reported with its line, as in the
+clarification of question 101 (103).

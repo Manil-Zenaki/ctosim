@@ -1043,3 +1043,9 @@ public final class Submission {
 - Without the setting, or for a submission built with `Submission.of`,
   `notes()` is empty. An interview sent twice (spec 14) has the records of the
   original in both submissions.
+
+Clarification (Amendment 15): questions 93–95 were reviewed one by one. Paths
+are written as in a warning (93); a `calculate_here` field has no record, even
+read-only (94); a condition on read-only is evaluated, and the case where it
+changes during the interview is left open (95). Form order is the order of the
+form's questions as displayed, not that of the data.

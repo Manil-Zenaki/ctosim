@@ -458,3 +458,8 @@ path is compared whether or not it gives the index 1 of steps that are not
 repeats. Records that name no note of the catalog are ignored.
 
 With `notes` false, the exports are as before, whatever the submissions hold.
+
+Clarification (Amendment 4): questions 20 and 21 were reviewed one by one and
+confirmed: the whole path must match, so a note that was under another group in
+an earlier form gives empty cells (20); the walker is the source of the records
+(21).

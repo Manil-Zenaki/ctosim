@@ -715,3 +715,7 @@ have no such columns.
 of the report on form errors and unsatisfied constraints. The lines of the
 sections that may follow them, on repaired blocks and on notes, are not part of
 them and are not displayed.
+
+Clarification (Amendment 25): questions Y1–Y4 were reviewed one by one and
+confirmed; the option turns the notes on even with `exportNotes: false` in the
+configuration (Y1).
