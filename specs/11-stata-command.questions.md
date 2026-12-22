@@ -863,3 +863,9 @@ Separate definitions identifying `dontKnowCodes` as the team's don't-know codes 
 **W3. How should the help describe skipped interviews?** The `missing` and `false` tests allow both reasons to share a single statement that nothing is corrected. The `report` test looks for a count of those interviews near both reasons. It requires neither separate totals nor specific warning text.
 
 **W4. Is the prebuilt package available?** All Amendment 23 tests assume the runner's package is present. Stata could not start because `target/stata-package/ctosim.jar` was missing.
+
+**X1. What counts as one section?** The Amendment 24 tests treat SMCL titles and dialog tabs as section boundaries and match related phrases close together in visible text, allowing wrapping and varied wording. `test_repairs24_section.do` requires all explanations and the example in one such section, with no prescribed heading.
+
+**X2. What must the example include?** `test_repairs24_example.do` and `test_repairs24_section.do` assume a JSON example following spec 04 Amendment 19. A single rule suffices, including a wildcard rule alone. A named rule may omit `fix`. No complete configuration or particular field names are required.
+
+**X3. Is the prebuilt package available?** All `test_repairs24_*` files assume the runner has its prebuilt package. The runner could not start Stata because `target/stata-package/ctosim.jar` was missing.
