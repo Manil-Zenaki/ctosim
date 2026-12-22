@@ -370,6 +370,15 @@ limit tests take a minute alone and can exceed their 120 s when the suite
 runs in five processes; rerun them alone). **Next**: text audits (they will
 show the second session), then back-checks (`ipabcstats`).
 
+**Rankings** (2026-12-22): a `select_multiple` question with SurveyCTO's
+plug-in *Ranking choices* (appearance `custom-rankingchoices`) is answered
+with all its offered choices, in rank order (`Ranking`, spec 05 A5); faults
+leave it alone and a correction changes its order (spec 07 A13); help spec
+11 A22. Format taken from the plug-in's README and source, and checked on
+its sample form; not yet compared with a real export. Java 15692 and Stata
+230 tests green (three navigation limit tests rerun alone). Other plug-ins are
+still treated as ordinary questions.
+
 ## Waiting on the project owner
 
 - **Published** on 2026-10-11: https://github.com/Manil-Zenaki/ctosim

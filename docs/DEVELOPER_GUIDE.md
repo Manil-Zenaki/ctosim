@@ -186,7 +186,7 @@ A JSON file; every key is optional. Full rules: `specs/04-simulation-config.md`.
 | `speedViolationRate` | 0.1 | probability of a speed violation on a field with a minimum time |
 | `repeats` | 1 to 3 | number of instances of repeats without a `repeat_count` |
 | `integerRange`, `decimalRange` | 0–100, 0–1000 | default bounds when a constraint gives none |
-| `fields` | none | per-field *overrides*: fixed `value`, `min`/`max`, choice `weights`, `texts`, own `missingRate`, and the realism keys below |
+| `fields` | none | per-field *overrides*: fixed `value`, `min`/`max`, choice `weights` (for a ranking made with the plug-in `custom-rankingchoices`, heavier choices tend to rank first), `texts`, own `missingRate`, and the realism keys below |
 | `profiles` | none | household profiles, one drawn per submission in proportion to its weight; `profile()` in rules and expressions |
 | `area` | none | rectangle (`minLatitude`, `maxLatitude`, `minLongitude`, `maxLongitude`) where GPS points are drawn |
 | `textPools` | built-in | replaces the `firstName`, `lastName`, `comment` pools, or adds a `place` pool |
