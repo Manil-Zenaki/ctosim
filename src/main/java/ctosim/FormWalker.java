@@ -958,6 +958,10 @@ public final class FormWalker {
         private final List<UnsatisfiedConstraint> unsatisfied = new ArrayList<>();
         private final List<FormError> errors = new ArrayList<>();
         private final List<Repair> repairs = new ArrayList<>();
+        /** The paths of the notes displayed during the interview (spec 07, Amendment 15). */
+        private final Set<String> notesShown = new HashSet<>();
+        /** False once the form was finalised a first time. */
+        private boolean interview = true;
         private int repairRounds;
         private final SplittableRandom repairDraws;
         /** The answers known while the form is gone through again, or null (spec 07, Amendment 14). */
@@ -1050,6 +1054,7 @@ public final class FormWalker {
                 }
             }
             Submission first = finalise();
+            interview = false;
             if (!repairs.isEmpty()) {
                 injection.changes.removeIf(change -> !holds(change));
             }
@@ -1071,7 +1076,61 @@ public final class FormWalker {
             }
             LocalDateTime end = clock.now();
             LocalDateTime submitted = end.plusMinutes(1 + new SplittableRandom(seed(config.seed(), number, 7)).nextInt(240));
-            return new Submission(number, xml, start, end, submitted, answered, warnings, unsatisfied, errors, repairs);
+            return new Submission(number, xml, start, end, submitted, answered, warnings, unsatisfied, errors, repairs, notes(def));
+        }
+
+        // --- Notes (Amendment 15) -----------------------------------------------------------
+
+        /** Remembers that the current question, if it is a note, is displayed during the interview. */
+        private void display(FormEntryPrompt prompt, TreeReference ref) {
+            if (interview && config.exportNotes() && prompt.isReadOnly() && TreeElement.getAttribute(
+                    prompt.getBindAttributes(), FormLoader.CTOSIM_NS, FormLoader.CALCULATE_HERE) == null) {
+                notesShown.add(ref.toString(true));
+            }
+        }
+
+        private List<NoteDisplay> notes(FormDef def) {
+            List<NoteDisplay> notes = new ArrayList<>();
+            if (config.exportNotes()) {
+                collectNotes(def, def, new EvaluationContext(def.getMainInstance()), null, notes);
+            }
+            return notes;
+        }
+
+        /** The notes of {@code parent} in the repeat instance {@code around} (null outside repeats), in form order. */
+        private void collectNotes(FormDef def, IFormElement parent, EvaluationContext context, TreeReference around,
+                                  List<NoteDisplay> notes) {
+            if (parent.getChildren() == null) {
+                return;
+            }
+            for (IFormElement child : parent.getChildren()) {
+                if (child instanceof GroupDef group && group.getRepeat()) {
+                    for (TreeReference instance : nodes(context, group.getBind().getReference(), around)) {
+                        collectNotes(def, group, context, instance, notes);
+                    }
+                } else if (child instanceof QuestionDef question && question.getBind() != null) {
+                    for (TreeReference ref : nodes(context, question.getBind().getReference(), around)) {
+                        TreeElement element = def.getMainInstance().resolveReference(ref);
+                        if (element == null || element.isEnabled() || element.getBindAttributeValue(
+                                FormLoader.CTOSIM_NS, FormLoader.CALCULATE_HERE) != null) {
+                            continue;
+                        }
+                        String path = ref.toString(true);
+                        boolean shown = notesShown.contains(path);
+                        if (shown || ((TreeElement) element.getParent()).isRelevant()) {
+                            notes.add(new NoteDisplay(element.getName(), path, shown, element.isRelevant()));
+                        }
+                    }
+                } else {
+                    collectNotes(def, child, context, around, notes);
+                }
+            }
+        }
+
+        private static List<TreeReference> nodes(EvaluationContext context, Object bound, TreeReference around) {
+            TreeReference ref = (TreeReference) bound;
+            List<TreeReference> nodes = context.expandReference(around == null ? ref : ref.contextualize(around));
+            return nodes == null ? List.of() : nodes;
         }
 
         // --- Reopened forms (spec 13, Amendment 8) ----------------------------------------
@@ -1149,7 +1208,7 @@ public final class FormWalker {
         /** The submission as first finalised, with the warnings its corrections gave. */
         private Submission kept(Submission first) {
             return new Submission(number, first.instanceXml(), first.start(), first.end(), first.submitted(),
-                    first.answered(), warnings, first.unsatisfiedConstraints(), first.formErrors(), first.repairs());
+                    first.answered(), warnings, first.unsatisfiedConstraints(), first.formErrors(), first.repairs(), first.notes());
         }
 
         /** Whether the current answer is the instance a correction names, if any, and meets its condition, if any. */
@@ -1226,6 +1285,7 @@ public final class FormWalker {
          * an answer no longer offered or whose constraint no longer holds is given again.
          */
         private boolean again(FormEntryPrompt prompt, TreeReference ref) {
+            display(prompt, ref);
             String path = ref.toString(true);
             if (!filled.met.containsKey(path)) {
                 filled.met.put(path, ref);
@@ -1825,6 +1885,7 @@ public final class FormWalker {
 
         private void question(FormEntryPrompt prompt) {
             TreeReference ref = session.getModel().getFormIndex().getReference();
+            display(prompt, ref);
             String key = identification(prompt, ref);
             if (key != null && injection.replay != null && injection.replay.containsKey(key)
                     && replay(prompt, ref, injection.replay.get(key))) {

@@ -17,15 +17,17 @@ public final class Submission {
     private final List<UnsatisfiedConstraint> unsatisfiedConstraints;
     private final List<FormError> formErrors;
     private final List<Repair> repairs;
+    private final List<NoteDisplay> notes;
 
     Submission(int number, String instanceXml, LocalDateTime start, LocalDateTime end, LocalDateTime submitted,
                int answered, List<String> warnings) {
-        this(number, instanceXml, start, end, submitted, answered, warnings, List.of(), List.of(), List.of());
+        this(number, instanceXml, start, end, submitted, answered, warnings, List.of(), List.of(), List.of(), List.of());
     }
 
     Submission(int number, String instanceXml, LocalDateTime start, LocalDateTime end, LocalDateTime submitted,
                int answered, List<String> warnings, List<UnsatisfiedConstraint> unsatisfiedConstraints,
-               List<FormError> formErrors, List<Repair> repairs) {
+               List<FormError> formErrors, List<Repair> repairs, List<NoteDisplay> notes) {
+        this.notes = List.copyOf(notes);
         this.repairs = List.copyOf(repairs);
         this.number = number;
         this.instanceXml = instanceXml;
@@ -100,7 +102,7 @@ public final class Submission {
 
     /** Which notes were displayed; empty unless config.exportNotes(). See specs/07-form-walker.md, Amendment 15. */
     public List<NoteDisplay> notes() {
-        throw new UnsupportedOperationException("not implemented yet");
+        return notes;
     }
 
     /** The answers changed because a question was blocked. See specs/07-form-walker.md, Amendment 14. */
