@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns="http://www.w3.org/2002/xforms"
+        xmlns:h="http://www.w3.org/1999/xhtml"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Jobs at first finalisation</h:title>
+    <model>
+      <instance>
+        <data id="correction_jobs">
+          <region>Nord</region>
+          <size>4</size>
+          <roster>
+            <job jr:template=""><marker/><job_code/></job>
+          </roster>
+        </data>
+      </instance>
+      <bind nodeset="/data/region" type="string"/>
+      <bind nodeset="/data/size" type="int"/>
+      <bind nodeset="/data/roster/job/marker" type="string"/>
+      <bind nodeset="/data/roster/job/job_code" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/region"><label>Region</label></input>
+    <input ref="/data/size"><label>How many jobs?</label></input>
+    <group ref="/data/roster">
+      <label>Roster</label>
+      <repeat nodeset="/data/roster/job" jr:count="/data/size">
+        <input ref="/data/roster/job/marker"><label>Marker</label></input>
+        <input ref="/data/roster/job/job_code"><label>Code</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

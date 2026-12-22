@@ -1624,3 +1624,11 @@ Separate fixture probes with the setting omitted exercised the baseline
 forms, including the five-minute overlap precondition. The new correction
 behaviour remains unverified. Logs are under `.codex-runs/a8/`, including
 `test-compile.log`, `initial.log` and `junit.log`.
+
+### Amendment 9
+
+66. Does “Amendment 8 lets correct” require an existing answer somewhere? I count a due interview with no rows or only blank answers as a miss for a filtered correction, provided the submission is eligible under the problem and duplicate exclusions. An existing qualifying answer equal to the replacement or rejected on edit is not a miss. The blank-position cases in `FieldworkAmendment9InstanceTest` and the roster, equality and rejection cases in `FieldworkAmendment9ReportTest` depend on this.
+
+67. How should repeated unknown references in one condition be reported? I apply spec 07’s one configuration warning per distinct unknown name in natural order, plus a submission warning naming the target and original expression when evaluation fails. `unknownReferencesAreReportedBeforeWalkingAndFailClosedAtEvaluation` depends on this.
+
+68. Does “same draws” also apply when a preceding filtered correction has no match? I assume that inserting such a correction preserves the unfiltered correction’s choice of row, replacement and reopening times. `anUnmatchedRuleLeavesAnUnfilteredCorrectionsDrawsAndTimingIntact` compares the two runs.
