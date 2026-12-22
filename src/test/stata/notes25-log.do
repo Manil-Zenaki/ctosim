@@ -27,6 +27,9 @@ string matrix n25_output(string scalar path)
             else {
                 part = substr(s, 1, strpos(s, tag) - 1)
                 s = substr(s, strlen(part) + strlen(tag) + 1, .)
+                // SMCL renders these characters in the current style.
+                if (tag == "{c -(}") part = part + "{"
+                if (tag == "{c )-}") part = part + "}"
             }
             if (strtrim(part) != "" & style != "{com}" & style != "{input}") {
                 visible = visible + part

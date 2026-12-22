@@ -906,3 +906,25 @@ displayed once, in red, as expected.
 
 Requested: turn `{c -(}` and `{c )-}` back into braces before the comparison;
 keep every check.
+
+## Adjudication (2026-12-22, Dispute 10)
+
+1. **Accepted.** Amendment 25 and Y2 require the explanations to appear
+   together in one section, in any order. Shortening a by-reference
+   argument in `n25_swapped` hid earlier explanations from later checks.
+   The function now scans a local copy in `notes25-help.do`. Both reversed
+   definitions are still checked, and all ten checks see the full section.
+
+2. **Accepted.** Amendment 25 and Y2 require the help to document the
+   lowercase Stata option `exportnotes`. The interactive Mata parser could
+   stop at `end` while waiting for an optional `else`, before evaluating
+   that requirement. `test_notes25_help_option.do` now defines and calls a
+   function with the same spelling, context and failure checks.
+
+3. **Accepted.** Amendments 4 and 6 require the visible problem lines in
+   red. Amendment 25 and Y3 exclude subsequent repair and note lines.
+   Discarding SMCL's brace directives removed visible characters from the
+   constraint. In `notes25-log.do`, `n25_output` now decodes each brace as
+   it consumes the directive, preserving the current style. The three
+   red-section tests retain their full-line, count, color, order and
+   exclusion checks.

@@ -10,10 +10,11 @@ n25_sections = r24_sections(st_local("path"))
 
 // Reject an explicitly reversed definition even if the correct words
 // appear nearby in the other variable's description.
-real scalar n25_swapped(string scalar s, string scalar name, string scalar wrong, string scalar right)
+real scalar n25_swapped(string scalar text, string scalar name, string scalar wrong, string scalar right)
 {
-    string scalar clause
+    string scalar s, clause
 
+    s = text
     while (ustrregexm(s, name + "\b([^.;]*?)(?=__shown|__final|[.;]|$)")) {
         clause = ustrregexs(1)
         if (ustrregexm(clause, wrong) & !ustrregexm(clause, right)) return(1)
