@@ -853,3 +853,13 @@ Separate definitions identifying `dontKnowCodes` as the team's don't-know codes 
 **V2. Which wording establishes the ranking rules?** The `plugin`, `answer`, `default`, `weights` and `together` tests expect the literal identifiers, the named SurveyCTO plug-in and nearby English phrases conveying each rule. They allow common paraphrases and formatting. Randomness alone does not establish equal probabilities for whole orders, and a guaranteed first place does not establish a tendency. These patterns may miss unusual wording or contradictions.
 
 **V3. Is the prebuilt Stata package available?** All five ranking help tests assume the package required by the runner is present. The runner could not start Stata because `target/stata-package/ctosim.jar` was missing.
+
+### Amendment 23
+
+**W1. What counts as part of the corrected answers section?** All `test_correction23_*.do` tests use visible text within an SMCL title or dialog tab section that mentions corrections or corrected answers. The prose checks allow nearby sentences, formatting and common English paraphrases. They may miss unusual wording or contradictions.
+
+**W2. Must the example repeat the entire configuration?** The `example` test accepts a JSON object naming a question and giving both a positive position or list of positions and a nonblank condition, in any key order. The surrounding list may be omitted. Two separate corrections do not illustrate using both keys together.
+
+**W3. How should the help describe skipped interviews?** The `missing` and `false` tests allow both reasons to share a single statement that nothing is corrected. The `report` test looks for a count of those interviews near both reasons. It requires neither separate totals nor specific warning text.
+
+**W4. Is the prebuilt package available?** All Amendment 23 tests assume the runner's package is present. Stata could not start because `target/stata-package/ctosim.jar` was missing.
