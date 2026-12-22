@@ -1,0 +1,6 @@
+{
+  "repairs": [
+    {"blocker": "check_total"},
+    {"blocker": "balance", "fix": ["credit", "debit", "credit"]}
+  ]
+}

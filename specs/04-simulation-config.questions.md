@@ -1811,3 +1811,13 @@ It reported `sources=6 compiled=true`. No runtime tests were run.
 95. **What does a null instance list mean in a direct five-argument call?** I assume the record keeps null as supplied. The empty-list default applies to parsing an omitted key and to the three-argument constructor. `directConstructionDoesNotApplyParserDefaultsOrRejectNulls` depends on this.
 
 96. **Does blank include Unicode whitespace?** I assume a string consisting solely of U+2003 EM SPACE counts as blank. `conditionCannotBeBlank` includes this case.
+
+97. **How are repair names compared?** I assume exact equality after JSON decoding, including case and Unicode composition. `comparisonsUseExactDecodedStrings`, `blockerUniquenessUsesDecodedNamesAcrossNonadjacentRules`, `duplicatePreferencePointsToItsLaterDecodedOccurrence` and `selfReferenceIsCheckedEvenWhenFixComesFirst` depend on this.
+
+98. **Can several blockers suggest the same fix?** I assume uniqueness applies within each preference list. `differentBlockersCanShareAFix` depends on this. Whether a later blocker may appear in an earlier fix list is left open and untested.
+
+99. **Can a fix be the literal name `*`?** I assume the wildcard meaning applies only to `blocker`, since fix entries follow the unrestricted `id` name rule. `namedBlockerAllowsLiteralStarAsAFix` depends on this.
+
+100. **What does a direct call to `new RepairRule(null, null)` store?** I assume both components stay null and only parsing supplies an empty list for an absent fix. `directConstructionKeepsNullComponents` depends on this.
+
+101. **Where are duplicate object keys reported?** I assume the repeated key's full path is required under Amendment 19, including the rule index for nested keys. `theTopLevelRepairsKeyCannotBeRepeated`, `twoBlockerKeysAreInvalidEvenWithDistinctNames` and `twoFixKeysAreInvalidEvenWithDisjointPreferences` depend on this.

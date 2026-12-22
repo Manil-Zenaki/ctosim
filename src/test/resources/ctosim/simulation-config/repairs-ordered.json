@@ -1,0 +1,8 @@
+{
+  "repairs": [
+    {"blocker": "check_total", "fix": ["n_total"]},
+    {"blocker": "*"},
+    {"fix": ["zéro", "人数", "a"], "blocker": "balance"},
+    {"blocker": "age"}
+  ]
+}
