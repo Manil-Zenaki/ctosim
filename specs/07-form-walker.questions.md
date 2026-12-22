@@ -1766,3 +1766,13 @@ No production source was opened, searched, or changed.
 87. Does fault immunity also cover an incomplete ranking supplied by an override? I assume it follows the question's appearance even when the answer omits an offered code. The three fault tests in `FormWalkerRankingFieldworkTest` depend on this, especially `other`, which otherwise already appears in a complete ranking.
 
 88. Should a correction that changes a filter input but leaves the offered values unchanged trigger a redraw if the effective weights change? I assume the original order stays under spec 13 Amendment 8. `changedFilterInputWithTheSameChoicesPreservesTheOriginalOrder` depends on this.
+
+### Amendment 14 — blocked questions
+
+89. How are repair paths spelled? I assume both paths follow the warning convention, with one-based repeat indices in brackets and the question name as the final step. `FormWalkerRepairSupport.change`, `FormWalkerRepairRepeatTest` and the totals test compare paths or their relevant parts without fixing a root prefix.
+
+90. Does an unsuccessful visit to a blocker that becomes irrelevant cost time? `onlyTheChangeNewBranchAndInvalidatedAnswerAddQuestionTime` allows zero or up to one ordinary question interval for that visit. It assumes the minimum times apply to every changed or newly given answer.
+
+91. Can a walker stop early when it detects a cycle? I assume the stated minimum of ten repairs applies even to alternating checks, without assuming an exact cap. `contradictoryChecksEventuallyLeaveAReportedBlockAndContinue` depends on this.
+
+92. How should the totals example handle sums that coincide with special codes? I assume the special-value exclusion still applies. `bothRulesReconcileFiftyTotalsWithoutRedrawingTheParts` uses draws from 1 through 30 so every sum is eligible, including sums outside the drawing range.

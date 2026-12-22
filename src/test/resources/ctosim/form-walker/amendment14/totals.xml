@@ -1,0 +1,26 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head>
+    <h:title>Employment totals</h:title>
+    <model>
+      <instance>
+        <data id="repair-totals">
+          <n_total/><n_wage/><n_own/><n_sum/><check_total/><last/>
+        </data>
+      </instance>
+      <bind nodeset="/data/n_total" type="int"/>
+      <bind nodeset="/data/n_wage" type="int"/>
+      <bind nodeset="/data/n_own" type="int"/>
+      <bind nodeset="/data/n_sum" type="int" calculate="/data/n_wage + /data/n_own"/>
+      <bind nodeset="/data/check_total" type="string" required="true()"
+            constraint="1=0" relevant="/data/n_total != /data/n_sum"/>
+      <bind nodeset="/data/last" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/n_total"><label>Total</label></input>
+    <input ref="/data/n_wage"><label>Wage earners</label></input>
+    <input ref="/data/n_own"><label>Self-employed</label></input>
+    <input ref="/data/check_total"><label>Check the total</label></input>
+    <input ref="/data/last"><label>Last question</label></input>
+  </h:body>
+</h:html>

@@ -1,0 +1,32 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:ct="urn:ctosim:xforms">
+  <h:head>
+    <h:title>Revisit earlier answers</h:title>
+    <model>
+      <instance>
+        <data id="repair-replay">
+          <driver/><old/><fresh/><dependent/><stable/><empty/><stop/><tail/><elapsed/>
+        </data>
+      </instance>
+      <bind nodeset="/data/driver" type="int" ct:minimum-seconds="100"/>
+      <bind nodeset="/data/old" type="string" relevant="/data/driver = 1" ct:minimum-seconds="100"/>
+      <bind nodeset="/data/fresh" type="string" relevant="/data/driver = 2" ct:minimum-seconds="100"/>
+      <bind nodeset="/data/dependent" type="int" constraint=". = /data/driver" ct:minimum-seconds="100"/>
+      <bind nodeset="/data/stable" type="string" ct:minimum-seconds="500"/>
+      <bind nodeset="/data/empty" type="string" ct:minimum-seconds="100"/>
+      <bind nodeset="/data/stop" type="string" constraint="1=0" required="true()" relevant="/data/driver != 2"/>
+      <bind nodeset="/data/tail" type="string" ct:minimum-seconds="100"/>
+      <bind nodeset="/data/elapsed" type="int" calculate="duration()"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/driver"><label>Driver</label></input>
+    <input ref="/data/old"><label>Old branch</label></input>
+    <input ref="/data/fresh"><label>New branch</label></input>
+    <input ref="/data/dependent"><label>Dependent</label></input>
+    <input ref="/data/stable"><label>Stable</label></input>
+    <input ref="/data/empty"><label>Left blank</label></input>
+    <select1 ref="/data/stop"><label>Check</label><item><label>OK</label><value>ok</value></item></select1>
+    <input ref="/data/tail"><label>Tail</label></input>
+  </h:body>
+</h:html>
