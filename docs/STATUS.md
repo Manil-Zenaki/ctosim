@@ -379,6 +379,15 @@ its sample form; not yet compared with a real export. Java 15692 and Stata
 230 tests green (three navigation limit tests rerun alone). Other plug-ins are
 still treated as ordinary questions.
 
+**Targeted corrections** (2026-12-22): an element of `corrections` can name
+the repeat instance (`instance`, a position or a list for nested repeats)
+and a condition (`if`, evaluated on the first finalisation, for each
+instance); without a match nothing is corrected and the run report counts
+the interviews (spec 04 A18, 13 A9, 11 A23). Checked on a roster form with
+the owner's two cases, 600 interviews each: the forms reopened are exactly
+those expected. A question is still named by one element only. Java 15804
+and Stata 242 tests green (Dispute 7 upheld).
+
 ## Waiting on the project owner
 
 - **Published** on 2026-10-11: https://github.com/Manil-Zenaki/ctosim
