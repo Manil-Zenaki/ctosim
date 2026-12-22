@@ -101,14 +101,14 @@ class FieldworkAmendment9ConditionTest {
     }
 
     @Test
-    void aMalformedExpressionCountsAsFalseAndWarnsOnEachSubmission() throws Exception {
-        String broken = "1 + (";
+    void anUnknownFunctionCountsAsFalseAndWarnsOnEachSubmission() throws Exception {
+        String condition = "unknownFunction(.)";
         var run = compare(question("string", ""), config8(3, 1, ORIGINAL),
-                config8(3, 1, ORIGINAL, when("answer", broken)));
+                config8(3, 1, ORIGINAL, when("answer", condition)));
         for (int i = 0; i < run.first().size(); i++) {
             var last = run.last().get(i);
             unchangedExceptWarnings(run.first().get(i), last);
-            assertWarning(last, "answer", broken);
+            assertWarning(last, "answer", condition);
         }
         oneMissReport(run.plan(), "answer", 3);
     }
@@ -144,7 +144,7 @@ class FieldworkAmendment9ConditionTest {
         var form = jobs();
         var plain = new FormWalker(form, config8(1, 1, JOBS));
         var edited = new FormWalker(form, config8(1, 1, JOBS,
-                when("region", "1 + ("), at("marker", "2")));
+                when("region", "unknownFunction(.)"), at("marker", "2")));
         same(plain.walk(1, visit(1)), edited.walk(1, visit(1)));
     }
 }

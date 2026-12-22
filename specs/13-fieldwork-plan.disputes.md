@@ -460,3 +460,19 @@ these configurations.
 Requested: in both tests, use a condition that parses but cannot be
 evaluated (for example one that calls an unknown function), and keep every
 other assertion.
+
+## Adjudication of Dispute 7 (2026-12-22)
+
+1. **Upheld for `aMalformedExpressionCountsAsFalseAndWarnsOnEachSubmission`.**
+   Amendment 9's clarification says the configuration reader rejects a
+   condition that fails to parse. It explicitly includes unknown functions
+   among evaluation errors. Replaced `1 + (` with `unknownFunction(.)` and
+   renamed the test to match. The assertions still require unchanged answers,
+   a warning on each submission and three misses in the plan's report.
+
+2. **Upheld for `directWalkDoesNotEvaluateCorrectionConditions`.**
+   The same syntax error prevented the test from reaching either walk.
+   Amendment 8 says a standalone `walk(number, visit)` never corrects, and
+   Amendment 9 leaves that rule in place. Using `unknownFunction(.)` lets
+   the comparison check that the standalone walk neither warns about the
+   condition nor applies the separate marker correction.
