@@ -1803,3 +1803,11 @@ The local compiler check in `.codex-runs/Check17.java` compiled the four
 new classes and two unchanged helpers with Java release 17 against
 `target/classes` and cached JUnit 5.11.4 APIs read into memory.
 It reported `sources=6 compiled=true`. No runtime tests were run.
+
+### Amendment 18
+
+94. **Does the configured repeat maximum limit an instance position?** I assume only the stated integer bounds apply here, even for repeated positions at different depths. `scalarPositionMayReachTheIntegerLimit` and `nestedPositionsKeepOuterToInnerOrderAndAllowRepeatedPositions` depend on this.
+
+95. **What does a null instance list mean in a direct five-argument call?** I assume the record keeps null as supplied. The empty-list default applies to parsing an omitted key and to the three-argument constructor. `directConstructionDoesNotApplyParserDefaultsOrRejectNulls` depends on this.
+
+96. **Does blank include Unicode whitespace?** I assume a string consisting solely of U+2003 EM SPACE counts as blank. `conditionCannotBeBlank` includes this case.

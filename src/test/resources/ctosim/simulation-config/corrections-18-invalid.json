@@ -1,0 +1,6 @@
+{
+  "corrections": [
+    {"field": "job_code", "instance": 1},
+    {"field": "crop", "instance": [1, 2], "if": "${town} ="}
+  ]
+}
