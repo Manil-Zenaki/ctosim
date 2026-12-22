@@ -1,0 +1,42 @@
+{
+  "seed": 9007199254740993,
+  "submissions": 27,
+  "start": "2028-02-29T09:15:23",
+  "fieldworkDays": 8,
+  "timeZone": "Africa/Algiers",
+  "enumerators": 3,
+  "interviewsPerDay": 6,
+  "missingRate": 0.12,
+  "specialRate": 0.14,
+  "specialValues": ["skip", "absent"],
+  "repeats": {"min": 2, "max": 5},
+  "integerRange": {"min": -5, "max": 42},
+  "decimalRange": {"min": -0.25, "max": 6.75},
+  "speedViolationRate": 0.16,
+  "profiles": {"urban": 3, "rural": 1},
+  "area": {"minLatitude": 35, "maxLatitude": 37, "minLongitude": 1, "maxLongitude": 4},
+  "textPools": {"place": ["Béjaïa", "وهران"], "firstName": ["Amel"]},
+  "id": "household",
+  "exportNotes": true,
+  "problems": {"travel": 0.32, "leftOpen": 0.18, "outliers": 0.07, "faults": ["tooFast"]},
+  "consent": {"fields": ["agrees"], "rate": 0.8, "yes": "Y", "no": "N"},
+  "villages": {"latitude": "lat", "longitude": "lon"},
+  "dontKnowCodes": ["dk", "unknown"],
+  "refuseCodes": ["refused"],
+  "otherCodes": ["other"],
+  "otherRate": 0.24,
+  "formUpdate": {"date": "2028-03-02", "previousVersion": "v1"},
+  "visits": {
+    "field": "present", "available": "yes", "number": "attempt",
+    "revisitRate": 0.2, "unreachedRate": 0.08, "maxVisits": 5, "final": ["moved", "away"]
+  },
+  "corrections": [{"field": "age", "value": "31", "rate": 0.4, "instance": [2, 1], "if": "${age} > 30"}],
+  "repairs": [{"blocker": "check_total", "fix": ["total", "count"]}, {"blocker": "*"}],
+  "fields": {
+    "age": {"min": 18, "max": 80, "distribution": {"normal": {"mean": 35, "sd": 8}}},
+    "region": {"weights": {"west": 2, "east": 1}, "missingRate": 0.03},
+    "comment": {"texts": ["oui", "non"], "when": [{"if": "${age} < 21", "value": "jeune"}]},
+    "total": {"expr": "${count} + 1"},
+    "location": {"area": {"minLatitude": 35, "maxLatitude": 36, "minLongitude": 2, "maxLongitude": 3}}
+  }
+}

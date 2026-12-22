@@ -1821,3 +1821,7 @@ It reported `sources=6 compiled=true`. No runtime tests were run.
 100. **What does a direct call to `new RepairRule(null, null)` store?** I assume both components stay null and only parsing supplies an empty list for an absent fix. `directConstructionKeepsNullComponents` depends on this.
 
 101. **Where are duplicate object keys reported?** I assume the repeated key's full path is required under Amendment 19, including the rule index for nested keys. `theTopLevelRepairsKeyCannotBeRepeated`, `twoBlockerKeysAreInvalidEvenWithDistinctNames` and `twoFixKeysAreInvalidEvenWithDisjointPreferences` depend on this.
+
+102. **Must `withExportNotes` return a distinct object when the flag is already set to the requested value?** I assume the clarification for `withSeed` and `withSubmissions` also applies to this copy. `requestingTheCurrentValueStillMakesACopy` depends on this.
+
+103. **How should duplicate and unknown keys be identified, and how specific must the explanation be?** I assume the message includes the decoded dotted path even for duplicate and unknown keys. I check for explanatory text beyond the source and path without prescribing wording. `parseRejectsInvalidValuesDuplicatesAndMisplacedKeys` and `loadReportsTheFileAndKeyForAQuotedBoolean` use this check.

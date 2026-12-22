@@ -1,0 +1,19 @@
+# Expected path | JSON input
+exportNotes|{"exportNotes":null}
+exportNotes|{"exportNotes":0}
+exportNotes|{"exportNotes":1}
+exportNotes|{"exportNotes":-2.5}
+exportNotes|{"exportNotes":""}
+exportNotes|{"exportNotes":"true"}
+exportNotes|{"exportNotes":"false"}
+exportNotes|{"exportNotes":[]}
+exportNotes|{"exportNotes":[true]}
+exportNotes|{"exportNotes":{}}
+exportNotes|{"exportNotes":{"value":true}}
+exportNotes|{"exportNotes":true,"exportNotes":false}
+exportNotes|{"exportNotes":false,"exportNotes":false}
+exportNotes|{"exportNotes":true,"export\u004eotes":true}
+exportnotes|{"exportnotes":true}
+exportNote|{"exportNote":false}
+fields.age.exportNotes|{"fields":{"age":{"value":18,"exportNotes":true}}}
+problems.exportNotes|{"exportNotes":false,"problems":{"exportNotes":true}}
