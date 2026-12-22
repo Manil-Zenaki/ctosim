@@ -219,7 +219,7 @@ final class ConfigParser {
         for (int i = 0; i < node.size(); i++) {
             String path = "corrections[" + i + "]";
             JsonNode correction = object(node.get(i), path);
-            checkKeys(correction, path, Set.of("field", "value", "rate"));
+            checkKeys(correction, path, Set.of("field", "value", "rate", "instance", "if"));
             if (!correction.has("field")) {
                 throw error(path, "needs \"field\", the question corrected");
             }
@@ -235,9 +235,31 @@ final class ConfigParser {
                 }
             }
             double rate = correction.has("rate") ? rate(correction.get("rate"), path + ".rate") : Correction.DEFAULT_RATE;
-            corrections.add(new Correction(field, value, rate));
+            List<Integer> instance = correction.has("instance")
+                    ? instance(correction.get("instance"), path + ".instance") : List.of();
+            String condition = null;
+            if (correction.has("if")) {
+                expression(correction.get("if"), path + ".if");
+                condition = correction.get("if").textValue();
+            }
+            corrections.add(new Correction(field, value, rate, instance, condition));
         }
         return corrections;
+    }
+
+    /** The position of a repeat instance, or its positions in nested repeats (spec 04, Amendment 18). */
+    private List<Integer> instance(JsonNode node, String path) throws ConfigException {
+        if (!node.isArray()) {
+            return List.of(boundedInt(node, path, 1, Integer.MAX_VALUE));
+        }
+        if (node.size() == 0) {
+            throw error(path, "must not be empty: give one position per repeat, from the outermost");
+        }
+        List<Integer> positions = new ArrayList<>();
+        for (int i = 0; i < node.size(); i++) {
+            positions.add(boundedInt(node.get(i), path + "[" + i + "]", 1, Integer.MAX_VALUE));
+        }
+        return List.copyOf(positions);
     }
 
     /** The day a new version of the form is deployed (spec 04, Amendment 14). */
