@@ -575,3 +575,30 @@ compilation and those tests against compiled classes, not a successful
 Maven suite run. Logs: `.codex-runs/walker-dispute7-maven-test.log`,
 `.codex-runs/walker-dispute7-compile.log`, and
 `.codex-runs/walker-dispute7-junit.log`.
+
+## Dispute 8 (2026-12-22): paths of repairs, and a relevance on row[3]
+
+**1. The end of a path.** `FormWalkerRepairSupport.change` requires
+`blockerPath()` and `path()` to end with the question's name. Amendment 14
+asks for the path "with repeat indices, as in a warning". The walker's
+warnings, and `UnsatisfiedConstraint.path()` (Amendment 8), give every step
+below the root its position, the last included: `/data/stop[1]`,
+`/data/row[2]/stop[1]`. For example, the present warning is `submission 17:
+field 'stop' (/data/stop[1]): its constraint could not be satisfied ...`.
+`withinARepeatOnlyTheCurrentInstanceIsChangedAndBothPathsMatchWarnings`, which
+compares with `UnsatisfiedConstraint.path()`, passes. A path that ended with
+the bare name would not be the one of the warning. This check is the only
+failure of all the tests that call `change`.
+
+Requested: accept the position after the name.
+
+**2. `/data/row[3]/amount` in a relevance.**
+`FormWalkerRepairRepeatTest.outsideARepeatSearchContinuesAfterUnhelpfulInstances`
+uses the relevance `/data/row[3]/amount != 6`. The engine does not evaluate
+it as the test supposes: with `"amount": {"value": 6}`, where every instance
+holds 6 from the start and no repair is involved, `stop` is still relevant and
+blocked. No answer to `amount` can then unblock it. Written
+`/data/row[position()=3]/amount != 6`, the same form gives the result the test
+expects: one repair, in `row[3]`, from 1 to 6.
+
+Requested: write the condition with `position()=3`, and keep every assertion.

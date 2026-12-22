@@ -396,3 +396,18 @@ all 122 containers passed** (`.codex-runs/04-dispute4-junit.log`). The full
 Maven suite remains unverified because of the cached-JAR access failure.
 No repositories were copied, and no dependencies, permissions or build
 settings were changed. `git diff --check` passed.
+
+## Dispute 5 (2026-12-22): a repeated key inside a repair rule
+
+`SimulationConfigRepairErrorsTest.twoBlockerKeysAreInvalidEvenWithDistinctNames`
+and `twoFixKeysAreInvalidEvenWithDisjointPreferences` expect the error to
+name `repairs[0].blocker` and `repairs[0].fix` (assumption 101). A repeated
+key is refused by the JSON reader itself, for every key of the configuration
+and since the first version: the message is `<source>: invalid JSON at line 1
+(Duplicate field 'fix')`. That is what "Errors" asks for invalid JSON: the
+line number, no path. Amendment 19 does not ask for more, and the clarification
+of question 101, which first confirmed the assumption, was a mistake; it is
+corrected. The configuration is refused in both cases.
+
+Requested: in both tests, keep the refusal and the source, and do not require
+the path.
