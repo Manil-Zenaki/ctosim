@@ -402,3 +402,9 @@ mentioned here is unchanged, and other questions are unchanged.
 The first and only level of a ranking lists its permutations, written as
 above, in lexicographic order of the choices' positions (the order of the
 choices comes first, their reverse last), at most 20 000 of them.
+
+Clarification (Amendment 5): assumptions 44–46 of the questions file are
+reviewed one by one: a value offered twice stands at its first position
+(44, confirmed); the 20 000 orders kept are the first ones (45, confirmed);
+`searchValues` for a ranking without choices, or with `label`, is not
+prescribed, since such a question is never answered (46, confirmed).

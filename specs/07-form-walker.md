@@ -865,3 +865,10 @@ mentioned here is unchanged.
     that its answer no longer holds exactly these choices, it is given
     again as in an ordinary interview.
 - **Revisits** (spec 13, Amendment 7) repeat a ranking in the same order.
+
+Clarification (Amendment 13): assumptions 87–88 of the questions file are
+reviewed one by one: the faults leave a ranking alone because of its
+appearance, whatever its answer, an incomplete value given by the
+configuration included (87, confirmed); a correction that leaves the
+offered choices as they were leaves the order as it was, even when the
+weights would now differ (88, confirmed).
