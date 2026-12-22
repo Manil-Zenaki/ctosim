@@ -1,0 +1,23 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head><h:title>Ranking</h:title><model>
+    <instance><data id="filtered"><pool/><ranking/><first/></data></instance>
+    <instance id="options"><root>
+      <item><name>z</name><label>Z</label><pool>common</pool></item>
+      <item><name>c</name><label>C</label><pool>large</pool></item>
+      <item><name>a</name><label>A</label><pool>common</pool></item>
+      <item><name>t</name><label>T</label><pool>alternate</pool></item>
+    </root></instance>
+    <bind nodeset="/data/pool" type="string"/>
+    <bind nodeset="/data/ranking" type="select"/>
+    <bind nodeset="/data/first" type="string" calculate="selected-at(/data/ranking, 0)"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/pool"><label>Pool</label></input>
+    <select ref="/data/ranking" appearance="custom-rankingchoices">
+      <label>Rank available options</label>
+      <itemset nodeset="instance('options')/root/item[pool = /data/pool or (pool = 'common' and /data/pool != 'none')]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+  </h:body>
+</h:html>

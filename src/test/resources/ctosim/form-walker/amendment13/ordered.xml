@@ -1,0 +1,19 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head><h:title>Ranking</h:title><model>
+    <instance><data id="preferences"><ranking/><first/><second/><last/><winner/></data></instance>
+    <bind nodeset="/data/ranking" type="select"/>
+    <bind nodeset="/data/first" type="string" calculate="selected-at(/data/ranking, 0)"/>
+    <bind nodeset="/data/second" type="string" calculate="selected-at(/data/ranking, 1)"/>
+    <bind nodeset="/data/last" type="string" calculate="selected-at(/data/ranking, 2)"/>
+    <bind nodeset="/data/winner" type="string"
+          calculate="choice-label(/data/ranking, selected-at(/data/ranking, 0))"/>
+  </model></h:head>
+  <h:body>
+    <select ref="/data/ranking" appearance="randomized custom-rankingchoices(allowdef=1, numbers=0)">
+      <label>Rank the drinks</label>
+      <item><label>Water</label><value>3</value></item>
+      <item><label>Thé vert</label><value>10</value></item>
+      <item><label>Café</label><value>2</value></item>
+    </select>
+  </h:body>
+</h:html>

@@ -1760,3 +1760,9 @@ No production source was opened, searched, or changed.
   template, and this appended questions section were added. Existing tests,
   fixtures, production source and build configuration were kept. No commit
   was made; all probes and logs are under `.codex-runs/`.
+
+### Amendment 13 — rankings
+
+87. Does fault immunity also cover an incomplete ranking supplied by an override? I assume it follows the question's appearance even when the answer omits an offered code. The three fault tests in `FormWalkerRankingFieldworkTest` depend on this, especially `other`, which otherwise already appears in a complete ranking.
+
+88. Should a correction that changes a filter input but leaves the offered values unchanged trigger a redraw if the effective weights change? I assume the original order stays under spec 13 Amendment 8. `changedFilterInputWithTheSameChoicesPreservesTheOriginalOrder` depends on this.

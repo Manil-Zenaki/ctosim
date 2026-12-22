@@ -1,0 +1,16 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head><h:title>Ranking</h:title><model>
+    <instance><data id="sites_by_region"><region/><ranking/></data></instance>
+    <bind nodeset="/data/region" type="string"/>
+    <bind nodeset="/data/ranking" type="select"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/region"><label>Region</label></input>
+    <select ref="/data/ranking" appearance="custom-rankingchoices search('sites', 'matches', 'region', /data/region)">
+      <label>Rank the sites</label>
+      <item><label>Home</label><value>1</value></item>
+      <item><label>site_name</label><value>site_id</value></item>
+      <item><label>Other</label><value>99</value></item>
+    </select>
+  </h:body>
+</h:html>
