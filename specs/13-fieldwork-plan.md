@@ -907,3 +907,14 @@ could not be finalised again the same day.
 ignored because the number of positions in `instance` is not the number of
 repeats around the question (a question outside repeats has none). An
 instance that some interviews do not have is not an error: see "Report".
+
+Clarification (Amendment 9): assumptions 66–68 of the questions file are
+reviewed one by one and confirmed: a due interview without any answer to the
+question counts in the report when the correction has `instance` or `if`,
+and one whose qualifying answer already is `value`, or keeps its answer
+because the new one is refused, does not (66); one configuration warning per
+distinct unknown name, and one submission warning (67); a correction that no
+answer meets leaves the others' draws and times as they were (68). A
+condition that cannot be evaluated is one that parses, since the others are
+refused when the configuration is read (spec 04, Amendment 18): an unknown
+field or function, or an evaluation error.
