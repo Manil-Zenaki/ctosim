@@ -28,7 +28,10 @@ if (-not $codex) {
 if (-not $codex) { throw 'Codex CLI not found (install it or the ChatGPT VS Code extension).' }
 
 if (-not $env:JAVA_HOME) {
-    $env:JAVA_HOME = 'C:\Program Files\StataNow19\utilities\java\windows-x64\zulu-jdk21.0.11'
+    # Stata's updates change the JDK's folder name: take the latest Java 21 it ships.
+    $env:JAVA_HOME = Get-ChildItem 'C:\Program Files\StataNow19\utilities\java\windows-x64\zulu-jdk21*' -Directory |
+        Sort-Object { [version]($_.Name -replace '^zulu-jdk', '') } -Descending |
+        Select-Object -First 1 -ExpandProperty FullName
 }
 # Project-local Maven distribution and repository (see .mvn/maven.config): the Codex sandbox
 # cannot read the user's ~/.m2, and copying it on every run filled .tools with duplicates.

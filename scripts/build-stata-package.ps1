@@ -22,7 +22,10 @@ $repo = Split-Path -Parent $PSScriptRoot
 Set-Location $repo
 
 if (-not $env:JAVA_HOME) {
-    $env:JAVA_HOME = 'C:\Program Files\StataNow19\utilities\java\windows-x64\zulu-jdk21.0.11'
+    # Stata's updates change the JDK's folder name: take the latest Java 21 it ships.
+    $env:JAVA_HOME = Get-ChildItem 'C:\Program Files\StataNow19\utilities\java\windows-x64\zulu-jdk21*' -Directory |
+        Sort-Object { [version]($_.Name -replace '^zulu-jdk', '') } -Descending |
+        Select-Object -First 1 -ExpandProperty FullName
 }
 $env:MAVEN_USER_HOME = Join-Path $repo '.tools\maven-home'
 
