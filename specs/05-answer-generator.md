@@ -360,3 +360,45 @@ question, even when its value is in `specialValues` (39). The other choice
 is added after the ordinary set is drawn, so a set may hold four choices,
 written in the order of `choices` (40). An empty `otherCodes` is obtained
 by omitting the key; blank and fixed answers keep their precedence (41).
+
+## Amendment 5: rankings
+
+SurveyCTO has no ranking question type. Its field plug-in *Ranking
+choices* (https://github.com/surveycto/ranking-choices) shows the choices
+of a `select_multiple` question in a list that the enumerator reorders.
+The answer holds **every** choice offered, separated by one space, from
+the first rank to the last: `3 2 4 1`.
+
+A `SELECT_MULTIPLE` question is a **ranking** when its `appearance` holds
+the word `custom-rankingchoices`: at the start of the appearance or after
+white space, and followed by the end of the appearance, white space or
+`(`. The plug-in's parameters, when any, are between those parentheses:
+`randomized custom-rankingchoices(allowdef=1, numbers=0)`. Everything not
+mentioned here is unchanged, and other questions are unchanged.
+
+### `generate`
+
+- The answer of a ranking that is not blank is a permutation of the offered
+  choices: each value once (a value offered twice counts once), separated
+  by one space. Special choices and other choices are ranked like the rest;
+  `specialRate`, `otherRate` and the constraint's hints do not apply.
+- Without `weights` in the override, every order is equally likely. With
+  `weights`, the ranks are drawn one after the other from the first: each
+  goes to one of the choices not yet ranked, with probability proportional
+  to its weight, so that heavier choices tend to come first. A choice
+  missing from `weights` has weight 0; when every remaining choice has
+  weight 0, the draw is uniform among them.
+- The blank rule applies as for any question, with one exception: when the
+  plug-in's parameter `allowdef` is `1` (written `1`, `'1'` or `"1"`, white
+  space around the name, `=` and value being ignored), the plug-in gives an
+  answer as soon as the question is shown, so the missing rate does not
+  apply and the ranking is never blank. Any other value of `allowdef`,
+  expressions included, has no effect.
+- A ranking without choices, or with the appearance word `label`, stays
+  blank. A fixed `value` is still given as it is written.
+
+### `searchValues`
+
+The first and only level of a ranking lists its permutations, written as
+above, in lexicographic order of the choices' positions (the order of the
+choices comes first, their reverse last), at most 20 000 of them.

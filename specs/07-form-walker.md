@@ -832,3 +832,36 @@ pause comes after the handling of its question and before the next one
 the screen time, and nothing else adds to it (84); every evaluation of
 `duration()` sees screen time, and dates and times follow the clock (85);
 the upload delay is drawn as before and follows the end (86).
+
+## Amendment 13: rankings
+
+A **ranking** is a `select_multiple` question that uses SurveyCTO's plug-in
+*Ranking choices*, as defined in spec 05, Amendment 5. Everything not
+mentioned here is unchanged.
+
+- **Order kept.** The instance holds a ranking's values in the order of the
+  answer, so that `selected-at(${ranking}, 0)` is the value ranked first
+  and `choice-label(${ranking}, selected-at(${ranking}, 0))` its label.
+- **Offered choices.** A ranking ranks the choices offered when it is
+  reached: those its choice filter keeps, or those loaded by `search()`
+  (Amendment 3).
+- **Constraints.** An answer that breaks the constraint is drawn again,
+  then searched, as for any question (Amendment 6). The answer that ends in
+  the instance is always a complete ranking, or blank: an incomplete one is
+  never tried to satisfy a constraint, except a value that the
+  configuration gives (a fixed `value`, a rule or an expression).
+- **Injected problems** (spec 14). The faults `dontKnow`, `refuse` and
+  `other` never change a ranking: the plug-in cannot leave a choice out.
+- **Corrected answers** (spec 13, Amendment 8). For a ranking:
+  - two answers are the same when they have the same values in the same
+    order;
+  - without a `value`, the new answer is another order of the offered
+    choices, special values included; a ranking with fewer than two choices
+    has no other answer;
+  - a `value` is accepted only when it holds each offered choice exactly
+    once; otherwise the first answer stays, with the warning of that
+    amendment;
+  - when another correction changes the choices that a ranking offers, so
+    that its answer no longer holds exactly these choices, it is given
+    again as in an ordinary interview.
+- **Revisits** (spec 13, Amendment 7) repeat a ranking in the same order.

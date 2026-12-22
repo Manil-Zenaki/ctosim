@@ -636,3 +636,15 @@ Clarification (Amendment 21): assumptions U1–U3 of the questions file are
 reviewed one by one and confirmed: the help is checked for its meaning
 (U1), any example that names a question suffices (U2), and only the listed
 explanations are required (U3).
+
+## Amendment 22: the help on rankings
+
+The help file says, in one place, that:
+
+- a `select_multiple` question with SurveyCTO's *Ranking choices* plug-in
+  (appearance `custom-rankingchoices`) is answered with all of its choices,
+  in the order of their ranks;
+- without further settings every order is equally likely, and `weights` for
+  the question makes the choices with larger weights tend to rank first.
+
+No option or behaviour of the command changes.
