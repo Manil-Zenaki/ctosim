@@ -91,6 +91,7 @@ public final class Fieldwork {
                     + " search() that filters the survey id's choices) whose answer the plan chooses; no village"
                     + " is located");
         }
+        this.corrections = corrections(def, configured);
         Set<String> order = new LinkedHashSet<>();
         instancePaths(def.getMainInstance().getRoot(), order);
         this.instanceOrder = List.copyOf(order);
@@ -103,6 +104,8 @@ public final class Fieldwork {
 
     private final FormDef definition;
     private final LoadedForm form;
+    /** The questions corrected after the interview, without those the form does not allow (spec 13, Amendment 8). */
+    private final List<Correction> corrections;
     /** Whether visits can fail: the configuration names an availability question the form holds. */
     private final boolean visitsOn;
     /** The number of possible survey ids, or -1 when the plan gives none (checked against the households). */
@@ -194,6 +197,8 @@ public final class Fieldwork {
         List<InjectedProblem> injected = new ArrayList<>();
         List<Integer> movedOutliers = new ArrayList<>(); // outlier targets whose outlier could not be placed yet
         Map<Integer, OpenForm> open = new HashMap<>(); // by enumerator: a form left open, waiting for its interview
+        Map<Integer, Walked> correctable = new java.util.TreeMap<>(); // submissions with a correction due (spec 13, A8)
+        Set<Integer> resentOriginals = new HashSet<>();
         Set<Integer> copies = new HashSet<>(); // resent copies, which take no place in the plan
         VisitPlan visitPlan = visitsOn ? config.visits().get() : null; // spec 13, Amendment 5
         @SuppressWarnings("unchecked")
@@ -234,6 +239,7 @@ public final class Fieldwork {
             if (RESENT.equals(problem)) {
                 Submission copy = resend(submissions.get(original - 1), planned.get(original - 1), number);
                 copies.add(number);
+                resentOriginals.add(original);
                 submissions.add(copy);
                 planned.add(planned.get(original - 1));
                 injected.add(resentRecord(copy, planned.get(original - 1), submissions.get(original - 1)));
@@ -538,6 +544,10 @@ public final class Fieldwork {
             }
             submissions.add(s);
             planned.add(visit);
+            List<Correction> due = due(number);
+            if (!due.isEmpty()) {
+                correctable.put(number, new Walked(visit, injection, before, factor, fast, due));
+            }
             if (routed && !TRAVEL.equals(problem) && !((REINTERVIEW.equals(problem) || revisit != null) && !firstOfDay)) {
                 Map<String, String> answers = new java.util.LinkedHashMap<>();
                 for (String level : history.levels) {
@@ -674,6 +684,13 @@ public final class Fieldwork {
             planWarnings.add("fieldwork: " + stillWaiting + " households were still waiting for a revisit when the"
                     + " simulation ended");
         }
+        correctable.keySet().removeAll(resentOriginals);
+        for (InjectedProblem p : injected) {
+            if (!FAULT_RECORDS.contains(p.problem())) {
+                correctable.remove(p.submission());
+            }
+        }
+        reopen(correctable, submissions, planned, copies, injected, planWarnings);
         if (versions.previous != null) {
             for (int i = 0; i < submissions.size(); i++) {
                 Submission s = submissions.get(i);
@@ -694,6 +711,195 @@ public final class Fieldwork {
                 .thenComparingInt(p -> RECORD_ORDER.indexOf(p.problem()))); // stable within a problem
         this.problems = List.copyOf(injected);
         return Collections.unmodifiableList(submissions);
+    }
+
+    // --- Answers corrected after the interview (spec 13, Amendment 8) -------------------
+
+    /** What it takes to walk a submission of the plan again. */
+    private record Walked(Visit visit, FormWalker.Injection injection, FormWalker.IdHistory before, double factor,
+                          boolean fast, List<Correction> due) { }
+
+    /** The configuration's corrections of questions the form lets correct; the others get a warning. */
+    private List<Correction> corrections(FormDef def, List<String> configured) {
+        List<Correction> kept = new ArrayList<>();
+        for (Correction correction : config.corrections()) {
+            String field = correction.field();
+            String why = null;
+            if (!correctable(def, def, field)) {
+                why = "names no question whose answer can be corrected in form '" + form.formId() + "'";
+            } else if (field.equals(idField)) {
+                why = "is the survey id";
+            } else if (idAtQuestion() && template.uppers.containsKey(field)) {
+                why = "is a question that the survey id depends on";
+            } else if (config.consent().isPresent() && config.consent().get().fields().contains(field)) {
+                why = "is a consent question";
+            } else if (config.visits().isPresent() && (field.equals(config.visits().get().field())
+                    || field.equals(config.visits().get().number()))) {
+                why = "is the availability or the visit number question";
+            }
+            if (why == null) {
+                kept.add(correction);
+            } else {
+                configured.add("configuration: corrections: '" + field + "' " + why + "; it is not corrected");
+            }
+        }
+        return List.copyOf(kept);
+    }
+
+    /** Whether a question of that name can be answered again: neither read-only, computed nor a media file. */
+    private static boolean correctable(FormDef def, IFormElement element, String name) {
+        if (element instanceof QuestionDef q && q.getBind() != null
+                && name.equals(((TreeReference) q.getBind().getReference()).getNameLast())) {
+            switch (q.getControlType()) {
+                case Constants.CONTROL_IMAGE_CHOOSE, Constants.CONTROL_AUDIO_CAPTURE, Constants.CONTROL_VIDEO_CAPTURE,
+                        Constants.CONTROL_FILE_CAPTURE, Constants.CONTROL_UPLOAD, Constants.CONTROL_RANK,
+                        Constants.CONTROL_OSM_CAPTURE:
+                    return false;
+                default:
+                    break;
+            }
+            TreeElement node = def.getMainInstance().getTemplatePath(
+                    ((TreeReference) q.getBind().getReference()).genericize());
+            return node != null && node.isEnabled()
+                    && node.getBindAttributeValue(FormLoader.CTOSIM_NS, FormLoader.CALCULATE_HERE) == null;
+        }
+        if (element.getChildren() != null) {
+            for (IFormElement child : element.getChildren()) {
+                if (correctable(def, child, name)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The corrections drawn for a submission. */
+    private List<Correction> due(int number) {
+        List<Correction> due = new ArrayList<>();
+        for (Correction correction : corrections) {
+            if (new SplittableRandom(FormWalker.correctionSeed(config.seed(), number, correction.field(), 50))
+                    .nextDouble() < correction.rate()) {
+                due.add(correction);
+            }
+        }
+        return due;
+    }
+
+    /** A form opened again: the walk that did it and what it gave. */
+    private record Reopened(Submission submission, FormWalker.Injection injection) { }
+
+    private Reopened reopen(int number, Walked walked, java.time.Duration delay, int seconds) {
+        FormWalker.Injection injection = walked.injection().with(walked.injection().timeFactor());
+        injection.reopening = new FormWalker.Reopening(walked.due(), delay, seconds);
+        return new Reopened(walker.walk(number, walked.visit(), copy(walked.before()), injection), injection);
+    }
+
+    /**
+     * Opens the drawn forms again on the day they were finalised: right away when nothing else is under
+     * way, otherwise in the evening, one after the other.
+     */
+    private void reopen(Map<Integer, Walked> correctable, List<Submission> submissions, List<Visit> planned,
+                        Set<Integer> copies, List<InjectedProblem> injected, List<String> planWarnings) {
+        if (correctable.isEmpty()) {
+            return;
+        }
+        Map<Integer, List<Submission>> byEnumerator = new HashMap<>();
+        for (int i = 0; i < submissions.size(); i++) {
+            if (!copies.contains(i + 1)) {
+                byEnumerator.computeIfAbsent(planned.get(i).enumerator(), k -> new ArrayList<>()).add(submissions.get(i));
+            }
+        }
+        Map<String, LocalDateTime> busyUntil = new HashMap<>(); // by enumerator and day: the last form opened again
+        List<Integer> evening = new ArrayList<>();
+        Map<Integer, Reopened> done = new java.util.TreeMap<>();
+        for (Map.Entry<Integer, Walked> entry : correctable.entrySet()) {
+            int number = entry.getKey();
+            Walked walked = entry.getValue();
+            Submission first = submissions.get(number - 1);
+            SplittableRandom random = moments(number);
+            if (!random.nextBoolean()) {
+                evening.add(number);
+                continue;
+            }
+            Reopened now = reopen(number, walked, java.time.Duration.ofMinutes(1 + random.nextInt(5)), openingSeconds(number));
+            LocalDateTime end = now.submission().end();
+            boolean free = end.toLocalDate().equals(first.end().toLocalDate());
+            for (Submission other : byEnumerator.get(walked.visit().enumerator())) {
+                free &= other.number() == number || !other.start().isBefore(end) || !other.end().isAfter(first.end());
+            }
+            if (!now.injection().reopened) {
+                done.put(number, now);
+            } else if (free) {
+                done.put(number, now);
+                busyUntil.merge(day(walked, first), end, (a, b) -> a.isAfter(b) ? a : b);
+            } else {
+                evening.add(number);
+            }
+        }
+        Set<String> begun = new HashSet<>();
+        int late = 0;
+        for (int number : evening) {
+            Walked walked = correctable.get(number);
+            Submission first = submissions.get(number - 1);
+            String day = day(walked, first);
+            SplittableRandom random = new SplittableRandom(FormWalker.seed(config.seed(), number, 54));
+            int wait = 5 + random.nextInt(56);
+            int next = 1 + random.nextInt(5);
+            LocalDateTime busy = busyUntil.get(day);
+            LocalDateTime at;
+            if (begun.contains(day)) {
+                at = busy.plusMinutes(next);
+            } else {
+                LocalDateTime latest = first.end();
+                for (Submission other : byEnumerator.get(walked.visit().enumerator())) {
+                    if (other.end().toLocalDate().equals(first.end().toLocalDate()) && other.end().isAfter(latest)) {
+                        latest = other.end();
+                    }
+                }
+                at = latest.plusMinutes(wait);
+                if (busy != null && !at.isAfter(busy)) { // the last form of the day was opened again at once
+                    long minutes = java.time.Duration.between(latest, busy).toMinutes() + 1;
+                    at = latest.plusMinutes(minutes);
+                }
+            }
+            Reopened then = reopen(number, walked, java.time.Duration.between(first.end(), at), openingSeconds(number));
+            if (!then.injection().reopened) {
+                done.put(number, then);
+            } else if (then.submission().end().toLocalDate().equals(first.end().toLocalDate())) {
+                done.put(number, then);
+                begun.add(day);
+                busyUntil.put(day, then.submission().end());
+            } else {
+                late++;
+            }
+        }
+        for (Map.Entry<Integer, Reopened> entry : done.entrySet()) {
+            int number = entry.getKey();
+            Reopened reopened = entry.getValue();
+            Walked walked = correctable.get(number);
+            submissions.set(number - 1, reopened.submission());
+            if (reopened.injection().reopened && injected.removeIf(p -> p.submission() == number)) {
+                injected.addAll(answerRecords(number, reopened.submission(), walked.visit(), reopened.injection(),
+                        walked.before(), walked.factor(), walked.fast()));
+            }
+        }
+        if (late > 0) {
+            planWarnings.add("fieldwork: " + late + " submissions with an answer to correct were not opened again:"
+                    + " they could not be finalised again on the same day");
+        }
+    }
+
+    private SplittableRandom moments(int number) {
+        return new SplittableRandom(FormWalker.seed(config.seed(), number, 53));
+    }
+
+    /** The time to open a form again and find the question. */
+    private int openingSeconds(int number) {
+        return 30 + new SplittableRandom(FormWalker.seed(config.seed(), number, 55)).nextInt(151);
+    }
+
+    private static String day(Walked walked, Submission first) {
+        return walked.visit().enumerator() + " " + first.end().toLocalDate();
     }
 
     public List<Visit> visits() {
@@ -1137,6 +1343,9 @@ public final class Fieldwork {
     private static final List<String> PROBLEMS = List.of(RESENT, REINTERVIEW, SHORT, LONG, OFFHOURS, OVERLAP, TRAVEL,
             OUTLIER, LEFT_OPEN);
     /** The order of the records of a submission: the table, then the faults. */
+    /** The records of faulty enumerators, whose interviews can be corrected (spec 13, Amendment 8). */
+    private static final Set<String> FAULT_RECORDS = Set.of("tooFast", "skipModules", "dontKnow", "fakeRefusal",
+            "refuse", "other", OUTDATED_VERSION);
     private static final List<String> RECORD_ORDER = List.of(RESENT, REINTERVIEW, SHORT, LONG, OFFHOURS, OVERLAP,
             TRAVEL, OUTLIER, LEFT_OPEN, "tooFast", "skipModules", "dontKnow", "fakeRefusal", "refuse", "other",
             OUTDATED_VERSION);
