@@ -388,6 +388,19 @@ the owner's two cases, 600 interviews each: the forms reopened are exactly
 those expected. A question is still named by one element only. Java 15804
 and Stata 242 tests green (Dispute 7 upheld).
 
+**Repaired blocks** (2026-12-22): with `repairs`, a question whose
+constraint no answer meets (`1=0` checks above all) makes the walk change an
+earlier answer, as an enumerator does, then go through the form again (spec
+04 A19, 07 A14, 10 A6, 11 A24). `fix` names the questions to change; without
+it, or with the blocker `*`, they come from the constraint and relevance.
+Without the key, the behaviour is as before. The run report counts the
+interviews repaired and the answers changed. Bench on a form with the owner's
+`check_total`, 300 interviews: 294 blocked before, none after, only `n_total`
+changed. Limits: a total whose only possible value is a special code (such as
+99) is not repaired by changing it alone; the engine does not evaluate
+`row[3]` in a relevance (`position()=3` works). Java 15956 and
+Stata 249 tests green (disputes 04/5 and 07/8 upheld).
+
 ## Waiting on the project owner
 
 - **Published** on 2026-10-11: https://github.com/Manil-Zenaki/ctosim
