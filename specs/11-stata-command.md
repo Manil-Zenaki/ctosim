@@ -668,3 +668,9 @@ The section on corrected answers (Amendment 21) also says that:
 
 It gives an example with both keys. No option or behaviour of the command
 changes.
+
+Clarification (Amendment 23): assumptions W1–W4 of the questions file are
+reviewed one by one and confirmed: the explanations stand in the section on
+corrected answers (W1); one element with both keys is the example (W2); both
+reasons may share one statement, and the count needs no separate totals
+(W3); the tests need the built package, like every Stata test (W4).
