@@ -753,7 +753,7 @@ public final class Fieldwork {
     }
 
     /** Whether a question of that name can be answered again: neither read-only, computed nor a media file. */
-    private static boolean correctable(FormDef def, IFormElement element, String name) {
+    static boolean correctable(FormDef def, IFormElement element, String name) {
         if (element instanceof QuestionDef q && q.getBind() != null
                 && name.equals(((TreeReference) q.getBind().getReference()).getNameLast())) {
             switch (q.getControlType()) {
@@ -1658,7 +1658,7 @@ public final class Fieldwork {
             return s;
         }
         return new Submission(s.number(), xml.substring(0, open) + replaced + xml.substring(close), s.start(), s.end(),
-                s.submitted(), s.answered(), s.warnings(), s.unsatisfiedConstraints(), s.formErrors());
+                s.submitted(), s.answered(), s.warnings(), s.unsatisfiedConstraints(), s.formErrors(), s.repairs());
     }
 
     /** A problem's count: its rate times N, rounded half up, at least 1 when the rate is above 0. */

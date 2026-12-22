@@ -16,15 +16,17 @@ public final class Submission {
     private final List<String> warnings;
     private final List<UnsatisfiedConstraint> unsatisfiedConstraints;
     private final List<FormError> formErrors;
+    private final List<Repair> repairs;
 
     Submission(int number, String instanceXml, LocalDateTime start, LocalDateTime end, LocalDateTime submitted,
                int answered, List<String> warnings) {
-        this(number, instanceXml, start, end, submitted, answered, warnings, List.of(), List.of());
+        this(number, instanceXml, start, end, submitted, answered, warnings, List.of(), List.of(), List.of());
     }
 
     Submission(int number, String instanceXml, LocalDateTime start, LocalDateTime end, LocalDateTime submitted,
                int answered, List<String> warnings, List<UnsatisfiedConstraint> unsatisfiedConstraints,
-               List<FormError> formErrors) {
+               List<FormError> formErrors, List<Repair> repairs) {
+        this.repairs = List.copyOf(repairs);
         this.number = number;
         this.instanceXml = instanceXml;
         this.start = start;
@@ -98,7 +100,7 @@ public final class Submission {
 
     /** The answers changed because a question was blocked. See specs/07-form-walker.md, Amendment 14. */
     public List<Repair> repairs() {
-        throw new UnsupportedOperationException("not implemented yet");
+        return repairs;
     }
 
     /** The questions left blank because no answer met their constraint. See specs/07-form-walker.md, Amendment 8. */

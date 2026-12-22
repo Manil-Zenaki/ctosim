@@ -56,6 +56,14 @@ public final class FormWalker {
     static final int MAX_ATTEMPTS = 50;
     /** Draws of an answer other than the first one, before giving up its correction. */
     private static final int CORRECTION_ATTEMPTS = 1_000;
+    /** Repairs of blocked questions in one submission, so that contradictory checks end (spec 07, Amendment 14). */
+    private static final int MAX_REPAIRS = 20;
+    /** Draws of a new answer to a question changed by a repair, and of an answer to the blocked question. */
+    private static final int REPAIR_DRAWS = 50;
+    private static final int BLOCKER_DRAWS = 20;
+    /** Rounds, and questions, when several answers must change together. */
+    private static final int JOINT_ROUNDS = 100;
+    private static final int JOINT_QUESTIONS = 6;
     /** Converter bind attributes (spec 02, Amendment 3), in {@link FormLoader#CTOSIM_NS}. */
     static final String MINIMUM_SECONDS = "minimum-seconds";
     static final String SPEED_VIOLATIONS = "speed-violations";
@@ -85,6 +93,10 @@ public final class FormWalker {
     private final Map<String, List<TreeReference>> specifyQuestions;
     /** Generic path of each field name of the form (its first occurrence), for ${name} in expressions. */
     private final Map<String, String> paths = new HashMap<>();
+    /** The generic paths of the questions, in form order. */
+    private final Set<String> questionPaths = new java.util.LinkedHashSet<>();
+    /** The rules of config.repairs() by blocked question, without the names of fix that cannot be changed. */
+    private final Map<String, RepairRule> repairRules = new HashMap<>();
 
     public FormWalker(LoadedForm form, SimulationConfig config) {
         this.form = Objects.requireNonNull(form, "form");
@@ -136,7 +148,116 @@ public final class FormWalker {
                         + form.formId() + "'");
             }
         }
+        FormDef def = form.newEntryController().getModel().getForm();
+        List<QuestionDef> ordered = new ArrayList<>();
+        questionsInOrder(def, ordered);
+        Set<String> questionNames = new HashSet<>();
+        for (QuestionDef q : ordered) {
+            TreeReference ref = ((TreeReference) q.getBind().getReference()).genericize();
+            questionPaths.add(ref.toString(false));
+            questionNames.add(ref.getNameLast());
+        }
+        for (RepairRule rule : config.repairs()) { // spec 07, Amendment 14
+            if (!rule.blocker().equals("*") && !questionNames.contains(rule.blocker())) {
+                warnings.add("configuration: repairs: the blocker '" + rule.blocker()
+                        + "' does not name any question of form '" + form.formId() + "'");
+            }
+            List<String> fix = new ArrayList<>();
+            for (String name : rule.fix()) {
+                if (Fieldwork.correctable(def, def, name) && !config.id().equals(java.util.Optional.of(name))
+                        && !(config.consent().isPresent() && config.consent().get().fields().contains(name))
+                        && !(config.visits().isPresent() && (name.equals(config.visits().get().field())
+                                || name.equals(config.visits().get().number())))) {
+                    fix.add(name);
+                } else {
+                    warnings.add("configuration: repairs: '" + name + "' (in fix) does not name a question that can be"
+                            + " changed in form '" + form.formId() + "'; it is ignored");
+                }
+            }
+            if (rule.fix().isEmpty() || !fix.isEmpty()) {
+                repairRules.put(rule.blocker(), new RepairRule(rule.blocker(), fix));
+            } else {
+                repairRules.put(rule.blocker(), null); // nothing can be changed
+            }
+        }
         this.configWarnings = List.copyOf(warnings);
+    }
+
+    /**
+     * What a blocked question depends on: the questions its constraint and relevance refer to, in the
+     * order a repair tries them; the fields they refer to, calculations included; and whether the
+     * constraint refers to the question's own answer.
+     */
+    private record Cited(List<String> questions, List<TreeReference> fields, boolean self) { }
+
+    private final Map<String, Cited> cited = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The fields an expression refers to, in order of appearance, seen from {@code ref}. */
+    private static List<TreeReference> fieldsOf(String expression, TreeReference ref) {
+        List<TreeReference> mentioned = new ArrayList<>();
+        try {
+            collectReferences(XPathParseTool.parseXPath(expression), mentioned, false);
+        } catch (XPathSyntaxException e) {
+            return List.of(); // reported by the engine when it parses the form
+        }
+        List<TreeReference> fields = new ArrayList<>();
+        for (TreeReference mention : mentioned) {
+            try {
+                TreeReference absolute = mention.isAbsolute() ? mention : mention.anchor(ref);
+                if (absolute != null && absolute.getInstanceName() == null) {
+                    fields.add(absolute.genericize());
+                }
+            } catch (RuntimeException e) {
+                // a reference the engine cannot place
+            }
+        }
+        return fields;
+    }
+
+    private Cited cited(TreeReference blocked) {
+        TreeReference generic = blocked.genericize();
+        String own = generic.toString(false);
+        return cited.computeIfAbsent(own, k -> {
+            List<TreeReference> direct = new ArrayList<>(fieldsOf(form.constraints().getOrDefault(own, "true()"), generic));
+            boolean self = direct.stream().anyMatch(r -> r.toString(false).equals(own));
+            Map<String, String> relevances = form.relevances();
+            for (TreeReference at = generic; at != null && at.size() > 0; at = at.getParentRef()) {
+                String relevance = relevances.get(at.toString(false));
+                if (relevance != null) {
+                    direct.addAll(fieldsOf(relevance, at));
+                }
+            }
+            Set<String> questions = new java.util.LinkedHashSet<>();
+            Map<String, TreeReference> fields = new LinkedHashMap<>();
+            Deque<TreeReference> calculated = new ArrayDeque<>();
+            Set<String> reached = new java.util.LinkedHashSet<>();
+            for (TreeReference r : direct) {
+                String path = r.toString(false);
+                if (!path.equals(own) && fields.putIfAbsent(path, r) == null) {
+                    if (questionPaths.contains(path)) {
+                        questions.add(path);
+                    } else {
+                        calculated.add(r);
+                    }
+                }
+            }
+            while (!calculated.isEmpty()) {
+                TreeReference at = calculated.poll();
+                String calculation = form.calculations().get(at.toString(false));
+                for (TreeReference r : calculation == null ? List.<TreeReference>of() : fieldsOf(calculation, at)) {
+                    String path = r.toString(false);
+                    if (!path.equals(own) && fields.putIfAbsent(path, r) == null) {
+                        if (questionPaths.contains(path)) {
+                            reached.add(path);
+                        } else {
+                            calculated.add(r);
+                        }
+                    }
+                }
+            }
+            questions.addAll(reached);
+            return new Cited(List.copyOf(questions), List.copyOf(fields.values()), self);
+        });
     }
 
     public List<String> configWarnings() {
@@ -836,6 +957,13 @@ public final class FormWalker {
         private final List<String> warnings = new ArrayList<>();
         private final List<UnsatisfiedConstraint> unsatisfied = new ArrayList<>();
         private final List<FormError> errors = new ArrayList<>();
+        private final List<Repair> repairs = new ArrayList<>();
+        private int repairRounds;
+        private final SplittableRandom repairDraws;
+        /** The answers known while the form is gone through again, or null (spec 07, Amendment 14). */
+        private Filled filled;
+        /** The paths of the answers a reopening corrects: no repair changes them. */
+        private Set<String> corrected = Set.of();
         private final Map<String, Integer> repeatTargets = new HashMap<>();
         private final SplittableRandom violationDraws;
         /** The submission's profile (spec 07, Amendment 7); "" without profiles. */
@@ -875,6 +1003,7 @@ public final class FormWalker {
             this.start = visit == null ? drawn : visit.start(); // the draws are made either way
             this.household = visit == null ? null : around(visit.latitude(), visit.longitude(), HOUSEHOLD_METRES);
             this.violationDraws = new SplittableRandom(seed(base, number, 8));
+            this.repairDraws = new SplittableRandom(seed(base, number, 60));
             this.profile = drawProfile(new SplittableRandom(seed(base, number, 9)));
             this.clock = new SimulatedClock(start);
             int drawnEnumerator = 1 + new SplittableRandom(seed(base, number, 5)).nextInt(config.enumerators());
@@ -921,6 +1050,9 @@ public final class FormWalker {
                 }
             }
             Submission first = finalise();
+            if (!repairs.isEmpty()) {
+                injection.changes.removeIf(change -> !holds(change));
+            }
             return injection.reopening == null ? first : reopen(first, injection.reopening);
         }
 
@@ -939,7 +1071,7 @@ public final class FormWalker {
             }
             LocalDateTime end = clock.now();
             LocalDateTime submitted = end.plusMinutes(1 + new SplittableRandom(seed(config.seed(), number, 7)).nextInt(240));
-            return new Submission(number, xml, start, end, submitted, answered, warnings, unsatisfied, errors);
+            return new Submission(number, xml, start, end, submitted, answered, warnings, unsatisfied, errors, repairs);
         }
 
         // --- Reopened forms (spec 13, Amendment 8) ----------------------------------------
@@ -949,9 +1081,7 @@ public final class FormWalker {
          * with the warnings met, when none could be corrected.
          */
         private Submission reopen(Submission first, Reopening reopening) {
-            Map<String, String> answered = new HashMap<>(); // the answers of the first finalisation, by path
-            Set<String> offered = new java.util.HashSet<>(); // the selects whose choices held their answer
-            Set<String> met = new java.util.HashSet<>(); // the questions of the first filling, blank ones included
+            Filled known = new Filled();
             Map<Correction, List<String>> qualifying = new LinkedHashMap<>(); // the answers each correction can change
             for (Correction correction : reopening.corrections()) {
                 qualifying.put(correction, new ArrayList<>());
@@ -961,12 +1091,8 @@ public final class FormWalker {
                 String path = ref.toString(true);
                 String value = currentText(ref);
                 QuestionKind kind = kind(prompt);
-                met.add(path);
+                known.add(prompt, ref);
                 if (value != null && !value.isEmpty() && kind != null && !automatic(prompt)) {
-                    answered.put(path, value);
-                    if (offers(prompt, ref, kind, value)) {
-                        offered.add(path);
-                    }
                     qualifying.forEach((correction, paths) -> {
                         if (correction.field().equals(ref.getNameLast()) && qualifies(correction, path, ref, failed)) {
                             paths.add(path);
@@ -974,7 +1100,7 @@ public final class FormWalker {
                     });
                 }
                 return false;
-            });
+            }, null);
             Map<String, Correction> due = new HashMap<>();
             for (Correction correction : reopening.corrections()) {
                 List<String> paths = qualifying.get(correction);
@@ -993,40 +1119,25 @@ public final class FormWalker {
             clock.pause(reopening.delay());
             clock.advance(Duration.ofSeconds(reopening.seconds()));
             screen += reopening.seconds();
+            corrected = Set.copyOf(due.keySet());
+            filled = known;
             // An answer can change questions before it: the form is gone over until nothing is left to do.
             for (int i = 0; i < MAX_CONSTRAINT_PASSES; i++) {
                 boolean changed = pass((prompt, ref) -> {
                     String path = ref.toString(true);
-                    boolean did;
-                    if (due.containsKey(path)) {
-                        did = correct(prompt, ref, due.remove(path));
-                        injection.reopened |= did;
-                    } else if (met.add(path)) {
-                        did = true;
-                        ask(prompt);
-                    } else if (answered.containsKey(path) && !leftAlone(ref.getNameLast())
-                            && !stands(prompt, ref, offered.contains(path))) {
-                        did = true;
-                        clear(ref);
-                        ask(session.getModel().getQuestionPrompt());
-                    } else {
-                        return false;
+                    if (!due.containsKey(path)) {
+                        return again(prompt, ref);
                     }
-                    String value = currentText(ref);
-                    if (value == null || value.isEmpty()) {
-                        answered.remove(path);
-                    } else if (kind(prompt) != null) {
-                        answered.put(path, value);
-                        if (offers(prompt, ref, kind(prompt), value)) {
-                            offered.add(path);
-                        }
-                    }
+                    boolean did = correct(prompt, ref, due.remove(path));
+                    injection.reopened |= did;
+                    known.add(prompt, ref);
                     return did;
-                });
+                }, null);
                 if (!changed) {
                     break;
                 }
             }
+            filled = null;
             if (!injection.reopened) {
                 return kept(first);
             }
@@ -1038,7 +1149,7 @@ public final class FormWalker {
         /** The submission as first finalised, with the warnings its corrections gave. */
         private Submission kept(Submission first) {
             return new Submission(number, first.instanceXml(), first.start(), first.end(), first.submitted(),
-                    first.answered(), warnings, first.unsatisfiedConstraints(), first.formErrors());
+                    first.answered(), warnings, first.unsatisfiedConstraints(), first.formErrors(), first.repairs());
         }
 
         /** Whether the current answer is the instance a correction names, if any, and meets its condition, if any. */
@@ -1070,8 +1181,385 @@ public final class FormWalker {
             boolean handle(FormEntryPrompt prompt, TreeReference ref);
         }
 
-        /** Goes over the form from its beginning, new repeat instances included; true when it changed something. */
-        private boolean pass(Handler handler) {
+        /** What is known of the form's answers while it is gone through again. */
+        private final class Filled {
+            /** The questions already passed, blank ones included, by path. */
+            final Map<String, TreeReference> met = new HashMap<>();
+            /** Those that hold an answer. */
+            final Set<String> answered = new HashSet<>();
+            /** The selects whose choices held their answer. */
+            final Set<String> offered = new HashSet<>();
+
+            /** Notes the current question as it stands. */
+            void add(FormEntryPrompt prompt, TreeReference ref) {
+                String path = ref.toString(true);
+                String value = currentText(ref);
+                QuestionKind kind = kind(prompt);
+                met.put(path, ref);
+                if (value == null || value.isEmpty()) {
+                    answered.remove(path);
+                } else if (kind != null && !automatic(prompt)) {
+                    answered.add(path);
+                    if (offers(prompt, ref, kind, value)) {
+                        offered.add(path);
+                    }
+                }
+            }
+        }
+
+        /** Forgets the questions that are no longer relevant: they are asked if they become relevant again. */
+        private void forgetIrrelevant() {
+            FormDef def = session.getModel().getForm();
+            filled.met.entrySet().removeIf(entry -> {
+                TreeElement node = def.getMainInstance().resolveReference(entry.getValue());
+                boolean gone = node == null || !node.isRelevant();
+                if (gone) {
+                    filled.answered.remove(entry.getKey());
+                    filled.offered.remove(entry.getKey());
+                }
+                return gone;
+            });
+        }
+
+        /**
+         * Handles a question while the form is gone through again: a question never met is answered, and
+         * an answer no longer offered or whose constraint no longer holds is given again.
+         */
+        private boolean again(FormEntryPrompt prompt, TreeReference ref) {
+            String path = ref.toString(true);
+            if (!filled.met.containsKey(path)) {
+                filled.met.put(path, ref);
+                question(prompt);
+            } else if (filled.answered.contains(path) && !leftAlone(ref.getNameLast())
+                    && !stands(prompt, ref, filled.offered.contains(path))) {
+                clear(ref);
+                question(session.getModel().getQuestionPrompt());
+            } else {
+                return false;
+            }
+            filled.add(prompt, ref);
+            return true;
+        }
+
+        // --- Blocked questions (Amendment 14) ----------------------------------------------
+
+        /** A question a repair can change, with where it stands in the form. */
+        private record Target(FormIndex index, TreeReference ref) { }
+
+        /**
+         * Changes an earlier answer so that the current question, for which no answer is accepted, is no
+         * longer blocked, and goes through the form again; false, with nothing changed, when it cannot.
+         */
+        private boolean repair(TreeReference blocked, boolean atEndOfForm) {
+            String name = blocked.getNameLast();
+            RepairRule rule = repairRules.containsKey(name) ? repairRules.get(name) : repairRules.get("*");
+            if (rule == null || repairRounds >= MAX_REPAIRS) {
+                return false;
+            }
+            repairRounds++;
+            FormIndex at = session.getModel().getFormIndex();
+            FormIndex until = atEndOfForm ? null : at;
+            boolean outermost = filled == null;
+            Cited cites = cited(blocked);
+            Set<String> wanted = new java.util.LinkedHashSet<>();
+            if (rule.fix().isEmpty()) {
+                wanted.addAll(cites.questions());
+            } else {
+                for (String field : rule.fix()) {
+                    for (String path : questionPaths) {
+                        if (path.endsWith("/" + field)) {
+                            wanted.add(path);
+                        }
+                    }
+                }
+            }
+            if (outermost) {
+                filled = new Filled();
+            }
+            try {
+                Map<String, List<Target>> found = new HashMap<>();
+                pass((prompt, ref) -> {
+                    if (outermost) {
+                        filled.add(prompt, ref);
+                    }
+                    String path = ref.genericize().toString(false);
+                    if (wanted.contains(path) && filled.met.containsKey(ref.toString(true)) && sameInstances(ref, blocked)
+                            && changeable(prompt, ref, rule.fix().isEmpty())) {
+                        found.computeIfAbsent(path, k -> new ArrayList<>())
+                                .add(new Target(session.getModel().getFormIndex(), ref));
+                    }
+                    return false;
+                }, until);
+                List<Target> targets = new ArrayList<>();
+                for (String path : wanted) {
+                    targets.addAll(found.getOrDefault(path, List.of()));
+                }
+                Map<Target, String> before = new LinkedHashMap<>();
+                for (Target target : targets) {
+                    String old = currentText(target.ref());
+                    before.put(target, old == null ? "" : old);
+                }
+                if (!changeOne(targets, blocked, at, cites) && !changeSeveral(targets, blocked, at, cites)) {
+                    session.jumpToIndex(at);
+                    return false;
+                }
+                before.forEach((target, old) -> {
+                    String now = currentText(target.ref());
+                    if (now != null && !now.equals(old)) {
+                        repairs.add(new Repair(number, name, blocked.toString(true), target.ref().getNameLast(),
+                                target.ref().toString(true), old, now));
+                        session.jumpToIndex(target.index());
+                        FormEntryPrompt prompt = session.getModel().getQuestionPrompt();
+                        handled(target.ref(), minimumSeconds(prompt));
+                        filled.add(prompt, target.ref());
+                        String key = target.ref().genericize().toString(false);
+                        if (injection.recorded != null && injection.recorded.containsKey(key)) {
+                            injection.recorded.put(key, now); // a revisit repeats the answer as changed
+                        }
+                    }
+                });
+                filled.met.remove(blocked.toString(true));
+                for (int i = 0; i < MAX_CONSTRAINT_PASSES; i++) {
+                    forgetIrrelevant();
+                    if (!pass((prompt, ref) -> !ref.equals(blocked) && again(prompt, ref), until)) {
+                        break;
+                    }
+                }
+                session.jumpToIndex(at);
+                filled.met.put(blocked.toString(true), blocked);
+                FormDef def = session.getModel().getForm();
+                TreeElement node = def.getMainInstance().resolveReference(blocked);
+                if (node != null && node.isRelevant()
+                        && (node.getValue() == null || !def.evaluateConstraint(blocked, node.getValue()))) {
+                    clear(blocked);
+                    ask(session.getModel().getQuestionPrompt());
+                }
+                return true;
+            } finally {
+                if (outermost) {
+                    filled = null;
+                }
+            }
+        }
+
+        /** Whether {@code ref} is in the same instance as {@code blocked} of each repeat they share. */
+        private static boolean sameInstances(TreeReference ref, TreeReference blocked) {
+            for (int i = 0; i < Math.min(ref.size(), blocked.size()) - 1; i++) {
+                if (!ref.getName(i).equals(blocked.getName(i))) {
+                    return true;
+                }
+                if (ref.getMultiplicity(i) != blocked.getMultiplicity(i)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /** Whether a repair can change the current question. */
+        private boolean changeable(FormEntryPrompt prompt, TreeReference ref, boolean deduced) {
+            QuestionKind kind = kind(prompt);
+            String name = ref.getNameLast();
+            if (kind == null || automatic(prompt) || leftAlone(name) || corrected.contains(ref.toString(true))
+                    || injection.replay != null && injection.replay.containsKey(ref.genericize().toString(false))) {
+                return false;
+            }
+            switch (kind) {
+                case IMAGE, AUDIO, VIDEO, FILE:
+                    return false;
+                default:
+                    break;
+            }
+            if (deduced) {
+                FieldOverride override = effectiveOverride(name, ref.toString(true), ref).override();
+                return override == null || override.value().isEmpty() && override.expression().isEmpty();
+            }
+            return true;
+        }
+
+        /** Gives the first question that can the first answer that unblocks; false, with nothing changed, if none can. */
+        private boolean changeOne(List<Target> targets, TreeReference blocked, FormIndex at, Cited cites) {
+            FormDef def = session.getModel().getForm();
+            for (Target target : targets) {
+                IAnswerData original = def.getMainInstance().resolveReference(target.ref()).getValue();
+                session.jumpToIndex(target.index());
+                FormEntryPrompt prompt = session.getModel().getQuestionPrompt();
+                Set<String> tried = new HashSet<>();
+                for (List<String> answers : List.of(draws(prompt, target.ref(), REPAIR_DRAWS), values(cites, blocked),
+                        searched(target, prompt))) {
+                    for (String text : answers) {
+                        if (tried.add(text) && change(target, prompt, text) && unblocked(blocked, at, cites)) {
+                            return true;
+                        }
+                    }
+                }
+                def.setValue(original, target.ref(), true);
+            }
+            return false;
+        }
+
+        /** Looks for new answers to several questions together; false, with nothing changed, when it finds none. */
+        private boolean changeSeveral(List<Target> all, TreeReference blocked, FormIndex at, Cited cites) {
+            if (all.size() < 2) {
+                return false;
+            }
+            FormDef def = session.getModel().getForm();
+            List<Target> targets = all.subList(0, Math.min(JOINT_QUESTIONS, all.size()));
+            List<IAnswerData> originals = new ArrayList<>();
+            List<FormEntryPrompt> prompts = new ArrayList<>();
+            for (Target target : targets) {
+                originals.add(def.getMainInstance().resolveReference(target.ref()).getValue());
+                session.jumpToIndex(target.index());
+                prompts.add(session.getModel().getQuestionPrompt());
+            }
+            for (int round = 0; round < JOINT_ROUNDS; round++) {
+                for (int i = 0; i < targets.size(); i++) {
+                    session.jumpToIndex(targets.get(i).index());
+                    for (String text : draws(prompts.get(i), targets.get(i).ref(), 1)) {
+                        change(targets.get(i), prompts.get(i), text);
+                    }
+                }
+                if (unblocked(blocked, at, cites)) {
+                    return true;
+                }
+                for (int i = 0; i < targets.size(); i++) {
+                    IAnswerData drawn = def.getMainInstance().resolveReference(targets.get(i).ref()).getValue();
+                    for (String text : new java.util.LinkedHashSet<>(values(cites, blocked))) {
+                        if (change(targets.get(i), prompts.get(i), text) && unblocked(blocked, at, cites)) {
+                            return true;
+                        }
+                    }
+                    def.setValue(drawn, targets.get(i).ref(), true);
+                }
+            }
+            for (int i = 0; i < targets.size(); i++) {
+                def.setValue(originals.get(i), targets.get(i).ref(), true);
+            }
+            return false;
+        }
+
+        /** Answers drawn as usual for the current question. */
+        private List<String> draws(FormEntryPrompt prompt, TreeReference ref, int count) {
+            String name = ref.getNameLast();
+            String path = ref.toString(true);
+            QuestionKind kind = kind(prompt);
+            Prepared prepared = prepare(prompt, ref, name, path, kind, false);
+            FieldOverride override = nearHousehold(effectiveOverride(name, path, ref).override(), kind);
+            List<String> texts = new ArrayList<>();
+            for (int i = 0; i < count; i++) {
+                String text = generator.generate(prepared.question(), clock.now().toLocalDate(), repairDraws, override);
+                if (text != null) {
+                    texts.add(text);
+                }
+            }
+            return texts;
+        }
+
+        /** The first level of the generator's search values, in a random order. */
+        private List<String> searched(Target target, FormEntryPrompt prompt) {
+            session.jumpToIndex(target.index());
+            TreeReference ref = target.ref();
+            Question question = prepare(prompt, ref, ref.getNameLast(), ref.toString(true), kind(prompt), false).question();
+            List<List<String>> levels = generator.searchValues(question, clock.now().toLocalDate());
+            List<String> first = new ArrayList<>(levels.isEmpty() ? List.of() : levels.get(0));
+            for (int i = first.size() - 1; i > 0; i--) {
+                Collections.swap(first, i, repairDraws.nextInt(i + 1));
+            }
+            return first;
+        }
+
+        /** The values now held by the fields that the blocked question depends on. */
+        private List<String> values(Cited cites, TreeReference blocked) {
+            FormDef def = session.getModel().getForm();
+            List<String> values = new ArrayList<>();
+            for (TreeReference field : cites.fields()) {
+                List<TreeReference> nodes = new EvaluationContext(def.getMainInstance())
+                        .expandReference(field.contextualize(blocked));
+                for (TreeReference node : nodes == null ? List.<TreeReference>of() : nodes) {
+                    String value = currentText(node);
+                    if (value != null && !value.isEmpty()) {
+                        values.add(value.matches("-?\\d+\\.0+") ? value.substring(0, value.indexOf('.')) : value);
+                    }
+                }
+            }
+            return values;
+        }
+
+        /** Gives a question another answer that its own constraint accepts; false, with nothing changed, otherwise. */
+        private boolean change(Target target, FormEntryPrompt prompt, String text) {
+            FormDef def = session.getModel().getForm();
+            TreeReference ref = target.ref();
+            QuestionKind kind = kind(prompt);
+            TreeElement node = def.getMainInstance().resolveReference(ref);
+            IAnswerData original = node.getValue();
+            String before = currentText(ref);
+            if (!another(kind, ranking(prompt, kind), before == null ? "" : before, text)) {
+                return false;
+            }
+            List<String> loaded = prepare(prompt, ref, ref.getNameLast(), ref.toString(true), kind, false).loaded();
+            IAnswerData data;
+            try {
+                data = loaded == null ? convert(prompt, text) : convertLoaded(kind, text, loaded);
+            } catch (RuntimeException e) {
+                return false; // the value of a field of another type
+            }
+            if (data == null || !def.evaluateConstraint(ref, data)) {
+                return false;
+            }
+            def.setValue(data, ref, true);
+            if (!def.evaluateConstraint(ref, data)) { // through a calculation of its own answer
+                def.setValue(original, ref, true);
+                return false;
+            }
+            return true;
+        }
+
+        /** Whether the blocked question is no longer relevant or accepts an answer. */
+        private boolean unblocked(TreeReference blocked, FormIndex at, Cited cites) {
+            FormDef def = session.getModel().getForm();
+            TreeElement node = def.getMainInstance().resolveReference(blocked);
+            if (node == null || !node.isRelevant()) {
+                return true;
+            }
+            if (!cites.self()) {
+                return def.evaluateConstraint(blocked, new StringData("x"));
+            }
+            if (node.getValue() != null && def.evaluateConstraint(blocked, node.getValue())) {
+                return true;
+            }
+            FormIndex current = session.getModel().getFormIndex();
+            session.jumpToIndex(at);
+            try {
+                FormEntryPrompt prompt = session.getModel().getQuestionPrompt();
+                QuestionKind kind = kind(prompt);
+                Prepared prepared = prepare(prompt, blocked, blocked.getNameLast(), blocked.toString(true), kind, false);
+                List<String> texts = new ArrayList<>(draws(prompt, blocked, BLOCKER_DRAWS));
+                if (!ranking(prompt, kind)) {
+                    texts.addAll(prepared.question().hints().candidates());
+                }
+                texts.addAll(values(cites, blocked));
+                for (String text : new java.util.LinkedHashSet<>(texts)) {
+                    IAnswerData data;
+                    try {
+                        data = prepared.loaded() == null ? convert(prompt, text)
+                                : convertLoaded(kind, text, prepared.loaded());
+                    } catch (RuntimeException e) {
+                        continue;
+                    }
+                    if (data != null && def.evaluateConstraint(blocked, data)) {
+                        return true;
+                    }
+                }
+                return false;
+            } finally {
+                session.jumpToIndex(current);
+            }
+        }
+
+        /**
+         * Goes over the form from its beginning, or until the index {@code until} when it is not null, new
+         * repeat instances included; true when it changed something.
+         */
+        private boolean pass(Handler handler, FormIndex until) {
             session.jumpToIndex(FormIndex.createBeginningOfFormIndex());
             boolean changed = false;
             int steps = 0;
@@ -1091,6 +1579,9 @@ public final class FormWalker {
                 }
                 failedAt = null;
                 if (event == FormEntryController.EVENT_END_OF_FORM) {
+                    return changed;
+                }
+                if (until != null && session.getModel().getFormIndex().compareTo(until) >= 0) {
                     return changed;
                 }
                 TreeReference ref = session.getModel().getFormIndex().getReference();
@@ -1495,7 +1986,10 @@ public final class FormWalker {
                 return;
             }
             clear(ref);
-            warn("field '" + name + "' (" + path + "): no answer satisfied its constraint after "
+            if (repair(ref, false)) {
+                return;
+            }
+            warn("field '" + name + "' (" + path + "): its constraint could not be satisfied after "
                     + MAX_ATTEMPTS + " attempts; left blank");
             recordUnsatisfied(ref, name, path, false);
             warnIfRequired(required, name, path);
@@ -1971,6 +2465,9 @@ public final class FormWalker {
             String name = ref.getNameLast();
             String path = ref.toString(true);
             if (clearOnly || !answerAgain(prompt, ref, name, path, kind)) {
+                if (!clearOnly && repair(ref, true)) {
+                    return true;
+                }
                 clear(ref);
                 warn("field '" + name + "' (" + path + "): its constraint does not hold at the end of the form; left blank");
                 recordUnsatisfied(ref, name, path, true);
