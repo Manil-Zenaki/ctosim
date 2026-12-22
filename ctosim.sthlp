@@ -31,6 +31,7 @@ XForm already converted ({cmd:.xml}) with its {cmd:.fields.json} file beside it.
 {synopt:{opt fakepreload}}invent the preloaded files the form reads but {opt media()} lacks; see {help ctosim##fakepreload:Fictitious preload}{p_end}
 {synopt:{opt id(name)}}the question holding the survey id (household, respondent): each submission gets its own value; see {help ctosim##fieldwork:Fieldwork plan}{p_end}
 {synopt:{opt problems}}inject fieldwork problems on purpose and list them in an answer key; see {help ctosim##problems:Injected problems}{p_end}
+{synopt:{opt exportnotes}}add variables that tell which notes were displayed; see {help ctosim##notes:Display of the notes}{p_end}
 {synoptline}
 
 
@@ -124,6 +125,7 @@ setting.
 {synopt:{cmd:visits}}visit outcomes and revisits: the availability question and how often households are found late or never; see {help ctosim##visits:Visit outcomes and revisits}{p_end}
 {synopt:{cmd:corrections}}answers corrected after the interview: the questions whose answer is changed when the form is reopened; see {help ctosim##corrections:Answers corrected after the interview}{p_end}
 {synopt:{cmd:repairs}}repaired blocks: the answers changed when a question blocks the interview; see {help ctosim##repairs:Repaired blocks}{p_end}
+{synopt:{cmd:exportNotes}}{cmd:true} to export which notes were displayed, as option {opt exportnotes}; see {help ctosim##notes:Display of the notes}{p_end}
 {synopt:{cmd:speedViolationRate}}probability of a speed violation on a field with a minimum time (default 0.1){p_end}
 {synopt:{cmd:repeats}}number of instances of repeats without a count (default 1 to 3){p_end}
 {synopt:{cmd:integerRange}, {cmd:decimalRange}}default bounds of numbers (0-100, 0-1000){p_end}
@@ -674,6 +676,33 @@ appear. The same happens when no change removes the block.{p_end}
 {pstd}
 The run report tells how many interviews were repaired for each blocked
 question, and which answers were changed.{p_end}
+
+
+{marker notes}{...}
+{title:Display of the notes}
+
+{pstd}
+Notes have no value, so the data do not show whether an alert appeared. With
+option {opt exportnotes}, or {cmd:"exportNotes": true} in the configuration file,
+the data have two more variables for each note, which serve to check that an
+alert appears when it should, and only then:{p_end}
+
+{phang2}- {it:note}{cmd:__shown}: whether the note was displayed during the interview, when the enumerator came to it;{p_end}
+{phang2}- {it:note}{cmd:__final}: whether the note is displayed in the form as sent, after a correction if there was one.{p_end}
+
+{pstd}
+Each is 1 when the note is displayed and 0 when it is not. Both are missing when
+the note was never reached, because a group or a repeat around it is not
+relevant. In a repeat, there is one pair of variables for each instance. An
+alert that appears during the interview and disappears after the answer is
+corrected has 1 in {cmd:__shown} and 0 in {cmd:__final}.{p_end}
+
+{pstd}
+The run report also counts, for each note, the interviews where it was
+displayed, including the notes that were never displayed. The real exports of
+SurveyCTO have no such columns.{p_end}
+
+{phang2}{cmd:. ctosim using "household.xlsx", n(200) exportnotes replace clear}{p_end}
 
 
 {marker fakepreload}{...}
