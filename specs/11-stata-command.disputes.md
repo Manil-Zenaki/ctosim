@@ -876,3 +876,33 @@ runner logs are under `target/stata-tests/`. Also ran
 **16 tests passed**. `git diff --check` passed. Only the two JSON fixtures and
 this disputes file were changed. No production implementation was read or
 modified, and no commit was made.
+
+## Dispute 10 (2026-12-22): three mistakes in the helpers of Amendment 25
+
+**1. `n25_swapped` destroys its caller's text** (`notes25-help.do`, seen in
+`test_notes25_help_section.do`). Mata passes arguments by reference, and the
+function shortens `s` in its loop. After the first call in `n25_explains`, the
+help section goes from 1,096 to 272 characters; after the second, to 255. The
+clauses checked next are searched in what is left, so those on 1, 0, missing
+values and alerts cannot be found, wherever they are. Called on the full text,
+the same `r24_near` conditions for missing values and for each clue on alerts
+return 1.
+
+Requested: work on a copy in `n25_swapped`; keep every check.
+
+**2. An `if` before `end`** (`test_notes25_help_option.do`). In interactive
+Mata, an `if` block directly followed by `end` waits for a possible `else`:
+Stata stops with "unexpected end of line", r(3000), before any check.
+
+Requested: put the check in a function, or in any form that Stata runs.
+
+**3. Braces in the log** (`notes25-log.do`, seen in the three
+`test_notes25_red_*.do`). The constraint `. < ${kind} and . > ${kind}` holds
+braces, which a SMCL log writes `{c -(}` and `{c )-}`:
+`{err}  impossible, row 7: . <${c -(}kind{c )-}and . >${c -(}kind{c )-}`.
+`n25_output` removes these directives as if they were styles, so the line it
+rebuilds has no braces and never equals that of the report. The line is
+displayed once, in red, as expected.
+
+Requested: turn `{c -(}` and `{c )-}` back into braces before the comparison;
+keep every check.
