@@ -1074,6 +1074,9 @@ public final class FormWalker {
             }
             List<String> choices = prepare(prompt, ref, ref.getNameLast(), ref.toString(true), kind, false)
                     .question().choices();
+            if (ranking(prompt, kind)) {
+                return Ranking.complete(value, choices);
+            }
             return choices.containsAll(kind == QuestionKind.SELECT_ONE ? List.of(value)
                     : List.of(value.trim().split("\\s+")));
         }
@@ -1101,11 +1104,14 @@ public final class FormWalker {
             if (before == null || before.isEmpty()) {
                 return false; // emptied by another correction
             }
+            boolean ranking = ranking(prompt, kind);
             if (correction.value() != null) {
-                if (sameAnswer(kind, before, correction.value())) {
+                if (sameAnswer(kind, ranking, before, correction.value())) {
                     return false;
                 }
-                if (answerWith(prompt, ref, name, path, correction.value())) {
+                boolean possible = !ranking || Ranking.complete(correction.value(),
+                        prepare(prompt, ref, name, path, kind, false).question().choices());
+                if (possible && answerWith(prompt, ref, name, path, correction.value())) {
                     return true;
                 }
                 warn("field '" + name + "' (" + path + "): the corrected value '" + correction.value()
@@ -1118,8 +1124,8 @@ public final class FormWalker {
             SplittableRandom random = correctionDraws(correction, 52);
             for (int attempt = 1; attempt <= CORRECTION_ATTEMPTS; attempt++) {
                 String text = generator.generate(prepared.question(), clock.now().toLocalDate(), random, override);
-                if (text != null && another(kind, before, text) && answer(prompt, kind, loaded, text)) {
-                    if (another(kind, before, currentText(ref))) {
+                if (text != null && another(kind, ranking, before, text) && answer(prompt, kind, loaded, text)) {
+                    if (another(kind, ranking, before, currentText(ref))) {
                         handled(ref, minimumSeconds(prompt));
                         return true;
                     }
@@ -1129,7 +1135,7 @@ public final class FormWalker {
             // Without an override only: the constraint's own values could be ones the configuration excludes.
             if (override == null && (tryCandidates(prompt, prepared.question(), kind, loaded)
                     || search(prompt, prepared.question(), kind, loaded, ref))) {
-                if (another(kind, before, currentText(ref))) {
+                if (another(kind, ranking, before, currentText(ref))) {
                     handled(ref, minimumSeconds(prompt));
                     return true;
                 }
@@ -1141,9 +1147,12 @@ public final class FormWalker {
         }
 
         /** Whether {@code text} is an answer other than {@code before}, without any special value. */
-        private boolean another(QuestionKind kind, String before, String text) {
-            if (text == null || text.isBlank() || sameAnswer(kind, before, text)) {
+        private boolean another(QuestionKind kind, boolean ranking, String before, String text) {
+            if (text == null || text.isBlank() || sameAnswer(kind, ranking, before, text)) {
                 return false;
+            }
+            if (ranking) {
+                return true; // special choices are ranked like the others
             }
             for (String value : kind == QuestionKind.SELECT_MULTIPLE ? text.trim().split("\\s+") : new String[] {text}) {
                 if (config.specialValues().contains(value) || config.dontKnowCodes().contains(value)
@@ -1154,7 +1163,15 @@ public final class FormWalker {
             return true;
         }
 
-        private static boolean sameAnswer(QuestionKind kind, String before, String text) {
+        /** Whether the question ranks its choices with SurveyCTO's plug-in (spec 07, Amendment 13). */
+        private static boolean ranking(FormEntryPrompt prompt, QuestionKind kind) {
+            return kind == QuestionKind.SELECT_MULTIPLE && Ranking.is(prompt.getQuestion().getAppearanceAttr());
+        }
+
+        private static boolean sameAnswer(QuestionKind kind, boolean ranking, String before, String text) {
+            if (ranking) {
+                return Ranking.values(before).equals(Ranking.values(text));
+            }
             return kind == QuestionKind.SELECT_MULTIPLE
                     ? Set.of(before.trim().split("\\s+")).equals(new java.util.HashSet<>(List.of(text.trim().split("\\s+"))))
                     : same(kind, before, text);
@@ -1963,6 +1980,9 @@ public final class FormWalker {
 
         /** The constraint's candidate values, in order, until the engine accepts one (spec 09, Amendment 2). */
         private boolean tryCandidates(FormEntryPrompt prompt, Question question, QuestionKind kind, List<String> loaded) {
+            if (kind == QuestionKind.SELECT_MULTIPLE && Ranking.is(question.appearance())) {
+                return false; // a candidate would leave choices out of the ranking
+            }
             for (String candidate : question.hints().candidates()) {
                 IAnswerData data = loaded == null ? convert(prompt, candidate) : convertLoaded(kind, candidate, loaded);
                 if (data != null && session.answerQuestion(data, true) == FormEntryController.ANSWER_OK) {
@@ -2281,7 +2301,8 @@ public final class FormWalker {
             }
             // repeat counts and the answers that extend a roster are left to skipModules; a range is a slider
             boolean controls = count || extender != null || prompt.getControlType() == Constants.CONTROL_RANGE
-                    || countControllers.contains(ref.genericize().toString(false));
+                    || countControllers.contains(ref.genericize().toString(false))
+                    || ranking(prompt, kind); // the plug-in cannot leave a choice out (spec 07, Amendment 13)
             boolean replaced = injection.dontKnow && !controls
                     && code(prompt, kind, loaded, name, question, a, random, config.dontKnowCodes(), "dontKnow");
             if (injection.refuseAnswers && !controls && !replaced) {
