@@ -345,7 +345,8 @@ public final class Cli {
         List<String> unsatisfied = unsatisfiedSection(byQuestion, catalog, config.submissions());
         Map<String, List<FormError>> byField = formErrorsByField(submissions);
         List<String> formErrors = formErrorsSection(byField, catalog, config.submissions());
-        String report = report(o, form, config, files, warnings, fakeNames, formErrors, unsatisfied, problems);
+        String report = report(o, form, config, files, warnings, fakeNames, formErrors, unsatisfied,
+                repairedSection(submissions, catalog, config.submissions()), problems);
         try {
             Files.writeString(o.output().resolve(REPORT), report, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -519,6 +520,42 @@ public final class Cli {
         return section;
     }
 
+    /** The "Repaired blocks" section of the report (spec 10, Amendment 6); empty when there is none. */
+    private static List<String> repairedSection(List<Submission> submissions, FieldCatalog catalog, int n) {
+        Map<String, List<Repair>> byBlocker = new java.util.LinkedHashMap<>();
+        for (Submission s : submissions) {
+            for (Repair r : s.repairs()) {
+                byBlocker.computeIfAbsent(r.blockerPath().replaceAll("\\[\\d+]", ""), k -> new ArrayList<>()).add(r);
+            }
+        }
+        if (byBlocker.isEmpty()) {
+            return List.of();
+        }
+        Map<String, Integer> rows = rows(catalog);
+        List<String> section = new ArrayList<>();
+        section.add("Repaired blocks: " + byBlocker.size());
+        byBlocker.forEach((path, records) -> {
+            Integer row = rows.get(path);
+            section.add("  " + records.get(0).blocker() + (row == null ? "" : ", row " + row));
+            java.util.TreeSet<Integer> numbers = new java.util.TreeSet<>();
+            Map<String, List<Repair>> byField = new java.util.LinkedHashMap<>();
+            for (Repair r : records) {
+                numbers.add(r.submission());
+                byField.computeIfAbsent(r.path().replaceAll("\\[\\d+]", ""), k -> new ArrayList<>()).add(r);
+            }
+            section.add("    submissions (" + numbers.size() + " of " + n + "): " + submissionList(numbers));
+            for (List<Repair> changes : byField.values()) {
+                Repair first = changes.get(0);
+                section.add("    " + first.field() + " changed in "
+                        + changes.stream().map(Repair::submission).distinct().count() + " submissions; in submission "
+                        + first.submission() + ": " + (first.before().isEmpty() ? "(blank)" : first.before()) + " -> "
+                        + (first.after().isEmpty() ? "(blank)" : first.after()));
+            }
+        });
+        section.replaceAll(line -> line.replaceAll("\\R", " "));
+        return section;
+    }
+
     /** Runs the Python converter; returns its warnings. */
     private static List<String> convert(Options o, Path xform) throws RunException {
         List<String> command = List.of(o.python(), "-m", "ctosim_xlsform", o.form().toString(), "-o", xform.toString());
@@ -555,7 +592,7 @@ public final class Cli {
 
     private static String report(Options o, LoadedForm form, SimulationConfig config, List<String> files,
                                  List<String> warnings, List<String> fakeNames, List<String> formErrors,
-                                 List<String> unsatisfied, long problems) {
+                                 List<String> unsatisfied, List<String> repaired, long problems) {
         StringBuilder r = new StringBuilder();
         line(r, "ctosim run report");
         line(r, "Form: " + form.title() + " (" + form.formId() + ", version "
@@ -574,6 +611,9 @@ public final class Cli {
             line(r, "Fictitious attachments: " + String.join(", ", fakeNames));
         }
         for (String text : unsatisfied) {
+            line(r, text);
+        }
+        for (String text : repaired) {
             line(r, text);
         }
         if (problems >= 0) {
