@@ -1,0 +1,41 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head><h:title>Two successive checks</h:title><model>
+    <instance><data id="note-repair">
+      <left>off</left><right>off</right>
+      <lastPass/><middle/><initial><firstPass/><unseen/></initial><stable/>
+      <checkLeft/><between/><checkRight/><tail/>
+    </data></instance>
+    <bind nodeset="/data/left" type="string"/>
+    <bind nodeset="/data/right" type="string"/>
+    <bind nodeset="/data/lastPass" type="string" readonly="true()" relevant="/data/right = 'on'"/>
+    <bind nodeset="/data/middle" type="string" readonly="true()"
+          relevant="/data/left = 'on' and /data/right = 'off'"/>
+    <bind nodeset="/data/initial" relevant="/data/left = 'off'"/>
+    <bind nodeset="/data/initial/firstPass" type="string" readonly="true()"/>
+    <bind nodeset="/data/initial/unseen" type="string" readonly="true()" relevant="false()"/>
+    <bind nodeset="/data/stable" type="string" readonly="true()"/>
+    <bind nodeset="/data/checkLeft" type="string" required="true()" relevant="/data/left = 'off'" constraint="1=0"/>
+    <bind nodeset="/data/between" type="string" readonly="true()" relevant="/data/left = 'off'"/>
+    <bind nodeset="/data/checkRight" type="string" required="true()" relevant="/data/right = 'off'" constraint="1=0"/>
+    <bind nodeset="/data/tail" type="string" readonly="true()" relevant="/data/right = 'off'"/>
+  </model></h:head>
+  <h:body>
+    <select1 ref="/data/left"><label>Left</label>
+      <item><label>Off</label><value>off</value></item><item><label>On</label><value>on</value></item>
+    </select1>
+    <select1 ref="/data/right"><label>Right</label>
+      <item><label>Off</label><value>off</value></item><item><label>On</label><value>on</value></item>
+    </select1>
+    <input ref="/data/lastPass"><label>Visible on last pass</label></input>
+    <input ref="/data/middle"><label>Only between repairs</label></input>
+    <group ref="/data/initial">
+      <input ref="/data/initial/firstPass"><label>Only at first</label></input>
+      <input ref="/data/initial/unseen"><label>Always hidden</label></input>
+    </group>
+    <input ref="/data/stable"><label>All three passes</label></input>
+    <select1 ref="/data/checkLeft"><label>Fix left</label><item><label>OK</label><value>ok</value></item></select1>
+    <input ref="/data/between"><label>Past first check</label></input>
+    <select1 ref="/data/checkRight"><label>Fix right</label><item><label>OK</label><value>ok</value></item></select1>
+    <input ref="/data/tail"><label>Past second check</label></input>
+  </h:body>
+</h:html>

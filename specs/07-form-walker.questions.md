@@ -1776,3 +1776,9 @@ No production source was opened, searched, or changed.
 91. Can a walker stop early when it detects a cycle? I assume the stated minimum of ten repairs applies even to alternating checks, without assuming an exact cap. `contradictoryChecksEventuallyLeaveAReportedBlockAndContinue` depends on this.
 
 92. How should the totals example handle sums that coincide with special codes? I assume the special-value exclusion still applies. `bothRulesReconcileFiftyTotalsWithoutRedrawingTheParts` uses draws from 1 through 30 so every sum is eligible, including sums outside the drawing range.
+
+93. Must note paths include the instance root or indices on non-repeating steps? I assume the warning format governs. `assertNotes` allows either spelling for those steps and requires one-based repeat indices. `pathsExactlyMatchWarningPathsForTheSameRepeatedControl` checks the exact spelling against a constraint record.
+
+94. Does a read-only `calculate_here` control count as a note? I assume Amendment 1 handles it before rule 1, so it has no record. `calculateHereIsHandledBeforeRuleOneEvenWithAReadOnlyBind` depends on this.
+
+95. How does conditional read-only status affect inclusion? I assume rule 1 uses the evaluated condition. `onlyReadOnlyControlsAreIncludedInBodyOrderEvenWhenTheyHoldValues` covers conditions that stay true or false throughout the interview and leaves changes of status open.

@@ -1,0 +1,44 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Alerts around a later answer</h:title><model>
+    <instance><data id="note-timeline">
+      <early/><late/><never/>
+      <outer><leaving><seen/><hidden/></leaving><arriving><lateGroup/><hiddenToo/></arriving></outer>
+      <answer/><oldOnly/><newOnly/><always/>
+      <meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+    <bind nodeset="/data/early" type="string" readonly="true()" relevant="string-length(/data/answer) = 0"/>
+    <bind nodeset="/data/late" type="string" readonly="true()" relevant="string-length(/data/answer) > 0"/>
+    <bind nodeset="/data/never" type="string" readonly="true()" relevant="false()"/>
+    <bind nodeset="/data/outer/leaving" relevant="string-length(/data/answer) = 0"/>
+    <bind nodeset="/data/outer/leaving/seen" type="string" readonly="true()"/>
+    <bind nodeset="/data/outer/leaving/hidden" type="string" readonly="true()" relevant="false()"/>
+    <bind nodeset="/data/outer/arriving" relevant="/data/answer = 'new'"/>
+    <bind nodeset="/data/outer/arriving/lateGroup" type="string" readonly="true()"/>
+    <bind nodeset="/data/outer/arriving/hiddenToo" type="string" readonly="true()" relevant="false()"/>
+    <bind nodeset="/data/answer" type="string" required="true()"/>
+    <bind nodeset="/data/oldOnly" type="string" readonly="true()" relevant="/data/answer = 'old'"/>
+    <bind nodeset="/data/newOnly" type="string" readonly="true()" relevant="/data/answer = 'new'"/>
+    <bind nodeset="/data/always" type="string" readonly="true()"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/early"><label>Before</label></input>
+    <input ref="/data/late"><label>After</label></input>
+    <input ref="/data/never"><label>Hidden</label></input>
+    <group ref="/data/outer">
+      <group ref="/data/outer/leaving">
+        <input ref="/data/outer/leaving/seen"><label>Shown once</label></input>
+        <input ref="/data/outer/leaving/hidden"><label>Never displayed</label></input>
+      </group>
+      <group ref="/data/outer/arriving">
+        <input ref="/data/outer/arriving/lateGroup"><label>New group</label></input>
+        <input ref="/data/outer/arriving/hiddenToo"><label>Still hidden</label></input>
+      </group>
+    </group>
+    <input ref="/data/answer"><label>Answer</label></input>
+    <input ref="/data/oldOnly"><label>Old</label></input>
+    <input ref="/data/newOnly"><label>New</label></input>
+    <input ref="/data/always"><label>Merci — شكراً</label></input>
+  </h:body>
+</h:html>

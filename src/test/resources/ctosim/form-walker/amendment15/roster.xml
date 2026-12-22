@@ -1,0 +1,47 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Household alerts</h:title><model>
+    <instance><data id="note-roster">
+      <size/><zero>0</zero><intro/>
+      <home jr:template="">
+        <welcome/><person jr:template=""><first/><details><notice/></details></person><bye/>
+      </home>
+      <empty jr:template=""><missing/></empty>
+      <skipped jr:template=""><inside/></skipped>
+      <finish/>
+    </data></instance>
+    <bind nodeset="/data/size" type="int" required="true()"/>
+    <bind nodeset="/data/zero" type="int"/>
+    <bind nodeset="/data/intro" type="string" readonly="true()"/>
+    <bind nodeset="/data/home/welcome" type="string" readonly="true()"/>
+    <bind nodeset="/data/home/person/first" type="string" readonly="true()" relevant="position(..) = 1"/>
+    <bind nodeset="/data/home/person/details" relevant="position(..) = 2"/>
+    <bind nodeset="/data/home/person/details/notice" type="string" readonly="true()"/>
+    <bind nodeset="/data/home/bye" type="string" readonly="true()"/>
+    <bind nodeset="/data/empty/missing" type="string" readonly="true()"/>
+    <bind nodeset="/data/skipped" relevant="false()"/>
+    <bind nodeset="/data/skipped/inside" type="string" readonly="true()"/>
+    <bind nodeset="/data/finish" type="string" readonly="true()"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/size"><label>Homes</label></input>
+    <input ref="/data/intro"><label>Introduction</label></input>
+    <repeat nodeset="/data/home" jr:count="/data/size">
+      <input ref="/data/home/welcome"><label>Welcome</label></input>
+      <repeat nodeset="/data/home/person">
+        <input ref="/data/home/person/first"><label>First member</label></input>
+        <group ref="/data/home/person/details">
+          <input ref="/data/home/person/details/notice"><label>Second member</label></input>
+        </group>
+      </repeat>
+      <input ref="/data/home/bye"><label>Goodbye</label></input>
+    </repeat>
+    <repeat nodeset="/data/empty" jr:count="/data/zero">
+      <input ref="/data/empty/missing"><label>No instance</label></input>
+    </repeat>
+    <repeat nodeset="/data/skipped" jr:count="/data/size">
+      <input ref="/data/skipped/inside"><label>Irrelevant repeat</label></input>
+    </repeat>
+    <input ref="/data/finish"><label>All done</label></input>
+  </h:body>
+</h:html>
