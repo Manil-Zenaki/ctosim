@@ -1747,3 +1747,59 @@ Expectations come only from spec 04. No production source was read or modified.
   configuration. **Dependent tests:** Full Maven test compilation remains
   unverified here; the added sources compile through the fallback. Runtime
   tests were not requested and were not run. No commit was made.
+
+## Amendment 17 — answers corrected after the interview
+
+90. **How should correction names and answers be compared and stored?**
+    - **Assumption** — The `id` rule applies to each decoded field name.
+      Space, tab, CR, LF and form feed are invalid at either end. Internal
+      whitespace is allowed. Equality is case-sensitive and preserves Unicode
+      distinctions. Tests leave non-ASCII edge whitespace open. An answer
+      can be any nonempty string, including whitespace or numeric-looking
+      text. Only omission supplies a null answer.
+    - **Dependent tests** — Exact names, UTF-8, escapes and verbatim answers in
+      `SimulationConfigAmendment17ParsingTest`, plus the string, whitespace
+      and repeated-name cases in `SimulationConfigAmendment17ValidationTest`.
+
+91. **Can corrections share answers, exceed a combined rate of one or name a
+    question configured elsewhere?**
+    - **Assumption** — Each rate independently defaults to 0.05 and accepts
+      both endpoints. Zero keeps the entry and all validation rules apply.
+      The tests accept signed zero without checking its sign and leave
+      underflow and decimal values rounded onto an endpoint open. Only field
+      names within the list must be unique. An override or survey id may name
+      the same field. No other setting or form lookup is required.
+    - **Dependent tests** — The field-only, shared-answer, rate, UTF-8 and
+      override cases in the parsing class and the zero-rate and invalid-rate
+      cases in the validation class.
+
+92. **Which location identifies an absent field or a duplicate JSON key?**
+    - **Assumption** — A missing field must identify the indexed object and
+      may also identify its missing member. A repeated field across objects
+      must identify the later `corrections[i].field` after decoding. For a
+      duplicate key within one object, question 2 allows either syntax or
+      rule diagnostics. Malformed JSON must give the line and retain the cause.
+    - **Dependent tests** — Missing fields, repeated names, duplicate keys
+      and malformed rates in `SimulationConfigAmendment17ValidationTest`
+      through both readers.
+
+93. **What must the constructor and collection accessors preserve?**
+    - **Assumption** — Direct construction preserves even invalid arguments.
+      Empty and populated configuration lists reject changes under question 10.
+      All three copy methods retain order, values and defaults, including
+      when adding, replacing or clearing problems. No list identity is required.
+    - **Dependent tests** — `CorrectionAmendment17Test`,
+      `SimulationConfigAmendment17CopiesTest` and the empty-list parsing cases.
+
+### Amendment 17 build verification
+
+The requested `.\mvnw.cmd -o -q test-compile` reached test compilation on
+retry. Java raised `AccessDeniedException` while closing the cached
+`junit-platform-engine-1.11.4.jar`. The diagnostic log is in
+`.codex-runs/04-amendment17-compile.log`. The request to retry outside the
+sandbox failed at approval. Full Maven verification remains open.
+
+The local compiler check in `.codex-runs/Check17.java` compiled the four
+new classes and two unchanged helpers with Java release 17 against
+`target/classes` and cached JUnit 5.11.4 APIs read into memory.
+It reported `sources=6 compiled=true`. No runtime tests were run.
