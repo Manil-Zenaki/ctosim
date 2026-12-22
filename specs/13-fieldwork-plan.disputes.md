@@ -410,3 +410,21 @@ in that diagnostic directory. `git diff --check` also passed.
 
 No production source was read or changed, no dependency or build configuration
 was changed, and no commit was made.
+
+## Dispute 6: whole minutes after the form's own finalisation (Amendment 8)
+
+`FieldworkAmendment8TimingTest.metadataUploadAndDurationFollowTheSecondFinalisationButStartAndOnceAreFrozen`
+(line 31) runs 32 submissions by 2 enumerators and requires, for every
+corrected submission, a whole number of minutes between its own first
+finalisation (`first.end()`) and its reopening. Amendment 8 ("When") counts
+the evening wait from the latest first finalisation of the enumerator's
+interviews that day, which is another submission's for all but the last
+interview of the day, and queued forms from the previous one's second
+finalisation. The seconds of those times differ, so a residual is expected
+(the run fails with 53 seconds). The class's
+`feasibleImmediateAndEveningSessionsAreEquallyLikelyAndEveningsAreQueuedPerEnumerator`
+measures each wait from the right time and passes.
+
+Requested: in that assertion, only require that the reopening is at least
+one minute after the submission's own first finalisation; keep every other
+assertion.
