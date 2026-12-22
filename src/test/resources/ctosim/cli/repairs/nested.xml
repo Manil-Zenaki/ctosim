@@ -1,0 +1,40 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Nested repairs</h:title>
+    <model>
+      <instance>
+        <data id="nested_repairs">
+          <target>7</target>
+          <team jr:template="">
+            <member jr:template=""><quota/><check_quota/></member>
+          </team>
+          <meta><instanceID/></meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/target" type="int" readonly="true()"/>
+      <bind nodeset="/data/team/member/quota" type="int" required="true()"/>
+      <bind nodeset="/data/team/member/check_quota" type="select1" required="true()"
+            relevant="../quota != /data/target" constraint="1=0"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/target"><label>Quota target</label></input>
+    <group ref="/data/team">
+      <label>Team</label>
+      <repeat nodeset="/data/team">
+        <group ref="/data/team/member">
+          <label>Member</label>
+          <repeat nodeset="/data/team/member">
+            <input ref="/data/team/member/quota"><label>Quota</label></input>
+            <select1 ref="/data/team/member/check_quota">
+              <label>Correct quota</label>
+              <item><label>OK</label><value>ok</value></item>
+            </select1>
+          </repeat>
+        </group>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

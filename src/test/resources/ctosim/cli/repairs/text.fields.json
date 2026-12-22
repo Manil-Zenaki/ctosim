@@ -1,0 +1,11 @@
+{
+  "form_id": "repair_text",
+  "title": "Repair text",
+  "version": null,
+  "fields": [
+    {"name": "target", "type": "text", "xpath": "/data/target", "row": 2},
+    {"name": "answer", "type": "text", "xpath": "/data/answer", "row": 5},
+    {"name": "check_text", "type": "select_one ack", "xpath": "/data/check_text", "row": 37},
+    {"name": "unresolved", "type": "select_one ack", "xpath": "/data/unresolved", "row": 41}
+  ]
+}

@@ -898,3 +898,9 @@ These are supplementary checks, not a successful Maven build. Logs:
 `.codex-runs/cli-dispute8-maven-detail.log`,
 `.codex-runs/cli-dispute8-compile.log`, and
 `.codex-runs/cli-dispute8-junit.log`.
+
+## Amendment 6
+
+45. Should `<blocker>` and `<field>` show names or unindexed paths? I assume the report prints `Repair.blocker()` and `Repair.field()`, using the unindexed paths for grouping and catalog lookup as in Amendment 1. This affects `fourNestedRepairsPerSubmissionCountOnceForBothBlockerAndField` and `pathsSeparateNamesakesAndFirstRecordsDetermineOrderCountsAndExamples`.
+
+46. Does CRLF count as one line break? I assume CRLF, lone CR and lone LF each become one space, and two consecutive LFs become two spaces. This affects `eachLineBreakInEitherValueBecomesOneSpaceAndOtherTextSurvives`.

@@ -1,0 +1,18 @@
+{
+  "form_id": "repair_paths",
+  "title": "Repair paths",
+  "version": null,
+  "fields": [
+    {"name": "serial", "type": "integer", "xpath": "/data/serial", "row": 2},
+    {"name": "west", "type": "begin group", "xpath": "/data/west", "row": 3},
+    {"name": "amount", "type": "integer", "xpath": "/data/west/amount", "row": 4},
+    {"name": "east", "type": "begin group", "xpath": "/data/east", "row": 6},
+    {"name": "amount", "type": "integer", "xpath": "/data/east/amount", "row": 7},
+    {"name": "first", "type": "begin group", "xpath": "/data/first", "row": 9},
+    {"name": "gate", "type": "select_one ack", "xpath": "/data/first/gate", "row": 10},
+    {"name": "second", "type": "begin group", "xpath": "/data/second", "row": 12},
+    {"name": "zulu", "type": "integer", "xpath": "/data/zulu", "row": 18},
+    {"name": "alpha", "type": "integer", "xpath": "/data/alpha", "row": 19},
+    {"name": "check_pair", "type": "select_one ack", "xpath": "/data/check_pair", "row": 20}
+  ]
+}

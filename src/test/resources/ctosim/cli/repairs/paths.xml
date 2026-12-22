@@ -1,0 +1,64 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Repair paths</h:title>
+    <model>
+      <instance>
+        <data id="repair_paths">
+          <serial/>
+          <west><amount>10</amount></west>
+          <east><amount>20</amount></east>
+          <first><gate/></first>
+          <second><gate/></second>
+          <zulu>30</zulu><alpha>40</alpha><check_pair/>
+          <meta><instanceID/></meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/serial" type="int" required="true()"/>
+      <bind nodeset="/data/west/amount" type="int"/>
+      <bind nodeset="/data/east/amount" type="int"/>
+      <bind nodeset="/data/first/gate" type="select1" required="true()" constraint="1=0"
+            relevant="(/data/serial &lt;= 2 and /data/west/amount != /data/serial)
+                      or (/data/serial = 3 and /data/east/amount != /data/serial)"/>
+      <bind nodeset="/data/second/gate" type="select1" required="true()" constraint="1=0"
+            relevant="/data/serial = 4 and /data/west/amount != /data/serial"/>
+      <bind nodeset="/data/zulu" type="int"/>
+      <bind nodeset="/data/alpha" type="int"/>
+      <bind nodeset="/data/check_pair" type="select1" required="true()" constraint="1=0"
+            relevant="(/data/serial &lt;= 2 and /data/zulu != /data/serial)
+                      or (/data/serial &gt; 2 and /data/serial &lt; 5 and /data/alpha != /data/serial)"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/serial"><label>Survey id</label></input>
+    <group ref="/data/west">
+      <label>West</label>
+      <input ref="/data/west/amount"><label>West amount</label></input>
+    </group>
+    <group ref="/data/east">
+      <label>East</label>
+      <input ref="/data/east/amount"><label>East amount</label></input>
+    </group>
+    <group ref="/data/first">
+      <label>First check</label>
+      <select1 ref="/data/first/gate">
+        <label>Check amount for ids 1 to 3</label>
+        <item><label>OK</label><value>ok</value></item>
+      </select1>
+    </group>
+    <group ref="/data/second">
+      <label>Second check</label>
+      <select1 ref="/data/second/gate">
+        <label>Check amount for id 4</label>
+        <item><label>OK</label><value>ok</value></item>
+      </select1>
+    </group>
+    <input ref="/data/zulu"><label>Zulu</label></input>
+    <input ref="/data/alpha"><label>Alpha</label></input>
+    <select1 ref="/data/check_pair">
+      <label>Check the pair</label>
+      <item><label>OK</label><value>ok</value></item>
+    </select1>
+  </h:body>
+</h:html>

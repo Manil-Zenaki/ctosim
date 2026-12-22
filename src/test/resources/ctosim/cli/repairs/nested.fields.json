@@ -1,0 +1,12 @@
+{
+  "form_id": "nested_repairs",
+  "title": "Nested repairs",
+  "version": null,
+  "fields": [
+    {"name": "target", "type": "integer", "xpath": "/data/target", "row": 2},
+    {"name": "team", "type": "begin repeat", "xpath": "/data/team", "row": 3},
+    {"name": "member", "type": "begin repeat", "xpath": "/data/team/member", "row": 4},
+    {"name": "quota", "type": "integer", "xpath": "/data/team/member/quota", "row": 5},
+    {"name": "check_quota", "type": "select_one ack", "xpath": "/data/team/member/check_quota", "row": 16}
+  ]
+}

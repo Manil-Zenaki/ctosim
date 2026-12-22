@@ -1,0 +1,33 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Repair text</h:title>
+    <model>
+      <instance>
+        <data id="repair_text">
+          <target/><answer/><check_text/><unresolved/>
+          <meta><instanceID/></meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/target" type="string" required="true()"/>
+      <bind nodeset="/data/answer" type="string"/>
+      <bind nodeset="/data/check_text" type="select1" required="true()" constraint="1=0"
+            relevant="string(/data/answer) != string(/data/target)"/>
+      <bind nodeset="/data/unresolved" type="select1" required="true()" constraint="1=0"
+            relevant="/data/target = 'mixed'"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/target"><label>Expected answer</label></input>
+    <input ref="/data/answer"><label>Answer</label></input>
+    <select1 ref="/data/check_text">
+      <label>Values differ</label>
+      <item><label>OK</label><value>ok</value></item>
+    </select1>
+    <select1 ref="/data/unresolved">
+      <label>Unconditional failure for mixed runs</label>
+      <item><label>OK</label><value>ok</value></item>
+    </select1>
+  </h:body>
+</h:html>
