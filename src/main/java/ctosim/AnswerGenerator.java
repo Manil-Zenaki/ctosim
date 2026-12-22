@@ -7,6 +7,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -103,7 +104,13 @@ public final class AnswerGenerator {
                 }
             }
             case SELECT_ONE -> first.addAll(question.choices());
-            case SELECT_MULTIPLE -> combinations(question.choices(), first);
+            case SELECT_MULTIPLE -> {
+                if (Ranking.is(question.appearance())) {
+                    permutations(List.copyOf(new LinkedHashSet<>(question.choices())), first);
+                } else {
+                    combinations(question.choices(), first);
+                }
+            }
             case TEXT, BARCODE -> {
                 first.addAll(question.hints().candidates());
                 for (ConstraintHints h : drawing) {
@@ -152,6 +159,46 @@ public final class AnswerGenerator {
     }
 
     /** Non-empty combinations of at most 4 choices, by size then in choice order. */
+    /** The orders of the choices, the first {@link #SEARCH_COMBINATIONS} in lexicographic order of positions. */
+    private static void permutations(List<String> choices, Set<String> out) {
+        int n = choices.size();
+        if (n == 0) {
+            return;
+        }
+        int[] at = new int[n];
+        for (int i = 0; i < n; i++) {
+            at[i] = i;
+        }
+        while (out.size() < SEARCH_COMBINATIONS) {
+            StringBuilder s = new StringBuilder();
+            for (int i = 0; i < n; i++) {
+                s.append(i > 0 ? " " : "").append(choices.get(at[i]));
+            }
+            out.add(s.toString());
+            int i = n - 2; // the next permutation
+            while (i >= 0 && at[i] > at[i + 1]) {
+                i--;
+            }
+            if (i < 0) {
+                return;
+            }
+            int j = n - 1;
+            while (at[j] < at[i]) {
+                j--;
+            }
+            swap(at, i, j);
+            for (int a = i + 1, b = n - 1; a < b; a++, b--) {
+                swap(at, a, b);
+            }
+        }
+    }
+
+    private static void swap(int[] at, int i, int j) {
+        int held = at[i];
+        at[i] = at[j];
+        at[j] = held;
+    }
+
     private static void combinations(List<String> choices, Set<String> out) {
         int n = choices.size();
         for (int size = 1; size <= Math.min(4, n); size++) {
@@ -213,7 +260,9 @@ public final class AnswerGenerator {
         }
         double missingRate = override != null && override.missingRate().isPresent()
                 ? override.missingRate().getAsDouble() : config.missingRate();
-        if (!question.required() && random.nextDouble() < missingRate) {
+        boolean ranking = question.kind() == QuestionKind.SELECT_MULTIPLE && Ranking.is(question.appearance());
+        boolean answered = question.required() || ranking && Ranking.defaultAllowed(question.appearance());
+        if (!answered && random.nextDouble() < missingRate) {
             return null;
         }
         if (override != null && override.value().isPresent()) {
@@ -221,6 +270,9 @@ public final class AnswerGenerator {
         }
 
         Map<String, Double> weights = override == null ? Map.of() : override.weights();
+        if (ranking) {
+            return rank(question.choices(), weights, random);
+        }
         FieldRange range = override == null ? null : override.range().orElse(null);
         List<String> texts = override == null ? List.of() : override.texts();
         ConstraintHints chosen = chosenHints(question, random);
@@ -352,6 +404,16 @@ public final class AnswerGenerator {
             return offered.contains(value) ? value : selectOne(choices, weights, random);
         }
         return offered.isEmpty() ? selectOne(choices, weights, random) : selectOne(offered, weights, random);
+    }
+
+    /** All the choices, each rank drawn in proportion to the weights of those left (spec 05, Amendment 5). */
+    private static String rank(List<String> choices, Map<String, Double> weights, RandomGenerator random) {
+        List<String> left = new ArrayList<>(new LinkedHashSet<>(choices));
+        List<String> ranked = new ArrayList<>();
+        while (!left.isEmpty()) {
+            ranked.add(left.remove(weightedIndex(left, weights, random)));
+        }
+        return String.join(" ", ranked);
     }
 
     /** Select multiple within the constraint's choices and selection count; ignored when it cannot be met. */
