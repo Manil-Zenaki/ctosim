@@ -969,3 +969,10 @@ public record Correction(String field, String value, double rate,
 - The parsed `instance()` is unmodifiable; `condition()` is kept as
   written. The record itself still enforces nothing.
 - A `field` is still named by one element at most.
+
+Clarification (Amendment 18): assumptions 94–96 of the questions file are
+reviewed one by one: `repeats` does not limit a position, since a form's
+counts can exceed it (94, confirmed); the record keeps what it is given,
+null included, and only the parser and the three-argument constructor give
+an empty list (95, confirmed); blank is Java's `isBlank()`, Unicode white
+space included (96, confirmed).
