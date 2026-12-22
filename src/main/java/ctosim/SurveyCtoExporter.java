@@ -60,7 +60,7 @@ public final class SurveyCtoExporter {
     /** A field giving columns, or a repeat group, placed in its container's item list. */
     private interface Item { }
 
-    private record Column(String name, Kind kind, List<String> rel, List<String> choices) implements Item { }
+    private record Column(String name, Kind kind, List<String> rel, List<String> choices, String xpath) implements Item { }
 
     private static final class Repeat implements Item {
         final String name;
@@ -77,7 +77,8 @@ public final class SurveyCtoExporter {
         }
     }
 
-    private record Parsed(Element root, String id, String instanceName) { }
+    /** {@code notes}: the notes' records by xpath followed by the suffix of their repeat instances. */
+    private record Parsed(Element root, String id, String instanceName, Map<String, NoteDisplay> notes) { }
 
     private final String formId;
     private final String title;
@@ -88,8 +89,17 @@ public final class SurveyCtoExporter {
     private final boolean hasInstanceName;
     private final List<Item> rootItems = new ArrayList<>();
     private final List<Repeat> repeats = new ArrayList<>();
+    /** Whether the notes have columns (Amendment 4). */
+    private final boolean notes;
+    /** For each note by xpath, the positions of the repeats among its steps. */
+    private final Map<String, List<Integer>> noteRepeats = new HashMap<>();
 
     public SurveyCtoExporter(FieldCatalog catalog, LoadedForm form, String serverName) {
+        this(catalog, form, serverName, false);
+    }
+
+    /** With {@code notes}, two more columns for each note. See specs/08-surveycto-exporter.md, Amendment 4. */
+    public SurveyCtoExporter(FieldCatalog catalog, LoadedForm form, String serverName, boolean notes) {
         Objects.requireNonNull(catalog, "catalog");
         Objects.requireNonNull(form, "form");
         Objects.requireNonNull(serverName, "serverName");
@@ -104,6 +114,7 @@ public final class SurveyCtoExporter {
         this.title = catalog.title();
         this.version = catalog.version();
         this.serverName = serverName;
+        this.notes = notes;
 
         FormDef def = form.newEntryController().getModel().getForm();
         this.rootName = def.getMainInstance().getRoot().getName();
@@ -113,12 +124,6 @@ public final class SurveyCtoExporter {
         Map<String, List<String>> choices = new HashMap<>();
         scanForm(def, def.getChildren(), counted, choices);
         buildLayout(catalog.fields(), counted, choices);
-    }
-
-    /** With {@code notes}, two more columns for each note. See specs/08-surveycto-exporter.md, Amendment 4. */
-    public SurveyCtoExporter(FieldCatalog catalog, LoadedForm form, String serverName, boolean notes) {
-        this(catalog, form, serverName);
-        throw new UnsupportedOperationException("not implemented yet");
     }
 
     public String wideFileName() {
@@ -172,10 +177,10 @@ public final class SurveyCtoExporter {
             Parsed p = parsed.get(i);
             List<String> row = new ArrayList<>();
             row.add(formatDateTime(submissions.get(i).submitted()));
-            longCells(rootItems, p.root(), p.id(), p, row);
+            longCells(rootItems, p.root(), "", p.id(), p, row);
             row.addAll(metadataCells(p));
             mainRows.add(row);
-            collectInstances(rootItems, p.root(), p.id(), p, repeatRows);
+            collectInstances(rootItems, p.root(), "", p.id(), p, repeatRows);
         }
 
         Map<String, String> files = new LinkedHashMap<>();
@@ -260,8 +265,11 @@ public final class SurveyCtoExporter {
         }
         for (FieldInfo field : fields) {
             Kind kind = kind(field.type());
-            if (kind == Kind.GROUP || kind == Kind.NOTE) {
+            if (kind == Kind.GROUP || kind == Kind.NOTE && !notes) {
                 continue;
+            }
+            if (kind == Kind.NOTE) {
+                noteRepeats.put(field.xpath(), repeatSteps(field.xpath(), repeatsByXpath.keySet()));
             }
             String container = container(field.xpath(), repeatsByXpath.keySet());
             List<String> rel = relativeSteps(field.xpath(), container);
@@ -274,7 +282,7 @@ public final class SurveyCtoExporter {
             } else {
                 List<String> values = kind == Kind.SELECT_MULTIPLE
                         ? choices.getOrDefault(field.xpath(), List.of()) : List.of();
-                item = new Column(field.name(), kind, rel, values);
+                item = new Column(field.name(), kind, rel, values, field.xpath());
             }
             placed.add(new java.util.AbstractMap.SimpleEntry<>(container, item));
         }
@@ -297,6 +305,41 @@ public final class SurveyCtoExporter {
             }
         }
         return best;
+    }
+
+    /** The positions, among the steps of {@code xpath}, of the repeats around it. */
+    private static List<Integer> repeatSteps(String xpath, Set<String> repeatXpaths) {
+        List<Integer> positions = new ArrayList<>();
+        StringBuilder path = new StringBuilder();
+        List<String> steps = steps(xpath);
+        for (int i = 0; i < steps.size() - 1; i++) {
+            if (repeatXpaths.contains(path.append('/').append(steps.get(i)).toString())) {
+                positions.add(i);
+            }
+        }
+        return positions;
+    }
+
+    /** The records of a submission's notes, by xpath followed by "_k" for each repeat instance around them. */
+    private Map<String, NoteDisplay> notesOf(Submission submission) {
+        Map<String, NoteDisplay> found = new HashMap<>();
+        if (!notes) {
+            return found;
+        }
+        for (NoteDisplay note : submission.notes()) {
+            List<Integer> positions = noteRepeats.get(note.path().replaceAll("\\[\\d+]", ""));
+            if (positions != null) {
+                List<String> steps = steps(note.path());
+                StringBuilder key = new StringBuilder(note.path().replaceAll("\\[\\d+]", ""));
+                for (int position : positions) {
+                    String step = steps.get(position);
+                    int bracket = step.indexOf('[');
+                    key.append('_').append(bracket < 0 ? "1" : step.substring(bracket + 1, step.length() - 1));
+                }
+                found.put(key.toString(), note);
+            }
+        }
+        return found;
     }
 
     private static List<String> relativeSteps(String xpath, String container) {
@@ -381,7 +424,7 @@ public final class SurveyCtoExporter {
         Element instanceName = child(meta, "instanceName");
         // SurveyCTO drops the trailing spaces of instance names.
         return new Parsed(root, instanceId.getTextContent(),
-                instanceName == null ? "" : instanceName.getTextContent().replaceAll(" +$", ""));
+                instanceName == null ? "" : instanceName.getTextContent().replaceAll(" +$", ""), notesOf(submission));
     }
 
     private static IllegalArgumentException invalid(Submission submission, String reason) {
@@ -466,7 +509,7 @@ public final class SurveyCtoExporter {
                            Map<Repeat, Integer> maxima, List<String> out) {
         for (Item item : items) {
             if (item instanceof Column c) {
-                out.addAll(cells(c, context, p));
+                out.addAll(cells(c, context, suffix, p));
             } else if (item instanceof Repeat r) {
                 List<Element> list = instances(context, r);
                 if (r.counted) {
@@ -493,10 +536,11 @@ public final class SurveyCtoExporter {
         }
     }
 
-    private void longCells(List<Item> items, Element context, String key, Parsed p, List<String> out) {
+    private void longCells(List<Item> items, Element context, String suffix, String key, Parsed p,
+                           List<String> out) {
         for (Item item : items) {
             if (item instanceof Column c) {
-                out.addAll(cells(c, context, p));
+                out.addAll(cells(c, context, suffix, p));
             } else if (item instanceof Repeat r) {
                 List<Element> list = instances(context, r);
                 if (r.counted) {
@@ -507,7 +551,7 @@ public final class SurveyCtoExporter {
         }
     }
 
-    private void collectInstances(List<Item> items, Element context, String key, Parsed p,
+    private void collectInstances(List<Item> items, Element context, String suffix, String key, Parsed p,
                                   Map<Repeat, List<List<String>>> rows) {
         for (Item item : items) {
             if (item instanceof Repeat r) {
@@ -519,10 +563,10 @@ public final class SurveyCtoExporter {
                     Element instance = list.get(k - 1);
                     String instanceKey = key + "/" + r.path + "[" + k + "]";
                     List<String> row = new ArrayList<>();
-                    longCells(r.items, instance, instanceKey, p, row);
+                    longCells(r.items, instance, suffix + "_" + k, instanceKey, p, row);
                     row.addAll(List.of(key, instanceKey, key + "/" + r.path));
                     rows.get(r).add(row);
-                    collectInstances(r.items, instance, instanceKey, p, rows);
+                    collectInstances(r.items, instance, suffix + "_" + k, instanceKey, p, rows);
                 }
             }
         }
@@ -542,6 +586,10 @@ public final class SurveyCtoExporter {
                     names.add(c.name() + part);
                 }
             }
+            case NOTE -> {
+                names.add(c.name() + "__shown");
+                names.add(c.name() + "__final");
+            }
             default -> names.add(c.name());
         }
         return names;
@@ -549,7 +597,11 @@ public final class SurveyCtoExporter {
 
     // ---- cell values ----
 
-    private List<String> cells(Column c, Element context, Parsed p) {
+    private List<String> cells(Column c, Element context, String suffix, Parsed p) {
+        if (c.kind() == Kind.NOTE) {
+            NoteDisplay note = p.notes().get(c.xpath() + suffix);
+            return note == null ? List.of("", "") : List.of(note.shown() ? "1" : "0", note.atEnd() ? "1" : "0");
+        }
         Element element = context == null ? null : resolve(context, c.rel());
         String stored = element == null ? "" : element.getTextContent();
         switch (c.kind()) {
