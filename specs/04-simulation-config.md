@@ -921,3 +921,11 @@ public java.util.List<Correction> corrections();   // file order, unmodifiable; 
 - The record itself enforces nothing; validation is the parser's, and the
   names and values are not checked against the form here.
 - Copies keep `corrections()`.
+
+Clarification (Amendment 17): assumptions 90–93 of the questions file are
+reviewed one by one and confirmed: names follow the rule of `id` and are
+compared exactly, a `value` is any non-empty string, kept as written (90);
+elements are independent, a rate of 0 keeps its element, and a field may
+also be named by another setting (91); an absent `field` is reported at its
+element (92); the record checks nothing, the lists are unmodifiable and
+every copy keeps them (93).
