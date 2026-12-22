@@ -444,3 +444,19 @@ plus one minute. Equality is allowed. This preserves the minimum delay for
 every reopening without imposing whole minutes from the wrong starting
 time. All other assertions remain unchanged, including the separate
 checks of immediate, first evening and queued delays.
+
+## Dispute 7: conditions that do not parse (Amendment 9)
+
+`FieldworkAmendment9ConditionTest.aMalformedExpressionCountsAsFalseAndWarnsOnEachSubmission`
+and `FieldworkAmendment9ConditionTest.directWalkDoesNotEvaluateCorrectionConditions`
+read a configuration whose `if` does not parse (unbalanced parentheses) and
+expect it to be accepted. While these tests were being written, spec 04,
+Amendment 18 was corrected: such a condition is an error of the
+configuration at `corrections[0].if`, as for the `if` of a field's rule
+(spec 04, Amendment 3, "Expressions"; checked by
+`SimulationConfigAmendment18ErrorsTest`). `ConfigParser` therefore refuses
+these configurations.
+
+Requested: in both tests, use a condition that parses but cannot be
+evaluated (for example one that calls an unknown function), and keep every
+other assertion.
