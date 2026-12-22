@@ -1,0 +1,4 @@
+{
+  "exportNotes":true, "repeats":{"min":2,"max":2},
+  "fields":{"serial":{"min":1,"max":6},"reply":{"value":7}}
+}

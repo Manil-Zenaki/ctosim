@@ -1,0 +1,15 @@
+{
+  "form_id": "visibility", "title": "Visibilité", "version": null,
+  "fields": [
+    {"name":"welcome","type":"note","xpath":"/data/welcome","row":2},
+    {"name":"edition","type":"integer","xpath":"/data/edition","row":3},
+    {"name":"east","type":"begin group","xpath":"/data/east","row":9},
+    {"name":"alert","type":"note","xpath":"/data/east/alert","row":10},
+    {"name":"west","type":"begin group","xpath":"/data/west","row":4},
+    {"name":"alert","type":"note","xpath":"/data/west/alert","row":6},
+    {"name":"quiet","type":"note","xpath":"/data/quiet","row":12},
+    {"name":"skipped","type":"begin group","xpath":"/data/skipped","row":13},
+    {"name":"absent","type":"note","xpath":"/data/skipped/absent","row":14},
+    {"name":"reply","type":"integer","xpath":"/data/reply","row":16}
+  ]
+}

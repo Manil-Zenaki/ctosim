@@ -904,3 +904,9 @@ These are supplementary checks, not a successful Maven build. Logs:
 45. Should `<blocker>` and `<field>` show names or unindexed paths? I assume the report prints `Repair.blocker()` and `Repair.field()`, using the unindexed paths for grouping and catalog lookup as in Amendment 1. This affects `fourNestedRepairsPerSubmissionCountOnceForBothBlockerAndField` and `pathsSeparateNamesakesAndFirstRecordsDetermineOrderCountsAndExamples`.
 
 46. Does CRLF count as one line break? I assume CRLF, lone CR and lone LF each become one space, and two consecutive LFs become two spaces. This affects `eachLineBreakInEitherValueBecomesOneSpaceAndOtherTextSurvives`.
+
+## Amendment 7
+
+47. Does a repeat note keep the instance counts when no submission qualifies? I assume the line ends with `(0 of m repeat instances)`, even when m is zero, with no colon or list. This affects `countsDistinctSubmissionsAndOnlyTheRecordsOfEachNestedNote`, `exactlyTwentyArePrintedAndTheTwentyFirstAddsAnEllipsis` and `evenWhenAllRepeatsAreEmptyEachNoteHasTwoZeroCounts`.
+
+48. How does one flag interact with an explicit configuration value? I assume it enables notes even with `exportNotes: false`, and only two command-line occurrences count as a duplicate. This affects `flagBeforeFormOverridesFalseAndPreservesOtherSettings` and `configuredTrueSurvivesOverridesAndOneExplicitFlagIsRedundant`.

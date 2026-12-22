@@ -1,0 +1,54 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Route</h:title>
+    <model>
+      <instance>
+        <data id="route">
+          <serial/>
+          <visit jr:template="">
+            <reminder/>
+            <stop jr:template="">
+              <early/><late/><panel><detail/></panel><reply/>
+            </stop>
+          </visit>
+          <meta><instanceID/></meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/serial" type="int" required="true()"/>
+      <bind nodeset="/data/visit/reminder" type="string" readonly="true()"
+            relevant="/data/serial mod 2 = 0"/>
+      <bind nodeset="/data/visit/stop/early" type="string" readonly="true()"
+            relevant="position(..) = 1 and string-length(../reply) = 0"/>
+      <bind nodeset="/data/visit/stop/late" type="string" readonly="true()"
+            relevant="(/data/serial mod 2 = 0 and string-length(../reply) = 0)
+                      or (/data/serial mod 2 = 1 and ../reply = 7)"/>
+      <bind nodeset="/data/visit/stop/panel" relevant="/data/serial &lt;= 4"/>
+      <bind nodeset="/data/visit/stop/panel/detail" type="string" readonly="true()"
+            relevant="/data/serial &lt;= 2"/>
+      <bind nodeset="/data/visit/stop/reply" type="int" required="true()"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/serial"><label>Survey id</label></input>
+    <group ref="/data/visit">
+      <label>Visit</label>
+      <repeat nodeset="/data/visit">
+        <input ref="/data/visit/reminder"><label>Even id</label></input>
+        <group ref="/data/visit/stop">
+          <label>Stop</label>
+          <repeat nodeset="/data/visit/stop">
+            <input ref="/data/visit/stop/early"><label>First stop</label></input>
+            <input ref="/data/visit/stop/late"><label>Even before reply, odd afterwards</label></input>
+            <group ref="/data/visit/stop/panel">
+              <label>Extra details</label>
+              <input ref="/data/visit/stop/panel/detail"><label>Detail</label></input>
+            </group>
+            <input ref="/data/visit/stop/reply"><label>Answer</label></input>
+          </repeat>
+        </group>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

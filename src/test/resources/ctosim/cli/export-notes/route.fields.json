@@ -1,0 +1,14 @@
+{
+  "form_id":"route", "title":"Route", "version":null,
+  "fields":[
+    {"name":"serial","type":"integer","xpath":"/data/serial","row":2},
+    {"name":"visit","type":"begin repeat","xpath":"/data/visit","row":3},
+    {"name":"reminder","type":"note","xpath":"/data/visit/reminder","row":4},
+    {"name":"stop","type":"begin repeat","xpath":"/data/visit/stop","row":5},
+    {"name":"early","type":"note","xpath":"/data/visit/stop/early","row":6},
+    {"name":"late","type":"note","xpath":"/data/visit/stop/late","row":7},
+    {"name":"panel","type":"begin group","xpath":"/data/visit/stop/panel","row":8},
+    {"name":"detail","type":"note","xpath":"/data/visit/stop/panel/detail","row":11},
+    {"name":"reply","type":"integer","xpath":"/data/visit/stop/reply","row":14}
+  ]
+}

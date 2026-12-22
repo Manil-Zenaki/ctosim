@@ -1,0 +1,35 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Checks</h:title>
+    <model>
+      <instance>
+        <data id="checks">
+          <target>7</target><amount>3</amount><notice/><correct/><impossible/>
+          <meta><instanceID/></meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/target" type="int" readonly="true()"/>
+      <bind nodeset="/data/amount" type="int" required="true()"/>
+      <bind nodeset="/data/notice" type="string" readonly="true()"
+            relevant="/data/amount != /data/target"/>
+      <bind nodeset="/data/correct" type="select1" required="true()"
+            relevant="/data/amount != /data/target" constraint="1=0"/>
+      <bind nodeset="/data/impossible" type="select1" required="true()" constraint="1=0"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/target"><label>Target</label></input>
+    <input ref="/data/amount"><label>Amount</label></input>
+    <input ref="/data/notice"><label>Amount differs from target</label></input>
+    <select1 ref="/data/correct">
+      <label>Correct the amount</label>
+      <item><label>OK</label><value>ok</value></item>
+    </select1>
+    <select1 ref="/data/impossible">
+      <label>Cannot be answered</label>
+      <item><label>OK</label><value>ok</value></item>
+    </select1>
+  </h:body>
+</h:html>

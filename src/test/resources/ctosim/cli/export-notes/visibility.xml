@@ -1,0 +1,48 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Visibilité</h:title>
+    <model>
+      <instance>
+        <data id="visibility">
+          <welcome/><edition>5</edition>
+          <west><alert/></west>
+          <east><alert/></east>
+          <quiet/>
+          <skipped><absent/></skipped>
+          <reply/>
+          <meta><instanceID/></meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/welcome" type="string" readonly="true()"/>
+      <bind nodeset="/data/edition" type="int" readonly="true()"/>
+      <bind nodeset="/data/west/alert" type="string" readonly="true()"
+            relevant="string-length(/data/reply) = 0"/>
+      <bind nodeset="/data/east/alert" type="string" readonly="true()"
+            relevant="string-length(/data/reply) &gt; 0"/>
+      <bind nodeset="/data/quiet" type="string" readonly="true()" relevant="false()"/>
+      <bind nodeset="/data/skipped" relevant="false()"/>
+      <bind nodeset="/data/skipped/absent" type="string" readonly="true()"/>
+      <bind nodeset="/data/reply" type="int" required="true()"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/welcome"><label>Bienvenue</label></input>
+    <input ref="/data/edition"><label>Edition</label></input>
+    <group ref="/data/west">
+      <label>West</label>
+      <input ref="/data/west/alert"><label>Before the answer</label></input>
+    </group>
+    <group ref="/data/east">
+      <label>East</label>
+      <input ref="/data/east/alert"><label>After the answer</label></input>
+    </group>
+    <input ref="/data/quiet"><label>Hidden note</label></input>
+    <group ref="/data/skipped">
+      <label>Skipped</label>
+      <input ref="/data/skipped/absent"><label>Never reached</label></input>
+    </group>
+    <input ref="/data/reply"><label>Answer</label></input>
+  </h:body>
+</h:html>

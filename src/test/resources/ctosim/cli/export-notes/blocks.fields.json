@@ -1,0 +1,10 @@
+{
+  "form_id":"checks", "title":"Checks", "version":null,
+  "fields":[
+    {"name":"target","type":"integer","xpath":"/data/target","row":2},
+    {"name":"amount","type":"integer","xpath":"/data/amount","row":3},
+    {"name":"notice","type":"note","xpath":"/data/notice","row":5},
+    {"name":"correct","type":"select_one ack","xpath":"/data/correct","row":6},
+    {"name":"impossible","type":"select_one ack","xpath":"/data/impossible","row":7}
+  ]
+}
