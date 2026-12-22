@@ -845,3 +845,11 @@ Separate definitions identifying `dontKnowCodes` as the team's don't-know codes 
 **Assumption** Check only the explanations listed in Amendment 21. Any enumerator may reopen the form, with no requirement that the enumerator change. Other interviews may fall within the elapsed interval, but are not required. Both sessions contribute to duration and the intervening gap does not. The answer key excludes the correction itself, with no inference about unrelated problems in that submission. Each protected question type must be covered, including both visit questions. The amendment adds no Stata command option, runtime simulation test or specific validation error.
 
 **Tests** The `after_interview`, `same_day`, `before_sending`, `enumerator`, `logic`, `cleared`, `answered`, `start`, `end`, `sessions`, `gap`, `interval`, `answer_key`, `survey_id`, `consent`, `availability` and `visit_number` do-files in the corrections group.
+
+### Amendment 22
+
+**V1. What counts as “in one place”?** All five `test_rankings_help_*.do` files look within 90 words either side of a visible `custom-rankingchoices` in the same SMCL title section. Adjacent paragraphs and bullets can contribute. The `together` test requires one such passage to cover every point, allowing other mentions elsewhere.
+
+**V2. Which wording establishes the ranking rules?** The `plugin`, `answer`, `default`, `weights` and `together` tests expect the literal identifiers, the named SurveyCTO plug-in and nearby English phrases conveying each rule. They allow common paraphrases and formatting. Randomness alone does not establish equal probabilities for whole orders, and a guaranteed first place does not establish a tendency. These patterns may miss unusual wording or contradictions.
+
+**V3. Is the prebuilt Stata package available?** All five ranking help tests assume the package required by the runner is present. The runner could not start Stata because `target/stata-package/ctosim.jar` was missing.
