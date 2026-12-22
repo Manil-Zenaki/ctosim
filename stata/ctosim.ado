@@ -9,7 +9,7 @@ program define ctosim, rclass
     * likewise id(): an empty survey id question is an error (spec 11, Amendment 7)
     local idgiven = ustrregexm(`"`0'"', "(^|[ ,])id\(")
     syntax using/ [, N(string) SEED(string) CONFIG(string) SAVING(string) MEDIA(string) ///
-        SERVER(string) DOFILE(string) REPLACE CLEAR FAKEPRELOAD ID(string) PROBLEMS]
+        SERVER(string) DOFILE(string) REPLACE CLEAR FAKEPRELOAD ID(string) PROBLEMS EXPORTNOTES]
     if `idgiven' {
         local idword `id'
         if !ustrregexm(`"`idword'"', "^\S+$") {
@@ -163,6 +163,7 @@ program define ctosim, rclass
     if "`fakepreload'" != "" local args `"`args' --fake-attachments"'
     if `idgiven' local args `"`args' --id "`idword'""'
     if "`problems'" != "" local args `"`args' --problems"'
+    if "`exportnotes'" != "" local args `"`args' --export-notes"'
 
     tempfile out err status
     if `"`converter'"' == "" local converter "-"
@@ -225,6 +226,7 @@ program define ctosim, rclass
             if "`section'" == "warnings" mata: _ctosim_line("txt", st_local("line"))
             if inlist("`section'", "unsatisfied", "formerrors") mata: _ctosim_line("err", st_local("line"))
         }
+        else local section "" // another section, which is not displayed (spec 11, Amendment 25)
         file read `fh' line
     }
     file close `fh'
