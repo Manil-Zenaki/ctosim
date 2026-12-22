@@ -1,0 +1,11 @@
+{"form_id":"alerts","title":"Alerts","version":"1","fields":[
+  {"name":"score","type":"integer","xpath":"/data/score","row":2},
+  {"name":"welcome","type":"note","xpath":"/data/welcome","row":3},
+  {"name":"low","type":"note","xpath":"/data/low","row":4},
+  {"name":"high","type":"note","xpath":"/data/high","row":5},
+  {"name":"never","type":"note","xpath":"/data/never","row":6},
+  {"name":"closed","type":"begin group","xpath":"/data/closed","row":7},
+  {"name":"inside","type":"note","xpath":"/data/closed/inside","row":8},
+  {"name":"visit","type":"begin repeat","xpath":"/data/visit","row":10},
+  {"name":"second","type":"note","xpath":"/data/visit/second","row":11}
+]}

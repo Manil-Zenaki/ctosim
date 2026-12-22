@@ -1,0 +1,11 @@
+{"form_id":"sections","title":"Sections","version":"1","fields":[
+  {"name":"kind","type":"integer","xpath":"/data/kind","row":2},
+  {"name":"prior","type":"integer","xpath":"/data/prior","row":3},
+  {"name":"target","type":"integer","xpath":"/data/target","row":4},
+  {"name":"repair_check","type":"text","xpath":"/data/repair_check","row":5},
+  {"name":"notice","type":"note","xpath":"/data/notice","row":6},
+  {"name":"impossible","type":"integer","xpath":"/data/impossible","row":7},
+  {"name":"member","type":"begin repeat","xpath":"/data/member","row":8},
+  {"name":"phone","type":"text","xpath":"/data/member/phone","row":9},
+  {"name":"outside","type":"text","xpath":"/data/outside","row":11}
+]}

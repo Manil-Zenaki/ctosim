@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Sections</h:title><model>
+    <instance><data id="sections" version="1">
+      <kind/><prior/><target/><repair_check/><notice/><impossible/>
+      <member jr:template=""><phone/></member><outside/>
+      <meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/kind" type="int" required="true()"/>
+    <bind nodeset="/data/prior" type="int" required="true()"/>
+    <bind nodeset="/data/target" type="int" required="true()"/>
+    <bind nodeset="/data/repair_check" type="string" required="true()" relevant="/data/prior != /data/target" constraint="1=0"/>
+    <bind nodeset="/data/notice" type="string" readonly="true()"/>
+    <bind nodeset="/data/impossible" type="int" required="true()" relevant="/data/kind &gt;= 2" constraint=". &lt; /data/kind and . &gt; /data/kind"/>
+    <bind nodeset="/data/member/phone" type="string" required="true()"/>
+    <bind nodeset="/data/outside" type="string" required="true()" relevant="/data/kind != 2" constraint=". != /data/member/phone"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/kind"><label>Scenario</label></input>
+    <input ref="/data/prior"><label>Initial count</label></input>
+    <input ref="/data/target"><label>Target count</label></input>
+    <input ref="/data/repair_check"><label>Fix count</label></input>
+    <input ref="/data/notice"><label>Notice</label></input>
+    <input ref="/data/impossible"><label>Impossible</label></input>
+    <group ref="/data/member"><label>Member</label><repeat nodeset="/data/member">
+      <input ref="/data/member/phone"><label>Phone</label></input>
+    </repeat></group>
+    <input ref="/data/outside"><label>Compare to a repeated field</label></input>
+  </h:body>
+</h:html>

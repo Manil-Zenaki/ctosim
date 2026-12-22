@@ -1,0 +1,4 @@
+{
+  "fields": {"kind": {"value": 2}, "prior": {"value": 2}, "target": {"value": 2}},
+  "repeats": {"min": 2, "max": 2}
+}

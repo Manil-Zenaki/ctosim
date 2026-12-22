@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Alerts</h:title><model>
+    <instance><data id="alerts" version="1">
+      <score/><welcome/><low/><high/><never/><closed><inside/></closed>
+      <visit jr:template=""><second/></visit>
+      <meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/score" type="int" required="true()"/>
+    <bind nodeset="/data/welcome" type="string" readonly="true()"/>
+    <bind nodeset="/data/low" type="string" readonly="true()" relevant="/data/score = 1"/>
+    <bind nodeset="/data/high" type="string" readonly="true()" relevant="/data/score = 2"/>
+    <bind nodeset="/data/never" type="string" readonly="true()" relevant="false()"/>
+    <bind nodeset="/data/closed" relevant="false()"/>
+    <bind nodeset="/data/closed/inside" type="string" readonly="true()"/>
+    <bind nodeset="/data/visit/second" type="string" readonly="true()" relevant="position(..) = 2"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/score"><label>Score</label></input>
+    <input ref="/data/welcome"><label>Bienvenue à Oran</label></input>
+    <input ref="/data/low"><label>Low score</label></input>
+    <input ref="/data/high"><label>High score</label></input>
+    <input ref="/data/never"><label>Never relevant</label></input>
+    <group ref="/data/closed"><input ref="/data/closed/inside"><label>Skipped</label></input></group>
+    <group ref="/data/visit"><label>Visit</label><repeat nodeset="/data/visit">
+      <input ref="/data/visit/second"><label>Second visit</label></input>
+    </repeat></group>
+  </h:body>
+</h:html>

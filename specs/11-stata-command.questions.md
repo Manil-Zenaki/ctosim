@@ -869,3 +869,11 @@ Separate definitions identifying `dontKnowCodes` as the team's don't-know codes 
 **X2. What must the example include?** `test_repairs24_example.do` and `test_repairs24_section.do` assume a JSON example following spec 04 Amendment 19. A single rule suffices, including a wildcard rule alone. A named rule may omit `fix`. No complete configuration or particular field names are required.
 
 **X3. Is the prebuilt package available?** All `test_repairs24_*` files assume the runner has its prebuilt package. The runner could not start Stata because `target/stata-package/ctosim.jar` was missing.
+
+**Y1. Does the switch override an explicit false?** I read “sets” in spec 10 Amendment 7 as enabling notes even with `exportNotes: false`. Both ways of enabling notes together also work. `test_notes25_option.do` and `test_notes25_config.do` use this interpretation.
+
+**Y2. How should the help explain notes?** `test_notes25_help_option.do` looks for the lowercase Stata spelling in visible text. `test_notes25_help_section.do` treats SMCL titles and dialog tabs as section boundaries and checks related phrases together within one section, allowing varied wording and no prescribed heading.
+
+**Y3. How are repeated report lines distinguished?** `test_notes25_red_*` counts identical submission lists once per red section that contains them. A matching list in a repair section must add no copy in any color. The tests ignore indentation and allow either order between red sections.
+
+**Y4. Is the prebuilt package available?** All `test_notes25_*` files assume the runner's package is present. Stata could not start because `target/stata-package/ctosim.jar` was missing.

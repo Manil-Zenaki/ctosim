@@ -1,0 +1,6 @@
+{
+  "exportNotes": true,
+  "fields": {"score": {"value": 1}},
+  "corrections": [{"field": "score", "value": "2", "rate": 1}],
+  "repeats": {"min": 2, "max": 2}
+}

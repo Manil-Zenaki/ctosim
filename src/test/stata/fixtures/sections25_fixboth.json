@@ -1,0 +1,5 @@
+{
+  "fields": {"kind": {"value": 3}, "prior": {"value": 1}, "target": {"value": 2}},
+  "repeats": {"min": 2, "max": 2},
+  "repairs": [{"blocker": "repair_check", "fix": ["prior"]}]
+}
