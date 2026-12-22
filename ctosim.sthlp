@@ -134,7 +134,7 @@ setting.
 {pstd}{bf:Field settings} (under {cmd:fields}){p_end}
 {synopt:{cmd:value}}always this answer{p_end}
 {synopt:{cmd:min}, {cmd:max}}bounds of a number or a date{p_end}
-{synopt:{cmd:weights}}relative weights of the choices of a select question{p_end}
+{synopt:{cmd:weights}}relative weights of the choices of a select question; for a ranking, see {help ctosim##rankings:Rankings}{p_end}
 {synopt:{cmd:texts}}answers to draw from for a text question{p_end}
 {synopt:{cmd:missingRate}}this field's own rate of blank answers{p_end}
 {synopt:{cmd:distribution}}{cmd:normal} or {cmd:lognormal}, with the {cmd:mean} and {cmd:sd} of the variable{p_end}
@@ -286,6 +286,17 @@ its error when it fails): it gives the number of form errors (that would
 block an enumerator) and of unsatisfied constraints, and the absolute path of
 the run report {cmd:run-report.txt}. Fix the form before using it in the
 field.{p_end}
+
+
+{marker rankings}{...}
+{title:Rankings}
+
+{pstd}
+A {cmd:select_multiple} question that uses SurveyCTO's {it:Ranking choices}
+plug-in (appearance {cmd:custom-rankingchoices}) is answered with all of its
+choices, in the order of their ranks: {cmd:3 2 4 1} means that choice 3 is
+ranked first. By default, every order is equally likely. With {cmd:weights}
+for the question, choices with larger weights tend to rank first.{p_end}
 
 
 {marker fieldwork}{...}
