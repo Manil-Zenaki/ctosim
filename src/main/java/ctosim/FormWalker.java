@@ -118,6 +118,11 @@ public final class FormWalker {
                 rule.override().expression().ifPresent(e -> referenced.addAll(references(e)));
             }
         }
+        for (Correction correction : config.corrections()) {
+            if (correction.condition() != null) { // spec 13, Amendment 9
+                referenced.addAll(references(correction.condition()));
+            }
+        }
         for (String name : referenced) {
             if (!names.contains(name) && !config.overriddenFields().contains(name)) {
                 warnings.add("configuration: field '" + name + "' (in an expression) does not name any element of form '"
@@ -257,6 +262,8 @@ public final class FormWalker {
         Reopening reopening;
         /** Set by the walk when it was, with at least one answer corrected. */
         boolean reopened;
+        /** The questions of the corrections due whose instance or condition no answer met (spec 13, Amendment 9). */
+        final Set<String> unmatched = new java.util.HashSet<>();
         /** When set, the walk records here its answers before the availability question, by path. */
         Map<String, String> recorded;
 
@@ -945,7 +952,11 @@ public final class FormWalker {
             Map<String, String> answered = new HashMap<>(); // the answers of the first finalisation, by path
             Set<String> offered = new java.util.HashSet<>(); // the selects whose choices held their answer
             Set<String> met = new java.util.HashSet<>(); // the questions of the first filling, blank ones included
-            Map<String, List<String>> instances = new HashMap<>(); // the answered questions, by name
+            Map<Correction, List<String>> qualifying = new LinkedHashMap<>(); // the answers each correction can change
+            for (Correction correction : reopening.corrections()) {
+                qualifying.put(correction, new ArrayList<>());
+            }
+            Set<Correction> failed = new java.util.HashSet<>(); // those whose condition gave a warning
             pass((prompt, ref) -> {
                 String path = ref.toString(true);
                 String value = currentText(ref);
@@ -956,20 +967,28 @@ public final class FormWalker {
                     if (offers(prompt, ref, kind, value)) {
                         offered.add(path);
                     }
-                    instances.computeIfAbsent(ref.getNameLast(), k -> new ArrayList<>()).add(path);
+                    qualifying.forEach((correction, paths) -> {
+                        if (correction.field().equals(ref.getNameLast()) && qualifies(correction, path, ref, failed)) {
+                            paths.add(path);
+                        }
+                    });
                 }
                 return false;
             });
             Map<String, Correction> due = new HashMap<>();
             for (Correction correction : reopening.corrections()) {
-                List<String> paths = instances.get(correction.field());
-                if (paths != null) {
+                List<String> paths = qualifying.get(correction);
+                if (paths.isEmpty()) {
+                    if (!correction.instance().isEmpty() || correction.condition() != null) {
+                        injection.unmatched.add(correction.field());
+                    }
+                } else {
                     SplittableRandom random = correctionDraws(correction, 51);
                     due.put(paths.get(random.nextInt(paths.size())), correction);
                 }
             }
             if (due.isEmpty()) {
-                return first;
+                return kept(first);
             }
             clock.pause(reopening.delay());
             clock.advance(Duration.ofSeconds(reopening.seconds()));
@@ -1009,12 +1028,41 @@ public final class FormWalker {
                 }
             }
             if (!injection.reopened) {
-                return new Submission(number, first.instanceXml(), first.start(), first.end(), first.submitted(),
-                        first.answered(), warnings, first.unsatisfiedConstraints(), first.formErrors());
+                return kept(first);
             }
             Submission last = finalise();
             injection.changes.removeIf(change -> !holds(change));
             return last;
+        }
+
+        /** The submission as first finalised, with the warnings its corrections gave. */
+        private Submission kept(Submission first) {
+            return new Submission(number, first.instanceXml(), first.start(), first.end(), first.submitted(),
+                    first.answered(), warnings, first.unsatisfiedConstraints(), first.formErrors());
+        }
+
+        /** Whether the current answer is the instance a correction names, if any, and meets its condition, if any. */
+        private boolean qualifies(Correction correction, String path, TreeReference ref, Set<Correction> failed) {
+            if (!correction.instance().isEmpty()) {
+                List<Integer> positions = new ArrayList<>();
+                for (FormIndex at = session.getModel().getFormIndex(); at != null; at = at.getNextLevel()) {
+                    if (at.getInstanceIndex() >= 0) {
+                        positions.add(at.getInstanceIndex() + 1);
+                    }
+                }
+                if (!positions.equals(correction.instance())) {
+                    return false;
+                }
+            }
+            if (correction.condition() == null) {
+                return true;
+            }
+            int before = warnings.size();
+            Object value = configExpression(correction.condition(), correction.field(), path, ref);
+            if (value == null && !failed.add(correction)) {
+                warnings.subList(before, warnings.size()).clear(); // one warning, whatever the number of instances
+            }
+            return value != null && truth(value);
         }
 
         private interface Handler {

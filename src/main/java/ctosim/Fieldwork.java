@@ -736,6 +736,12 @@ public final class Fieldwork {
             } else if (config.visits().isPresent() && (field.equals(config.visits().get().field())
                     || field.equals(config.visits().get().number()))) {
                 why = "is the availability or the visit number question";
+            } else if (!correction.instance().isEmpty()) {
+                int repeats = repeatsAround(def, field, 0);
+                if (repeats != correction.instance().size()) {
+                    why = "is in " + repeats + " repeats, but \"instance\" gives " + correction.instance().size()
+                            + " positions";
+                }
             }
             if (why == null) {
                 kept.add(correction);
@@ -771,6 +777,24 @@ public final class Fieldwork {
             }
         }
         return false;
+    }
+
+    /** The number of repeats around the question of that name, or -1 when there is none. */
+    private static int repeatsAround(IFormElement element, String name, int depth) {
+        if (element instanceof QuestionDef q && q.getBind() != null
+                && name.equals(((TreeReference) q.getBind().getReference()).getNameLast())) {
+            return depth;
+        }
+        int inside = element instanceof org.javarosa.core.model.GroupDef g && g.getRepeat() ? depth + 1 : depth;
+        if (element.getChildren() != null) {
+            for (IFormElement child : element.getChildren()) {
+                int found = repeatsAround(child, name, inside);
+                if (found >= 0) {
+                    return found;
+                }
+            }
+        }
+        return -1;
     }
 
     /** The corrections drawn for a submission. */
@@ -812,6 +836,7 @@ public final class Fieldwork {
         Map<String, LocalDateTime> busyUntil = new HashMap<>(); // by enumerator and day: the last form opened again
         List<Integer> evening = new ArrayList<>();
         Map<Integer, Reopened> done = new java.util.TreeMap<>();
+        Map<String, Set<Integer>> unmatched = new HashMap<>(); // submissions without the instance or condition, by question
         for (Map.Entry<Integer, Walked> entry : correctable.entrySet()) {
             int number = entry.getKey();
             Walked walked = entry.getValue();
@@ -822,6 +847,9 @@ public final class Fieldwork {
                 continue;
             }
             Reopened now = reopen(number, walked, java.time.Duration.ofMinutes(1 + random.nextInt(5)), openingSeconds(number));
+            for (String field : now.injection().unmatched) {
+                unmatched.computeIfAbsent(field, k -> new HashSet<>()).add(number);
+            }
             LocalDateTime end = now.submission().end();
             boolean free = end.toLocalDate().equals(first.end().toLocalDate());
             for (Submission other : byEnumerator.get(walked.visit().enumerator())) {
@@ -863,6 +891,9 @@ public final class Fieldwork {
                 }
             }
             Reopened then = reopen(number, walked, java.time.Duration.between(first.end(), at), openingSeconds(number));
+            for (String field : then.injection().unmatched) {
+                unmatched.computeIfAbsent(field, k -> new HashSet<>()).add(number);
+            }
             if (!then.injection().reopened) {
                 done.put(number, then);
             } else if (then.submission().end().toLocalDate().equals(first.end().toLocalDate())) {
@@ -881,6 +912,15 @@ public final class Fieldwork {
             if (reopened.injection().reopened && injected.removeIf(p -> p.submission() == number)) {
                 injected.addAll(answerRecords(number, reopened.submission(), walked.visit(), reopened.injection(),
                         walked.before(), walked.factor(), walked.fast()));
+            }
+        }
+        for (Correction correction : corrections) { // spec 13, Amendment 9
+            int number = unmatched.getOrDefault(correction.field(), Set.of()).size();
+            if (number > 0) {
+                planWarnings.add("fieldwork: corrections: '" + correction.field() + "' was not corrected in " + number
+                        + " of the submissions drawn: " + (correction.condition() == null ? "no answer at the instance named"
+                        : correction.instance().isEmpty() ? "no answer met the condition"
+                        : "no answer at the instance named met the condition"));
             }
         }
         if (late > 0) {
