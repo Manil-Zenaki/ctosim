@@ -62,6 +62,7 @@ public final class SimulationConfig {
     private final VisitPlan visits;
     private final List<Correction> corrections;
     private final List<RepairRule> repairs;
+    private final boolean exportNotes;
 
     SimulationConfig(long seed, int submissions, LocalDateTime start, int fieldworkDays, double missingRate,
                      double specialRate, List<String> specialValues, int repeatMin, int repeatMax,
@@ -174,7 +175,7 @@ public final class SimulationConfig {
         this(seed, submissions, start, fieldworkDays, missingRate, specialRate, specialValues, repeatMin, repeatMax,
                 integerRange, decimalRange, fields, timeZone, enumerators, speedViolationRate, profiles, area, textPools,
                 id, interviewsPerDay, problems, consent, villages, dontKnowCodes, refuseCodes, otherCodes, otherRate,
-                formUpdate, visits, List.of(), List.of());
+                formUpdate, visits, List.of(), List.of(), false);
     }
 
     SimulationConfig(long seed, int submissions, LocalDateTime start, int fieldworkDays, double missingRate,
@@ -184,7 +185,9 @@ public final class SimulationConfig {
                      Map<String, Double> profiles, Area area, Map<String, List<String>> textPools, String id,
                      int interviewsPerDay, ProblemRates problems, Consent consent, Villages villages,
                      List<String> dontKnowCodes, List<String> refuseCodes, List<String> otherCodes, double otherRate,
-                     FormUpdate formUpdate, VisitPlan visits, List<Correction> corrections, List<RepairRule> repairs) {
+                     FormUpdate formUpdate, VisitPlan visits, List<Correction> corrections, List<RepairRule> repairs,
+                     boolean exportNotes) {
+        this.exportNotes = exportNotes;
         this.repairs = List.copyOf(repairs);
         this.corrections = List.copyOf(corrections);
         this.visits = visits;
@@ -341,7 +344,7 @@ public final class SimulationConfig {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes);
     }
 
     /** The form's consent questions; empty when the configuration names none. See Amendment 8. */
@@ -386,12 +389,15 @@ public final class SimulationConfig {
 
     /** Whether the display of notes is recorded and exported. See Amendment 20. */
     public boolean exportNotes() {
-        throw new UnsupportedOperationException("not implemented yet");
+        return exportNotes;
     }
 
     /** This configuration with another value of {@link #exportNotes()}. */
     public SimulationConfig withExportNotes(boolean exportNotes) {
-        throw new UnsupportedOperationException("not implemented yet");
+        return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
+                specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
+                timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes);
     }
 
     /** What to change when a question is blocked, in file order. See Amendment 19. */
@@ -414,7 +420,7 @@ public final class SimulationConfig {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes);
     }
 
     /** Text pools in file order; empty when not set. */
@@ -436,14 +442,14 @@ public final class SimulationConfig {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, more,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes);
     }
 
     public SimulationConfig withSeed(long seed) {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes);
     }
 
     public SimulationConfig withSubmissions(int submissions) {
@@ -453,6 +459,6 @@ public final class SimulationConfig {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes);
     }
 }

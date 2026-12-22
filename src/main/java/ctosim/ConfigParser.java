@@ -42,7 +42,7 @@ final class ConfigParser {
             "missingRate", "specialRate", "specialValues", "repeats", "integerRange", "decimalRange", "fields", "timeZone",
             "enumerators", "speedViolationRate", "profiles", "area", "textPools", "id", "interviewsPerDay", "problems", "consent",
             "villages", "dontKnowCodes", "refuseCodes", "otherCodes", "otherRate", "formUpdate", "visits",
-            "corrections", "repairs");
+            "corrections", "repairs", "exportNotes");
     private static final Set<String> MIN_MAX = Set.of("min", "max");
     private static final Set<String> OVERRIDE_KEYS = Set.of("value", "min", "max", "weights", "texts", "missingRate",
             "distribution", "expr", "area", "when");
@@ -150,7 +150,15 @@ final class ConfigParser {
                 root.has("formUpdate") ? formUpdate(root.get("formUpdate")) : null,
                 root.has("visits") ? visits(root.get("visits")) : null,
                 root.has("corrections") ? corrections(root.get("corrections")) : List.of(),
-                root.has("repairs") ? repairs(root.get("repairs")) : List.of());
+                root.has("repairs") ? repairs(root.get("repairs")) : List.of(),
+                root.has("exportNotes") && flag(root.get("exportNotes"), "exportNotes"));
+    }
+
+    private boolean flag(JsonNode node, String path) throws ConfigException {
+        if (!node.isBoolean()) {
+            throw error(path, "must be true or false" + found(node));
+        }
+        return node.booleanValue();
     }
 
     /** The form's availability question and the rates of failed visits (spec 04, Amendment 15). */
