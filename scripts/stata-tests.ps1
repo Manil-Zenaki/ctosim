@@ -15,7 +15,9 @@
   .\scripts\stata-tests.ps1 -Build
   .\scripts\stata-tests.ps1 -Filter test_options*
 #>
-param([switch]$Build, [string]$Filter = 'test_*.do', [string]$TestDir = '')
+param([switch]$Build, [string]$Filter = 'test_*.do', [string]$TestDir = '',
+    # Tests run at the same time; each has its own Stata process and directory.
+    [ValidateRange(1, 16)][int]$Jobs = 4)
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
@@ -60,6 +62,7 @@ foreach ($fixtureBuild in Get-ChildItem $testDir -Filter 'build-*.ps1' -File | S
 
 $root = Join-Path $repo 'target\stata-tests'
 $failed = @()
+$running = New-Object System.Collections.ArrayList
 foreach ($t in $tests) {
     $work = Join-Path $root $t.BaseName
     if (Test-Path $work) { Remove-Item -Recurse -Force $work }
@@ -72,7 +75,12 @@ cd "$work"
 do "$($t.FullName)"
 "@
     Set-Content -Path (Join-Path $work 'runner.do') -Value $runner -Encoding ascii
-    Start-Process -FilePath $stata -ArgumentList '/e', 'do', 'runner.do' -WorkingDirectory $work -Wait -WindowStyle Hidden
+    while (@($running | Where-Object { -not $_.HasExited }).Count -ge $Jobs) { Start-Sleep -Milliseconds 100 }
+    [void]$running.Add((Start-Process -FilePath $stata -ArgumentList '/e', 'do', 'runner.do' -WorkingDirectory $work -WindowStyle Hidden -PassThru))
+}
+foreach ($process in $running) { $process.WaitForExit() }
+foreach ($t in $tests) {
+    $work = Join-Path $root $t.BaseName
     $log = Join-Path $work 'runner.log'
     $text = if (Test-Path $log) { Get-Content $log -Raw } else { '' }
     $failure = [regex]::Match($text, '(?m)^r\((\d+)\);\s*$')
