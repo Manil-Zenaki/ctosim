@@ -693,3 +693,25 @@ Clarification (Amendment 24): questions X1–X3 were reviewed one by one and
 confirmed: one section holds all the explanations and the example (X1), a
 single rule is enough as an example (X2), and the package is built before the
 tests run (X3).
+
+## Amendment 25: option `exportnotes`
+
+`ctosim using ..., exportnotes` runs the simulator with `--export-notes` (spec
+10, Amendment 7): the data in memory and the files have, for each note, the
+variables `<note>__shown` and `<note>__final`. Without the option, and unless
+the configuration sets `exportNotes`, nothing changes.
+
+The help file documents the option and has a section on the notes, which
+explains: the two variables and the difference between them (displayed during
+the interview; displayed in the form as sent, after a correction if any); the
+values 1, 0 and missing (never reached, because a group or repeat around the
+note is not relevant); that it serves to check that an alert appears when it
+should and only then; that the run report counts, for each note, the interviews
+where it was displayed, including the notes never displayed; that the
+configuration key `exportNotes` does the same; and that SurveyCTO's own exports
+have no such columns.
+
+**Sections of the report shown in red.** The command shows in red the sections
+of the report on form errors and unsatisfied constraints. The lines of the
+sections that may follow them, on repaired blocks and on notes, are not part of
+them and are not displayed.

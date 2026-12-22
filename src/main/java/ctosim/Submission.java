@@ -98,6 +98,11 @@ public final class Submission {
         return formErrors;
     }
 
+    /** Which notes were displayed; empty unless config.exportNotes(). See specs/07-form-walker.md, Amendment 15. */
+    public List<NoteDisplay> notes() {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
     /** The answers changed because a question was blocked. See specs/07-form-walker.md, Amendment 14. */
     public List<Repair> repairs() {
         return repairs;

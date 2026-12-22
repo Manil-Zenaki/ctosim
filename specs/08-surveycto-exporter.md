@@ -431,3 +431,30 @@ attribute counts, and nothing else of the export changes, repeat files
 included (19). The earlier contract test in which the catalog's version
 wins over an instance's `version` attribute is superseded and goes
 through a dispute.
+
+## Amendment 4: columns for the notes
+
+SurveyCTO exports nothing for a note. On request, the exporter adds columns
+that tell whether each note was displayed, from `Submission.notes()` (spec 07,
+Amendment 15). These columns do not exist in real exports.
+
+```java
+// added; the constructor without the last argument is the same with false
+public SurveyCtoExporter(FieldCatalog catalog, LoadedForm form, String serverName, boolean notes);
+```
+
+With `notes` true, each `note` field of the catalog gives two columns at its
+position in the catalog, in the wide and long layouts, and in the files of the
+repeats:
+
+- `<name>__shown`: whether it was displayed during the interview (`shown`);
+- `<name>__final`: whether it is displayed in the form as sent (`atEnd`).
+
+In the wide layout, the repeat suffixes come after them (`alert__shown_2`,
+`alert__final_2`). A cell is `1` or `0` from the record whose path is that of
+the note, in the instances concerned; both are empty when the submission has no
+such record. Indices count the instances as in the keys of the long files. A
+path is compared whether or not it gives the index 1 of steps that are not
+repeats. Records that name no note of the catalog are ignored.
+
+With `notes` false, the exports are as before, whatever the submissions hold.

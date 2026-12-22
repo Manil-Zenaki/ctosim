@@ -1002,3 +1002,44 @@ ten repairs are tried even when the checks alternate; the exact limit is free
 held by other fields included: a total whose only possible value is a special
 code cannot be repaired by changing that total alone, and the example assumes
 that no sum is one of them (92).
+
+## Amendment 15: which notes were shown
+
+A note has no value, so nothing tells whether an alert was displayed. With
+`config.exportNotes()` (spec 04, Amendment 20), each submission says it. The
+answers, the clock, the warnings and everything else are the same with and
+without this setting.
+
+```java
+public record NoteDisplay(
+        String field,       // the note's name
+        String path,        // its path, with repeat indices, as in a warning
+        boolean shown,      // displayed at least once during the interview
+        boolean atEnd) { }  // relevant in the form as sent
+
+public final class Submission {
+    public java.util.List<NoteDisplay> notes();   // unmodifiable, in form order
+}
+```
+
+- The records concern the notes and the other read-only questions, those that
+  rule 1 leaves unanswered. Fields without a control have none.
+- `shown` is true when the walker came to the note while it was relevant,
+  during the first filling of the form: the walk itself, and the times a repair
+  goes through the form again (Amendment 14). What later answers change does
+  not matter: a note shown, then made irrelevant by a later answer or by a
+  repair, stays shown; a note that becomes relevant only after the walker has
+  passed it is not shown.
+- `atEnd` is true when the note is relevant at the last finalisation. For a
+  form reopened for a correction (spec 13, Amendment 8), it is the state after
+  the correction, while `shown` remains that of the interview before it.
+- There is one record for each note, and for each instance of the repeats
+  around it, that was shown or whose enclosing groups and repeats are all
+  relevant at the last finalisation. A note that was never reached because a
+  group or repeat around it is not relevant, or because the repeat has no
+  instance, thus has no record; one that was not displayed because of its own
+  relevance has a record with `shown` false.
+- Within a repeat, form order goes instance by instance.
+- Without the setting, or for a submission built with `Submission.of`,
+  `notes()` is empty. An interview sent twice (spec 14) has the records of the
+  original in both submissions.

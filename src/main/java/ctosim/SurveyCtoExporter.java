@@ -115,6 +115,12 @@ public final class SurveyCtoExporter {
         buildLayout(catalog.fields(), counted, choices);
     }
 
+    /** With {@code notes}, two more columns for each note. See specs/08-surveycto-exporter.md, Amendment 4. */
+    public SurveyCtoExporter(FieldCatalog catalog, LoadedForm form, String serverName, boolean notes) {
+        this(catalog, form, serverName);
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
     public String wideFileName() {
         return fileTitle() + "_WIDE.csv";
     }

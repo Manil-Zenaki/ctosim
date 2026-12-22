@@ -384,6 +384,16 @@ public final class SimulationConfig {
         return java.util.Optional.ofNullable(visits);
     }
 
+    /** Whether the display of notes is recorded and exported. See Amendment 20. */
+    public boolean exportNotes() {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
+    /** This configuration with another value of {@link #exportNotes()}. */
+    public SimulationConfig withExportNotes(boolean exportNotes) {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
     /** What to change when a question is blocked, in file order. See Amendment 19. */
     public java.util.List<RepairRule> repairs() {
         return repairs;

@@ -1022,3 +1022,22 @@ in the `fix` of another (98). `*` has a special meaning as a `blocker` only
 (99). The record stores what it is given (100). A repeated JSON key is
 invalid JSON, as for the other keys of the configuration: the error names the
 source and the line where parsing failed ("Errors"), not the path (101).
+
+## Amendment 20: exporting the display of notes
+
+One top-level key asks for a trace of the notes shown (used by spec 07,
+Amendment 15, and by spec 10, Amendment 7); everything else is unchanged.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `exportNotes` | boolean | `false` | Whether the display of notes is recorded and exported. |
+
+```java
+// added to SimulationConfig:
+public boolean exportNotes();
+public SimulationConfig withExportNotes(boolean exportNotes);   // a copy; the original is unchanged
+```
+
+The rules of "Strictness" and "Errors" apply (a value that is not a JSON
+boolean is an error at `exportNotes`). Every other copy keeps the setting, and
+this copy keeps every other setting.

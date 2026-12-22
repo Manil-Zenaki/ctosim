@@ -429,3 +429,37 @@ Clarification (Amendment 6): questions 45 and 46 were reviewed one by one. The
 names of the records are printed, and their paths without repeat indices serve
 to group them and to find the row (45). CRLF, CR and LF each become one space
 (46).
+
+## Amendment 7: `--export-notes`
+
+`--export-notes` (without a value; giving it twice is a usage error) sets
+`exportNotes` (spec 04, Amendment 20), which the configuration file can also
+set. The usage text names it. When the setting is on:
+
+- the exports have the columns of the notes (spec 08, Amendment 4);
+- the report has a section placed before `Files:`, after those of unsatisfied
+  constraints and repaired blocks when they are there, provided the catalog has
+  at least one `note` field:
+
+```
+Notes: <F>
+  <note>, row <row>
+    interview: shown in <k> of <N> submissions: <s1>, <s2>, ...
+    final form: shown in <k> of <N> submissions: <s1>, <s2>, ...
+  ...
+```
+
+- `<F>` is the number of `note` fields of the catalog. All are listed, in
+  catalog order, including those that were never displayed; two notes of the
+  same name at different places are two entries. `<row>` is the catalog's row.
+- The first line counts the submissions where the note was `shown` at least
+  once, the second those where it is `atEnd` at least once. The list of numbers
+  follows the rules of Amendment 1; with `<k>` equal to 0, the line ends after
+  `submissions`, without a colon.
+- For a note inside a repeat, `submissions` is followed by
+  ` (<i> of <m> repeat instances)`, where `<m>` is the number of records of the
+  note over all submissions and `<i>` those that are true:
+  `interview: shown in 3 of 50 submissions (4 of 131 repeat instances): 2, 7, 31`.
+
+What the run prints on `out` does not change. Without the setting, the exports
+and the report are as before.
