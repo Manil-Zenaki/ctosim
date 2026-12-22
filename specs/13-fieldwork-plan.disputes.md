@@ -428,3 +428,19 @@ measures each wait from the right time and passes.
 Requested: in that assertion, only require that the reopening is at least
 one minute after the submission's own first finalisation; keep every other
 assertion.
+
+## Adjudication of Dispute 6 (2026-12-22)
+
+**Upheld.** Amendment 8 (“When” and its clarification) measures an immediate
+wait from the form's own first finalisation. The first evening wait runs
+from the enumerator's latest first finalisation that day. Each later
+evening wait runs from the preceding queued form's second finalisation.
+Those times can differ in their seconds, so a valid evening reopening can
+leave residual seconds when measured from the form's own first finalisation.
+
+Changed `metadataUploadAndDurationFollowTheSecondFinalisationButStartAndOnceAreFrozen`
+to compare the reopening time directly with the form's first finalisation
+plus one minute. Equality is allowed. This preserves the minimum delay for
+every reopening without imposing whole minutes from the wrong starting
+time. All other assertions remain unchanged, including the separate
+checks of immediate, first evening and queued delays.

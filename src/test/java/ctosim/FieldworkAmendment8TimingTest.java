@@ -28,7 +28,8 @@ class FieldworkAmendment8TimingTest {
             between(30 + 5, 180 + 60, edit, "second session seconds");
             FormWalkerAmendment12Support.totals(last, seconds(first) + edit);
             var reopened = last.end().minusSeconds(edit);
-            assertTrue(wholeMinutes(first.end(), reopened) >= 1);
+            assertFalse(reopened.isBefore(first.end().plusMinutes(1)),
+                    "Reopening must be at least one minute after the form's first finalisation");
             assertEquals(first.end().toLocalDate(), last.end().toLocalDate());
         }
     }
