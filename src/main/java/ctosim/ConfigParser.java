@@ -42,7 +42,7 @@ final class ConfigParser {
             "missingRate", "specialRate", "specialValues", "repeats", "integerRange", "decimalRange", "fields", "timeZone",
             "enumerators", "speedViolationRate", "profiles", "area", "textPools", "id", "interviewsPerDay", "problems", "consent",
             "villages", "dontKnowCodes", "refuseCodes", "otherCodes", "otherRate", "formUpdate", "visits",
-            "corrections");
+            "corrections", "repairs");
     private static final Set<String> MIN_MAX = Set.of("min", "max");
     private static final Set<String> OVERRIDE_KEYS = Set.of("value", "min", "max", "weights", "texts", "missingRate",
             "distribution", "expr", "area", "when");
@@ -149,7 +149,8 @@ final class ConfigParser {
                 dontKnowCodes, refuseCodes, otherCodes, otherRate,
                 root.has("formUpdate") ? formUpdate(root.get("formUpdate")) : null,
                 root.has("visits") ? visits(root.get("visits")) : null,
-                root.has("corrections") ? corrections(root.get("corrections")) : List.of());
+                root.has("corrections") ? corrections(root.get("corrections")) : List.of(),
+                root.has("repairs") ? repairs(root.get("repairs")) : List.of());
     }
 
     /** The form's availability question and the rates of failed visits (spec 04, Amendment 15). */
@@ -245,6 +246,50 @@ final class ConfigParser {
             corrections.add(new Correction(field, value, rate, instance, condition));
         }
         return corrections;
+    }
+
+    /** What to change when a question is blocked (spec 04, Amendment 19). */
+    private List<RepairRule> repairs(JsonNode node) throws ConfigException {
+        if (!node.isArray()) {
+            throw error("repairs", "must be an array of objects, one per blocked question");
+        }
+        List<RepairRule> rules = new ArrayList<>();
+        Set<String> blockers = new HashSet<>();
+        for (int i = 0; i < node.size(); i++) {
+            String path = "repairs[" + i + "]";
+            JsonNode rule = object(node.get(i), path);
+            checkKeys(rule, path, Set.of("blocker", "fix"));
+            if (!rule.has("blocker")) {
+                throw error(path, "needs \"blocker\", the blocked question, or \"*\" for any other");
+            }
+            boolean any = rule.get("blocker").isTextual() && rule.get("blocker").textValue().equals("*");
+            String blocker = any ? "*" : questionName(rule.get("blocker"), path + ".blocker");
+            if (!blockers.add(blocker)) {
+                throw error(path + ".blocker", "names '" + blocker + "' twice");
+            }
+            List<String> fix = new ArrayList<>();
+            if (rule.has("fix")) {
+                JsonNode names = rule.get("fix");
+                if (any) {
+                    throw error(path + ".fix", "is not allowed with the blocker \"*\"");
+                }
+                if (!names.isArray() || names.size() == 0) {
+                    throw error(path + ".fix", "must be a non-empty array of question names" + found(names));
+                }
+                for (int j = 0; j < names.size(); j++) {
+                    String name = questionName(names.get(j), path + ".fix[" + j + "]");
+                    if (name.equals(blocker)) {
+                        throw error(path + ".fix[" + j + "]", "must differ from the blocked question '" + blocker + "'");
+                    }
+                    if (fix.contains(name)) {
+                        throw error(path + ".fix[" + j + "]", "names '" + name + "' twice");
+                    }
+                    fix.add(name);
+                }
+            }
+            rules.add(new RepairRule(blocker, List.copyOf(fix)));
+        }
+        return rules;
     }
 
     /** The position of a repeat instance, or its positions in nested repeats (spec 04, Amendment 18). */
