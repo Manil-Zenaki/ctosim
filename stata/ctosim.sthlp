@@ -122,6 +122,7 @@ setting.
 {synopt:{cmd:otherRate}}how often honest enumerators choose "Other" when a question offers it (default 0.03){p_end}
 {synopt:{cmd:formUpdate}}a new version of the form deployed during fieldwork: its {cmd:date}, and the {cmd:previousVersion} used before it{p_end}
 {synopt:{cmd:visits}}visit outcomes and revisits: the availability question and how often households are found late or never; see {help ctosim##visits:Visit outcomes and revisits}{p_end}
+{synopt:{cmd:corrections}}answers corrected after the interview: the questions whose answer is changed when the form is reopened; see {help ctosim##corrections:Answers corrected after the interview}{p_end}
 {synopt:{cmd:speedViolationRate}}probability of a speed violation on a field with a minimum time (default 0.1){p_end}
 {synopt:{cmd:repeats}}number of instances of repeats without a count (default 1 to 3){p_end}
 {synopt:{cmd:integerRange}, {cmd:decimalRange}}default bounds of numbers (0-100, 0-1000){p_end}
@@ -574,6 +575,50 @@ ids.{p_end}
 {pstd}
 Replacement households are not simulated: a household never found is not
 replaced by another one.{p_end}
+
+
+{marker corrections}{...}
+{title:Answers corrected after the interview}
+
+{pstd}
+Enumerators sometimes reopen a finalized form that has not been sent and
+change an answer. The {cmd:corrections} key of the configuration file is a list
+of the questions to correct this way, each with:{p_end}
+
+{phang2}- {cmd:field}, the name of the question whose answer is corrected; it is required.{p_end}
+{phang2}- {cmd:value}, the new answer after the correction; it is optional. Without {cmd:value}, another answer is drawn for the correction.{p_end}
+{phang2}- {cmd:rate}, the probability that an interview's answer to the question is corrected; {cmd:rate} defaults to 5%.{p_end}
+
+{pstd}
+For example, {cmd:"corrections": [{"field": "has_land", "value": "0", "rate": 0.1}, {"field": "hh_size"}]}
+corrects {cmd:has_land} to 0 in 10% of the interviews, and changes {cmd:hh_size}
+to another answer in 5% of them. An answer that already is {cmd:value} is not
+corrected.{p_end}
+
+{pstd}
+You name the questions to correct: no answer is corrected otherwise. The
+survey id cannot be corrected, nor can the consent questions, the availability
+question and the visit number question. Media files are not corrected either.{p_end}
+
+{pstd}
+For a correction, the form is reopened on the same day as the interview, before
+it is sent, right after the interview or in the evening. Any enumerator can
+reopen a form for a correction.{p_end}
+
+{pstd}
+The form's logic follows the corrected answer: questions that are no longer
+relevant are emptied, and questions that become relevant are answered. As in
+SurveyCTO, lowering the count of a repeat group does not remove the instances
+already filled.{p_end}
+
+{pstd}
+In a form reopened for a correction, the start time does not change, and the
+end time is the last finalization. The duration of a corrected form counts both
+sessions, but not the time between the two sessions. The interval from start to
+end of a reopened form can therefore contain other interviews.{p_end}
+
+{pstd}
+Corrections are not listed in the answer key: they are not problems.{p_end}
 
 
 {marker fakepreload}{...}
