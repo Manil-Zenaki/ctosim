@@ -653,3 +653,18 @@ Clarification (Amendment 22): assumptions V1–V3 of the questions file are
 reviewed one by one: one passage of a section covers every point (V1,
 confirmed), common paraphrases suffice (V2, confirmed), and the tests need
 the built package like every Stata test (V3, confirmed).
+
+## Amendment 23: the help on corrections of one instance or under a condition
+
+The section on corrected answers (Amendment 21) also says that:
+
+- `instance` names the repeat instance to correct (1 is the first), and a
+  list of positions, from the outermost repeat, serves nested repeats;
+- `if` limits the correction to the interviews that meet a condition,
+  written as in the `when` rules, on the answers before the correction; in
+  a repeat, the condition is checked for each instance;
+- without a matching instance or when the condition is false, nothing is
+  corrected, and the run report gives the number of such interviews.
+
+It gives an example with both keys. No option or behaviour of the command
+changes.

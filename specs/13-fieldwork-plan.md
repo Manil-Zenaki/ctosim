@@ -849,3 +849,61 @@ decisions depend on the seed, the number and the field only; no random
 stream is prescribed (65, confirmed). The wait of an evening reopening is
 counted from the latest first finalisation of the day, usually another
 interview's, so it is not a whole number of minutes after the form's own.
+
+## Amendment 9: corrections of one repeat instance, or under a condition
+
+A correction (Amendment 8) can name the repeat instance it changes and the
+condition that the interview must meet (spec 04, Amendment 18: `instance`
+and `if`). Everything not mentioned here is unchanged; a correction with
+neither key behaves exactly as before, with the same draws.
+
+### Which answer
+
+The submissions that are due are drawn as before: `rate` is the probability
+of a correction among the interviews that meet the condition. In a due
+submission, the answers that **qualify** are the question's answered
+instances, as they stand when the form is first finalised, before any
+correction of the submission, that:
+
+- with `instance`, are at these positions: 1 is the first instance of the
+  repeat in the form, whether or not the earlier ones hold an answer; the
+  positions of nested repeats go from the outermost to the innermost;
+- with `if`, make the condition true.
+
+When several answers qualify (no `instance`), one of them is drawn uniformly,
+as before. When none does, this correction is not made; a submission without
+any other correction is not reopened, and is the same as without
+`corrections`.
+
+### The condition
+
+It is evaluated as the conditions of spec 07, Amendment 7: as XPath
+`boolean()`, with the question as context, `${x}` replaced by the path of
+field `x`, and `profile()` available. In a repeat it is thus evaluated for
+each instance, and `${x}` is the field of the same instance when `x` is in
+the same repeat: `{"field": "job_code", "value": "1", "if": "${job_code} != '1'"}`
+corrects one of the instances whose code is not 1. All the conditions of a
+submission see the answers of the first finalisation, whatever the other
+corrections change.
+
+A condition that cannot be evaluated counts as false, and the submission has
+a warning that names the field and the condition. A `${x}` that names no
+field of the form is reported by `configWarnings()`, as for the rules of a
+field.
+
+### Report
+
+For each element with `instance` or `if`, when at least one submission that
+is due, and that Amendment 8 lets correct, has no answer that qualifies,
+`warnings()` holds one warning that names the field and gives the number of
+such submissions. These warnings are in the order of `config.corrections()`,
+after the plan's other warnings and before the one about submissions that
+could not be finalised again the same day.
+
+### Instances that cannot exist
+
+`configWarnings()` holds one warning that names the field, in the order of
+`config.corrections()` with those of Amendment 8, for an element that is
+ignored because the number of positions in `instance` is not the number of
+repeats around the question (a question outside repeats has none). An
+instance that some interviews do not have is not an error: see "Report".

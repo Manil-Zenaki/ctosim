@@ -929,3 +929,41 @@ elements are independent, a rate of 0 keeps its element, and a field may
 also be named by another setting (91); an absent `field` is reported at its
 element (92); the record checks nothing, the lists are unmodifiable and
 every copy keeps them (93).
+
+## Amendment 18: corrections of one repeat instance, or under a condition
+
+The effect of a correction (Amendment 17) often depends on the repeat
+instance corrected and on the interview's other answers. Two optional keys
+are added to each element of `corrections`; everything else is unchanged.
+
+| Key | Type | Default | Constraint |
+|---|---|---|---|
+| `instance` | integer, or array of integers | none | each at least 1; an array is not empty: the position of the instance corrected (1 is the first), or the positions in nested repeats, from the outermost repeat to the innermost |
+| `if` | string | none | non-blank: the condition, written as the `if` of a field's `when` rules (Amendment 3) |
+
+```json
+"corrections": [
+  {"field": "job_code", "instance": 2, "value": "1", "rate": 1},
+  {"field": "n_jobs", "value": "2", "rate": 1, "if": "${main_job} = '3'"},
+  {"field": "crop", "instance": [1, 3]}
+]
+```
+
+The public type becomes:
+
+```java
+public record Correction(String field, String value, double rate,
+                         java.util.List<Integer> instance,   // empty when absent; [2] for the integer 2
+                         String condition) {                  // the key "if"; null when absent
+    public Correction(String field, String value, double rate);   // instance empty, condition null
+}
+```
+
+- The integer rules of `submissions` (what counts as an integer) apply to
+  each position, up to `Integer.MAX_VALUE`. Errors are at
+  `corrections[0].instance`, `corrections[0].instance[1]` or
+  `corrections[0].if`.
+- The parsed `instance()` is unmodifiable; `condition()` is kept as
+  written. The condition is not parsed here, and nothing is checked
+  against the form here. The record itself still enforces nothing.
+- A `field` is still named by one element at most.
