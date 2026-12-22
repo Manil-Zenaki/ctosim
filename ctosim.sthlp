@@ -123,6 +123,7 @@ setting.
 {synopt:{cmd:formUpdate}}a new version of the form deployed during fieldwork: its {cmd:date}, and the {cmd:previousVersion} used before it{p_end}
 {synopt:{cmd:visits}}visit outcomes and revisits: the availability question and how often households are found late or never; see {help ctosim##visits:Visit outcomes and revisits}{p_end}
 {synopt:{cmd:corrections}}answers corrected after the interview: the questions whose answer is changed when the form is reopened; see {help ctosim##corrections:Answers corrected after the interview}{p_end}
+{synopt:{cmd:repairs}}repaired blocks: the answers changed when a question blocks the interview; see {help ctosim##repairs:Repaired blocks}{p_end}
 {synopt:{cmd:speedViolationRate}}probability of a speed violation on a field with a minimum time (default 0.1){p_end}
 {synopt:{cmd:repeats}}number of instances of repeats without a count (default 1 to 3){p_end}
 {synopt:{cmd:integerRange}, {cmd:decimalRange}}default bounds of numbers (0-100, 0-1000){p_end}
@@ -640,6 +641,39 @@ end of a reopened form can therefore contain other interviews.{p_end}
 
 {pstd}
 Corrections are not listed in the answer key: they are not problems.{p_end}
+
+
+{marker repairs}{...}
+{title:Repaired blocks}
+
+{pstd}
+Some questions block the enumerator because no answer meets their constraint,
+such as a check with the constraint {cmd:1=0} that appears when a total and its
+parts differ. In the field, the enumerator goes back and changes an earlier
+answer. The {cmd:repairs} key of the configuration file makes {cmd:ctosim} do
+the same. It is a list of rules, each with:{p_end}
+
+{phang2}- {cmd:blocker}, the name of the blocked question, or {cmd:*} for all the other blocked questions, those that no rule names; it is required.{p_end}
+{phang2}- {cmd:fix}, the list of the questions to change, in order of preference; it is optional, and not allowed with {cmd:*}. Without {cmd:fix}, the questions to change are found from the constraint and the relevance of the blocked question.{p_end}
+
+{pstd}
+For example, {cmd:"repairs": [{"blocker": "check_total", "fix": ["n_total"]}, {"blocker": "*"}]}
+changes {cmd:n_total} when {cmd:check_total} blocks, and finds by itself what
+to change when any other question blocks.{p_end}
+
+{pstd}
+After the change, the form is gone through again: questions that are no longer
+relevant are emptied, questions that become relevant are answered, and answers
+that are no longer valid are given again. The other answers stay.{p_end}
+
+{pstd}
+Without {cmd:repairs}, a blocked question is left blank and listed in the run
+report as an unsatisfied constraint, which is useful to check that a block does
+appear. The same happens when no change removes the block.{p_end}
+
+{pstd}
+The run report tells how many interviews were repaired for each blocked
+question, and which answers were changed.{p_end}
 
 
 {marker fakepreload}{...}
