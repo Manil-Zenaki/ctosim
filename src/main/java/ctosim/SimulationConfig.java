@@ -366,6 +366,11 @@ public final class SimulationConfig {
         return java.util.Optional.ofNullable(visits);
     }
 
+    /** The questions whose answer is corrected after the interview, in file order. See Amendment 17. */
+    public java.util.List<Correction> corrections() {
+        throw new UnsupportedOperationException("spec 04, Amendment 17");
+    }
+
     /** The rates of injected problems; empty when none are asked for. See Amendment 6. */
     public java.util.Optional<ProblemRates> problems() {
         return java.util.Optional.ofNullable(problems);

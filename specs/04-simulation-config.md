@@ -885,3 +885,39 @@ at its own zero-based index (87); the seven-argument constructor checks
 nothing, the six-argument one gives an empty list, and the parser's list
 is unmodifiable (88); `final` changes no other key or default, is not
 checked against the form, and every copy keeps the plan (89).
+
+## Amendment 17: answers corrected after the interview
+
+An enumerator can reopen a finalised form that is still on the device and
+change an answer. The user names the questions that are changed this way.
+One top-level key is added (used by spec 13, Amendment 8); everything else
+is unchanged.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `corrections` | array of objects, see below | `[]` | The questions whose answer is corrected after the interview. |
+
+Each element:
+
+| Key | Type | Default | Constraint |
+|---|---|---|---|
+| `field` | string | required | the question's name; the name rule of `id`; not named by an earlier element |
+| `value` | string | none | non-empty: the answer after the correction; without it, another answer is drawn |
+| `rate` | number | `0.05` | 0 to 1: the probability that an interview's answer to this question is corrected |
+
+Public type and accessor added:
+
+```java
+public record Correction(String field, String value, double rate) { }   // value null when absent
+
+// added to SimulationConfig:
+public java.util.List<Correction> corrections();   // file order, unmodifiable; empty when the key is absent
+```
+
+- The rules of "Strictness" and "Errors" apply, with errors at their
+  paths (`corrections`, `corrections[0]`, `corrections[1].field`, ...); a
+  repeated `field` is an error at the later element's `field`. Other keys
+  are errors.
+- The record itself enforces nothing; validation is the parser's, and the
+  names and values are not checked against the form here.
+- Copies keep `corrections()`.

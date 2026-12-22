@@ -710,3 +710,119 @@ never a revisit, so with an outlier rate of 1 every submission is a target
 and the plan has no revisit; an outlier reaches a revisit only when it is
 moved there from a target with no eligible question. No random-stream
 equivalence with a standalone walk is required (58, confirmed).
+
+## Amendment 8: answers corrected after the interview
+
+In SurveyCTO Collect, a finalised form that has not been sent can be opened
+again and changed ("Edit Saved Form"). `starttime` stays the first opening,
+`endtime` is the last finalisation, and `duration()` adds the time the form
+was on the screen again. With `config.corrections()` (spec 04, Amendment
+17), the plan simulates such corrections, by any enumerator, on the
+questions the user names. Without corrections, everything is unchanged.
+`walk(number, visit)` outside `walkAll()` never corrects.
+
+### Which interviews
+
+For each element of `config.corrections()` and each submission, a draw from
+`config.seed()`, the submission's number and the element's `field` alone
+decides, with probability `rate`, that the submission's answer to that
+question is **due** for correction. The answer is corrected when, in
+addition:
+
+- the question holds an answer when the form is first finalised; when it is
+  in a repeat, one of the instances that hold an answer is drawn uniformly
+  and is the only one corrected;
+- the submission carries no problem of the table of spec 14, is not a
+  `resent` copy and is not the original of one. Interviews of faulty
+  enumerators can be corrected.
+
+A submission with at least one correction is **reopened** once, for all of
+its corrections. Failed visits and revisits can be reopened like any other.
+
+### The new answer
+
+- With a `value`, the answer becomes that value. An answer that already is
+  that value is not corrected.
+- Without one, the answer becomes another one than the first, among those
+  the walker gives to this question (its override and the choices offered
+  included), never blank and never a special value (`specialValues`,
+  `dontKnowCodes`, `refuseCodes`).
+- When the engine does not accept `value`, or no other answer is found, the
+  first answer stays, and the submission has a warning that names the field
+  and, when there is one, the value. When none of its corrections
+  can be made, the submission is as if it had not been reopened, apart from
+  these warnings.
+
+### The rest of the form
+
+The form's logic follows the new answers, as on the device:
+
+- questions that are no longer relevant lose their answer in the instance;
+- questions that become relevant, and new instances of a repeat, are
+  answered as in an ordinary interview;
+- an answer that its question no longer offers among its choices, or whose
+  constraint no longer holds, is given again as in an ordinary interview;
+- calculations follow. Every other answer, blank ones included, stays as it
+  was at the first finalisation, and so does the submission's instance ID.
+
+The guarantee of spec 07, Amendment 5 holds for the final instance.
+
+### When
+
+The form is reopened on the day (calendar date) of its first finalisation,
+before it is sent. One of two moments is drawn with equal probability:
+
+- **right away**: a whole number of minutes between 1 and 5 after the first
+  finalisation, when the form is then finalised again before any other
+  interview of the enumerator is under way; otherwise in the evening;
+- **in the evening**: a whole number of minutes between 5 and 60 after the
+  latest first finalisation of the enumerator's interviews that day. Forms
+  reopened on the same evening are reopened one after the other, in
+  submission number order, each 1 to 5 minutes after the previous one is
+  finalised again.
+
+The form is on the screen again for 30 to 180 seconds, to open it and find
+the question, plus the usual time of a question for each answer given
+during the reopening. So:
+
+- `start()` and the values of `start` fields do not change;
+- `end()` and the values of `end` fields are the second finalisation, and
+  `submitted()` follows it as in spec 07, Amendment 2;
+- `duration()` calculations recomputed at the end of the interview count
+  both sessions, and not the time between them; values kept by `once()`
+  stay.
+
+When the form could not be finalised again on the same date, it is not
+reopened, and `warnings()` holds, after the other warnings, one warning
+that gives the number of such submissions.
+
+A reopening moves no other interview: visits, starts, places, ids and every
+other submission are those of the same plan without corrections. Revisits
+repeat the household's identification as it was first given (Amendment 7).
+
+### Questions that cannot be corrected
+
+`configWarnings()` holds, after the others and in the order of
+`config.corrections()`, one warning that names the field for each element
+that is ignored because its `field`:
+
+- names no question of the form (a calculation, a note and a read-only
+  field are not questions), or names a question of type image, audio, video
+  or file;
+- is the survey id, an upper question of its cascade (Amendment 3), a
+  consent question, or the availability or visit number question.
+
+### Answer key
+
+A correction is not a problem: `problems()` has no record of it. The
+answer key keeps describing the final data: a record of a fault whose
+`value` the reopened submission no longer holds is left out, and records of
+durations count both sessions.
+
+### Randomness
+
+The corrections, their answers and their moments come from
+`config.seed()`, and the results are reproducible as in "Randomness". The
+instance and end of a reopened submission are not those of
+`walk(n, visit)`, and an evening reopening depends on the interviews of the
+enumerator that day.

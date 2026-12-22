@@ -609,3 +609,25 @@ its wording, title or place in the section (T1); only the help's
 explanation is required, the excepted answers are not promised to change,
 and the district is an example of identification, not a required word (T2);
 the tests run on their own against the installed help (T3).
+
+## Amendment 21: the help on corrected answers
+
+The help file documents the answers corrected after the interview (spec 04
+Amendment 17, spec 13 Amendment 8):
+
+- the `corrections` key of the configuration file: a list of questions,
+  each with its name (`field`), an optional new answer (`value`) and the
+  probability that an interview's answer is corrected (`rate`, 5 % by
+  default), with an example;
+- that without `value` another answer is drawn, and that the user names the
+  questions: none is corrected otherwise;
+- that the form is reopened the same day, before it is sent, by any
+  enumerator, and that the form's logic follows the new answer: questions no
+  longer relevant are emptied, and those that become relevant are answered;
+- that the start time does not change, the end time is the last
+  finalisation, and the duration counts both sessions but not the time
+  between them, so that the interval from start to end of a reopened form
+  can contain other interviews;
+- that corrections are not listed in the answer key;
+- that the survey id, the consent questions and the availability and visit
+  number questions cannot be corrected.
