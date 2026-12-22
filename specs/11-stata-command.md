@@ -648,3 +648,8 @@ The help file says, in one place, that:
   the question makes the choices with larger weights tend to rank first.
 
 No option or behaviour of the command changes.
+
+Clarification (Amendment 22): assumptions V1–V3 of the questions file are
+reviewed one by one: one passage of a section covers every point (V1,
+confirmed), common paraphrases suffice (V2, confirmed), and the tests need
+the built package like every Stata test (V3, confirmed).
