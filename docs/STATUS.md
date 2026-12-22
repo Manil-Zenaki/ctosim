@@ -401,6 +401,20 @@ changed. Limits: a total whose only possible value is a special code (such as
 `row[3]` in a relevance (`position()=3` works). Java 15956 and
 Stata 249 tests green (disputes 04/5 and 07/8 upheld).
 
+**Display of notes** (2026-12-22): with `exportNotes` (configuration),
+`--export-notes` or the Stata option `exportnotes`, each note has two columns,
+`<note>__shown` (displayed during the interview) and `<note>__final` (displayed
+in the form as sent, after a correction), in the wide, main and repeat files;
+both blank when a group or repeat around it is not relevant. The run report
+counts the interviews per note, those never displayed included (spec 04 A20, 07
+A15, 08 A4, 10 A7, 11 A25). Off by default; the other columns do not change.
+Bench on the owner's alert, 400 interviews with corrections: `__final` equals
+the condition recomputed from the data everywhere, 1,008 roster rows included.
+The Stata command no longer shows the "Repaired blocks" lines in red after an
+unsatisfied constraint. Java 16062 and Stata 261 tests green (dispute 11/10
+upheld). Three Java tests of the walk limit take 66 to 110 s for a limit of 120:
+run them alone, on a quiet computer.
+
 ## Waiting on the project owner
 
 - **Published** on 2026-10-11: https://github.com/Manil-Zenaki/ctosim
