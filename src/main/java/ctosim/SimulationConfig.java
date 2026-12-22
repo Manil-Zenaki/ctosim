@@ -60,6 +60,7 @@ public final class SimulationConfig {
     private final double otherRate;
     private final FormUpdate formUpdate;
     private final VisitPlan visits;
+    private final List<Correction> corrections;
 
     SimulationConfig(long seed, int submissions, LocalDateTime start, int fieldworkDays, double missingRate,
                      double specialRate, List<String> specialValues, int repeatMin, int repeatMax,
@@ -169,6 +170,21 @@ public final class SimulationConfig {
                      int interviewsPerDay, ProblemRates problems, Consent consent, Villages villages,
                      List<String> dontKnowCodes, List<String> refuseCodes, List<String> otherCodes, double otherRate,
                      FormUpdate formUpdate, VisitPlan visits) {
+        this(seed, submissions, start, fieldworkDays, missingRate, specialRate, specialValues, repeatMin, repeatMax,
+                integerRange, decimalRange, fields, timeZone, enumerators, speedViolationRate, profiles, area, textPools,
+                id, interviewsPerDay, problems, consent, villages, dontKnowCodes, refuseCodes, otherCodes, otherRate,
+                formUpdate, visits, List.of());
+    }
+
+    SimulationConfig(long seed, int submissions, LocalDateTime start, int fieldworkDays, double missingRate,
+                     double specialRate, List<String> specialValues, int repeatMin, int repeatMax,
+                     NumericRange integerRange, NumericRange decimalRange, Map<String, FieldOverride> fields,
+                     ZoneId timeZone, int enumerators, double speedViolationRate,
+                     Map<String, Double> profiles, Area area, Map<String, List<String>> textPools, String id,
+                     int interviewsPerDay, ProblemRates problems, Consent consent, Villages villages,
+                     List<String> dontKnowCodes, List<String> refuseCodes, List<String> otherCodes, double otherRate,
+                     FormUpdate formUpdate, VisitPlan visits, List<Correction> corrections) {
+        this.corrections = List.copyOf(corrections);
         this.visits = visits;
         this.formUpdate = formUpdate;
         this.otherCodes = List.copyOf(otherCodes);
@@ -323,7 +339,7 @@ public final class SimulationConfig {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections);
     }
 
     /** The form's consent questions; empty when the configuration names none. See Amendment 8. */
@@ -368,7 +384,7 @@ public final class SimulationConfig {
 
     /** The questions whose answer is corrected after the interview, in file order. See Amendment 17. */
     public java.util.List<Correction> corrections() {
-        throw new UnsupportedOperationException("spec 04, Amendment 17");
+        return corrections;
     }
 
     /** The rates of injected problems; empty when none are asked for. See Amendment 6. */
@@ -381,7 +397,7 @@ public final class SimulationConfig {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections);
     }
 
     /** Text pools in file order; empty when not set. */
@@ -403,14 +419,14 @@ public final class SimulationConfig {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, more,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections);
     }
 
     public SimulationConfig withSeed(long seed) {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections);
     }
 
     public SimulationConfig withSubmissions(int submissions) {
@@ -420,6 +436,6 @@ public final class SimulationConfig {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections);
     }
 }

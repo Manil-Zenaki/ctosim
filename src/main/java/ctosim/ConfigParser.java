@@ -41,7 +41,8 @@ final class ConfigParser {
     private static final Set<String> TOP_KEYS = Set.of("seed", "submissions", "start", "fieldworkDays",
             "missingRate", "specialRate", "specialValues", "repeats", "integerRange", "decimalRange", "fields", "timeZone",
             "enumerators", "speedViolationRate", "profiles", "area", "textPools", "id", "interviewsPerDay", "problems", "consent",
-            "villages", "dontKnowCodes", "refuseCodes", "otherCodes", "otherRate", "formUpdate", "visits");
+            "villages", "dontKnowCodes", "refuseCodes", "otherCodes", "otherRate", "formUpdate", "visits",
+            "corrections");
     private static final Set<String> MIN_MAX = Set.of("min", "max");
     private static final Set<String> OVERRIDE_KEYS = Set.of("value", "min", "max", "weights", "texts", "missingRate",
             "distribution", "expr", "area", "when");
@@ -147,7 +148,8 @@ final class ConfigParser {
                 root.has("villages") ? villages(root.get("villages")) : null,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate,
                 root.has("formUpdate") ? formUpdate(root.get("formUpdate")) : null,
-                root.has("visits") ? visits(root.get("visits")) : null);
+                root.has("visits") ? visits(root.get("visits")) : null,
+                root.has("corrections") ? corrections(root.get("corrections")) : List.of());
     }
 
     /** The form's availability question and the rates of failed visits (spec 04, Amendment 15). */
@@ -205,6 +207,37 @@ final class ConfigParser {
             throw error(path, "must not start or end with white space: \"" + name + "\"");
         }
         return name;
+    }
+
+    /** The questions whose answer is corrected after the interview (spec 04, Amendment 17). */
+    private List<Correction> corrections(JsonNode node) throws ConfigException {
+        if (!node.isArray()) {
+            throw error("corrections", "must be an array of objects, one per question corrected");
+        }
+        List<Correction> corrections = new ArrayList<>();
+        Set<String> names = new HashSet<>();
+        for (int i = 0; i < node.size(); i++) {
+            String path = "corrections[" + i + "]";
+            JsonNode correction = object(node.get(i), path);
+            checkKeys(correction, path, Set.of("field", "value", "rate"));
+            if (!correction.has("field")) {
+                throw error(path, "needs \"field\", the question corrected");
+            }
+            String field = questionName(correction.get("field"), path + ".field");
+            if (!names.add(field)) {
+                throw error(path + ".field", "names the field '" + field + "' twice");
+            }
+            String value = null;
+            if (correction.has("value")) {
+                value = string(correction.get("value"), path + ".value");
+                if (value.isEmpty()) {
+                    throw error(path + ".value", "must not be empty");
+                }
+            }
+            double rate = correction.has("rate") ? rate(correction.get("rate"), path + ".rate") : Correction.DEFAULT_RATE;
+            corrections.add(new Correction(field, value, rate));
+        }
+        return corrections;
     }
 
     /** The day a new version of the form is deployed (spec 04, Amendment 14). */
