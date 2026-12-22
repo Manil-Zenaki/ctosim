@@ -992,3 +992,13 @@ question. With the rule `{"blocker": "check_total", "fix": ["n_total"]}`, as
 with `{"blocker": "*"}`, every submission from 1 to 50 ends with `n_total`
 equal to `n_sum`, no unsatisfied constraint, and `n_wage` and `n_own` as they
 are without `repairs`.
+
+Clarification (Amendment 14): questions 89–92 were reviewed one by one. Paths
+are written as in a warning, with one-based indices (89). A blocked question
+that is no longer relevant after the repair may take no time; the minimum
+times of questions apply to every answer changed or given again (90). At least
+ten repairs are tried even when the checks alternate; the exact limit is free
+(91). Special values are excluded from every set of candidates, the values
+held by other fields included: a total whose only possible value is a special
+code cannot be repaired by changing that total alone, and the example assumes
+that no sum is one of them (92).

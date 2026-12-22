@@ -1014,3 +1014,10 @@ public java.util.List<RepairRule> repairs();   // file order, unmodifiable, as e
   `repairs[0].fix`. Other keys are errors.
 - The record itself enforces nothing; the names are not checked against the
   form here. Copies keep `repairs()`.
+
+Clarification (Amendment 19): questions 97–101 were reviewed one by one.
+Names are compared exactly after JSON decoding (97). Uniqueness holds within
+each `fix`; several rules can share a name, and the blocker of one rule can be
+in the `fix` of another (98). `*` has a special meaning as a `blocker` only
+(99). The record stores what it is given (100). A repeated JSON key is an
+error at its full path, as for the other keys (101).

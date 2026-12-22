@@ -424,3 +424,8 @@ Repaired blocks: <F>
 
 Without a repair, the report has no such section. What the run prints on
 `out` does not change.
+
+Clarification (Amendment 6): questions 45 and 46 were reviewed one by one. The
+names of the records are printed, and their paths without repeat indices serve
+to group them and to find the row (45). CRLF, CR and LF each become one space
+(46).

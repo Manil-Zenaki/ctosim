@@ -688,3 +688,8 @@ without `repairs` the question is left blank and listed as an unsatisfied
 constraint, and that the run report tells how many interviews were repaired
 and which answers were changed. It gives an example. No option or behaviour
 of the command changes.
+
+Clarification (Amendment 24): questions X1–X3 were reviewed one by one and
+confirmed: one section holds all the explanations and the example (X1), a
+single rule is enough as an example (X2), and the package is built before the
+tests run (X3).
