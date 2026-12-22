@@ -45,6 +45,20 @@ point in `specs/NN-<module>.questions.md` as: the question, the assumption
 you made, and the tests that depend on it. Prefer not to test behaviour
 that the spec leaves open.
 
+Keep that file short: one paragraph per point, numbered after the last one
+in the file (read only its end). No reports of what you ran or checked.
+
+## Economy
+
+Everything you read or print is sent again with each later call.
+
+- Read what the task needs, by section: search a long file, then read the
+  lines you need. Do not read the questions or disputes of other specs, nor
+  old test files other than the support classes you reuse.
+- Group independent reads in one command, and write several files at once.
+- Do not test your tests: no self-checks, probes, substitute compilers or
+  synthetic implementations. Review your tests by reading them once.
+
 ## Disputes
 
 When asked to adjudicate a dispute (`specs/NN-<module>.disputes.md`),
@@ -53,11 +67,9 @@ is right, and explain your decision at the end of the disputes file.
 
 ## Build
 
-- Java: `mvnw.cmd -o -q test`. Dependencies are already in the project's
-  Maven repository `.tools/m2` (set in `.mvn/maven.config`), and the
-  calling script sets `MAVEN_USER_HOME` to `.tools/maven-home`; work
-  offline. Do not copy Maven repositories or map drives; if the build
-  cannot start, say so in your questions file.
+- Java: do not run Maven or `javac`; Maven cannot run in your sandbox. The
+  calling script compiles your tests after you finish and sends you the
+  errors, if any.
 - Put any temporary files (logs, probes) under `.codex-runs/`, never under
   `.tools/` or elsewhere in the repository.
 - Python: `.venv\Scripts\python -m pytest converter/tests -q`. The package
@@ -65,8 +77,8 @@ is right, and explain your decision at the end of the disputes file.
   anything (there is no network).
 - Stata: tests are do-files under `src/test/stata/`; each `test_*.do` runs on
   its own and must stop with an error (`assert`, `confirm`, `rcof`, ...) when
-  an expectation fails. Run them with
-  `powershell -ExecutionPolicy Bypass -File scripts/stata-tests.ps1`; the
+  an expectation fails. Run only your new ones, once, with
+  `powershell -ExecutionPolicy Bypass -File scripts/stata-tests.ps1 -Filter '<your files>*'`; the
   Stata package is already built in `target/stata-package/`. The runner puts
   `stata/` on the ado-path, sets the globals `CTOSIM_REPO` and
   `CTOSIM_TESTDIR`, and runs each test in a fresh working directory. If

@@ -12,7 +12,10 @@ param(
     [switch]$Dispute,
     [switch]$NoCommit,
     # Restricts a run to one part of the spec, e.g. a newly added amendment.
-    [string]$Focus
+    [string]$Focus,
+    # Set here rather than left to the user's Codex settings, so that runs are comparable.
+    [string]$Model = 'gpt-6.3-astra',
+    [string]$Effort = 'high'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -63,8 +66,8 @@ Read AGENTS.md. You are adjudicating a dispute about the tests for the spec $spe
 Read the spec, then $disputes, then the disputed tests under $testDir/.
 Decide strictly on the spec. If a test is wrong, fix it. If it is right, keep it.
 Append your decision and reasoning for each disputed point at the end of $disputes.
-Run the tests to make sure they compile or import. Do not read implementation code under $mainDir/
-beyond the public signatures.
+Do not run Maven or javac: the calling script compiles the tests after you finish and sends you
+the errors, if any. Do not read implementation code under $mainDir/ beyond the public signatures.
 "@
 } elseif ($language -eq 'stata') {
     $prompt = @"
@@ -72,7 +75,7 @@ Read AGENTS.md, then the spec $specRel. Write comprehensive tests for this Stata
 do-files under src/test/stata (one test_*.do per area; helpers and fixtures alongside, fixtures
 under src/test/stata/fixtures). Each test do-file must stop with an error when an expectation
 fails and run to the end otherwise. Record ambiguities and the assumptions you made in $questions.
-Run them with: powershell -ExecutionPolicy Bypass -File scripts/stata-tests.ps1
+Run only your new ones, once, with: powershell -ExecutionPolicy Bypass -File scripts/stata-tests.ps1 -Filter '<your files>*'
 (failing tests are expected because the command is not implemented yet).
 "@
 } elseif ($isPython) {
@@ -87,8 +90,9 @@ assumptions you made in $questions. Make sure the tests are collected without er
     $prompt = @"
 Read AGENTS.md, then the spec $specRel. Write comprehensive JUnit 5 tests for this module
 under src/test/java (and fixtures under src/test/resources). Record ambiguities and the
-assumptions you made in $questions. Make sure the tests compile with: mvnw.cmd -o -q test-compile
-(failing tests are expected because the module is not implemented yet).
+assumptions you made in $questions. Do not run Maven or javac: the calling script compiles the
+tests after you finish and sends you the errors, if any (failing tests are expected because
+the module is not implemented yet).
 "@
 }
 if ($Focus -and -not $Dispute) {
@@ -98,6 +102,21 @@ Existing tests for this spec are already committed and must be kept. In this run
 only for this part of the spec: $Focus. Put them in new test files or classes; do not rewrite
 existing ones.
 "@
+    # The part itself goes in the prompt: every file read stays in the context of all later calls.
+    $lines = $specText -split "`r?`n"
+    $from = -1
+    for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match "^## $([regex]::Escape($Focus))(:|\s*$)") { $from = $i; break } }
+    if ($from -ge 0) {
+        $to = $from + 1
+        while ($to -lt $lines.Count -and $lines[$to] -notmatch '^## ') { $to++ }
+        $prompt += @"
+
+Its text follows. Do not read the whole spec file: search it, and the other specs, only for the
+sections this part refers to.
+
+$($lines[$from..($to - 1)] -join "`n")
+"@
+    }
 }
 
 # --- Run Codex --------------------------------------------------------------
@@ -109,13 +128,50 @@ $last = ".codex-runs/$stamp-$specBase-last.md"
 Write-Host "Running Codex (fresh session) on $specRel ..."
 # Codex writes progress to stderr; in Windows PowerShell 5.1 that must not be fatal.
 $ErrorActionPreference = 'Continue'
-$prompt | & $codex exec --sandbox workspace-write --cd $repo --output-last-message $last - 2>&1 |
+$prompt | & $codex exec --model $Model -c "model_reasoning_effort=$Effort" --no-subagents `
+    --sandbox workspace-write --cd $repo --output-last-message $last - 2>&1 |
     ForEach-Object { "$_" } | Tee-Object -FilePath $log | Out-Null
 $codexExit = $LASTEXITCODE
 $ErrorActionPreference = 'Stop'
 if ($codexExit -ne 0) { throw "Codex exited with code $codexExit; see $log" }
 
 $session = (Select-String -Path $log -Pattern 'session id:\s*(\S+)' | Select-Object -First 1).Matches.Groups[1].Value
+
+# --- Compile the tests ------------------------------------------------------
+# Maven cannot run in the Codex sandbox, so it runs here. Codex gets the errors once, in the
+# same session: it already knows the spec and its tests.
+function Get-CompileErrors {
+    $out = & cmd /c "mvnw.cmd -o -q test-compile 2>&1"
+    if ($LASTEXITCODE -eq 0) { return $null }
+    return ($out | Where-Object { $_ -match 'ERROR' } | Select-Object -First 40) -join "`n"
+}
+if ($language -eq 'java') {
+    $errors = Get-CompileErrors
+    if ($errors) {
+        Write-Host 'The tests do not compile; sending the errors to Codex ...'
+        $ErrorActionPreference = 'Continue'
+        "Your tests do not compile. Fix them; do not run Maven or javac.`n`n$errors" |
+            & $codex exec --sandbox workspace-write --cd $repo resume $session - 2>&1 |
+            ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append | Out-Null
+        $ErrorActionPreference = 'Stop'
+        $errors = Get-CompileErrors
+        if ($errors) { throw "The tests still do not compile; left uncommitted. See $log`n$errors" }
+    }
+}
+
+# --- What the run cost ------------------------------------------------------
+$codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { "$env:USERPROFILE\.codex" }
+$rollout = Get-ChildItem "$codexHome\sessions" -Recurse -Filter "*$session.jsonl" -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($rollout) {
+    $counts = @(Select-String -Path $rollout.FullName -Pattern '"type":"token_count"' -SimpleMatch)
+    if ($counts.Count -gt 0) {
+        $p = ($counts[-1].Line | ConvertFrom-Json).payload
+        $u = $p.info.total_token_usage
+        Write-Host ("Codex: {0} calls, {1:N0} input tokens ({2:N0} not cached), {3:N0} output; quota used: {4}% (short window), {5}% (long window)" -f
+            $counts.Count, $u.input_tokens, ($u.input_tokens - $u.cached_input_tokens), $u.output_tokens,
+            $p.rate_limits.primary.used_percent, $p.rate_limits.secondary.used_percent)
+    }
+}
 
 # --- Enforce Codex's write scope --------------------------------------------
 $allowed = '^(src/test/|converter/tests/|' + [regex]::Escape($questions) + '$|' + [regex]::Escape($disputes) + '$)'
