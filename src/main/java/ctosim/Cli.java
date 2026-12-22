@@ -34,6 +34,7 @@ public final class Cli {
             "      --fake-attachments  invent the attached files (preload) the form reads but the media lacks",
             "      --id NAME           question holding the survey id: each submission gets its own value",
             "      --problems          inject fieldwork problems and list them in answer-key.csv",
+            "      --export-notes      add columns that tell which notes were displayed, and count them in the report",
             "  -h, --help              show this help");
 
     static final String REPORT = "run-report.txt";
@@ -65,7 +66,7 @@ public final class Cli {
 
     private record Options(Path form, boolean xlsx, Path config, Integer submissions, Long seed, Path output,
                            Path media, String server, String python, boolean fakeAttachments, String id,
-                           boolean problems) { }
+                           boolean problems, boolean exportNotes) { }
 
     /** Where fictitious attached files are written, in the output directory (spec 10, Amendment 2). */
     static final String FAKE_DIRECTORY = "attachments";
@@ -125,10 +126,18 @@ public final class Cli {
         boolean fake = false;
         String id = null;
         boolean problems = false;
+        boolean exportNotes = false;
         for (int i = 0; i < args.length; i++) {
             String arg = args[i];
             if (arg.equals("--fake-attachments")) {
                 fake = true;
+                continue;
+            }
+            if (arg.equals("--export-notes")) {
+                if (exportNotes) {
+                    throw new UsageException("option --export-notes is given twice");
+                }
+                exportNotes = true;
                 continue;
             }
             if (arg.equals("--problems")) {
@@ -211,7 +220,7 @@ public final class Cli {
             python = env == null || env.isEmpty() ? "python" : env;
         }
         return new Options(formPath, xlsx, config == null ? null : Path.of(config), n, s, out, mediaDir, server, python,
-                fake, id, problems);
+                fake, id, problems, exportNotes);
     }
 
     // ---- the run ----
@@ -236,6 +245,9 @@ public final class Cli {
         }
         if (o.problems() && config.problems().isEmpty()) {
             config = config.withProblems(ProblemRates.defaults()); // spec 10, Amendment 5
+        }
+        if (o.exportNotes()) {
+            config = config.withExportNotes(true); // spec 10, Amendment 7
         }
         if (!Files.isRegularFile(o.form())) {
             throw new RunException(o.form() + ": the form file does not exist");
@@ -304,7 +316,7 @@ public final class Cli {
         SurveyCtoExporter exporter;
         Map<String, String> longFiles;
         try {
-            exporter = new SurveyCtoExporter(catalog, form, o.server());
+            exporter = new SurveyCtoExporter(catalog, form, o.server(), config.exportNotes());
             longFiles = exporter.longFiles(submissions);
         } catch (IllegalArgumentException e) {
             throw new RunException(e.getMessage());
@@ -346,7 +358,8 @@ public final class Cli {
         Map<String, List<FormError>> byField = formErrorsByField(submissions);
         List<String> formErrors = formErrorsSection(byField, catalog, config.submissions());
         String report = report(o, form, config, files, warnings, fakeNames, formErrors, unsatisfied,
-                repairedSection(submissions, catalog, config.submissions()), problems);
+                repairedSection(submissions, catalog, config.submissions()),
+                config.exportNotes() ? notesSection(submissions, catalog, config.submissions()) : List.of(), problems);
         try {
             Files.writeString(o.output().resolve(REPORT), report, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -556,6 +569,66 @@ public final class Cli {
         return section;
     }
 
+    /** The "Notes" section of the report (spec 10, Amendment 7); empty when the form has no note. */
+    private static List<String> notesSection(List<Submission> submissions, FieldCatalog catalog, int n) {
+        List<FieldInfo> notes = new ArrayList<>();
+        List<String> repeats = new ArrayList<>();
+        for (FieldInfo field : catalog.fields()) {
+            String type = field.type().trim().toLowerCase(Locale.ROOT).replaceAll("[\\s_]+", " ");
+            if (type.equals("note")) {
+                notes.add(field);
+            } else if (type.startsWith("begin repeat")) {
+                repeats.add(field.xpath() + "/");
+            }
+        }
+        if (notes.isEmpty()) {
+            return List.of();
+        }
+        Map<String, NoteCount> counts = new java.util.HashMap<>();
+        for (Submission s : submissions) {
+            for (NoteDisplay note : s.notes()) {
+                counts.computeIfAbsent(note.path().replaceAll("\\[\\d+]", ""), k -> new NoteCount()).add(s.number(), note);
+            }
+        }
+        List<String> section = new ArrayList<>();
+        section.add("Notes: " + notes.size());
+        for (FieldInfo note : notes) {
+            NoteCount count = counts.getOrDefault(note.xpath(), new NoteCount());
+            boolean repeated = repeats.stream().anyMatch(note.xpath()::startsWith);
+            section.add("  " + note.name() + ", row " + note.row());
+            section.add("    interview: " + shown(count.shown, n, repeated ? count.shownRecords : -1, count.records));
+            section.add("    final form: " + shown(count.atEnd, n, repeated ? count.atEndRecords : -1, count.records));
+        }
+        return section;
+    }
+
+    private static String shown(java.util.TreeSet<Integer> numbers, int n, int instances, int records) {
+        return "shown in " + numbers.size() + " of " + n + " submissions"
+                + (instances < 0 ? "" : " (" + instances + " of " + records + " repeat instances)")
+                + (numbers.isEmpty() ? "" : ": " + submissionList(numbers));
+    }
+
+    /** The displays of one note over the submissions. */
+    private static final class NoteCount {
+        final java.util.TreeSet<Integer> shown = new java.util.TreeSet<>();
+        final java.util.TreeSet<Integer> atEnd = new java.util.TreeSet<>();
+        int records;
+        int shownRecords;
+        int atEndRecords;
+
+        void add(int submission, NoteDisplay note) {
+            records++;
+            if (note.shown()) {
+                shownRecords++;
+                shown.add(submission);
+            }
+            if (note.atEnd()) {
+                atEndRecords++;
+                atEnd.add(submission);
+            }
+        }
+    }
+
     /** Runs the Python converter; returns its warnings. */
     private static List<String> convert(Options o, Path xform) throws RunException {
         List<String> command = List.of(o.python(), "-m", "ctosim_xlsform", o.form().toString(), "-o", xform.toString());
@@ -592,7 +665,7 @@ public final class Cli {
 
     private static String report(Options o, LoadedForm form, SimulationConfig config, List<String> files,
                                  List<String> warnings, List<String> fakeNames, List<String> formErrors,
-                                 List<String> unsatisfied, List<String> repaired, long problems) {
+                                 List<String> unsatisfied, List<String> repaired, List<String> notes, long problems) {
         StringBuilder r = new StringBuilder();
         line(r, "ctosim run report");
         line(r, "Form: " + form.title() + " (" + form.formId() + ", version "
@@ -614,6 +687,9 @@ public final class Cli {
             line(r, text);
         }
         for (String text : repaired) {
+            line(r, text);
+        }
+        for (String text : notes) {
             line(r, text);
         }
         if (problems >= 0) {
