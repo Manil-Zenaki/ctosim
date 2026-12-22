@@ -976,3 +976,41 @@ counts can exceed it (94, confirmed); the record keeps what it is given,
 null included, and only the parser and the three-argument constructor give
 an empty list (95, confirmed); blank is Java's `isBlank()`, Unicode white
 space included (96, confirmed).
+
+## Amendment 19: repairing blocked questions
+
+An enumerator whom a consistency check blocks goes back and changes an
+earlier answer. One top-level key lets the walk do the same (used by spec
+07, Amendment 14); everything else is unchanged.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `repairs` | array of objects, see below | `[]` | What to do when no answer meets a question's constraint. |
+
+Each element:
+
+| Key | Type | Default | Constraint |
+|---|---|---|---|
+| `blocker` | string | required | the name of the blocked question, with the name rule of `id`, or `*` for every question that no other element names; not named by an earlier element |
+| `fix` | array of strings | none | the questions to change, in order of preference: at least one, each with the name rule of `id`, without duplicates, none equal to `blocker`; not allowed with the blocker `*` |
+
+```json
+"repairs": [{"blocker": "check_total", "fix": ["n_total"]}, {"blocker": "*"}]
+```
+
+Public type and accessor added:
+
+```java
+public record RepairRule(String blocker, java.util.List<String> fix) { }   // fix empty when absent
+
+// added to SimulationConfig:
+public java.util.List<RepairRule> repairs();   // file order, unmodifiable, as each parsed fix(); empty when the key is absent
+```
+
+- The rules of "Strictness" and "Errors" apply, with errors at their paths
+  (`repairs`, `repairs[0]` when `blocker` is absent, `repairs[1].blocker`,
+  `repairs[0].fix`, `repairs[0].fix[2]`, ...); a repeated name is an error
+  at the later one, and a `fix` that is not allowed is an error at
+  `repairs[0].fix`. Other keys are errors.
+- The record itself enforces nothing; the names are not checked against the
+  form here. Copies keep `repairs()`.

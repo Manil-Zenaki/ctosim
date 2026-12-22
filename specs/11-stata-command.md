@@ -674,3 +674,17 @@ reviewed one by one and confirmed: the explanations stand in the section on
 corrected answers (W1); one element with both keys is the example (W2); both
 reasons may share one statement, and the count needs no separate totals
 (W3); the tests need the built package, like every Stata test (W4).
+
+## Amendment 24: the help on repaired blocks
+
+The help file has a section that explains the `repairs` key of the
+configuration (spec 07, Amendment 14): it is for questions that block the
+enumerator because no answer meets their constraint, such as a check with
+the constraint `1=0`; `blocker` names the blocked question, or `*` for all
+the others; `fix` lists the questions to change, in order of preference;
+without `fix`, they are found from the constraint and the relevance of the
+blocked question. It says that the form is then gone through again, that
+without `repairs` the question is left blank and listed as an unsatisfied
+constraint, and that the run report tells how many interviews were repaired
+and which answers were changed. It gives an example. No option or behaviour
+of the command changes.

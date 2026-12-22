@@ -391,3 +391,36 @@ earlier `answer-key.csv` alone, and a key that cannot be written is
 status 1 with no new report (42); the flag follows the stated parsing
 rules only (43); conversion, warnings, UTF-8 and determinism rules extend
 to the key, which follows spec 08's CSV text (44).
+
+## Amendment 6: repaired blocks in the report
+
+The report tells which blocked questions were repaired (spec 07, Amendment
+14), and how, from `Submission.repairs()`. Everything not mentioned here is
+unchanged.
+
+When at least one submission has a repair, the report holds a section placed
+before `Files:`, after the section of unsatisfied constraints when there is
+one:
+
+```
+Repaired blocks: <F>
+  <blocker>, row <row>
+    submissions (<k> of <N>): <s1>, <s2>, ...
+    <field> changed in <c> submissions; in submission <s>: <before> -> <after>
+    ...
+  ...
+```
+
+- Records are grouped by blocked question, as in Amendment 1 (paths without
+  repeat indices); `<F>` is the number of these questions, in the order of
+  their first record. `, row <row>`, `<k>`, `<N>` and the list of
+  submissions follow the rules of Amendment 1.
+- There is one line for each question changed for it (paths without repeat
+  indices), in the order of their first record: `<c>` is the number of
+  distinct submissions where it was changed; `<s>`, `<before>` and `<after>`
+  are those of its first record, an empty value being written `(blank)`. It
+  is always `submissions`, even for one.
+- In every line of the section, each line break is replaced by a space.
+
+Without a repair, the report has no such section. What the run prints on
+`out` does not change.

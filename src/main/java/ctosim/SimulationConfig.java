@@ -382,6 +382,11 @@ public final class SimulationConfig {
         return java.util.Optional.ofNullable(visits);
     }
 
+    /** What to change when a question is blocked, in file order. See Amendment 19. */
+    public java.util.List<RepairRule> repairs() {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
     /** The questions whose answer is corrected after the interview, in file order. See Amendment 17. */
     public java.util.List<Correction> corrections() {
         return corrections;

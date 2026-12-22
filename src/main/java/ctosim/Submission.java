@@ -96,6 +96,11 @@ public final class Submission {
         return formErrors;
     }
 
+    /** The answers changed because a question was blocked. See specs/07-form-walker.md, Amendment 14. */
+    public List<Repair> repairs() {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
     /** The questions left blank because no answer met their constraint. See specs/07-form-walker.md, Amendment 8. */
     public List<UnsatisfiedConstraint> unsatisfiedConstraints() {
         return unsatisfiedConstraints;

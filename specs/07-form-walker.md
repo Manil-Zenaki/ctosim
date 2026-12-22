@@ -872,3 +872,123 @@ appearance, whatever its answer, an incomplete value given by the
 configuration included (87, confirmed); a correction that leaves the
 offered choices as they were leaves the order as it was, even when the
 weights would now differ (88, confirmed).
+
+## Amendment 14: blocked questions are repaired
+
+A form often holds checks that block the enumerator until an earlier answer
+is changed: a question relevant only when a total and its parts differ,
+with the constraint `1=0`. The walker leaves such a question blank and goes
+on (Amendments 5, 6 and 8), in a state that cannot be reached on the device.
+With `config.repairs()` (spec 04, Amendment 19), it goes back and changes an
+answer, as an enumerator does. Without a rule for the question, everything
+is unchanged.
+
+### When
+
+A question is **blocked** when the walker is about to leave it blank with
+the warning of rule 6 ("its constraint could not be satisfied") or to clear
+it with the warning of Amendment 5 ("its constraint does not hold at the end
+of the form"). The rule that applies is the one that names the question,
+otherwise the one with the blocker `*`. With a rule, the walker first tries
+to repair; when it succeeds, there is no such warning and no record in
+`unsatisfiedConstraints()`.
+
+### Which answers can be changed
+
+- With `fix`: the questions it names, in its order.
+- Without `fix`: the questions that the blocked question's constraint and
+  its relevance refer to, the relevance of the groups and repeats around it
+  included. A field without a control (`calculate`) stands for the questions
+  that its calculation refers to, directly or through other such fields.
+  Questions referred to directly come first (the constraint's, then the
+  relevance's, in order of appearance), then those reached through
+  calculations.
+
+A question of the blocked question's own repeat designates its instance
+there; one in a repeat that is not around the blocked question designates
+each of its instances, in form order, each taken alone.
+
+Only a relevant question that the walker has already passed can be changed.
+These never are: calculations, notes, read-only fields and media questions;
+the survey id and the upper questions of its cascade; consent questions; the
+availability and visit number questions; answers copied from another
+interview (spec 13, Amendment 7; spec 14); and, during a reopening (spec 13,
+Amendment 8), the question being corrected. Without `fix`, a question whose
+effective override gives a fixed `value` or an `expr` is not changed either.
+
+### The new answer
+
+The walker takes the first of these questions for which it finds an answer
+that **unblocks**: other than its present answer, not blank, not a special
+value (`specialValues`, `dontKnowCodes`, `refuseCodes`), accepted by its own
+constraint, and after which the blocked question is no longer relevant, or
+accepts an answer. It looks for it first among answers drawn as usual for
+the question, then among the values held by the fields that the blocked
+question's constraint and relevance refer to (calculations included), then
+among the values of the first level of `AnswerGenerator.searchValues`. An
+answer of these last two sets that unblocks is thus always found when there
+is one. When no question alone unblocks, the walker may change several
+together; it is not required to find such a combination.
+
+When it finds nothing, no answer is changed, and the question is left blank
+or cleared as before, with its warnings and its record.
+
+### Going through the form again
+
+After the change, the walker goes through the form again up to the blocked
+question (at the end of the form: the whole form), as after a correction
+(spec 13, Amendment 8, "The rest of the form"): answers no longer relevant
+drop out, questions that become relevant are answered, an answer no longer
+offered or whose constraint no longer holds is given again, and every other
+answer stays. The blocked question, when it is still relevant, is then
+answered as usual, and the walk goes on. A question that becomes blocked on
+the way is repaired in turn if a rule applies to it. A limit on the repairs
+of one submission, of at least 10, keeps contradictory checks from being
+repaired for ever; beyond it, blocked questions are left as before.
+
+Every answer changed or given again takes the usual time of a question, on
+the clock and on the screen. The walk of a submission remains a function of
+the form, the configuration and its number.
+
+### Records
+
+```java
+public record Repair(
+        int submission,        // the submission number
+        String blocker,        // the blocked question's name
+        String blockerPath,    // its path, with repeat indices, as in a warning
+        String field,          // the question changed
+        String path,           // its path, with repeat indices
+        String before,         // its answer before, as stored in the instance; "" when blank
+        String after) { }      // its answer after
+
+public final class Submission {
+    public java.util.List<Repair> repairs();   // in the order they were made, unmodifiable
+}
+```
+
+One record per answer changed to unblock a question; the answers given again
+as a consequence have none. A submission without repair, or built with
+`Submission.of`, has an empty list. A repair gives no warning. A record of
+an injected problem (spec 14) whose `value` a repair has replaced is left
+out of the answer key.
+
+### Configuration warnings
+
+`configWarnings()` holds, after the others and in the order of
+`config.repairs()`, one warning that names the field for each `blocker`
+other than `*` that names no question of the form, and for each name of a
+`fix` that names no question that can be changed: no question of the form, a
+read-only or media question, the survey id, a consent question, or the
+availability or visit number question. Such a name is ignored; a rule whose
+`fix` has no name left repairs nothing.
+
+### Acceptance
+
+A form has the integers `n_total`, `n_wage` and `n_own`, a calculation
+`n_sum = ${n_wage} + ${n_own}`, a required text `check_total` with the
+constraint `1=0` and the relevance `${n_total} != ${n_sum}`, and a last
+question. With the rule `{"blocker": "check_total", "fix": ["n_total"]}`, as
+with `{"blocker": "*"}`, every submission from 1 to 50 ends with `n_total`
+equal to `n_sum`, no unsatisfied constraint, and `n_wage` and `n_own` as they
+are without `repairs`.
