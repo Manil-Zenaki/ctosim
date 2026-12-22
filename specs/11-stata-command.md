@@ -631,3 +631,8 @@ Amendment 17, spec 13 Amendment 8):
 - that corrections are not listed in the answer key;
 - that the survey id, the consent questions and the availability and visit
   number questions cannot be corrected.
+
+Clarification (Amendment 21): assumptions U1–U3 of the questions file are
+reviewed one by one and confirmed: the help is checked for its meaning
+(U1), any example that names a question suffices (U2), and only the listed
+explanations are required (U3).
