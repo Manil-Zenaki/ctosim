@@ -91,5 +91,5 @@ derivative), never from wall-clock time or hash ordering.
 
 - Java 17 bytecode, built with the Maven wrapper (`mvnw` / `mvnw.cmd`).
 - JDK: any JDK 17+. The one bundled with Stata works
-  (`StataNow19/utilities/java/windows-x64/zulu-jdk21.0.11`).
+  (`StataNow19/utilities/java/windows-x64/zulu-jdk21.0.13`).
 - Tests: JUnit 5.

@@ -1,6 +1,6 @@
 # Project status and hand-over notes
 
-Last updated: 2026-11-07. Read `CLAUDE.md`, `docs/WORKFLOW.md` and
+Last updated: 2026-12-22. Read `CLAUDE.md`, `docs/WORKFLOW.md` and
 `docs/ARCHITECTURE.md` first; this file records where the work stands and
 what was learnt along the way.
 
@@ -355,6 +355,21 @@ sensors or media), sensor values, comments, Collect's media file names
 `format-number` and phone-zone `decimal-date-time`.
 
 
+**Answers corrected after the interview** (2026-12-22): an enumerator
+reopens a finalised form the same day, before sending, and changes an
+answer. The configuration names the questions: `corrections`, a list of
+`field`, optional `value`, `rate` 0.05 (spec 04 A17); reopening, form logic
+and times are spec 13 A8 (Dispute 6 upheld), the help spec 11 A21. The
+owner chose honest corrections by any enumerator, **not in the answer
+key**: only a run with the same seed and no `corrections` shows which
+interviews changed. The reopening is a second pass over the form in
+`FormWalker` (`Reopening`), planned by `Fieldwork.reopen`. Checked on
+exports: over 12 seeds of 2,000 interviews, 10.4 % and 4.9 % corrected for
+rates of 10 % and 5 %. Java 15543 and Stata 225 tests green (two navigation
+limit tests take a minute alone and can exceed their 120 s when the suite
+runs in five processes; rerun them alone). **Next**: text audits (they will
+show the second session), then back-checks (`ipabcstats`).
+
 ## Waiting on the project owner
 
 - **Published** on 2026-10-11: https://github.com/Manil-Zenaki/ctosim
@@ -373,7 +388,7 @@ to simulated data, workflow, glossary). Keep it in step with the specs.
 
 ## How to work here
 
-- Java: `JAVA_HOME="/c/Program Files/StataNow19/utilities/java/windows-x64/zulu-jdk21.0.11" MAVEN_USER_HOME="$PWD/.tools/maven-home" ./mvnw -o -q test`.
+- Java: `JAVA_HOME="/c/Program Files/StataNow19/utilities/java/windows-x64/zulu-jdk21.0.13" MAVEN_USER_HOME="$PWD/.tools/maven-home" ./mvnw -o -q test`.
   Maven's repository is `.tools/m2` (`.mvn/maven.config`). `.tools/` is not
   versioned; a fresh clone needs one online build to fill it.
 - **Check Maven's exit code before committing** (a chained command once

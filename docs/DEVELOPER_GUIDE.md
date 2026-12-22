@@ -47,7 +47,7 @@ answers and plays the enumerator.
 Requirements:
 
 - A JDK 17 or newer. The JDK bundled with Stata works:
-  `C:\Program Files\StataNow19\utilities\java\windows-x64\zulu-jdk21.0.11`.
+  `C:\Program Files\StataNow19\utilities\java\windows-x64\zulu-jdk21.0.13`.
 - Python 3.10 or newer, for the converter.
 - Git.
 
@@ -63,7 +63,7 @@ Steps, from the repository root:
 3. Build once **online**, so that Maven fills its local repository
    (`.tools/m2`, set in `.mvn/maven.config`; `.tools/` is not versioned):
    ```
-   set JAVA_HOME=C:\Program Files\StataNow19\utilities\java\windows-x64\zulu-jdk21.0.11
+   set JAVA_HOME=C:\Program Files\StataNow19\utilities\java\windows-x64\zulu-jdk21.0.13
    mvnw.cmd package
    ```
    Later builds can run offline (`mvnw.cmd -o ...`).
@@ -474,7 +474,7 @@ checked byte for byte against two real exports (`samples/coverage/`,
 ## 6. Building and testing
 
 ```
-set JAVA_HOME=C:\Program Files\StataNow19\utilities\java\windows-x64\zulu-jdk21.0.11
+set JAVA_HOME=C:\Program Files\StataNow19\utilities\java\windows-x64\zulu-jdk21.0.13
 set MAVEN_USER_HOME=%CD%\.tools\maven-home
 mvnw.cmd -o test                                  &rem Java tests
 mvnw.cmd -o package                               &rem tests + target/ctosim.jar
