@@ -816,3 +816,9 @@ No dependencies were copied, drives mapped, or build configuration changed.
 
 **Tests:** `AnswerGeneratorOtherChoiceTest.fixedValuesStillOverrideOtherRateInBothDirections`
 and `emptyAndLabelSelectsStayBlankEvenWhenRequiredAndFixedToOther` (both select kinds).
+
+44. Which position counts when a value is offered more than once? I assumed its first occurrence determines its position for search. `AnswerGeneratorRankingSearchTest.distinctValuesKeepFirstOfferedPositionsBeforePermutation` uses this ordering.
+
+45. Which permutations survive the 20,000 limit? I assumed search stops at the first 20,000 in positional lexicographic order. `AnswerGeneratorRankingSearchTest.eightChoicesStopAfterExactlyTheFirst20000Of40320Orders` checks that prefix.
+
+46. What should `searchValues` return for a ranking with no choices or with `label`? I treated the blank rule as a requirement on `generate` and left those search results open. Only `AnswerGeneratorRankingBlankTest` covers these cases.
