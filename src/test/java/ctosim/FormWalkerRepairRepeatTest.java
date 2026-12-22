@@ -49,7 +49,7 @@ class FormWalkerRepairRepeatTest {
 
     @Test void outsideARepeatSearchContinuesAfterUnhelpfulInstances() throws Exception {
         LoadedForm f = form(ROW + "<stop/>", bind("row/amount", "int", "")
-                + gate("stop", "/data/row[3]/amount != 6"),
+                + gate("stop", "/data/row[position()=3]/amount != 6"),
                 START + input("row/amount") + "</repeat>" + check("stop"));
         Submission s = run(f, THREE, ONES, rules(rule("stop", "amount")));
         clean(s);

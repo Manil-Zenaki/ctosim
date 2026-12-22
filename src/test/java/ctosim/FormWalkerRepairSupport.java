@@ -59,14 +59,20 @@ final class FormWalkerRepairSupport {
         return s.repairs().get(0);
     }
 
+    private static void assertQuestionStep(String path, String name) {
+        String step = path.substring(path.lastIndexOf('/') + 1);
+        assertTrue(step.equals(name) || step.equals(name + "[1]"),
+                () -> "Expected final question step " + name + " or " + name + "[1] in " + path);
+    }
+
     static void change(Submission s, String blocker, String field, String before, String after)
             throws Exception {
         Repair r = onlyChange(s);
         assertEquals(s.number(), r.submission());
         assertEquals(blocker, r.blocker());
-        assertTrue(r.blockerPath().endsWith(blocker), r.toString());
+        assertQuestionStep(r.blockerPath(), blocker);
         assertEquals(field, r.field());
-        assertTrue(r.path().endsWith(field), r.toString());
+        assertQuestionStep(r.path(), field);
         assertEquals(before, r.before());
         assertEquals(after, r.after());
         assertEquals(after, value(s, field));

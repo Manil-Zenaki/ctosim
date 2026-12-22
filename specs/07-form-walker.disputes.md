@@ -602,3 +602,29 @@ blocked. No answer to `amount` can then unblock it. Written
 expects: one repair, in `row[3]`, from 1 to 6.
 
 Requested: write the condition with `position()=3`, and keep every assertion.
+
+## Adjudication of Dispute 8
+
+### Point 1 — Accept a position on the final question step
+
+Amendment 14 and clarification 89 tie both repair paths to the warning
+format and require one-based repeat indices. They do not require a bare
+question name at the end. The rule omitting the last position in Amendment
+2 applies only to speed-violation lists. In `FormWalkerRepairSupport.change`,
+check the entire final step against the expected name or that name with
+`[1]`, since each question occurs once under its parent in these fixtures.
+This also rejects a different name that merely ends in the expected text.
+Keep the repeat test's exact comparison with the original warning paths.
+
+### Point 2 — Accept the explicit third-row predicate
+
+Amendment 14 requires the walker to try instances of a repeat outside
+the blocker in form order, one at a time. Spec 07 delegates relevance to
+the engine and does not require support for the numeric shorthand
+`row[3]` in a form expression. In
+`outsideARepeatSearchContinuesAfterUnhelpfulInstances`, use
+`/data/row[position()=3]/amount != 6` so only the third amount can make
+the impossible check irrelevant. Keep every assertion, including one
+repair in `row[3]`, amounts 1, 1 and 6, and no warnings or unsatisfied
+constraints. The bracketed indices in the recorded path and the checks
+of the submitted XML stay unchanged.
