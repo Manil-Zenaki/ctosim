@@ -885,3 +885,9 @@ Separate definitions identifying `dontKnowCodes` as the team's don't-know codes 
 **Z3. How should the help be organized?** `test_bc26_help_*` assumes the general stored-results documentation rule applies, and looks for the explanations together between SMCL section headings, with percentages or decimal rates and a JSON example containing at least one back-check setting.
 
 **Z4. Is the prebuilt package available?** The `test_bc26_*` files assume the runner's prebuilt package is present. Stata could not start because `target/stata-package/ctosim.jar` was missing.
+
+**AA1. How should the added explanation be recognized?** `test_eq27_help` looks for related wording in one visible SMCL section about back-checks that mentions `differences.csv` or `ipabcstats.do`. It accepts a consistent answer across an enumerator's interviews without requiring distinct answers for different enumerators.
+
+**AA2. What must the example show?** `test_eq27_help` assumes a JSON fragment pairing `enumeratorQuestion` with a nonempty question name, as in spec 04 Amendment 22, suffices. It does not require a second example for `backchecker`.
+
+**AA3. Is the prebuilt package available?** `test_eq27_help` assumes the standard runner has its prebuilt package. Stata could not start because `target/stata-package/ctosim.jar` was missing.
