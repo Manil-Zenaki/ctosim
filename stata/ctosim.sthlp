@@ -32,6 +32,7 @@ XForm already converted ({cmd:.xml}) with its {cmd:.fields.json} file beside it.
 {synopt:{opt id(name)}}the question holding the survey id (household, respondent): each submission gets its own value; see {help ctosim##fieldwork:Fieldwork plan}{p_end}
 {synopt:{opt problems}}inject fieldwork problems on purpose and list them in an answer key; see {help ctosim##problems:Injected problems}{p_end}
 {synopt:{opt exportnotes}}add variables that tell which notes were displayed; see {help ctosim##notes:Display of the notes}{p_end}
+{synopt:{opt backcheck(filename)}}also simulate the back-check of the survey with this second form; see {help ctosim##backcheck:Back-checks}{p_end}
 {synoptline}
 
 
@@ -246,6 +247,8 @@ area and local place names, with {it:realistic.json}:{p_end}
 {synopt:{cmd:r(unsatisfied)}}number of questions whose constraint no answer could satisfy (0 when none){p_end}
 {synopt:{cmd:r(formerrors)}}number of fields with form errors, which would block an enumerator (0 when none){p_end}
 {synopt:{cmd:r(problems)}}with injected problems: number of submissions that carry one{p_end}
+{synopt:{cmd:r(backchecks)}}with {opt backcheck()}: number of interviews checked{p_end}
+{synopt:{cmd:r(bcdifferences)}}with {opt backcheck()}: number of differences in the compared questions{p_end}
 
 {p2col 5 16 20 2: Macros}{p_end}
 {synopt:{cmd:r(seed)}}seed used{p_end}
@@ -255,6 +258,9 @@ area and local place names, with {it:realistic.json}:{p_end}
 {synopt:{cmd:r(report)}}{cmd:run-report.txt} (absolute path){p_end}
 {synopt:{cmd:r(fakepreload)}}with {opt fakepreload}: the fictitious files, separated by spaces (empty when none was needed){p_end}
 {synopt:{cmd:r(answerkey)}}with injected problems: {cmd:answer-key.csv} (absolute path){p_end}
+{synopt:{cmd:r(bcwide)}}with {opt backcheck()}: wide CSV of the back-check (absolute path){p_end}
+{synopt:{cmd:r(differences)}}with {opt backcheck()}: {cmd:differences.csv} (absolute path){p_end}
+{synopt:{cmd:r(bcdofile)}}with {opt backcheck()}: {cmd:ipabcstats.do} (absolute path), when it was written{p_end}
 
 
 {pstd}
@@ -703,6 +709,63 @@ displayed, including the notes that were never displayed. The real exports of
 SurveyCTO have no such columns.{p_end}
 
 {phang2}{cmd:. ctosim using "household.xlsx", n(200) exportnotes replace clear}{p_end}
+
+
+{marker backcheck}{...}
+{title:Back-checks}
+
+{pstd}
+In a back-check, another person visits again some of the households interviewed
+and asks a few of the same questions. The back-check form is a separate form of
+its own: give it with option {opt backcheck()}, and {cmd:ctosim} simulates both
+surveys. The data in memory are the survey's; those of the back-check are in the
+directory {cmd:backcheck} of the output directory.{p_end}
+
+{phang2}{cmd:. ctosim using "household.xlsx", n(400) id(hhid) backcheck("backcheck.xlsx") config("config.json") replace clear}{p_end}
+
+{pstd}
+Questions of the two forms that have the same name are linked: the back-check
+repeats the answer of the interview, except for some differences drawn at
+random. When a question has not the same name in the two forms, {cmd:match}
+links them: {cmd:"match": {"name in the back-check": "name in the survey"}}.{p_end}
+
+{pstd}
+The probability of a difference depends on the type of the question, as IPA
+defines them. By default it is 5% for type 1 (facts that should not change),
+10% for type 2 (answers that need some skill to collect) and 20% for type 3
+(answers that can vary). A question that is not classified is of type 3, and
+the run report lists it as such.{p_end}
+
+{pstd}
+The key {cmd:backcheck} of the configuration file changes these settings, all
+optional: {cmd:share}, the share of each enumerator's interviews that are
+checked (0.15; at least one each); {cmd:minDays} and {cmd:maxDays}, the days
+between the two visits (1 to 7); {cmd:backcheckers}, the number of back-checkers
+(2); {cmd:type1}, {cmd:type2} and {cmd:type3}, the questions of each type;
+{cmd:rates}, the rate of differences of each type.{p_end}
+
+{phang2}- {cmd:same}: questions whose answer is always identical in the two forms, such as a village;{p_end}
+{phang2}- {cmd:own}: questions that belong only to the back-check, not compared even if the survey has a question of that name;{p_end}
+{phang2}- {cmd:backchecker}: the question that holds the back-checker's name or number.{p_end}
+
+{pstd}For example:{p_end}
+{phang2}{cmd:"backcheck": {"share": 0.2, "type1": ["hh_size"], "type2": ["income"], "rates": {"type1": 0.03}, "same": ["village"], "own": ["comments"], "backchecker": "bc_name"}}{p_end}
+
+{pstd}
+With injected {help ctosim##problems:problems}, an answer falsified by an
+enumerator is found out by the back-check, which gives a different answer.
+The enumerators at fault then stand out in the comparison.{p_end}
+
+{pstd}
+The file {cmd:differences.csv} lists every answer that differs between the
+interview and the back-check: the question, the two values, the enumerator, the
+back-checker and the reason of the difference.{p_end}
+
+{pstd}
+The do-file {cmd:ipabcstats.do} makes the comparison with IPA's command
+{cmd:ipabcstats}, which must be installed. It is written only when the survey id
+is known, with option {opt id()} or the key {cmd:id} of the configuration file.
+Run it from its own directory, {cmd:backcheck}.{p_end}
 
 
 {marker fakepreload}{...}
