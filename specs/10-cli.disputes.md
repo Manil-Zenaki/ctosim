@@ -449,3 +449,23 @@ the number of rows, the bytes shared with a run without the option, the
 values looked up by the back-check, the warnings and the report. The copies of
 real files of the media directory keep their own bytes, with or without a
 final line feed.
+
+## Adjudication of Dispute 9
+
+Accept the parser correction for both cases. Spec 10 Amendment 8 extends
+the fictitious attachments of Amendment 2 to files needed only by the
+back-check. Spec 12 requires a final LF on every generated file. Spec 08
+forbids it on the wide export. Both the row count and the lookup in the
+test used the export reader on generated files.
+
+- With `missingShared=true`, read both `z_people.csv` and `only_here.csv`
+  with `CliAmendment2Support.fictitiousCsv`. Keep the byte comparison
+  with the survey-only run for the shared file.
+- With `missingShared=false`, use that reader only for `only_here.csv`.
+  Compare the copied `z_people.csv` byte for byte with the supplied file
+  and check the exported name against the fixture's value for `K0001`.
+  This imposes no line-ending rule on the copy.
+
+Each generated file still needs a header, 50 data rows and a matching
+`K0001` entry. Both cases retain the export reader for `Lookup_WIDE.csv`
+and the existing media, warning, report and console checks.

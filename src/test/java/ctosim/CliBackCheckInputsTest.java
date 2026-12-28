@@ -130,18 +130,31 @@ class CliBackCheckInputsTest extends CliBackCheckSupport {
         assertTrue(warnings(output).stream().noneMatch(s -> s.startsWith("back-check: attached file")));
     }
 
+    private String generatedNameForK0001(Path file) throws Exception {
+        var rows = CliAmendment2Support.fictitiousCsv(file);
+        assertEquals(51, rows.size(), file.toString());
+        int id = rows.get(0).indexOf("id");
+        int name = rows.get(0).indexOf("name");
+        assertTrue(id >= 0 && name >= 0, "Expected id and name columns in " + file);
+        return rows.stream().skip(1)
+                .filter(row -> row.get(id).equals("K0001"))
+                .map(row -> row.get(name))
+                .findFirst().orElseThrow(() -> new AssertionError("Missing K0001 in " + file));
+    }
+
     @ParameterizedTest @ValueSource(booleans = {true, false})
     void fillsBackCheckOnlyFileWhetherOrNotTheSurveyNeededFakes(boolean missingShared) throws Exception {
         lookups();
         var media = Files.createDirectories(dir.resolve("media"));
         supply(media, "a_people", "Available");
-        if (!missingShared) supply(media, "z_people", "Zoé réelle");
+        String sharedName = "Zoé réelle";
+        if (!missingShared) supply(media, "z_people", sharedName);
         var result = checkedRun("--media", media.toString(), "--fake-attachments");
         var attachments = output.resolve("attachments");
         var shared = attachments.resolve("z_people.csv");
         var extra = attachments.resolve("only_here.csv");
         if (missingShared) {
-            assertEquals(51, csv(shared).size());
+            sharedName = generatedNameForK0001(shared);
             var plain = dir.resolve("plain");
             success(simulate(main, plain, "-c", dir.resolve("settings.json").toString(),
                     "--media", media.toString(), "--fake-attachments"));
@@ -149,14 +162,9 @@ class CliBackCheckInputsTest extends CliBackCheckSupport {
         } else {
             assertArrayEquals(Files.readAllBytes(media.resolve("z_people.csv")), Files.readAllBytes(shared));
         }
-        assertEquals(51, csv(extra).size());
         var wide = bc.resolve("Lookup_WIDE.csv");
-        for (var file : List.of(shared, extra)) {
-            int row = column(file, "id").indexOf("K0001");
-            assertTrue(row >= 0);
-            assertEquals(List.of(column(file, "name").get(row)),
-                    column(wide, file.getFileName().toString().replace(".csv", "")));
-        }
+        assertEquals(List.of(sharedName), column(wide, "z_people"));
+        assertEquals(List.of(generatedNameForK0001(extra)), column(wide, "only_here"));
         assertFalse(Files.exists(media.resolve("only_here.csv")));
         assertTrue(warnings(output).stream().noneMatch(w -> w.contains("attached file")), report(output));
         if (missingShared) {
