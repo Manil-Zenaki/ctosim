@@ -11,3 +11,5 @@
 6. How should equal results be compared? I compared the public submission values, including XML and diagnostics, without requiring object identity or a particular implementation of Submission.equals. This affects both replay and default-plan tests in `BackCheckContractTest`.
 
 7. Can the tests supply controlled inputs directly? I used public FormWalker visits and individual InjectedProblem records to isolate the documented matching conditions, assuming the module does not require Fieldwork provenance or revalidate how a problem arose. This affects the controlled visit, problem and repeat cases in the selection, schedule, answers and cells tests.
+
+8. Which comparison applies when only one of two corresponding select multiples uses the ranking plug-in? I left this case open. All comparisons in `BackCheckRankingTest` use the same ranking status on both forms.
