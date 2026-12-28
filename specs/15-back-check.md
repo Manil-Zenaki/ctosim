@@ -235,3 +235,6 @@ Questions 1–7 were reviewed one by one and confirmed:
 A ranking question (spec 05) is compared in order: the same choices ranked
 differently are different answers. "As a set" is for the other questions
 where several choices can be ticked.
+
+Question 8: a question is compared in order when it is a ranking in the
+back-check form, whatever it is in the main form.
