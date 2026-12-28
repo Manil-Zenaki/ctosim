@@ -1,0 +1,13 @@
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Places</h:title><model>
+    <instance><follow id="places"><place/><meta><instanceID/></meta></follow></instance>
+    <bind nodeset="/follow/place" type="string"/>
+    <bind nodeset="/follow/meta/instanceID" type="string" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <select1 ref="/follow/place" appearance="search('places')">
+      <label>Place</label><item><label>label</label><value>code</value></item>
+    </select1>
+  </h:body>
+</h:html>
