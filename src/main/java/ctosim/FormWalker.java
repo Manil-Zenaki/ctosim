@@ -68,6 +68,9 @@ public final class FormWalker {
     static final String MINIMUM_SECONDS = "minimum-seconds";
     static final String SPEED_VIOLATIONS = "speed-violations";
     static final int MAX_STEPS = 100_000;
+    /** Draws of an answer other than the interview's in a back-check, then the closest numbers tried (spec 15). */
+    private static final int OTHER_DRAWS = 50;
+    private static final int CLOSEST = 1_000;
     /** Passes of the end-of-form constraint check that may answer questions again (Amendment 5). */
     static final int MAX_CONSTRAINT_PASSES = 5;
     private static final int START_MINUTES = 540;
@@ -381,6 +384,8 @@ public final class FormWalker {
         Map<String, String> replay;
         /** The form is opened again after its finalisation (spec 13, Amendment 8), or null. */
         Reopening reopening;
+        /** The interview a back-check repeats (spec 15), or null. */
+        Guide guide;
         /** Set by the walk when it was, with at least one answer corrected. */
         boolean reopened;
         /** The questions of the corrections due whose instance or condition no answer met (spec 13, Amendment 9). */
@@ -432,9 +437,39 @@ public final class FormWalker {
             copy.notFinal = notFinal;
             copy.replay = replay;
             copy.reopening = reopening;
+            copy.guide = guide;
             copy.recorded = recorded == null ? null : new java.util.LinkedHashMap<>();
             return copy;
         }
+    }
+
+    /** How a question of a back-check is answered from its interview (spec 15). */
+    enum HintKind {
+        /** The interview's answer. */
+        SAME,
+        /** Another answer. */
+        OTHER,
+        /** Another answer, close to the interview's when it is a number. */
+        CLOSE,
+        /** One value for each back-checker. */
+        PERSON
+    }
+
+    /** The interview's answer, or the back-checker's number; {@code fixed} when no repair can change it. */
+    record Hint(HintKind kind, String value, boolean fixed, SplittableRandom random) { }
+
+    /** What a back-check's walk knows of the interview it checks (spec 15). */
+    interface Guide {
+        String username();
+
+        /** How to answer the question at {@code ref}; null: as usual. */
+        Hint at(TreeReference ref);
+
+        /** The question at {@code ref} was given another answer than the interview's, for {@link HintKind#CLOSE}. */
+        void differs(TreeReference ref);
+
+        /** The number of instances of a repeat the enumerator extends, or -1: as usual. */
+        int instances(TreeReference parent, String repeat);
     }
 
     /** One answer changed by a fault or an outlier (spec 14, Amendment 1). */
@@ -1013,7 +1048,8 @@ public final class FormWalker {
             int drawnEnumerator = 1 + new SplittableRandom(seed(base, number, 5)).nextInt(config.enumerators());
             int enumerator = visit == null ? drawnEnumerator : visit.enumerator();
             this.session = form.newSimulatedSession(clock, seed(base, number, 1), Map.of(
-                    "username", username(enumerator, config.enumerators()),
+                    "username", injection.guide != null ? injection.guide.username()
+                            : username(enumerator, config.enumerators()),
                     "deviceid", deviceIds[enumerator - 1]));
         }
 
@@ -1420,7 +1456,8 @@ public final class FormWalker {
             QuestionKind kind = kind(prompt);
             String name = ref.getNameLast();
             if (kind == null || automatic(prompt) || leftAlone(name) || corrected.contains(ref.toString(true))
-                    || injection.replay != null && injection.replay.containsKey(ref.genericize().toString(false))) {
+                    || injection.replay != null && injection.replay.containsKey(ref.genericize().toString(false))
+                    || fixedByGuide(ref)) {
                 return false;
             }
             switch (kind) {
@@ -1767,15 +1804,6 @@ public final class FormWalker {
             return kind == QuestionKind.SELECT_MULTIPLE && Ranking.is(prompt.getQuestion().getAppearanceAttr());
         }
 
-        private static boolean sameAnswer(QuestionKind kind, boolean ranking, String before, String text) {
-            if (ranking) {
-                return Ranking.values(before).equals(Ranking.values(text));
-            }
-            return kind == QuestionKind.SELECT_MULTIPLE
-                    ? Set.of(before.trim().split("\\s+")).equals(new java.util.HashSet<>(List.of(text.trim().split("\\s+"))))
-                    : same(kind, before, text);
-        }
-
         private SplittableRandom correctionDraws(Correction correction, long stream) {
             return new SplittableRandom(correctionSeed(config.seed(), number, correction.field(), stream));
         }
@@ -1975,6 +2003,9 @@ public final class FormWalker {
                     && giveVisit(prompt, ref, name, path, visits)) {
                 return;
             }
+            if (injection.guide != null && guided(prompt, ref, name, path, injection.guide)) {
+                return;
+            }
             String given = injection.answers().get(name);
             if (given != null && give(prompt, ref, name, path, given)) {
                 return;
@@ -2138,6 +2169,170 @@ public final class FormWalker {
             warn("field '" + name + "' (" + path + "): the value '" + value
                     + "' of the interview repeated is not accepted by this question; answered as usual");
             return false;
+        }
+
+        // --- Back-checks (spec 15) --------------------------------------------------------
+
+        private boolean fixedByGuide(TreeReference ref) {
+            Hint hint = injection.guide == null ? null : injection.guide.at(ref);
+            return hint != null && hint.fixed();
+        }
+
+        /** Answers a question from the interview checked; false when it is answered as usual. */
+        private boolean guided(FormEntryPrompt prompt, TreeReference ref, String name, String path, Guide guide) {
+            Hint hint = guide.at(ref);
+            QuestionKind kind = kind(prompt);
+            if (hint == null || kind == null) {
+                return false;
+            }
+            if (hint.kind() == HintKind.PERSON) {
+                String value = hint.value();
+                if (kind == QuestionKind.SELECT_ONE || kind == QuestionKind.SELECT_MULTIPLE) {
+                    List<String> offered = ordinaryChoices(kind, prepare(prompt, ref, name, path, kind, true).question());
+                    if (offered.isEmpty()) {
+                        return false;
+                    }
+                    value = offered.get((Integer.parseInt(value) - 1) % offered.size());
+                }
+                return answerWith(prompt, ref, name, path, value);
+            }
+            if (hint.kind() != HintKind.SAME && differently(prompt, ref, name, path, kind, hint)) {
+                answered++;
+                if (hint.kind() == HintKind.CLOSE) {
+                    guide.differs(ref);
+                }
+                handled(ref, minimumSeconds(prompt));
+                return true;
+            }
+            return answerWith(prompt, ref, name, path, hint.value());
+        }
+
+        private List<String> ordinaryChoices(QuestionKind kind, Question question) {
+            List<String> choices = new ArrayList<>(new java.util.LinkedHashSet<>(question.choices()));
+            choices.removeIf(c -> c.isEmpty() || coded(kind, c));
+            return choices;
+        }
+
+        /** Whether an answer holds a special value or a "don't know" or "refused" code. */
+        private boolean coded(QuestionKind kind, String text) {
+            List<String> codes = new ArrayList<>(config.specialValues());
+            codes.addAll(config.dontKnowCodes());
+            codes.addAll(config.refuseCodes());
+            for (String value : kind == QuestionKind.SELECT_MULTIPLE ? text.trim().split("\\s+") : new String[] {text}) {
+                if (codes.stream().anyMatch(code -> same(kind, code, value))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** Gives another answer than the interview's; false, with the question blank, when none is found. */
+        private boolean differently(FormEntryPrompt prompt, TreeReference ref, String name, String path,
+                                    QuestionKind kind, Hint hint) {
+            Prepared prepared = prepare(prompt, ref, name, path, kind, true);
+            String before = hint.value();
+            SplittableRandom random = hint.random();
+            if (hint.kind() == HintKind.CLOSE && closely(prompt, ref, kind, prepared.loaded(), before, random)) {
+                return true;
+            }
+            boolean ranking = ranking(prompt, kind);
+            List<String> choices = ordinaryChoices(kind, prepared.question());
+            shuffle(choices, random);
+            if (kind == QuestionKind.SELECT_MULTIPLE && !ranking && !coded(kind, before)) { // one choice more or less
+                List<String> ticked = List.of(before.trim().split("\\s+"));
+                for (String choice : choices) {
+                    List<String> changed = new ArrayList<>(ticked);
+                    if (!changed.remove(choice)) {
+                        changed.add(choice);
+                    }
+                    if (tryOther(prompt, ref, kind, false, prepared.loaded(), before, String.join(" ", changed))) {
+                        return true;
+                    }
+                }
+            }
+            FieldOverride override = nearHousehold(effectiveOverride(name, path, ref).override(), kind);
+            for (int attempt = 1; attempt <= OTHER_DRAWS; attempt++) {
+                String text = generator.generate(prepared.question(), clock.now().toLocalDate(), random, override);
+                if (tryOther(prompt, ref, kind, ranking, prepared.loaded(), before, text)) {
+                    return true;
+                }
+            }
+            if (!ranking) {
+                for (String choice : choices) {
+                    if (tryOther(prompt, ref, kind, false, prepared.loaded(), before, choice)) {
+                        return true;
+                    }
+                }
+            }
+            if (override == null && (tryCandidates(prompt, prepared.question(), kind, prepared.loaded())
+                    || search(prompt, prepared.question(), kind, prepared.loaded(), ref))) {
+                String found = currentText(ref);
+                if (another(kind, ranking, before, found) && !coded(kind, found)) {
+                    return true;
+                }
+            }
+            clear(ref);
+            return false;
+        }
+
+        /** Gives a number at most 25 % away from the interview's, or 1 when that is more. */
+        private boolean closely(FormEntryPrompt prompt, TreeReference ref, QuestionKind kind, List<String> loaded,
+                                String before, SplittableRandom random) {
+            if (kind != QuestionKind.INTEGER && kind != QuestionKind.DECIMAL || coded(kind, before)) {
+                return false;
+            }
+            java.math.BigDecimal number;
+            try {
+                number = new java.math.BigDecimal(before.trim());
+            } catch (NumberFormatException e) {
+                return false;
+            }
+            if (number.precision() - (long) number.scale() > 15) {
+                return false;
+            }
+            int scale = kind == QuestionKind.INTEGER ? 0 : Math.min(3, Math.max(1, number.stripTrailingZeros().scale()));
+            java.math.BigDecimal reach = number.abs().divide(java.math.BigDecimal.valueOf(4)).max(java.math.BigDecimal.ONE);
+            java.math.BigDecimal lowest = number.subtract(reach);
+            if (number.signum() >= 0) {
+                lowest = lowest.max(java.math.BigDecimal.ZERO);
+            }
+            long low = lowest.setScale(scale, java.math.RoundingMode.CEILING).unscaledValue().longValueExact();
+            long high = number.add(reach).setScale(scale, java.math.RoundingMode.FLOOR).unscaledValue().longValueExact();
+            for (int attempt = 1; attempt <= OTHER_DRAWS; attempt++) {
+                if (tryOther(prompt, ref, kind, false, loaded, before,
+                        java.math.BigDecimal.valueOf(random.nextLong(low, high + 1), scale).toPlainString())) {
+                    return true;
+                }
+            }
+            long at = number.setScale(scale, java.math.RoundingMode.HALF_UP).unscaledValue().longValueExact();
+            for (long step = 0; step <= CLOSEST; step++) { // few values are accepted: the closest first
+                for (long value : new long[] {at - step, at + step}) {
+                    if (value >= low && value <= high && tryOther(prompt, ref, kind, false, loaded, before,
+                            java.math.BigDecimal.valueOf(value, scale).toPlainString())) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private boolean tryOther(FormEntryPrompt prompt, TreeReference ref, QuestionKind kind, boolean ranking,
+                                 List<String> loaded, String before, String text) {
+            if (!another(kind, ranking, before, text) || !ranking && coded(kind, text)
+                    || !answer(prompt, kind, loaded, text)) {
+                return false;
+            }
+            if (another(kind, ranking, before, currentText(ref))) {
+                return true;
+            }
+            clear(ref);
+            return false;
+        }
+
+        private static void shuffle(List<String> values, SplittableRandom random) {
+            for (int i = values.size() - 1; i > 0; i--) {
+                Collections.swap(values, i, random.nextInt(i + 1));
+            }
         }
 
         private boolean answerWith(FormEntryPrompt prompt, TreeReference ref, String name, String path, String value) {
@@ -2836,7 +3031,10 @@ public final class FormWalker {
             int existing = ref.getMultiplicity(ref.size() - 1);
             String name = ref.getNameLast();
             String key = ref.getParentRef().toString(true) + "/" + name;
-            int target = repeatTargets.computeIfAbsent(key, k -> fewer(name, drawRepeatCount(name)));
+            int target = repeatTargets.computeIfAbsent(key, k -> {
+                int same = injection.guide == null ? -1 : injection.guide.instances(ref.getParentRef(), name);
+                return same >= 0 ? same : fewer(name, drawRepeatCount(name));
+            });
             if (existing < target) {
                 session.newRepeat();
             }
@@ -3413,17 +3611,6 @@ public final class FormWalker {
         }
 
         /** Numeric answers are compared as numbers, others as exact strings. */
-        private static boolean same(QuestionKind kind, String given, String a) {
-            if (kind == QuestionKind.INTEGER || kind == QuestionKind.DECIMAL) {
-                try {
-                    return Double.parseDouble(given) == Double.parseDouble(a);
-                } catch (NumberFormatException e) {
-                    return given.equals(a);
-                }
-            }
-            return given.equals(a);
-        }
-
         private int drawRepeatCount(String repeatName) {
             int min = config.repeatMin();
             int max = config.repeatMax();
@@ -3531,9 +3718,34 @@ public final class FormWalker {
         return ref.toString(false).replaceAll("\\[[^\\]]*\\]", "");
     }
 
+    /** Whether two answers to a question of that kind are the same. */
+    static boolean sameAnswer(QuestionKind kind, boolean ranking, String before, String text) {
+        if (ranking) {
+            return Ranking.values(before).equals(Ranking.values(text));
+        }
+        return kind == QuestionKind.SELECT_MULTIPLE
+                ? Set.of(before.trim().split("\\s+")).equals(new java.util.HashSet<>(List.of(text.trim().split("\\s+"))))
+                : same(kind, before, text);
+    }
+
+    private static boolean same(QuestionKind kind, String given, String a) {
+        if (kind == QuestionKind.INTEGER || kind == QuestionKind.DECIMAL) {
+            try {
+                return Double.parseDouble(given) == Double.parseDouble(a);
+            } catch (NumberFormatException e) {
+                return given.equals(a);
+            }
+        }
+        return given.equals(a);
+    }
+
     /** The generator's kind for a question, or null when its control cannot be simulated. */
     static QuestionKind kind(FormEntryPrompt prompt) {
-        switch (prompt.getControlType()) {
+        return kind(prompt.getControlType(), prompt.getDataType());
+    }
+
+    static QuestionKind kind(int controlType, int dataType) {
+        switch (controlType) {
             case Constants.CONTROL_SELECT_ONE:
                 return QuestionKind.SELECT_ONE;
             case Constants.CONTROL_SELECT_MULTI:
@@ -3555,7 +3767,7 @@ public final class FormWalker {
             default:
                 break;
         }
-        switch (prompt.getDataType()) {
+        switch (dataType) {
             case Constants.DATATYPE_TEXT:
                 return QuestionKind.TEXT;
             case Constants.DATATYPE_INTEGER:

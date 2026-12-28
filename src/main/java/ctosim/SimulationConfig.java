@@ -342,6 +342,18 @@ public final class SimulationConfig {
     }
 
     /** This configuration with {@code id} as its survey id question (spec 10, Amendment 4). */
+    /**
+     * The settings of the back-check's own walks (spec 15): everyone consents, no problem nor correction
+     * applies, and the back-checkers are the enumerators.
+     */
+    SimulationConfig forBackCheck(long seed, int backcheckers) {
+        return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
+                specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
+                timeZone, backcheckers, speedViolationRate, profiles, area, textPools, null, interviewsPerDay, null,
+                consent == null ? null : new Consent(consent.fields(), 1, consent.yes(), consent.no()), villages,
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, null, visits, List.of(), repairs, exportNotes, null);
+    }
+
     SimulationConfig withId(String id) {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,

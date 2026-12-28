@@ -1940,7 +1940,7 @@ public final class Fieldwork {
         return path.substring(path.lastIndexOf('/') + 1);
     }
 
-    private static org.w3c.dom.Document parse(String xml) {
+    static org.w3c.dom.Document parse(String xml) {
         try {
             javax.xml.parsers.DocumentBuilderFactory factory = javax.xml.parsers.DocumentBuilderFactory.newInstance();
             factory.setNamespaceAware(true);
