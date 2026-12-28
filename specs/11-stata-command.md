@@ -755,3 +755,11 @@ questions that never differ (`same`) or are the back-check's own (`own`,
 problem (`problems`) is found out by the back-check; what `differences.csv`
 holds; and that `ipabcstats.do` needs IPA's `ipabcstats` and a survey id
 (`id()`).
+
+Clarification (Amendment 26): questions Z1–Z4 were reviewed one by one and
+confirmed: the counts are scalars and the paths macros (absolute, like the
+other paths the command returns), and a result that is not saved is absent
+(Z1); the display gives both counts, the path and, when there is a do-file, a
+`do` command (Z2); the help holds the explanations in one section, and
+documents the option and the results where the others are (Z3); the package is
+built before the tests run (Z4).
