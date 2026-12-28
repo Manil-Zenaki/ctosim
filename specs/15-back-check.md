@@ -231,3 +231,7 @@ Questions 1–7 were reviewed one by one and confirmed:
   or when it is one of the choices; the search is not exhaustive beyond (5);
 - equal results have equal public values (6);
 - `run` relies only on its arguments, not on where they come from (7).
+
+A ranking question (spec 05) is compared in order: the same choices ranked
+differently are different answers. "As a set" is for the other questions
+where several choices can be ticked.
