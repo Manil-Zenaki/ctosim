@@ -928,3 +928,18 @@ keep every check.
    it consumes the directive, preserving the current style. The three
    red-section tests retain their full-line, count, color, order and
    exclusion checks.
+
+## Dispute 11: the help file's path is empty in `test_eq27_help`
+
+**Test:** `src/test/stata/test_eq27_help.do`.
+
+**Spec:** Amendment 27. The disputed point is not in the spec.
+
+**Position:** the last line reads `st_local("helpfile")`, which the test never
+defines. `repairs24-help.do`, run by `do` at the top, finds the file and
+stores its path in a local of its own, which Stata drops when that do-file
+ends. The path is then empty and `fopen()` stops with r(3602), "invalid
+filename", whatever the help holds. `test_bc26_help_section.do` and
+`notes25-help.do` use the same helper and find the file themselves
+(`findfile ctosim.sthlp`). The explanations and the example the test requires
+are not disputed.
