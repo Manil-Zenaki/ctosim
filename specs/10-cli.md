@@ -549,3 +549,14 @@ out and named in a comment. The do-file is not written, with a warning that
 says why, when the configuration has no survey id or no shared question
 corresponds to it, when one of the forms has no `username` field, or when
 there is nothing to compare.
+
+Clarification (Amendment 8): questions 49–53 were reviewed one by one.
+Confirmed: the survey id is never a compared question, so it is in `not
+compared` even when it is classified, as are the unclassified exact questions,
+those of `own` and the back-checker's (49); the four sources of warnings come
+after the survey's, the configuration's before the run's, and nothing else is
+fixed on their order (50); the do-file uses literal import paths and option
+lists and direct renames (52); when the id has no match, the warning on the
+missing do-file comes in addition to that of spec 15 (53). Decided: a file
+invented only for the back-check is listed like the others, in the section on
+fictitious attachments and in `Files:` (51).
