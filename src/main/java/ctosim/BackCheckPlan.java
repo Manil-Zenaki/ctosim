@@ -10,11 +10,20 @@ public record BackCheckPlan(double share, int minDays, int maxDays, int backchec
         double rate1, double rate2, double rate3, Map<String, String> match,
         List<String> same, List<String> own, Optional<String> backchecker) {
 
+    private static final BackCheckPlan DEFAULTS = new BackCheckPlan(0.15, 1, 7, 2, List.of(), List.of(), List.of(),
+            0.05, 0.10, 0.20, Map.of(), List.of(), List.of(), Optional.empty());
+
     public static BackCheckPlan defaults() {
-        throw new UnsupportedOperationException("not implemented yet");
+        return DEFAULTS;
     }
 
+    /** The probability that the answer to a question of this type differs. */
     public double rate(int type) {
-        throw new UnsupportedOperationException("not implemented yet");
+        return switch (type) {
+            case 1 -> rate1;
+            case 2 -> rate2;
+            case 3 -> rate3;
+            default -> throw new IllegalArgumentException("a question is of type 1, 2 or 3, not " + type);
+        };
     }
 }

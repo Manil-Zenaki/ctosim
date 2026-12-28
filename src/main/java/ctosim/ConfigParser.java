@@ -16,15 +16,21 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /** Reads and validates the JSON of a simulation configuration (spec 04). */
 final class ConfigParser {
+
+    private static final int MAX_BACK_CHECK_DAYS = 365;
+    private static final int MAX_BACK_CHECKERS = 10_000;
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
@@ -42,7 +48,7 @@ final class ConfigParser {
             "missingRate", "specialRate", "specialValues", "repeats", "integerRange", "decimalRange", "fields", "timeZone",
             "enumerators", "speedViolationRate", "profiles", "area", "textPools", "id", "interviewsPerDay", "problems", "consent",
             "villages", "dontKnowCodes", "refuseCodes", "otherCodes", "otherRate", "formUpdate", "visits",
-            "corrections", "repairs", "exportNotes");
+            "corrections", "repairs", "exportNotes", "backcheck");
     private static final Set<String> MIN_MAX = Set.of("min", "max");
     private static final Set<String> OVERRIDE_KEYS = Set.of("value", "min", "max", "weights", "texts", "missingRate",
             "distribution", "expr", "area", "when");
@@ -151,7 +157,8 @@ final class ConfigParser {
                 root.has("visits") ? visits(root.get("visits")) : null,
                 root.has("corrections") ? corrections(root.get("corrections")) : List.of(),
                 root.has("repairs") ? repairs(root.get("repairs")) : List.of(),
-                root.has("exportNotes") && flag(root.get("exportNotes"), "exportNotes"));
+                root.has("exportNotes") && flag(root.get("exportNotes"), "exportNotes"),
+                root.has("backcheck") ? backCheck(root.get("backcheck")) : null);
     }
 
     private boolean flag(JsonNode node, String path) throws ConfigException {
@@ -216,6 +223,95 @@ final class ConfigParser {
             throw error(path, "must not start or end with white space: \"" + name + "\"");
         }
         return name;
+    }
+
+    /** How the back-check is simulated (spec 04, Amendment 21); absent keys take their defaults. */
+    private BackCheckPlan backCheck(JsonNode node) throws ConfigException {
+        JsonNode plan = object(node, "backcheck");
+        checkKeys(plan, "backcheck", Set.of("share", "minDays", "maxDays", "backcheckers", "type1", "type2", "type3",
+                "rates", "match", "same", "own", "backchecker"));
+        BackCheckPlan d = BackCheckPlan.defaults();
+        double share = plan.has("share") ? rate(plan.get("share"), "backcheck.share") : d.share();
+        if (share == 0) {
+            throw error("backcheck.share", "must be above 0");
+        }
+        int minDays = plan.has("minDays") ? boundedInt(plan.get("minDays"), "backcheck.minDays", 0, MAX_BACK_CHECK_DAYS)
+                : d.minDays();
+        int maxDays = plan.has("maxDays") ? boundedInt(plan.get("maxDays"), "backcheck.maxDays", 0, MAX_BACK_CHECK_DAYS)
+                : d.maxDays();
+        if (minDays > maxDays) {
+            throw error(plan.has("minDays") ? "backcheck.minDays" : "backcheck.maxDays",
+                    "minDays (" + minDays + ") must not be above maxDays (" + maxDays + ")");
+        }
+        int backcheckers = plan.has("backcheckers")
+                ? boundedInt(plan.get("backcheckers"), "backcheck.backcheckers", 1, MAX_BACK_CHECKERS) : d.backcheckers();
+        Map<String, String> named = new HashMap<>(); // the first key naming each question
+        List<String> type1 = questionList(plan, "type1", named, true);
+        List<String> type2 = questionList(plan, "type2", named, true);
+        List<String> type3 = questionList(plan, "type3", named, true);
+        JsonNode rates = plan.has("rates") ? object(plan.get("rates"), "backcheck.rates") : null;
+        double[] rate = {d.rate1(), d.rate2(), d.rate3()};
+        if (rates != null) {
+            checkKeys(rates, "backcheck.rates", Set.of("type1", "type2", "type3"));
+            for (int i = 0; i < rate.length; i++) {
+                String key = "type" + (i + 1);
+                if (rates.has(key)) {
+                    rate[i] = rate(rates.get(key), "backcheck.rates." + key);
+                }
+            }
+        }
+        Map<String, String> match = new LinkedHashMap<>();
+        if (plan.has("match")) {
+            JsonNode pairs = object(plan.get("match"), "backcheck.match");
+            for (Iterator<String> it = pairs.fieldNames(); it.hasNext(); ) {
+                String key = it.next();
+                if (key.isEmpty() || EDGE_SPACE.matcher(key).find()) {
+                    throw error("backcheck.match", "has a key that is empty or starts or ends with white space: \""
+                            + key + "\"");
+                }
+                match.put(key, questionName(pairs.get(key), "backcheck.match." + key));
+                named.putIfAbsent(key, "match");
+            }
+        }
+        List<String> same = questionList(plan, "same", named, false);
+        List<String> own = questionList(plan, "own", named, true);
+        String backchecker = null;
+        if (plan.has("backchecker")) {
+            backchecker = questionName(plan.get("backchecker"), "backcheck.backchecker");
+            if (named.containsKey(backchecker)) {
+                throw error("backcheck.backchecker", "\"" + backchecker + "\" is also in " + named.get(backchecker));
+            }
+        }
+        return new BackCheckPlan(share, minDays, maxDays, backcheckers, type1, type2, type3, rate[0], rate[1], rate[2],
+                Collections.unmodifiableMap(match), same, own, Optional.ofNullable(backchecker));
+    }
+
+    /** A list of questions of the back-check; with {@code exclusive}, none can be in a key read before. */
+    private List<String> questionList(JsonNode plan, String key, Map<String, String> named, boolean exclusive)
+            throws ConfigException {
+        if (!plan.has(key)) {
+            return List.of();
+        }
+        JsonNode list = plan.get(key);
+        if (!list.isArray()) {
+            throw error("backcheck." + key, "must be an array of question names" + found(list));
+        }
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            String path = "backcheck." + key + "[" + i + "]";
+            String name = questionName(list.get(i), path);
+            if (names.contains(name)) {
+                throw error(path, "names the question \"" + name + "\" twice");
+            }
+            if (exclusive && named.containsKey(name)) {
+                throw error(path, "\"" + name + "\" is also in " + named.get(name));
+            }
+            names.add(name);
+        }
+        for (String name : names) {
+            named.putIfAbsent(name, key);
+        }
+        return List.copyOf(names);
     }
 
     /** The questions whose answer is corrected after the interview (spec 04, Amendment 17). */
