@@ -1831,3 +1831,9 @@ It reported `sources=6 compiled=true`. No runtime tests were run.
 105. **Can several back-check questions map to the same main question, including one named like an `own` or `backchecker` field?** I assume the exclusions compare back-check names only and `match` values need not be unique. `mainFormNamesDoNotConflictWithOwnOrBackchecker` depends on this.
 
 106. **How is an invalid `match` key shown in an error path?** For empty names and edge whitespace, `matchKeysMustBeValidBackCheckNames` requires the `backcheck.match` prefix but leaves the spelling of the invalid segment open.
+
+107. **What makes `id` and `enumeratorQuestion` the same name?** I assume exact equality after JSON decoding, without case folding or Unicode normalization. `similarNamesAreIndependent`, `canonicallyEquivalentNamesWithDifferentCodePointsStayDistinct` and `aDecodedIdCollisionIsReportedAtTheQuestionInEitherOrder` depend on this.
+
+108. **Which edge whitespace is covered?** Following the clarification of `id`, `emptyNamesAndWhitespaceAtEitherEdgeAreRejectedWithoutTrimming` checks space, tab, CR, LF and form feed. It leaves other Unicode whitespace open.
+
+109. **How should a diagnostic distinguish the path from its explanation?** I assume no fixed wording or punctuation. Tests using `assertRuleError` require the source, the complete path and additional explanatory text. For a collision they do not require a particular order for the two key names.
