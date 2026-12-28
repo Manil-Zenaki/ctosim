@@ -763,3 +763,11 @@ other paths the command returns), and a result that is not saved is absent
 `do` command (Z2); the help holds the explanations in one section, and
 documents the option and the results where the others are (Z3); the package is
 built before the tests run (Z4).
+
+## Amendment 27: help on `enumeratorQuestion`
+
+The help file's section on back-checks also says that a form without a
+`username` field needs the configuration key `enumeratorQuestion` (the
+survey's question that holds the enumerator) or the setting `backchecker` (the
+back-check's), that the simulator then gives this question one answer per
+enumerator, and shows an example. The options and results are unchanged.

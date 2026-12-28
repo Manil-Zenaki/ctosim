@@ -411,6 +411,11 @@ public final class SimulationConfig {
         return exportNotes;
     }
 
+    /** The question that holds the enumerator. See specs/04-simulation-config.md, Amendment 22. */
+    public java.util.Optional<String> enumeratorQuestion() {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
     /** This configuration with another value of {@link #exportNotes()}. */
     public SimulationConfig withExportNotes(boolean exportNotes) {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,

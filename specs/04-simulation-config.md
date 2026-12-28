@@ -1112,3 +1112,29 @@ confirmed: a classified question can also be in `same` and be a key of
 `match` (104); the exclusions concern names of the back-check form only, and
 several questions can correspond to the same main question (105); the path of
 an invalid key of `match` starts with `backcheck.match` (106).
+
+## Amendment 22: the question that holds the enumerator
+
+Some forms have no `username` field: the enumerator is chosen in a list, as
+any other answer. One top-level key names that question; everything else is
+unchanged.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `enumeratorQuestion` | string | none | The question of the form that holds the enumerator's name or number (spec 07, Amendment 16). |
+
+```json
+"enumeratorQuestion": "id02"
+```
+
+Its value follows the name rule of `id`, and the rules of "Strictness" and
+"Errors" apply at the path `enumeratorQuestion`. The same name in `id` and in
+`enumeratorQuestion` is an error at `enumeratorQuestion`.
+
+```java
+// added to SimulationConfig:
+public java.util.Optional<String> enumeratorQuestion();   // empty when the key is absent
+```
+
+Copies (`withSeed` and the others) keep it. The name is not checked against
+the form here.

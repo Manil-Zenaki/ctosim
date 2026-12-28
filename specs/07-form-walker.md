@@ -1049,3 +1049,25 @@ are written as in a warning (93); a `calculate_here` field has no record, even
 read-only (94); a condition on read-only is evaluated, and the case where it
 changes during the interview is left open (95). Form order is the order of the
 form's questions as displayed, not that of the data.
+
+## Amendment 16: one answer per enumerator
+
+With `config.enumeratorQuestion()` (spec 04, Amendment 22), the question of
+that name holds who did the interview: its answer depends on the enumerator of
+the submission only (Amendment 1, or the visit's in the fieldwork plan, spec
+13), and is the same in all the enumerator's submissions. Without it nothing
+changes.
+
+- For a select question, the answer is one choice that is neither a special
+  value nor a "don't know" or "refused" code of the configuration. Two
+  enumerators have different choices as long as there are enough of them for
+  `config.enumerators()`. For a question of another kind, it is the
+  enumerator's number.
+- This answer replaces the question's usual draw, its override and its missing
+  rate. The faults and outliers of spec 14 do not change it, and at a revisit
+  (spec 13, Amendment 7) it is the answer of the enumerator who does the
+  revisit.
+- When the form does not accept it, or offers no such choice, the question is
+  answered as usual and the submission has a warning that names the field.
+- `configWarnings()` also has one warning, naming it, when the form has no
+  element of that name.

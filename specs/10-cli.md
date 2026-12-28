@@ -560,3 +560,23 @@ lists and direct renames (52); when the id has no match, the warning on the
 missing do-file comes in addition to that of spec 15 (53). Decided: a file
 invented only for the back-check is listed like the others, in the section on
 fictitious attachments and in `Files:` (51).
+
+## Amendment 9: `ipabcstats.do` without a `username` field
+
+When one of the two forms has no `username` field, `ipabcstats.do` (Amendment
+8) uses a question in its place: in the survey, `config.enumeratorQuestion()`
+(spec 04, Amendment 22); in the back-check, the question `backchecker` of the
+`backcheck` settings. The numeric variable is then labelled with that
+question's values. A form with a `username` field is treated as before,
+whatever the settings.
+
+The question must be a column of the wide export that Stata imports under its
+own name in lower case, outside repeats. The do-file can compare it as well
+when it is also a compared question.
+
+When a form has neither, the do-file is not written, and the warning also
+names the setting that would help: `enumeratorQuestion` for the survey,
+`backcheck.backchecker` for the back-check.
+
+`enumeratorQuestion` applies to the survey only: it changes no answer of the
+back-check, even when its form has a question of that name.
