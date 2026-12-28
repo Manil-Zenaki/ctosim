@@ -374,3 +374,20 @@ can still be ignored after 50 rejected draws (30); Amendment 3 judges
 each position against the original pattern, not the one drawn from
 (32); when the retry fails, the pattern is ignored and the other text
 rules apply as before (33).
+
+## Amendment 5: patterns that take very long to check
+
+Checking a string against some patterns takes a time that doubles with each
+character, because the pattern can split the string in many ways. A real form
+holds `^[-\W]+(?:\W+[-\W]+){0,199}\W*$`: the simulation of its question never
+ended. Everything not mentioned here is unchanged.
+
+- Drawing an answer from a pattern, Amendments 3 and 4 included, ends within
+  two seconds on an ordinary computer, whatever the pattern.
+- When finding out whether a string matches the pattern would take too long,
+  the string counts as one that does not match. In Amendment 3 the character
+  tried is then one that does not fit, so that a symbol can stay at a position
+  where only such a check would have told that a letter, a digit or a space
+  fits; in Amendment 4 the draw is one of the 50 that are rejected.
+- An answer drawn from a pattern still matches it in full, and patterns that
+  are checked quickly give the same answers as before for the same seed.
