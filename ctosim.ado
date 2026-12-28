@@ -9,7 +9,8 @@ program define ctosim, rclass
     * likewise id(): an empty survey id question is an error (spec 11, Amendment 7)
     local idgiven = ustrregexm(`"`0'"', "(^|[ ,])id\(")
     syntax using/ [, N(string) SEED(string) CONFIG(string) SAVING(string) MEDIA(string) ///
-        SERVER(string) DOFILE(string) REPLACE CLEAR FAKEPRELOAD ID(string) PROBLEMS EXPORTNOTES]
+        SERVER(string) DOFILE(string) REPLACE CLEAR FAKEPRELOAD ID(string) PROBLEMS EXPORTNOTES ///
+        BACKCHECK(string)]
     if `idgiven' {
         local idword `id'
         if !ustrregexm(`"`idword'"', "^\S+$") {
@@ -34,6 +35,21 @@ program define ctosim, rclass
     if !`xlsx' & substr("`lower'", -4, .) != ".xml" {
         display as error `"`form' is neither a SurveyCTO XLSForm (.xlsx) nor an XForm (.xml)"'
         exit 198
+    }
+    * the back-check's form (spec 11, Amendment 26)
+    local bcxlsx 0
+    if `"`backcheck'"' != "" {
+        capture confirm file `"`backcheck'"'
+        if _rc {
+            display as error `"backcheck(): file `backcheck' not found"'
+            exit 601
+        }
+        local lower = lower(`"`backcheck'"')
+        local bcxlsx = substr(`"`lower'"', -5, .) == ".xlsx"
+        if !`bcxlsx' & substr(`"`lower'"', -4, .) != ".xml" {
+            display as error `"backcheck(): `backcheck' is neither a SurveyCTO XLSForm (.xlsx) nor an XForm (.xml)"'
+            exit 198
+        }
     }
     foreach f in config dofile {
         if `"``f''"' != "" {
@@ -113,7 +129,7 @@ program define ctosim, rclass
     file close `fh'
     local converter ""
     local python ""
-    if `xlsx' {
+    if `xlsx' | `bcxlsx' {
         local converter : env CTOSIM_CONVERTER
         * net install copies the archive as ctosim_converter.jar (it skips .zip files)
         foreach name in ctosim_converter.zip ctosim_converter.jar {
@@ -164,6 +180,10 @@ program define ctosim, rclass
     if `idgiven' local args `"`args' --id "`idword'""'
     if "`problems'" != "" local args `"`args' --problems"'
     if "`exportnotes'" != "" local args `"`args' --export-notes"'
+    if `"`backcheck'"' != "" {
+        _ctosim_abspath `"`backcheck'"'
+        local args `"`args' --backcheck "`r(path)'""'
+    }
 
     tempfile out err status
     if `"`converter'"' == "" local converter "-"
@@ -191,6 +211,10 @@ program define ctosim, rclass
     local fakefiles ""
     local injected ""
     local wide ""
+    local bcchecked ""
+    local bcdifferences ""
+    local bcwide ""
+    local bcdofile ""
     file open `fh' using `"`report'"', read text
     file read `fh' line
     local section ""
@@ -201,6 +225,10 @@ program define ctosim, rclass
         else if `"`macval(line)'"' == "Files:" local section files
         else if ustrregexm(`"`macval(line)'"', "^Problems: ([0-9]+) injected, listed in answer-key\.csv$") {
             local injected = ustrregexs(1)
+        }
+        else if ustrregexm(`"`macval(line)'"', "^Back-check: ([0-9]+) of [0-9]+ interviews checked, ") {
+            local bcchecked = ustrregexs(1)
+            local section backcheck
         }
         else if ustrregexm(`"`macval(line)'"', "^Fictitious attachments: (.+)$") {
             local fakefiles = subinstr(ustrregexs(1), ", ", " ", .)
@@ -223,6 +251,15 @@ program define ctosim, rclass
         }
         else if substr(`"`macval(line)'"', 1, 2) == "  " {
             if "`section'" == "files" & `"`wide'"' == "" local wide = substr(`"`macval(line)'"', 3, .)
+            if "`section'" == "files" & ustrregexm(`"`macval(line)'"', "^  (backcheck/.+)$") {
+                local bcfile = ustrregexs(1)
+                if `"`bcwide'"' == "" local bcwide `"`bcfile'"'
+                if `"`bcfile'"' == "backcheck/ipabcstats.do" local bcdofile `"`bcfile'"'
+            }
+            if "`section'" == "backcheck" & ///
+                ustrregexm(`"`macval(line)'"', "^  compared: [0-9]+ questions, ([0-9]+) differences$") {
+                local bcdifferences = ustrregexs(1)
+            }
             if "`section'" == "warnings" mata: _ctosim_line("txt", st_local("line"))
             if inlist("`section'", "unsatisfied", "formerrors") mata: _ctosim_line("err", st_local("line"))
         }
@@ -236,6 +273,17 @@ program define ctosim, rclass
     if "`injected'" != "" {
         display as text "ctosim: " as result "`injected'" as text ///
             " submissions with an injected problem; answer key: " as result `"`answerkey'"'
+    }
+
+    * ---- back-checks (spec 11, Amendment 26) ----
+    if "`bcchecked'" != "" {
+        display as text "ctosim: " as result "`bcchecked'" as text " interviews checked by the back-check, " ///
+            as result "`bcdifferences'" as text " differences; list: " as result `"`outdir'/backcheck/differences.csv"'
+        if `"`bcdofile'"' != "" {
+            display as text "ctosim: to compare them with IPA's ipabcstats, type"
+            display as result `"    cd "`outdir'/backcheck""'
+            display as result `"    do ipabcstats.do"'
+        }
     }
 
     * ---- load the data ----
@@ -271,6 +319,13 @@ program define ctosim, rclass
     if "`injected'" != "" {
         return scalar problems = real("`injected'")
         return local answerkey `"`answerkey'"'
+    }
+    if "`bcchecked'" != "" {
+        return scalar backchecks = real("`bcchecked'")
+        return scalar bcdifferences = real("`bcdifferences'")
+        return local bcwide `"`outdir'/`bcwide'"'
+        return local differences `"`outdir'/backcheck/differences.csv"'
+        if `"`bcdofile'"' != "" return local bcdofile `"`outdir'/`bcdofile'"'
     }
 end
 
