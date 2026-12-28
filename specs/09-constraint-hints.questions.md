@@ -450,3 +450,11 @@ and fixtures are retained unchanged. No production source was read or edited.
   containers are skipped or aborted, and no containers fail. The new XForm
   loads and walks before the expected missing-answer assertion fails.
   Log: `.codex-runs/09-amendment4-junit.log`.
+
+34. **Where does the two-second limit apply?** I assume it covers one complete `generate` call, including retries, substitutions and fallback. Form loading and hint extraction are outside the limit. All tests in `ConstraintHintsAmendment5Test` use this boundary. The reported pattern is assumed to produce a nonempty full match because its initial run can match the entire answer quickly.
+
+35. **Which checks have to time out?** No per-check threshold is specified. I allow a fast matcher to prove a costly but valid match. The initial-draw, first-symbol and satisfiable-assertion tests also allow the corresponding fallback or retained symbol when verification takes too long. The required-symbol test assumes an easy replacement elsewhere still applies.
+
+36. **How can a slow rejection be distinguished from abandoning all retries?** As in 30–31, proposal counts are private. The mixed lookahead and symbol tests assume at least one success in 8 or 16 fixed-seed calls when half the proposals are easy matches. They reject invalid proposals and allow individual exhausted draws without equating random calls to proposals.
+
+37. **Which pre-amendment seeded answers should be preserved?** The spec supplies no historical outputs for patterns with multiple readable answers. The quick-pattern tests check exact unique answers and compare fresh and previously exercised generators for seeded sequences and remaining random state. A change shared by both generators would need reference outputs to detect.
