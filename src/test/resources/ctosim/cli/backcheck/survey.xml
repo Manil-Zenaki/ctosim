@@ -1,0 +1,37 @@
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Main étude</h:title><model>
+    <instance><data id="households" version="12">
+      <Agent/><quantity/><BaseCost/><retained/><stable/><answer/><Late/><bad-name/><a1234567890123456789012345678/><b12345678901234567890123456789/><local/><member jr:template=""><cost/></member>
+      <size>2</size><meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/Agent" type="string" readonly="true()" jr:preload="property" jr:preloadParams="username"/>
+    <bind nodeset="/data/quantity" type="int" required="true()"/>
+    <bind nodeset="/data/BaseCost" type="int" required="true()"/>
+    <bind nodeset="/data/retained" type="string" required="true()"/>
+    <bind nodeset="/data/stable" type="string" required="true()"/>
+    <bind nodeset="/data/answer" type="string" required="true()"/>
+    <bind nodeset="/data/Late" type="string" required="true()"/>
+    <bind nodeset="/data/bad-name" type="string" required="true()"/>
+    <bind nodeset="/data/a1234567890123456789012345678" type="string" required="true()"/>
+    <bind nodeset="/data/b12345678901234567890123456789" type="string" required="true()"/>
+    <bind nodeset="/data/local" type="string" required="true()"/>
+    <bind nodeset="/data/member/cost" type="int" required="true()"/>
+    <bind nodeset="/data/size" type="int" readonly="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/quantity"><label>quantity</label></input>
+    <input ref="/data/BaseCost"><label>BaseCost</label></input>
+    <input ref="/data/retained"><label>retained</label></input>
+    <input ref="/data/stable"><label>stable</label></input>
+    <input ref="/data/answer"><label>answer</label></input>
+    <input ref="/data/Late"><label>Late</label></input>
+    <input ref="/data/bad-name"><label>bad-name</label></input>
+    <input ref="/data/a1234567890123456789012345678"><label>a1234567890123456789012345678</label></input>
+    <input ref="/data/b12345678901234567890123456789"><label>b12345678901234567890123456789</label></input>
+    <input ref="/data/local"><label>local</label></input>
+    <repeat nodeset="/data/member" jr:count="/data/size" jr:noAddRemove="true()">
+      <input ref="/data/member/cost"><label>cost</label></input>
+    </repeat>
+  </h:body>
+</h:html>

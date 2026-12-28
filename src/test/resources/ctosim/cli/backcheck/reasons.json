@@ -1,0 +1,11 @@
+{
+  "seed": 285, "submissions": 1, "enumerators": 1, "missingRate": 0, "id": "hid",
+  "problems": {
+    "outliers": 1, "faults": [], "resent": 0, "reinterview": 0, "shortDuration": 0,
+    "longDuration": 0, "offHours": 0, "overlap": 0, "travel": 0
+  },
+  "backcheck": {
+    "share": 1, "type1": ["vote"], "same": ["omitted"],
+    "rates": {"type1": 1, "type3": 0}
+  }
+}

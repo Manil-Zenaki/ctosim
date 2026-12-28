@@ -1,0 +1,15 @@
+{"form_id":"households","title":"Main étude","version":"12","fields":[
+  {"name":"Agent","type":"username","xpath":"/data/Agent","row":2},
+  {"name":"quantity","type":"integer","xpath":"/data/quantity","row":3},
+  {"name":"BaseCost","type":"integer","xpath":"/data/BaseCost","row":4},
+  {"name":"retained","type":"text","xpath":"/data/retained","row":5},
+  {"name":"stable","type":"text","xpath":"/data/stable","row":6},
+  {"name":"answer","type":"text","xpath":"/data/answer","row":7},
+  {"name":"Late","type":"text","xpath":"/data/Late","row":8},
+  {"name":"bad-name","type":"text","xpath":"/data/bad-name","row":9},
+  {"name":"a1234567890123456789012345678","type":"text","xpath":"/data/a1234567890123456789012345678","row":10},
+  {"name":"b12345678901234567890123456789","type":"text","xpath":"/data/b12345678901234567890123456789","row":11},
+  {"name":"local","type":"text","xpath":"/data/local","row":12},
+  {"name":"member","type":"begin repeat","xpath":"/data/member","row":13},
+  {"name":"cost","type":"integer","xpath":"/data/member/cost","row":14}
+]}

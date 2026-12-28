@@ -910,3 +910,15 @@ These are supplementary checks, not a successful Maven build. Logs:
 47. Does a repeat note keep the instance counts when no submission qualifies? I assume the line ends with `(0 of m repeat instances)`, even when m is zero, with no colon or list. This affects `countsDistinctSubmissionsAndOnlyTheRecordsOfEachNestedNote`, `exactlyTwentyArePrintedAndTheTwentyFirstAddsAnEllipsis` and `evenWhenAllRepeatsAreEmptyEachNoteHasTwoZeroCounts`.
 
 48. How does one flag interact with an explicit configuration value? I assume it enables notes even with `exportNotes: false`, and only two command-line occurrences count as a duplicate. This affects `flagBeforeFormOverridesFalseAndPreservesOtherSettings` and `configuredTrueSurvivesOverridesAndOneExplicitFlagIsRedundant`.
+
+## Amendment 8
+
+49. Does an editable survey id appear in `not compared` even when classified? I count it there, along with unclassified exact questions, own questions and the back-checker question. This affects the exact sections in `CliBackCheckReportTest`.
+
+50. Where do conversion and loading warnings go relative to the back-check simulation warnings? I require all four sources after the survey, with configuration before run, and leave their other relative positions open in `CliBackCheckInputsTest`.
+
+51. Must a file invented only for the back-check appear in the survey's fictitious attachments section and file list? I require the file and its use, leaving its listing open in `fillsBackCheckOnlyFileWhetherOrNotTheSurveyNeededFakes`.
+
+52. What Stata syntax can the Java tests assume? The script checks in `CliBackCheckDoFileTest` assume literal import paths and option lists, direct renames and conventional Stata commands for deduplication, encoding and date generation. Equivalent macro or loop implementations may need different assertions.
+
+53. When the id has no match, does the script warning supplement the configuration warning from spec 15? I assume the reason for omitting the script is identifiable alongside the warning naming the id in `omitsScriptWhenTheSurveyIdDoesNotCorrespondToASharedQuestion`.

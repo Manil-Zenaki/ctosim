@@ -1,0 +1,9 @@
+{"form_id":"original","title":"original","version":null,"fields":[
+  {"name":"username","type":"username","xpath":"/data/username","row":2},
+  {"name":"hid","type":"integer","xpath":"/data/hid","row":3},
+  {"name":"income","type":"integer","xpath":"/data/income","row":4},
+  {"name":"vote","type":"select_one options","xpath":"/data/vote","row":5},
+  {"name":"hidden","type":"text","xpath":"/data/hidden","row":6},
+  {"name":"omitted","type":"text","xpath":"/data/omitted","row":7},
+  {"name":"color","type":"select_one options","xpath":"/data/color","row":8}
+]}

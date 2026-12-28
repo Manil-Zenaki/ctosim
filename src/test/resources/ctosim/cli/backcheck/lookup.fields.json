@@ -1,0 +1,6 @@
+{"form_id":"lookup","title":"Lookup","version":null,"fields":[
+  {"name":"bad","type":"integer","xpath":"/data/bad","row":2},
+  {"name":"z_people","type":"calculate","xpath":"/data/z_people","row":3},
+  {"name":"only_here","type":"calculate","xpath":"/data/only_here","row":4},
+  {"name":"broken","type":"integer","xpath":"/data/broken","row":5}
+]}

@@ -1,0 +1,11 @@
+{
+  "seed": 813, "submissions": 4, "enumerators": 1, "missingRate": 0, "id": "quantity",
+  "backcheck": {
+    "share": 1,
+    "match": {"CaseID": "quantity", "Price": "BaseCost", "fee": "cost"},
+    "same": ["stable", "retained"],
+    "own": ["local"], "backchecker": "checker",
+    "type1": ["stable", "CaseID", "Price"], "type2": ["fee"], "type3": ["Late"],
+    "rates": {"type1": 0, "type2": 0, "type3": 0}
+  }
+}

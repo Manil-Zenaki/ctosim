@@ -1,0 +1,17 @@
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Lookup</h:title><model>
+    <instance><data id="lookup">
+      <bad/><z_people/><only_here/><broken/>
+      <meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/bad" type="int" required="true()"/>
+    <bind nodeset="/data/z_people" type="string" calculate="pulldata('z_people', 'name', 'id', 'K0001')"/>
+    <bind nodeset="/data/only_here" type="string" calculate="pulldata('only_here', 'name', 'id', 'K0001')"/>
+    <bind nodeset="/data/broken" type="int" constraint="false()" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/bad"><label>bad</label></input>
+    <input ref="/data/broken"><label>broken</label></input>
+  </h:body>
+</h:html>
