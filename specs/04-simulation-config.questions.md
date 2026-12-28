@@ -1825,3 +1825,9 @@ It reported `sources=6 compiled=true`. No runtime tests were run.
 102. **Must `withExportNotes` return a distinct object when the flag is already set to the requested value?** I assume the clarification for `withSeed` and `withSubmissions` also applies to this copy. `requestingTheCurrentValueStillMakesACopy` depends on this.
 
 103. **How should duplicate and unknown keys be identified, and how specific must the explanation be?** I assume the message includes the decoded dotted path even for duplicate and unknown keys. I check for explanatory text beyond the source and path without prescribing wording. `parseRejectsInvalidValuesDuplicatesAndMisplacedKeys` and `loadReportsTheFileAndKeyForAQuotedBoolean` use this check.
+
+104. **Can a classified question also appear in `same` and `match`?** I assume the three type lists exclude only one another among these keys, since spec 15 treats classification and exact answers separately. `classifiedQuestionsMayAlsoBeExactAndMapped` depends on this.
+
+105. **Can several back-check questions map to the same main question, including one named like an `own` or `backchecker` field?** I assume the exclusions compare back-check names only and `match` values need not be unique. `mainFormNamesDoNotConflictWithOwnOrBackchecker` depends on this.
+
+106. **How is an invalid `match` key shown in an error path?** For empty names and edge whitespace, `matchKeysMustBeValidBackCheckNames` requires the `backcheck.match` prefix but leaves the spelling of the invalid segment open.

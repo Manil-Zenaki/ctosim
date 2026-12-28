@@ -1,0 +1,20 @@
+{
+  "backcheck": {
+    "backchecker": "Agent № 7",
+    "own": ["visit_time", "agent_notes"],
+    "same": ["z_id", "a_id"],
+    "match": {
+      "z_id": "survey id",
+      "a11": "s3q1_plots",
+      "type1": "original"
+    },
+    "rates": {"type3": 0.13, "type1": 0.91, "type2": 0.42},
+    "type3": ["zone", "age"],
+    "type2": ["plots", "a11"],
+    "type1": ["第2問", "A"],
+    "backcheckers": 17,
+    "minDays": 14,
+    "maxDays": 28,
+    "share": 0.37
+  }
+}
