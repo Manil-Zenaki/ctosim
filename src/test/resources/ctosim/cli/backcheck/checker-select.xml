@@ -1,0 +1,23 @@
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Checker selection</h:title><model>
+    <instance><data id="checkers" version="1">
+      <CaseID/><staff><CheckCode/></staff><answer/><meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/CaseID" type="int" required="true()"/>
+    <bind nodeset="/data/staff/CheckCode" type="string" required="true()"/>
+    <bind nodeset="/data/answer" type="string" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/CaseID"><label>Case</label></input>
+    <group ref="/data/staff">
+      <label>Staff</label>
+      <select1 ref="/data/staff/CheckCode">
+        <label>Reviewer</label>
+        <item><label>Zoé</label><value>north</value></item>
+        <item><label>Isa</label><value>south</value></item>
+      </select1>
+    </group>
+    <input ref="/data/answer"><label>Answer</label></input>
+  </h:body>
+</h:html>

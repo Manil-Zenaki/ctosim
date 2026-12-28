@@ -922,3 +922,9 @@ These are supplementary checks, not a successful Maven build. Logs:
 52. What Stata syntax can the Java tests assume? The script checks in `CliBackCheckDoFileTest` assume literal import paths and option lists, direct renames and conventional Stata commands for deduplication, encoding and date generation. Equivalent macro or loop implementations may need different assertions.
 
 53. When the id has no match, does the script warning supplement the configuration warning from spec 15? I assume the reason for omitting the script is identifiable alongside the warning naming the id in `omitsScriptWhenTheSurveyIdDoesNotCorrespondToASharedQuestion`.
+
+54. Does an unusable setting count as having neither source? The omission cases in `CliAmendment9Test` assume yes, including when the name is only a generated repeat column. They expect the setting in a warning about the missing username or omitted script, even if there is a separate configuration warning.
+
+55. Does the 29-character limit also apply to a source used only to create numeric labels? `thirtyCharacterSourceCanSupplyLabelsThoughTooLongForComparison` assumes it limits the compared variables passed to IPA, so an importable 30-character source can still provide labels.
+
+56. Which labelled conversion commands should the Java tests recognize? `CliAmendment9Script` assumes direct `encode` or `egen group(...), label` in the relevant import block, with the result passed to the corresponding IPA option. Equivalent multi-step conversions may need different assertions.

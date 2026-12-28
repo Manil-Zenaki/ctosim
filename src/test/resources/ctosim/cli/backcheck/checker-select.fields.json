@@ -1,0 +1,6 @@
+{"form_id":"checkers","title":"Checker selection","version":"1","fields":[
+  {"name":"CaseID","type":"integer","xpath":"/data/CaseID","row":2},
+  {"name":"staff","type":"begin group","xpath":"/data/staff","row":3},
+  {"name":"CheckCode","type":"select_one checkers","xpath":"/data/staff/CheckCode","row":4},
+  {"name":"answer","type":"text","xpath":"/data/answer","row":6}
+]}
