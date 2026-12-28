@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Return visit</h:title><model>
+    <instance><data id="revisit26" version="1">
+      <username/><survey_id/><quantity/><recount/><baseline/><caller/><meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/username" type="string" jr:preload="property" jr:preloadParams="username"/>
+    <bind nodeset="/data/survey_id" type="int" required="true()"/>
+    <bind nodeset="/data/quantity" type="int" required="true()"/>
+    <bind nodeset="/data/recount" type="int" required="true()"/>
+    <bind nodeset="/data/baseline" type="int" required="true()" relevant="false()"/>
+    <bind nodeset="/data/caller" type="int" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/survey_id"><label>survey_id</label></input>
+    <input ref="/data/quantity"><label>quantity</label></input>
+    <input ref="/data/recount"><label>recount</label></input>
+    <input ref="/data/baseline"><label>baseline</label></input>
+    <input ref="/data/caller"><label>caller</label></input>
+  </h:body>
+</h:html>

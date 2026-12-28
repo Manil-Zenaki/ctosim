@@ -1,0 +1,4 @@
+{
+  "consent": {"fields": ["quantity"], "rate": 0},
+  "backcheck": {"share": 1}
+}

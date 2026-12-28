@@ -1,0 +1,8 @@
+{"form_id":"revisit26","title":"Return visit","version":"1","fields":[
+  {"name":"username","type":"username","xpath":"/data/username","row":2},
+  {"name":"survey_id","type":"integer","xpath":"/data/survey_id","row":3},
+  {"name":"quantity","type":"integer","xpath":"/data/quantity","row":4},
+  {"name":"recount","type":"integer","xpath":"/data/recount","row":5},
+  {"name":"baseline","type":"integer","xpath":"/data/baseline","row":6},
+  {"name":"caller","type":"integer","xpath":"/data/caller","row":7}
+]}

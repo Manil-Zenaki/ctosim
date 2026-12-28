@@ -1,0 +1,7 @@
+{"form_id":"survey26","title":"Main interview","version":"1","fields":[
+  {"name":"username","type":"username","xpath":"/data/username","row":2},
+  {"name":"survey_id","type":"integer","xpath":"/data/survey_id","row":3},
+  {"name":"quantity","type":"integer","xpath":"/data/quantity","row":4},
+  {"name":"cost","type":"integer","xpath":"/data/cost","row":5},
+  {"name":"baseline","type":"integer","xpath":"/data/baseline","row":6}
+]}

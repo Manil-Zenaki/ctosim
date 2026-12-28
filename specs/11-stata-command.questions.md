@@ -877,3 +877,11 @@ Separate definitions identifying `dontKnowCodes` as the team's don't-know codes 
 **Y3. How are repeated report lines distinguished?** `test_notes25_red_*` counts identical submission lists once per red section that contains them. A matching list in a repair section must add no copy in any color. The tests ignore indentation and allow either order between red sections.
 
 **Y4. Is the prebuilt package available?** All `test_notes25_*` files assume the runner's package is present. Stata could not start because `target/stata-package/ctosim.jar` was missing.
+
+**Z1. How are the new paths and counts returned?** The `test_bc26_*` result checks assume scalar counts and path macros, accept absolute paths or paths relative to the caller, and treat an omitted result as absent from the returned names, even for a zero-count run.
+
+**Z2. What output qualifies as the summary?** `test_bc26_display` and `test_bc26_empty` accept labelled counts and the simulator's output-relative path, with either slash. A command line must include `do` or `run` and `ipabcstats.do`. The color checks allow the report section to be omitted or shown without error styling.
+
+**Z3. How should the help be organized?** `test_bc26_help_*` assumes the general stored-results documentation rule applies, and looks for the explanations together between SMCL section headings, with percentages or decimal rates and a JSON example containing at least one back-check setting.
+
+**Z4. Is the prebuilt package available?** The `test_bc26_*` files assume the runner's prebuilt package is present. Stata could not start because `target/stata-package/ctosim.jar` was missing.

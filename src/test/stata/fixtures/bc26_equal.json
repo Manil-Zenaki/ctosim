@@ -1,0 +1,7 @@
+{
+  "backcheck": {
+    "share": 1,
+    "own": ["baseline"],
+    "rates": {"type3": 0}
+  }
+}

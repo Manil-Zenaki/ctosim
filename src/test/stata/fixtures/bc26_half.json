@@ -1,0 +1,11 @@
+{
+  "enumerators": 1,
+  "backcheck": {
+    "share": 0.5,
+    "match": {"recount": "cost"},
+    "same": ["baseline"],
+    "backchecker": "caller",
+    "type1": ["quantity"],
+    "rates": {"type1": 1, "type3": 1}
+  }
+}
