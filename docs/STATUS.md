@@ -22,6 +22,7 @@ what was learnt along the way.
 | 12 | Fictitious attachments (`fakepreload`) | done 2026-10-17: `--fake-attachments`, Stata `fakepreload`; disputes adjudicated |
 | 13 | Fieldwork plan (`Fieldwork`) | done 2026-10-23: Amendments 1-3 (quota, cascade ids, steering); CLI `--id`, Stata `id()`; Amendment 4 2026-10-31 (village of the day, located villages) |
 | 14 | Injected problems (`AnswerKey`) | phase 2a 2026-10-23 (duplicates, durations, off hours, overlaps, travel; CLI `--problems`, Stata `problems`); phase 2b 2026-10-25 (Amendments 1-2: faulty enumerators, outliers within constraints, consent and fake refusals); Amendment 3 (form left open, `duration()` as screen time); Amendment 4 2026-10-31 (travel through located villages, without GPS) |
+| 15 | Back-check (`BackCheck`) | done 2026-12-29: `--backcheck`, Stata `backcheck()` |
 
 Suite (2026-10-18): 1083 Python, 7919 Java and 66 Stata tests, all green.
 
@@ -414,6 +415,19 @@ The Stata command no longer shows the "Repaired blocks" lines in red after an
 unsatisfied constraint. Java 16062 and Stata 261 tests green (dispute 11/10
 upheld). Three Java tests of the walk limit take 66 to 110 s for a limit of 120:
 run them alone, on a quiet computer.
+
+**Back-checks** (2026-12-29): `--backcheck FORM` / Stata `backcheck()` simulates
+the back-check with its own form (`BackCheck`, spec 15; settings `backcheck`,
+04 A21; files and report 10 A8; 11 A26). It writes `backcheck/` with the
+export, `differences.csv` and `ipabcstats.do` (`BackCheckDoFile`). Unclassified
+shared questions are type 3 (owner's choice). Bench on five pairs of real
+forms; on the two with a `username` field, IPA's `ipabcstats` finds exactly the
+non-blank differences of `differences.csv` (45 of 98, 37 of 182). Three pairs
+have no `username`: no do-file, and the report says so. The bench also showed a
+pattern whose check never ended: the work is now bounded (09 A5), in characters
+read, so results stay reproducible. Java 16532 and Stata 274 tests green
+(dispute 10/9 upheld). **Next**: text audits; the owner will produce the
+missing `eventlog` files.
 
 ## Waiting on the project owner
 
