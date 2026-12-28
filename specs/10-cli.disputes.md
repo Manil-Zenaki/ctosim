@@ -428,3 +428,24 @@ no new contract assumptions are needed.
 
 No production source was read or modified, no dependencies or build
 configuration were changed, and no commit was made.
+
+## Dispute 9: a fictitious attachment ends with a line feed
+
+**Tests:** `CliBackCheckInputsTest.fillsBackCheckOnlyFileWhetherOrNotTheSurveyNeededFakes`,
+both cases (`true` at the first `csv(shared)`, `false` at `csv(extra)`).
+
+**Spec:** spec 12, "File content" and its clarification of question 3 ("the
+last line ends with LF"). Spec 08, "CSV text" (no line feed after the last
+row), is about exports, not about the files invented for the form.
+
+**Position:** the test reads files of `attachments/` that `--fake-attachments`
+invented with the helper `csv(...)` (and `column(...)`, which calls it). That
+helper asserts that the text has no final line feed, as for an export. The
+invented files must have one, which `CliAmendment2Support` already asserts for
+the same files ("Spec 12 requires a final LF in fictitious attachments"). The
+two cases fail on "CSV must not have a final line feed" before they check
+anything of Amendment 8. The rest of what the test checks is not disputed:
+the number of rows, the bytes shared with a run without the option, the
+values looked up by the back-check, the warnings and the report. The copies of
+real files of the media directory keep their own bytes, with or without a
+final line feed.
