@@ -734,17 +734,103 @@ public final class AnswerGenerator {
                     "Specified: motorbike repair.", "Specified: tailoring.", "Reason: too far from the school.",
                     "Reason: lack of money.", "Reason: health problems."));
 
+    /**
+     * Matches the strings drawn for one answer with a bounded amount of work (spec 09, Amendment
+     * 5): a check that takes too long counts as a string that does not match. The work is counted
+     * in characters read, not in seconds, so that the same seed gives the same answer everywhere.
+     */
+    private static final class Checker {
+        /** Characters read by one check, at most. */
+        private static final long PER_CHECK = 200_000;
+        /** Characters read per character of the string that any check may take, whatever the others took. */
+        private static final long ORDINARY = 20;
+
+        private final Pattern pattern;
+        /** What is left, for all the checks of the answer, beyond the ordinary work. */
+        private long reserve = 20_000_000;
+        /** What is left for all the checks of the answer, ordinary work included. */
+        private long total = 60_000_000;
+
+        Checker(Pattern pattern) {
+            this.pattern = pattern;
+        }
+
+        boolean matches(String s) {
+            if (exhausted()) {
+                return false;
+            }
+            long ordinary = ORDINARY * (s.length() + 10);
+            Counted text = new Counted(s, ordinary + Math.min(reserve, PER_CHECK));
+            try {
+                return pattern.matcher(text).matches();
+            } catch (TooLong e) {
+                return false;
+            } finally {
+                reserve -= Math.max(0, Math.min(reserve, text.read - ordinary));
+                total -= text.read + s.length(); // the string itself had to be made
+            }
+        }
+
+        /** Whether every further check would be refused. */
+        boolean exhausted() {
+            return total <= 0;
+        }
+
+        private static final class TooLong extends RuntimeException {
+            private static final long serialVersionUID = 1L;
+
+            TooLong() {
+                super(null, null, false, false);
+            }
+        }
+
+        /** A text that stops the matcher once it has read too many characters. */
+        private static final class Counted implements CharSequence {
+            private final String text;
+            private final long limit;
+            private long read;
+
+            Counted(String text, long limit) {
+                this.text = text;
+                this.limit = limit;
+            }
+
+            @Override
+            public char charAt(int index) {
+                if (++read > limit) {
+                    throw new TooLong();
+                }
+                return text.charAt(index);
+            }
+
+            @Override
+            public int length() {
+                return text.length();
+            }
+
+            @Override
+            public CharSequence subSequence(int start, int end) {
+                return text.substring(start, end);
+            }
+
+            @Override
+            public String toString() {
+                return text;
+            }
+        }
+    }
+
     /** A random string matching the whole pattern, or null when none can be produced. */
     private static String matching(String pattern, RandomGenerator random) {
-        Pattern compiled;
+        Checker compiled;
         try {
-            compiled = Pattern.compile(pattern);
+            compiled = new Checker(Pattern.compile(pattern));
         } catch (RuntimeException e) {
             return null;
         }
         try {
             String s = RgxGen.parse(pattern).generate(random);
-            if (s != null && compiled.matcher(s).matches()) {
+            if (s != null && compiled.matches(s)) {
                 return readable(s, compiled, random);
             }
         } catch (RuntimeException | StackOverflowError e) {
@@ -758,7 +844,7 @@ public final class AnswerGenerator {
             RgxGen generator = RgxGen.parse(withoutLookarounds);
             for (int attempt = 0; attempt < 50; attempt++) {
                 String s = generator.generate(random);
-                if (s != null && compiled.matcher(s).matches()) {
+                if (s != null && compiled.matches(s)) {
                     return readable(s, compiled, random);
                 }
             }
@@ -856,9 +942,9 @@ public final class AnswerGenerator {
      * The answer with each symbol replaced, at random, by a letter, digit or space that keeps it
      * matching the pattern; symbols stay only where none fits (spec 09, Amendment 3).
      */
-    private static String readable(String s, Pattern pattern, RandomGenerator random) {
+    private static String readable(String s, Checker pattern, RandomGenerator random) {
         int[] cps = s.codePoints().toArray();
-        for (int i = 0; i < cps.length; i++) {
+        for (int i = 0; i < cps.length && !pattern.exhausted(); i++) {
             if (Character.isLetterOrDigit(cps[i]) || cps[i] == ' ') {
                 continue;
             }
@@ -867,7 +953,7 @@ public final class AnswerGenerator {
             for (int k = 0; k < READABLE.length && fits.isEmpty(); k++) {
                 for (int c : READABLE[k]) {
                     cps[i] = c;
-                    if (pattern.matcher(new String(cps, 0, cps.length)).matches()) {
+                    if (pattern.matches(new String(cps, 0, cps.length))) {
                         fits.add(c);
                     }
                 }
