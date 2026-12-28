@@ -94,6 +94,7 @@ launcher: `java -jar target/ctosim.jar FORM [options]`.
 | `--fake-attachments` | invent the attached files the form reads but the media lacks (spec 12) | |
 | `--id NAME` | the question holding the survey id: each submission gets its own value (spec 13) | the configuration's `id` |
 | `--problems` | inject fieldwork problems on purpose and write `answer-key.csv` (spec 14) | the configuration's `problems` |
+| `--backcheck FORM` | also simulate the back-check of the survey with this second form (spec 15) | |
 | `-h`, `--help` | usage | |
 
 Example, with the project's environment:
@@ -111,6 +112,7 @@ The output directory then holds:
   only), to rerun without converting;
 - `answer-key.csv` (with injected problems only): one row per problem
   and field concerned, see "Injected problems" below;
+- `backcheck/` (with `--backcheck` only): see "Back-checks" below;
 - `run-report.txt`: form, seed, configuration, output files and every
   warning (conversion, missing attached files, unimplemented functions,
   configuration fields that the form does not have, problems met while
@@ -364,6 +366,33 @@ record for the village question (`clean_value`: the previous village).
 A reinterview's original is drawn in the enumerator's village of the
 day when possible, so that it does not look like a trip.
 
+#### Back-checks
+
+`--backcheck FORM` (Stata: `backcheck("backcheck.xlsx")`) simulates a second
+visit to a share of the households, with the back-check's own form (specs 04
+Amendment 21, 10 Amendment 8, 11 Amendment 26 and 15). The survey's files are
+the same as without it. By default 15 % of each enumerator's households are
+visited again, at least one each, 1 to 7 days later, by one of 2
+back-checkers. The configuration's key `backcheck` is optional:
+
+```json
+"backcheck": {"type1": ["consent"], "type2": ["hh_size"], "rates": {"type3": 0.3},
+              "match": {"wife1_reason": "wife_reason"}, "own": ["visit_datetime"],
+              "backchecker": "bc_name"}
+```
+
+Questions with the same name in both forms are compared (`match` pairs those
+with different names). The back-check repeats the interview's answer, except
+with probability 5, 10 or 20 % for a question of type 1, 2 or 3; a question
+without a type counts as type 3. Answers falsified by an injected problem are
+contradicted. Name in `own` the questions about the visit itself, such as its
+date: they would differ every time.
+
+`backcheck/` holds the back-check's export, `differences.csv` (each
+difference and its reason: the answer key) and `ipabcstats.do`, which runs
+IPA's `ipabcstats` as it is. The do-file needs `id` and a `username` field in
+both forms; otherwise it is not written and the run report says why.
+
 #### Constraints
 
 Generated answers always satisfy their question's constraint when the
@@ -534,6 +563,8 @@ To learn the engine, write throwaway programs in `samples/_probe/`
   in the run report.
 - No real attachment files are produced (photos, audits, comments): their
   columns hold fictitious URLs.
+- In a back-check, a rate of 15 % per enumerator is rounded: with fewer than
+  about 10 interviews each, one household per enumerator is checked.
 - The export conventions not yet seen in a real export are listed in
   `docs/STATUS.md` and in spec 08.
 
