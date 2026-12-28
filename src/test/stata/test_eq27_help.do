@@ -1,6 +1,8 @@
 version 16.0
 // Amendment 27. Reuse the visible SMCL sections and proximity matcher.
 do "$CTOSIM_TESTDIR/repairs24-help.do"
+findfile ctosim.sthlp
+local helpfile = r(fn)
 
 mata:
 // Bind a key to its form in either order. Don't cross the other key or

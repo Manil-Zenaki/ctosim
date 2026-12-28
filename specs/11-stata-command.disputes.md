@@ -943,3 +943,13 @@ filename", whatever the help holds. `test_bc26_help_section.do` and
 `notes25-help.do` use the same helper and find the file themselves
 (`findfile ctosim.sthlp`). The explanations and the example the test requires
 are not disputed.
+
+## Adjudication (2026-12-29, Dispute 11)
+
+**Accepted.** Amendment 27 requires the explanations and an example in
+the back-check section. The local `helpfile` defined by `repairs24-help.do`
+expires when that do-file returns. The caller therefore passed an empty
+path to `fopen()` and failed before it could check the section.
+`test_eq27_help.do` now runs `findfile ctosim.sthlp` after the helper returns
+and saves `r(fn)` in its own `helpfile` local. All six checks still have to
+pass in the same section.
