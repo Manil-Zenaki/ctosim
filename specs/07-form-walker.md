@@ -1071,3 +1071,20 @@ changes.
   answered as usual and the submission has a warning that names the field.
 - `configWarnings()` also has one warning, naming it, when the form has no
   element of that name.
+
+### The list the enumerator is chosen from
+
+A list of enumerators is often filtered by an earlier answer, such as the team
+leader (`choice_filter`: `leader = ${team}`). An enumerator stays in the same
+team, so the rule of this amendment also covers those answers:
+
+- each select question that the choices of the enumerator's question depend on,
+  through its choice filter, directly or through the filter of another of these
+  questions, has one answer for each enumerator, under the same conditions;
+- enumerators are spread over the choices of these questions, and two
+  enumerators have different answers to the enumerator's question as long as
+  each list offers enough choices to give every one of them a place;
+- a question of this kind that the survey id also depends on (its cascade in
+  spec 13), or that asks for the consent or the availability, keeps its own
+  rule; the enumerator's question then depends on the enumerator and on that
+  answer.

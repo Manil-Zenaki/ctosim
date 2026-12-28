@@ -580,3 +580,7 @@ names the setting that would help: `enumeratorQuestion` for the survey,
 
 `enumeratorQuestion` applies to the survey only: it changes no answer of the
 back-check, even when its form has a question of that name.
+
+A back-check without an answer to the question that corresponds to the survey
+id (left blank or not asked) is left out of the comparison made by
+`ipabcstats.do`, as an interview without a survey id is.
