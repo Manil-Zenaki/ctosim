@@ -1782,3 +1782,15 @@ No production source was opened, searched, or changed.
 94. Does a read-only `calculate_here` control count as a note? I assume Amendment 1 handles it before rule 1, so it has no record. `calculateHereIsHandledBeforeRuleOneEvenWithAReadOnlyBind` depends on this.
 
 95. How does conditional read-only status affect inclusion? I assume rule 1 uses the evaluated condition. `onlyReadOnlyControlsAreIncludedInBodyOrderEvenWhenTheyHoldValues` covers conditions that stay true or false throughout the interview and leaves changes of status open.
+
+96. How are eligible choices assigned when the list is short or changes between submissions? `FormWalkerEnumeratorSelectTest` assumes a stable assignment for a fixed offered list, allowing reuse when needed. It leaves ordering, balance, changes of seed and changes of roster open.
+
+97. Does “special value” also exclude a code listed only in `otherCodes`? `otherFaultCannotReplaceTheEnumeratorWithAnOtherChoice` allows either interpretation and checks that the fault never changes the assignment.
+
+98. Does the enumerator setting displace an existing default or another special role such as consent? The Amendment 16 tests use initially empty, editable questions with no competing role, leaving those cases open. `everyRepeatInstanceUsesTheSameEnumeratorDespiteAConditionalExpression` assumes the setting applies to every answered instance of the named question.
+
+99. Does a conversion failure trigger ordinary fallback too? `aNumberThatCannotBeConvertedToADateFallsBackToTheUsualDate` assumes the form cannot accept “1” as a date and treats this like a rejected constraint. The fallback tests count only the final accepted answer and require a field warning without prescribing its wording.
+
+100. What if the first visit used a fallback that is still valid at the revisit? `aRevisitUsesTheEnumeratorInsteadOfReplayingAnEarlierFallback` assumes the current enumerator takes precedence whenever accepted. Spec 13 keeps the original enumerator in the plan, so `explicitSecondAttemptUsesTheVisitingEnumeratorForTheSameHousehold` varies the enumerator through explicit visits.
+
+101. Can a protected question consume an outlier target or have a fault recorded against it? `FormWalkerEnumeratorFieldworkTest` assumes unchanged answers have no replacement record and an outlier goes to the remaining eligible question.

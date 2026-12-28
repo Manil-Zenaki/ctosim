@@ -1,0 +1,23 @@
+{
+  "seed": 67619,
+  "enumeratorQuestion": "staff",
+  "enumerators": 2,
+  "submissions": %d,
+  "missingRate": 0,
+  "specialRate": 0,
+  "dontKnowCodes": ["-31"],
+  "refuseCodes": ["-32"],
+  "otherCodes": ["other"],
+  "problems": {
+    "resent": 0,
+    "reinterview": 0,
+    "shortDuration": 0,
+    "longDuration": 0,
+    "offHours": 0,
+    "overlap": 0,
+    "travel": 0,
+    "leftOpen": 0,
+    "outliers": %d,
+    "faults": [%s]
+  }
+}

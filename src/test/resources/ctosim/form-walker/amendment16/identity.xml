@@ -1,0 +1,20 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Interview details</h:title><model>
+    <instance><data id="identity">
+      <operator/><details><interviewer/><interviewer2/><confirmed/></details>
+    </data></instance>
+    <bind nodeset="/data/operator" type="string" jr:preload="property" jr:preloadParams="username"/>
+    <bind nodeset="/data/details/interviewer" type="int"/>
+    <bind nodeset="/data/details/interviewer2" type="int"/>
+    <bind nodeset="/data/details/confirmed" type="string" relevant="/data/details/interviewer = 2"/>
+  </model></h:head>
+  <h:body>
+    <group ref="/data/details">
+      <label>Staff</label>
+      <input ref="/data/details/interviewer"><label>Interviewer</label></input>
+      <input ref="/data/details/interviewer2"><label>Observer</label></input>
+      <input ref="/data/details/confirmed"><label>Confirmation</label></input>
+    </group>
+  </h:body>
+</h:html>

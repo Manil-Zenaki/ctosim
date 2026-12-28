@@ -1,0 +1,20 @@
+{
+  "seed": 1337,
+  "enumeratorQuestion": "staff",
+  "enumerators": 3,
+  "submissions": 6,
+  "interviewsPerDay": 1,
+  "missingRate": 0,
+  "id": "answer",
+  "visits": {
+    "field": "status",
+    "number": "attempt",
+    "available": "yes",
+    "revisitRate": 1,
+    "unreachedRate": 0,
+    "maxVisits": 2
+  },
+  "fields": {
+    "staff": {"value": "88"}
+  }
+}
