@@ -719,3 +719,39 @@ them and are not displayed.
 Clarification (Amendment 25): questions Y1–Y4 were reviewed one by one and
 confirmed; the option turns the notes on even with `exportNotes: false` in the
 configuration (Y1).
+
+## Amendment 26: option `backcheck()`
+
+`ctosim using "main.xlsx", backcheck("bc.xlsx") ...` runs the simulator with
+`--backcheck` (spec 10, Amendment 8). The path is relative to the working
+directory, like `config()`; a file that does not exist is error 601, before
+anything runs, and one that is neither `.xlsx` nor `.xml` is error 198. The
+survey's data are loaded in memory, as without the option; the back-check's
+stay in their files.
+
+After the run, the command displays the number of interviews checked and of
+differences and the path of `differences.csv`, and, when `ipabcstats.do` was
+written, a line with the command to run it. It does not run it. It saves:
+
+| Result | Content |
+|---|---|
+| `r(backchecks)` | number of interviews checked |
+| `r(bcdifferences)` | number of differences of the compared questions |
+| `r(bcwide)` | path of the back-check's wide file |
+| `r(differences)` | path of `differences.csv` |
+| `r(bcdofile)` | path of `ipabcstats.do`, absent when it was not written |
+
+Without the option none of these results exist. The section of the report on
+the back-check is not shown in red.
+
+The help file documents the option and has a section on back-checks, which
+explains: that the back-check form is a form of its own, whose questions are
+linked to the survey's by their names or by `match`; the three types and their
+default rates; that a question that is not classified is of type 3 and is
+listed in the run report; that the configuration key `backcheck` changes the
+share of interviews, the days, the back-checkers, the types, the rates and the
+questions that never differ (`same`) or are the back-check's own (`own`,
+`backchecker`), with an example; that an answer falsified by an injected
+problem (`problems`) is found out by the back-check; what `differences.csv`
+holds; and that `ipabcstats.do` needs IPA's `ipabcstats` and a survey id
+(`id()`).

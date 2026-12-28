@@ -468,3 +468,84 @@ Clarification (Amendment 7): questions 47 and 48 were reviewed one by one and
 confirmed: a note in a repeat keeps its counts of instances when they are zero
 (47); `--export-notes` turns the setting on whatever the configuration says, and
 only two occurrences of the option are an error (48).
+
+## Amendment 8: `--backcheck`
+
+`--backcheck FORM` names the form of a back-check (`.xlsx`, or `.xml` with its
+field catalog, as FORM of "Arguments"); giving it twice, or a name with another
+extension, is a usage error. The usage text names it. The run then also
+simulates the back-check (spec 15) of the submissions, after writing the
+survey's own exports, which are the same as without the option.
+
+- The back-check form is converted and loaded like the main form, with the
+  same attached files: those of the media directory, or, with
+  `--fake-attachments`, those of the output's `attachments` directory, to which
+  the files that only the back-check form reads and that are missing are added.
+  A failure is reported as for the main form, with exit status 1.
+- Its files go to the directory `backcheck` of the output directory: the wide
+  and long exports (spec 08), named after the back-check form's title;
+  `form.xml` and `form.fields.json` when it was converted; `differences.csv`
+  (`BackCheck.csv`); and, when possible, `ipabcstats.do` (below). They are
+  listed in `Files:` as `backcheck/<name>`, in this order (wide, long,
+  `differences.csv`, `ipabcstats.do`, `form.xml`, `form.fields.json`), just
+  before `run-report.txt`.
+- The report has a section placed just before `Files:`, after the others:
+
+```
+Back-check: <k> of <N> interviews checked, <title> (<form_id>, version <version>)
+  compared: <q> questions, <c> differences
+  type 1 (<q1>): <name>, <name>, ...
+  type 2 (<q2>): ...
+  type 3 (<q3>): ...
+  type 3 because not classified (<u>): <name>, ...
+  not compared (<x>): <name>, ...
+  differences: <a> drawn, <b> from injected problems, <d> blank on one side, <e> other
+```
+
+  `<N>` is the number of submissions, `<q>` the number of shared questions
+  that are not `exact` or are classified, other than the survey id: these are
+  the **compared questions**. Each `type` line gives those of that type, by
+  their name in the back-check form, in the form's order; `type 3` leaves out
+  those that are not classified, which have their own line. `not compared`
+  lists the other questions of the back-check form an enumerator answers,
+  those that are not read-only nor computed. A line with a number of 0 ends
+  after the parenthesis, without a colon. `<c>` counts the records of
+  `differences` for the compared questions, and the last line shares them out
+  by reason: `rate`, the problems, `blank`, `unplanned`.
+- The warnings of `BackCheck` (configuration, then run), and those of the
+  form's conversion and loading, come after the survey's own, each preceded by
+  `back-check: `.
+- `out` has one more line, after the one on warnings:
+  `Back-check: <k> interviews checked, <c> differences; see backcheck/differences.csv`.
+
+Without the option nothing changes. When the configuration has the `backcheck`
+key and the option is not given, there is one warning that says that the
+back-check needs its form (`--backcheck`).
+
+### `ipabcstats.do`
+
+A Stata do-file, in UTF-8, that compares the two wide exports with IPA's
+command `ipabcstats`. Run with `backcheck` as the working directory, it:
+
+- imports the two wide files, all variables as strings except those it
+  computes; the survey's file is found from the do-file's place
+  (`../<name>`);
+- keeps, when several interviews have the same survey id, the first of the
+  file;
+- gives the main form's variables the names of the back-check's when they
+  differ;
+- makes numeric enumerator and back-checker variables, labelled with the
+  usernames, and the `%tc` dates of submission;
+- calls `ipabcstats` with the compared questions in `t1vars()`, `t2vars()` and
+  `t3vars()` (each present only if it is not empty), `excludemissing`,
+  `filename("ipabcstats.xlsx")`, `replace`, and the id, enumerators and dates;
+- leaves the caller's working directory unchanged and writes nothing else in
+  the output directory than `ipabcstats.xlsx`.
+
+The variables given are the wide columns that both files have: one for each
+instance in repeats. A column that Stata cannot import under its own name in
+lower case, or that `ipabcstats` refuses (more than 29 characters), is left
+out and named in a comment. The do-file is not written, with a warning that
+says why, when the configuration has no survey id or no shared question
+corresponds to it, when one of the forms has no `username` field, or when
+there is nothing to compare.

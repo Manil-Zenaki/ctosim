@@ -387,6 +387,11 @@ public final class SimulationConfig {
         return java.util.Optional.ofNullable(visits);
     }
 
+    /** How the back-check is simulated; empty when the configuration does not say. See Amendment 21. */
+    public java.util.Optional<BackCheckPlan> backCheck() {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
     /** Whether the display of notes is recorded and exported. See Amendment 20. */
     public boolean exportNotes() {
         return exportNotes;

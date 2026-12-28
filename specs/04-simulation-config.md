@@ -1046,3 +1046,63 @@ Clarification (Amendment 20): questions 102 and 103 were reviewed one by one.
 `withExportNotes` always returns another object (102). An unknown key is named
 by its path; a repeated key is invalid JSON, reported with its line, as in the
 clarification of question 101 (103).
+
+## Amendment 21: back-checks
+
+One top-level key describes the back-check of the survey (used by spec 15);
+everything else is unchanged.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `backcheck` | object, see below | absent | How the back-check is simulated. |
+
+Every key of the object is optional:
+
+| Key | Type | Default | Constraint and meaning |
+|---|---|---|---|
+| `share` | number | `0.15` | above 0, at most 1: share of the interviews checked |
+| `minDays`, `maxDays` | integer | `1`, `7` | 0 to 365, `minDays` ≤ `maxDays`: days between the interview and its back-check |
+| `backcheckers` | integer | `2` | 1 to 10 000: number of back-checkers |
+| `type1`, `type2`, `type3` | array of strings | `[]` | the questions of each type; a question is in one of them at most, once |
+| `rates` | object with the keys `type1`, `type2`, `type3`, each optional | `0.05`, `0.10`, `0.20` | 0 to 1: probability that the back-check's answer differs |
+| `match` | object of strings | `{}` | back-check question → main form's question, when their names differ |
+| `same` | array of strings | `[]` | questions whose answer never differs, without duplicates |
+| `own` | array of strings | `[]` | questions of the back-check that have nothing to do with the interview's, without duplicates |
+| `backchecker` | string | none | the question that holds the back-checker's name or number |
+
+Names (array items, keys and values of `match`, `backchecker`) follow the
+name rule of `id`. All are names of the back-check form, except the values of
+`match`. A question named in `own` or `backchecker` is named in no other of
+these keys (`match` keys included).
+
+```json
+"backcheck": {"share": 0.1, "type1": ["hh_head_sex"], "type2": ["a11"], "match": {"a11": "s3q1_plots"},
+              "own": ["interview_date"], "backchecker": "bc_name"}
+```
+
+Public type and accessor added:
+
+```java
+public record BackCheckPlan(double share, int minDays, int maxDays, int backcheckers,
+        java.util.List<String> type1, java.util.List<String> type2, java.util.List<String> type3,
+        double rate1, double rate2, double rate3, java.util.Map<String, String> match,
+        java.util.List<String> same, java.util.List<String> own,
+        java.util.Optional<String> backchecker) {
+    public static BackCheckPlan defaults();
+    public double rate(int type);   // rate1, rate2 or rate3; IllegalArgumentException for another type
+}
+
+// added to SimulationConfig:
+public java.util.Optional<BackCheckPlan> backCheck();   // empty when the key is absent
+```
+
+- `"backcheck": {}` gives a plan equal to `defaults()`. The lists and the map
+  keep the file's order and are unmodifiable.
+- The rules of "Strictness" and "Errors" apply, with errors at their paths
+  (`backcheck.share`, `backcheck.type2[1]`, `backcheck.rates.type1`,
+  `backcheck.match.a11`, ...). `minDays` above `maxDays` is an error at
+  `backcheck.minDays`, or at `backcheck.maxDays` when only that key is given.
+  A name repeated or in two keys that exclude each other is an error at the
+  later one, in the order of the table above.
+- The record itself enforces nothing; the names are not checked against the
+  forms here. Copies keep `backCheck()`.
