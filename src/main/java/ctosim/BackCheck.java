@@ -69,6 +69,11 @@ public final class BackCheck {
     /** A shared question with its place in the two forms. */
     record Link(SharedQuestion shared, Field field, Field main) {
 
+        /** The number of repeats around the back-check's question. */
+        int depth() {
+            return field.depth();
+        }
+
         /** The positions, in the main form, of the instance at {@code positions} of the back-check. */
         List<Integer> mainPositions(List<Integer> positions) {
             return BackCheck.positions(positions, main.depth());
@@ -237,6 +242,15 @@ public final class BackCheck {
     List<Link> compared() {
         return links.stream().filter(l -> (id == null || !l.main().path().equals(id.path()))
                 && (!l.shared().exact() || l.shared().classified())).toList();
+    }
+
+    /** The differences that concern compared questions. */
+    List<Difference> ofCompared(List<Difference> differences) {
+        List<java.util.regex.Pattern> columns = compared().stream().map(l -> java.util.regex.Pattern.compile(
+                java.util.regex.Pattern.quote(l.field().name()) + "(_\\d+){" + l.depth() + "}")).toList();
+        Map<String, Boolean> known = new HashMap<>();
+        return differences.stream().filter(d -> known.computeIfAbsent(d.variable(),
+                v -> columns.stream().anyMatch(c -> c.matcher(v).matches()))).toList();
     }
 
     /** The other questions of the back-check form that are answered, in order. */

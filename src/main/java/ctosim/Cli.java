@@ -35,14 +35,20 @@ public final class Cli {
             "      --id NAME           question holding the survey id: each submission gets its own value",
             "      --problems          inject fieldwork problems and list them in answer-key.csv",
             "      --export-notes      add columns that tell which notes were displayed, and count them in the report",
+            "      --backcheck FORM    also simulate the back-check of the survey with this second form (.xlsx or .xml)",
             "  -h, --help              show this help");
 
     static final String REPORT = "run-report.txt";
     /** The answer key of injected problems (spec 10, Amendment 5). */
     static final String ANSWER_KEY = "answer-key.csv";
+    /** The back-check's differences, and the do-file that compares them with IPA's command. */
+    private static final String DIFFERENCES = "differences.csv";
+    private static final String DO_FILE = "ipabcstats.do";
     private static final Set<String> SIMULATED_FUNCTIONS = Set.of("duration", "username");
     private static final Set<String> OPTIONS = Set.of("-c", "--config", "-n", "--submissions", "-s", "--seed",
-            "-o", "--output", "-m", "--media", "--server", "--python", "--id");
+            "-o", "--output", "-m", "--media", "--server", "--python", "--id", "--backcheck");
+    /** Where the back-check's files go, in the output directory (spec 10, Amendment 8). */
+    static final String BACK_CHECK = "backcheck";
     /** White space that a name must not start or end with (spec 04, Amendment 4). */
     private static final java.util.regex.Pattern EDGE_SPACE = java.util.regex.Pattern.compile("^[ \t\r\n\f]|[ \t\r\n\f]$");
     private static final DateTimeFormatter ISO = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss", Locale.ROOT);
@@ -66,7 +72,7 @@ public final class Cli {
 
     private record Options(Path form, boolean xlsx, Path config, Integer submissions, Long seed, Path output,
                            Path media, String server, String python, boolean fakeAttachments, String id,
-                           boolean problems, boolean exportNotes) { }
+                           boolean problems, boolean exportNotes, Path backCheck) { }
 
     /** Where fictitious attached files are written, in the output directory (spec 10, Amendment 2). */
     static final String FAKE_DIRECTORY = "attachments";
@@ -127,6 +133,7 @@ public final class Cli {
         String id = null;
         boolean problems = false;
         boolean exportNotes = false;
+        String backCheck = null;
         for (int i = 0; i < args.length; i++) {
             String arg = args[i];
             if (arg.equals("--fake-attachments")) {
@@ -173,6 +180,16 @@ public final class Cli {
                         }
                         id = value;
                     }
+                    case "--backcheck" -> {
+                        if (backCheck != null) {
+                            throw new UsageException("option --backcheck is given twice");
+                        }
+                        if (!isXlsx(value) && !value.toLowerCase(Locale.ROOT).endsWith(".xml")) {
+                            throw new UsageException("--backcheck must be an XLSForm (.xlsx) or an XForm (.xml), not '"
+                                    + value + "'");
+                        }
+                        backCheck = value;
+                    }
                     default -> throw new UsageException("unknown option " + arg);
                 }
             } else if (form == null) {
@@ -185,7 +202,7 @@ public final class Cli {
             throw new UsageException("FORM is missing");
         }
         String lower = form.toLowerCase(Locale.ROOT);
-        boolean xlsx = lower.endsWith(".xlsx");
+        boolean xlsx = isXlsx(form);
         if (!xlsx && !lower.endsWith(".xml")) {
             throw new UsageException("FORM must be an XLSForm (.xlsx) or an XForm (.xml): " + form);
         }
@@ -220,7 +237,11 @@ public final class Cli {
             python = env == null || env.isEmpty() ? "python" : env;
         }
         return new Options(formPath, xlsx, config == null ? null : Path.of(config), n, s, out, mediaDir, server, python,
-                fake, id, problems, exportNotes);
+                fake, id, problems, exportNotes, backCheck == null ? null : Path.of(backCheck));
+    }
+
+    private static boolean isXlsx(String form) {
+        return form.toLowerCase(Locale.ROOT).endsWith(".xlsx");
     }
 
     // ---- the run ----
@@ -259,20 +280,9 @@ public final class Cli {
         }
 
         List<String> warnings = new ArrayList<>();
-        Path xform;
-        Path catalogPath;
-        if (o.xlsx()) {
-            xform = o.output().resolve("form.xml");
-            catalogPath = o.output().resolve("form.fields.json");
-            warnings.addAll(convert(o, xform));
-        } else {
-            xform = o.form();
-            String name = xform.getFileName().toString();
-            catalogPath = xform.resolveSibling(name.substring(0, name.length() - 4) + ".fields.json");
-            if (!Files.isRegularFile(catalogPath)) {
-                throw new RunException(catalogPath + ": the field catalog of " + name + " does not exist");
-            }
-        }
+        Source source = source(o, o.form(), o.output(), warnings);
+        Path xform = source.xform();
+        Path catalogPath = source.catalog();
 
         LoadedForm form;
         FieldCatalog catalog;
@@ -285,7 +295,7 @@ public final class Cli {
         if (o.fakeAttachments()) {
             fake = FakeAttachments.of(form, config.seed(), config.id().orElse(null), config.submissions());
             if (!fake.files().isEmpty()) {
-                form = withFakeAttachments(o, xform, fake);
+                form = withFakeAttachments(o, xform, fake, true);
                 for (Map.Entry<String, List<String>> key : fake.keyAnswers().entrySet()) {
                     config = config.withFieldIfAbsent(key.getKey(), keyOverride(key.getValue()));
                 }
@@ -296,14 +306,12 @@ public final class Cli {
         } catch (IOException e) {
             throw new RunException(e.getMessage());
         }
-        for (String name : form.missingAttachments()) {
-            warnings.add("attached file " + name + ".csv not found");
-        }
-        for (String name : form.stubbedFunctions()) {
-            if (SIMULATED_FUNCTIONS.contains(name)) {
-                continue; // stubs in ordinary sessions only; simulated sessions implement them (spec 06)
-            }
-            warnings.add("function " + name + "() is not implemented by the simulator; it returns a fixed value");
+        loadingWarnings(form, warnings);
+        List<String> backCheckWarnings = new ArrayList<>();
+        SecondForm second = o.backCheck() == null ? null
+                : secondForm(o, config, fake != null && !fake.files().isEmpty(), backCheckWarnings);
+        if (second == null && config.backCheck().isPresent()) {
+            backCheckWarnings.add("the configuration has the key backcheck, but the back-check needs its form (--backcheck)");
         }
         Fieldwork fieldwork = new Fieldwork(form, config); // spec 10, Amendment 4
         warnings.addAll(fieldwork.configWarnings());
@@ -327,6 +335,13 @@ public final class Cli {
             throw new RunException(o.output() + ": the exports cannot be written (" + e + ")");
         }
 
+        BackCheckOutput backCheck = null;
+        if (second != null) { // spec 10, Amendment 8
+            backCheck = backCheck(o, form, catalog, config, second, submissions, fieldwork, exporter, backCheckWarnings);
+            backCheckWarnings.replaceAll(w -> "back-check: " + w);
+        }
+        warnings.addAll(backCheckWarnings);
+
         List<String> files = new ArrayList<>();
         files.add(exporter.wideFileName());
         files.addAll(longFiles.keySet());
@@ -348,9 +363,18 @@ public final class Cli {
                 files.add(FAKE_DIRECTORY + "/" + name + ".csv"); // after the long files (spec 10, Amendment 2)
             }
         }
+        if (second != null) {
+            for (String name : second.fakeNames()) {
+                fakeNames.add(name + ".csv");
+                files.add(FAKE_DIRECTORY + "/" + name + ".csv");
+            }
+        }
         if (o.xlsx()) {
             files.add("form.xml");
             files.add("form.fields.json");
+        }
+        if (backCheck != null) {
+            backCheck.files().forEach(name -> files.add(BACK_CHECK + "/" + name));
         }
         files.add(REPORT);
         Map<String, List<UnsatisfiedConstraint>> byQuestion = unsatisfiedByQuestion(submissions);
@@ -359,7 +383,8 @@ public final class Cli {
         List<String> formErrors = formErrorsSection(byField, catalog, config.submissions());
         String report = report(o, form, config, files, warnings, fakeNames, formErrors, unsatisfied,
                 repairedSection(submissions, catalog, config.submissions()),
-                config.exportNotes() ? notesSection(submissions, catalog, config.submissions()) : List.of(), problems);
+                config.exportNotes() ? notesSection(submissions, catalog, config.submissions()) : List.of(), problems,
+                backCheck == null ? List.of() : backCheck.section());
         try {
             Files.writeString(o.output().resolve(REPORT), report, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -369,6 +394,9 @@ public final class Cli {
             "Simulated " + config.submissions() + " submissions of " + form.formId() + " into " + o.output(),
             warnings.size() + " warnings; see " + REPORT};
         List<String> all = new ArrayList<>(List.of(lines));
+        if (backCheck != null) {
+            all.add(backCheck.summary());
+        }
         if (problems >= 0) {
             all.add(problems + " submissions with an injected problem; see " + ANSWER_KEY);
         }
@@ -395,6 +423,149 @@ public final class Cli {
         return all.toArray(new String[0]);
     }
 
+    /** An XForm, converted if need be, and its field catalog. */
+    private record Source(Path xform, Path catalog) { }
+
+    /** Converts {@code form} into {@code directory} when it is an XLSForm; else finds its catalog beside it. */
+    private static Source source(Options o, Path form, Path directory, List<String> warnings) throws RunException {
+        if (isXlsx(form.toString())) {
+            Path xform = directory.resolve("form.xml");
+            warnings.addAll(convert(o, form, xform));
+            return new Source(xform, directory.resolve("form.fields.json"));
+        }
+        String name = form.getFileName().toString();
+        Path catalog = form.resolveSibling(name.substring(0, name.length() - 4) + ".fields.json");
+        if (!Files.isRegularFile(catalog)) {
+            throw new RunException(catalog + ": the field catalog of " + name + " does not exist");
+        }
+        return new Source(form, catalog);
+    }
+
+    private static void loadingWarnings(LoadedForm form, List<String> warnings) {
+        for (String name : form.missingAttachments()) {
+            warnings.add("attached file " + name + ".csv not found");
+        }
+        for (String name : form.stubbedFunctions()) {
+            if (SIMULATED_FUNCTIONS.contains(name)) {
+                continue; // stubs in ordinary sessions only; simulated sessions implement them (spec 06)
+            }
+            warnings.add("function " + name + "() is not implemented by the simulator; it returns a fixed value");
+        }
+    }
+
+    // ---- the back-check (spec 10, Amendment 8) ----
+
+    /** The back-check's form, with the configuration that answers it and the files invented for it. */
+    private record SecondForm(LoadedForm form, FieldCatalog catalog, SimulationConfig config, List<String> fakeNames) { }
+
+    private record BackCheckOutput(List<String> files, List<String> section, String summary) { }
+
+    /** Converts and loads the back-check's form, before the survey is simulated so that a mistake shows at once. */
+    private static SecondForm secondForm(Options o, SimulationConfig config, boolean faked, List<String> warnings)
+            throws RunException {
+        if (!Files.isRegularFile(o.backCheck())) {
+            throw new RunException(o.backCheck() + ": the back-check form file does not exist");
+        }
+        Path directory = o.output().resolve(BACK_CHECK);
+        try {
+            Files.createDirectories(directory);
+        } catch (IOException e) {
+            throw new RunException(directory + ": the output directory cannot be created (" + e + ")");
+        }
+        Source source = source(o, o.backCheck(), directory, warnings);
+        List<String> fakeNames = new ArrayList<>();
+        try {
+            LoadedForm form = FormLoader.load(source.xform(), faked ? o.output().resolve(FAKE_DIRECTORY) : o.media());
+            if (o.fakeAttachments()) {
+                FakeAttachments fake = FakeAttachments.of(form, config.seed(), null, config.submissions());
+                if (!fake.files().isEmpty()) {
+                    form = withFakeAttachments(o, source.xform(), fake, !faked);
+                    fakeNames.addAll(fake.files().keySet());
+                    for (Map.Entry<String, List<String>> key : fake.keyAnswers().entrySet()) {
+                        config = config.withFieldIfAbsent(key.getKey(), keyOverride(key.getValue()));
+                    }
+                }
+            }
+            FieldCatalog catalog = FieldCatalog.load(source.catalog());
+            loadingWarnings(form, warnings);
+            return new SecondForm(form, catalog, config, fakeNames);
+        } catch (FormLoadException | IOException e) {
+            throw new RunException("back-check: " + e.getMessage());
+        }
+    }
+
+    /** Simulates the back-check and writes its files. */
+    private static BackCheckOutput backCheck(Options o, LoadedForm main, FieldCatalog mainCatalog, SimulationConfig config,
+            SecondForm second, List<Submission> interviews, Fieldwork fieldwork, SurveyCtoExporter mainExporter,
+            List<String> warnings) throws RunException {
+        BackCheck check = new BackCheck(main, second.form(), second.config());
+        warnings.addAll(check.configWarnings());
+        BackCheck.Result result = check.run(interviews, fieldwork.visits(), fieldwork.problems());
+        warnings.addAll(result.warnings());
+
+        List<String> files = new ArrayList<>();
+        SurveyCtoExporter exporter;
+        BackCheckDoFile.Script script;
+        try {
+            exporter = new SurveyCtoExporter(second.catalog(), second.form(), o.server(), config.exportNotes());
+            files.add(exporter.wideFileName());
+            files.addAll(exporter.longFiles(result.submissions()).keySet());
+            script = BackCheckDoFile.of(check, config, mainCatalog, second.catalog(), mainExporter.wideFileName(),
+                    exporter.wideFileName(), mainExporter.wideHeader(interviews), exporter.wideHeader(result.submissions()));
+        } catch (IllegalArgumentException e) {
+            throw new RunException("back-check: " + e.getMessage());
+        }
+        Path directory = o.output().resolve(BACK_CHECK);
+        files.add(DIFFERENCES);
+        try {
+            exporter.writeAll(result.submissions(), directory);
+            Files.writeString(directory.resolve(DIFFERENCES), BackCheck.csv(result.differences()), StandardCharsets.UTF_8);
+            if (script.text() != null) {
+                Files.writeString(directory.resolve(DO_FILE), script.text(), StandardCharsets.UTF_8);
+                files.add(DO_FILE);
+            } else {
+                warnings.add(DO_FILE + " was not written: " + script.missing());
+            }
+        } catch (IOException e) {
+            throw new RunException(directory + ": the back-check cannot be written (" + e + ")");
+        }
+        if (isXlsx(o.backCheck().toString())) {
+            files.add("form.xml");
+            files.add("form.fields.json");
+        }
+
+        List<BackCheck.SharedQuestion> compared = check.compared().stream().map(BackCheck.Link::shared).toList();
+        List<BackCheck.Difference> differences = check.ofCompared(result.differences());
+        int checked = result.submissions().size();
+        List<String> section = new ArrayList<>();
+        section.add("Back-check: " + checked + " of " + interviews.size() + " interviews checked, "
+                + second.form().title() + " (" + second.form().formId() + ", version "
+                + (second.form().version() == null ? "none" : second.form().version()) + ")");
+        section.add("  compared: " + compared.size() + " questions, " + differences.size() + " differences");
+        for (int type = 1; type <= 3; type++) {
+            int t = type;
+            section.add(names("type " + t, compared.stream().filter(q -> q.classified() && q.type() == t)
+                    .map(BackCheck.SharedQuestion::question).toList()));
+        }
+        section.add(names("type 3 because not classified", compared.stream().filter(q -> !q.classified())
+                .map(BackCheck.SharedQuestion::question).toList()));
+        section.add(names("not compared", check.notCompared()));
+        Map<String, Long> reasons = differences.stream().collect(java.util.stream.Collectors.groupingBy(
+                BackCheck.Difference::reason, java.util.stream.Collectors.counting()));
+        long drawn = reasons.getOrDefault(BackCheck.RATE, 0L);
+        long blank = reasons.getOrDefault(BackCheck.BLANK, 0L);
+        long unplanned = reasons.getOrDefault(BackCheck.UNPLANNED, 0L);
+        section.add("  differences: " + drawn + " drawn, " + (differences.size() - drawn - blank - unplanned)
+                + " from injected problems, " + blank + " blank on one side, " + unplanned + " other");
+        section.replaceAll(line -> line.replaceAll("\\R", " "));
+        return new BackCheckOutput(files, section, "Back-check: " + checked + " interviews checked, "
+                + differences.size() + " differences; see " + BACK_CHECK + "/" + DIFFERENCES);
+    }
+
+    private static String names(String label, List<String> questions) {
+        return "  " + label + " (" + questions.size() + ")" + (questions.isEmpty() ? "" : ": " + String.join(", ", questions));
+    }
+
     /**
      * How a key question is answered: among its keys, or within 1 to N when the keys are row
      * numbers, since texts do not apply to integer questions (spec 10, Amendment 2).
@@ -412,11 +583,12 @@ public final class Cli {
      * Writes the fictitious files and copies of the media directory's CSV files to the output's
      * attachments directory, and loads the form again with it (spec 10, Amendment 2).
      */
-    private static LoadedForm withFakeAttachments(Options o, Path xform, FakeAttachments fake) throws RunException {
+    private static LoadedForm withFakeAttachments(Options o, Path xform, FakeAttachments fake, boolean copyMedia)
+            throws RunException {
         Path dir = o.output().resolve(FAKE_DIRECTORY);
         try {
             Files.createDirectories(dir);
-            if (o.media() != null && Files.isDirectory(o.media())) {
+            if (copyMedia && o.media() != null && Files.isDirectory(o.media())) {
                 try (var listing = Files.list(o.media())) {
                     for (Path csv : (Iterable<Path>) listing::iterator) {
                         String name = csv.getFileName().toString();
@@ -630,8 +802,8 @@ public final class Cli {
     }
 
     /** Runs the Python converter; returns its warnings. */
-    private static List<String> convert(Options o, Path xform) throws RunException {
-        List<String> command = List.of(o.python(), "-m", "ctosim_xlsform", o.form().toString(), "-o", xform.toString());
+    private static List<String> convert(Options o, Path source, Path xform) throws RunException {
+        List<String> command = List.of(o.python(), "-m", "ctosim_xlsform", source.toString(), "-o", xform.toString());
         Process process;
         try {
             process = new ProcessBuilder(command).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
@@ -648,10 +820,10 @@ public final class Cli {
             throw new UncheckedIOException(e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new RunException("interrupted while converting " + o.form().getFileName());
+            throw new RunException("interrupted while converting " + source.getFileName());
         }
         if (status != 0) {
-            throw new RunException(o.form().getFileName() + ": the conversion failed (exit status " + status + ")"
+            throw new RunException(source.getFileName() + ": the conversion failed (exit status " + status + ")"
                     + (stderr.isBlank() ? "" : ":\n" + stderr.strip()));
         }
         List<String> warnings = new ArrayList<>();
@@ -665,7 +837,8 @@ public final class Cli {
 
     private static String report(Options o, LoadedForm form, SimulationConfig config, List<String> files,
                                  List<String> warnings, List<String> fakeNames, List<String> formErrors,
-                                 List<String> unsatisfied, List<String> repaired, List<String> notes, long problems) {
+                                 List<String> unsatisfied, List<String> repaired, List<String> notes, long problems,
+                                 List<String> backCheck) {
         StringBuilder r = new StringBuilder();
         line(r, "ctosim run report");
         line(r, "Form: " + form.title() + " (" + form.formId() + ", version "
@@ -694,6 +867,9 @@ public final class Cli {
         }
         if (problems >= 0) {
             line(r, "Problems: " + problems + " injected, listed in " + ANSWER_KEY);
+        }
+        for (String text : backCheck) {
+            line(r, text);
         }
         line(r, "Files:");
         for (String file : files) {

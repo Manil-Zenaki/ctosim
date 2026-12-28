@@ -132,14 +132,8 @@ public final class SurveyCtoExporter {
 
     public String wide(List<Submission> submissions) {
         List<Parsed> parsed = parseAll(submissions);
-        Map<Repeat, Integer> maxima = new HashMap<>();
-        for (Parsed p : parsed) {
-            findMaxima(rootItems, p.root(), maxima);
-        }
-        List<String> header = new ArrayList<>();
-        header.add("SubmissionDate");
-        wideHeader(rootItems, "", maxima, header);
-        header.addAll(metadataHeader());
+        Map<Repeat, Integer> maxima = maxima(parsed);
+        List<String> header = wideHeader(maxima);
 
         List<List<String>> rows = new ArrayList<>();
         rows.add(header);
@@ -152,6 +146,27 @@ public final class SurveyCtoExporter {
             rows.add(row);
         }
         return csv(rows);
+    }
+
+    /** The columns of {@link #wide}. */
+    List<String> wideHeader(List<Submission> submissions) {
+        return wideHeader(maxima(parseAll(submissions)));
+    }
+
+    private Map<Repeat, Integer> maxima(List<Parsed> parsed) {
+        Map<Repeat, Integer> maxima = new HashMap<>();
+        for (Parsed p : parsed) {
+            findMaxima(rootItems, p.root(), maxima);
+        }
+        return maxima;
+    }
+
+    private List<String> wideHeader(Map<Repeat, Integer> maxima) {
+        List<String> header = new ArrayList<>();
+        header.add("SubmissionDate");
+        wideHeader(rootItems, "", maxima, header);
+        header.addAll(metadataHeader());
+        return header;
     }
 
     public Map<String, String> longFiles(List<Submission> submissions) {
