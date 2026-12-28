@@ -213,3 +213,21 @@ overrides of `config` give no warning here.
 `Result.warnings()` has the warnings of the back-checks' walks, in order, then
 one warning when a back-check started more than `plan.maxDays()` days after
 its interview's day, giving the number of such back-checks.
+
+## Clarifications
+
+Questions 1–7 were reviewed one by one and confirmed:
+
+- the survey id is the answer of the finished interview, whatever the visit
+  says; without an answer it is blank (1);
+- a visit that did not find the household counts among the "interviews with a
+  lower number": a household found at a later visit only is not checked, as
+  the comparison keeps the first interview of each id (2);
+- the rules on consent and availability (the question on the visit's number
+  included) win over the rules on shared questions (3);
+- each setting with an unusable name gives its own warning; a `match` whose
+  main question does not exist gives one for the value and one for the key (4);
+- another answer is found when the question's ordinary generation can give it,
+  or when it is one of the choices; the search is not exhaustive beyond (5);
+- equal results have equal public values (6);
+- `run` relies only on its arguments, not on where they come from (7).
