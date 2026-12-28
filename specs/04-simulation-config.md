@@ -1106,3 +1106,9 @@ public java.util.Optional<BackCheckPlan> backCheck();   // empty when the key is
   later one, in the order of the table above.
 - The record itself enforces nothing; the names are not checked against the
   forms here. Copies keep `backCheck()`.
+
+Clarification (Amendment 21): questions 104–106 were reviewed one by one and
+confirmed: a classified question can also be in `same` and be a key of
+`match` (104); the exclusions concern names of the back-check form only, and
+several questions can correspond to the same main question (105); the path of
+an invalid key of `match` starts with `backcheck.match` (106).
