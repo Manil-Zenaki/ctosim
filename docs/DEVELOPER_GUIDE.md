@@ -94,6 +94,7 @@ launcher: `java -jar target/ctosim.jar FORM [options]`.
 | `--fake-attachments` | invent the attached files the form reads but the media lacks (spec 12) | |
 | `--id NAME` | the question holding the survey id: each submission gets its own value (spec 13) | the configuration's `id` |
 | `--problems` | inject fieldwork problems on purpose and write `answer-key.csv` (spec 14) | the configuration's `problems` |
+| `--text-audits` | write the text audits of the submissions in `media/` (spec 16) | the configuration's `textAudits` |
 | `--backcheck FORM` | also simulate the back-check of the survey with this second form (spec 15) | |
 | `-h`, `--help` | usage | |
 
@@ -112,6 +113,7 @@ The output directory then holds:
   only), to rerun without converting;
 - `answer-key.csv` (with injected problems only): one row per problem
   and field concerned, see "Injected problems" below;
+- `media/TA_<uuid>.csv` (with `--text-audits` only): see "Text audits" below;
 - `backcheck/` (with `--backcheck` only): see "Back-checks" below;
 - `run-report.txt`: form, seed, configuration, output files and every
   warning (conversion, missing attached files, unimplemented functions,
@@ -398,6 +400,32 @@ named by `enumeratorQuestion` (survey) and by `backchecker` in `backcheck`
 `"enumeratorQuestion": "id02"` (spec 07 Amendment 16) also gives that question
 one answer per enumerator, in every simulation. When its list is filtered by
 an earlier question, such as the team leader, that one is fixed as well.
+
+#### Text audits
+
+`--text-audits` (Stata: `textaudits`; configuration: `"textAudits": true`)
+writes, for a form with a `text audit` field, the CSV file that SurveyCTO
+attaches to each submission: which fields were visited, when and for how long
+(spec 16). The field's appearance decides the content, as in SurveyCTO:
+`eventlog` (one line per event, else one line per field), `choices` (values and
+labels of the choices in the order displayed) and `p=30` (30 % of the
+submissions). The format follows real files (`samples/eventlog/FINDINGS.md`).
+
+Pauses, repaired answers and corrections after the interview show in the
+events. `"goBackRate": 0.05` is the probability, at each screen, that the
+enumerator goes back 1 to 3 screens, then forward again; these visits lengthen
+the time of the questions seen again and shorten that of the question they
+came from, and change no answer. The questions of a field list each have the
+duration of the whole screen: adding them up counts it several times.
+
+Except the `text audit` column, which holds `media\TA_<uuid>.csv` instead of a
+URL, the data are the same with and without text audits.
+
+In the code, the walker tells an `AuditTrail` which questions it comes to and
+the time it gives them; `AuditTrail` shares the time between the screens and
+gives the `AuditEvent`s of the submission; `TextAudit` writes them. Reading the
+choices of a question through its prompt makes the engine keep them and empty
+an answer that they no longer hold, so the walker reads a copy of the list.
 
 #### Constraints
 
