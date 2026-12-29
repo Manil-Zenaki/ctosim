@@ -1,0 +1,46 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Ordered random draws</h:title>
+    <model>
+      <instance>
+        <data id="order-draws">
+          <tick>0</tick><reference/>
+          <zulu/><visible/><group><middle/><locked/><mandatory/></group><pair/><alpha/>
+          <stamp/><elapsed/><day/><token/><started/><finished/><meta><instanceID/></meta>
+        </data>
+      </instance>
+      <!-- A negative tick takes just one draw. Positive ticks distribute eight
+           draws among calculations and conditions, in instance order. -->
+      <bind nodeset="/data/tick" type="int"/>
+      <bind nodeset="/data/reference" type="decimal" calculate="if(/data/tick &lt; 0, random(), -1)"/>
+      <bind nodeset="/data/alpha" type="decimal" calculate="if(/data/tick &gt; 0, random(), -2)"/>
+      <bind nodeset="/data/pair" type="string"
+            required="if(/data/tick &gt; 0, random() &lt; 0.5, false())"
+            readonly="if(/data/tick &gt; 0, random() &gt;= 0.5, false())"/>
+      <bind nodeset="/data/group/mandatory" type="string"
+            required="if(/data/tick &gt; 0, random() &lt; 0.4, false())"/>
+      <bind nodeset="/data/group/locked" type="string"
+            readonly="if(/data/tick &gt; 0, random() &lt; 0.6, false())"/>
+      <bind nodeset="/data/group/middle" type="decimal" calculate="if(/data/tick &gt; 0, random(), -3)"/>
+      <bind nodeset="/data/visible" type="string"
+            relevant="if(/data/tick &gt; 0, random() &lt; 0.5, true())"/>
+      <bind nodeset="/data/zulu" type="decimal" calculate="if(/data/tick &gt; 0, random(), -4)"/>
+      <bind nodeset="/data/stamp" type="string"
+            calculate="format-date-time(if(/data/tick &gt; 0, now(), now()), '%Y-%m-%d %H:%M:%S')"/>
+      <bind nodeset="/data/elapsed" type="decimal" calculate="duration() + 0 * /data/tick"/>
+      <bind nodeset="/data/day" type="date" calculate="if(/data/tick &gt; 0, today(), today())"/>
+      <bind nodeset="/data/token" type="string" calculate="uuid()"/>
+      <bind nodeset="/data/started" type="dateTime" jr:preload="timestamp" jr:preloadParams="start"/>
+      <bind nodeset="/data/finished" type="dateTime" jr:preload="timestamp" jr:preloadParams="end"/>
+      <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/tick"><label>Draw</label></input>
+    <input ref="/data/pair"><label>Both conditions</label></input>
+    <input ref="/data/group/mandatory"><label>Required</label></input>
+    <input ref="/data/group/locked"><label>Read-only</label></input>
+    <input ref="/data/visible"><label>Relevant</label></input>
+  </h:body>
+</h:html>

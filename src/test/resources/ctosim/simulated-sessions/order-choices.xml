@@ -1,0 +1,72 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Labels on either side of a filter change</h:title>
+    <model>
+      <instance>
+        <data id="order-choices">
+          <tick>1</tick>
+          <z><labelBefore/><visible/><locked/><mandatory/></z>
+          <first/><dependentReader/>
+          <phase>1</phase>
+          <last/>
+          <a><labelAfter/><visible/><locked/><mandatory/></a>
+          <pick/>
+        </data>
+      </instance>
+      <!-- Exactly one row offers x at a time. Its label identifies the filter state. -->
+      <instance id="options">
+        <root>
+          <item><stage>1</stage><name>x</name><label>Open</label></item>
+          <item><stage>2</stage><name>x</name><label>Closed</label></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/tick" type="int"/>
+      <bind nodeset="/data/pick" type="select1"/>
+      <bind nodeset="/data/a/mandatory" type="string"
+            required="/data/tick &gt; 0 and jr:choice-name('x', '/data/pick') = 'Closed'"/>
+      <bind nodeset="/data/a/locked" type="string"
+            readonly="/data/tick &gt; 0 and jr:choice-name('x', '/data/pick') = 'Closed'"/>
+      <bind nodeset="/data/a/visible" type="string"
+            relevant="/data/tick &gt; 0 and jr:choice-name('x', '/data/pick') = 'Closed'"/>
+      <bind nodeset="/data/a/labelAfter" type="string"
+            calculate="concat('after-', /data/tick, '-', jr:choice-name('x', '/data/pick'))"/>
+      <bind nodeset="/data/last" type="string"
+            required="/data/tick != 0 and jr:choice-name('x', '/data/pick') = 'Open'"/>
+      <bind nodeset="/data/dependentReader" type="string"
+            calculate="concat(/data/tick, '-', /data/phase, '-', jr:choice-name('x', '/data/pick'))"/>
+      <bind nodeset="/data/phase" type="int" calculate="/data/tick"/>
+      <bind nodeset="/data/first" type="string"
+            required="/data/tick != 0 and jr:choice-name('x', '/data/pick') = 'Open'"/>
+      <bind nodeset="/data/z/mandatory" type="string"
+            required="/data/tick &gt; 0 and jr:choice-name('x', '/data/pick') = 'Open'"/>
+      <bind nodeset="/data/z/locked" type="string"
+            readonly="/data/tick &gt; 0 and jr:choice-name('x', '/data/pick') = 'Open'"/>
+      <bind nodeset="/data/z/visible" type="string"
+            relevant="/data/tick &gt; 0 and jr:choice-name('x', '/data/pick') = 'Open'"/>
+      <bind nodeset="/data/z/labelBefore" type="string"
+            calculate="concat('before-', /data/tick, '-', jr:choice-name('x', '/data/pick'))"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/tick"><label>Stage</label></input>
+    <input ref="/data/a/mandatory"><label>Required after</label></input>
+    <input ref="/data/a/locked"><label>Read-only after</label></input>
+    <input ref="/data/a/visible"><label>Relevant after</label></input>
+    <input ref="/data/a/labelAfter"><label>After</label></input>
+    <input ref="/data/last"><label>Last</label></input>
+    <input ref="/data/phase"><label>Filter</label></input>
+    <input ref="/data/first"><label>First</label></input>
+    <input ref="/data/z/mandatory"><label>Required before</label></input>
+    <input ref="/data/z/locked"><label>Read-only before</label></input>
+    <input ref="/data/z/visible"><label>Relevant before</label></input>
+    <input ref="/data/z/labelBefore"><label>Before</label></input>
+    <select1 ref="/data/pick">
+      <label>Choice</label>
+      <itemset nodeset="instance('options')/root/item[stage = /data/phase]">
+        <label ref="label"/>
+        <value ref="name"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>

@@ -331,3 +331,13 @@ the unchanged clock/random/session rules it explicitly incorporates, and spec
 - **Tests:** All nine tests named in Dispute 2 now observe time through a
   formatted string calculation as Amendment 3 permits. Compilation and
   execution of these changes remain unverified; the full suite did not run.
+
+### Amendment 4
+
+22. Does a choice filter alone create a dependency for a `jr:choice-name` reader? I assume it does not. The reader sees the choices offered at its position, while a reader explicitly using the filter field must wait for it. The `order-choices.xml` tests in `SimulatedSessionCalculationOrderTest` depend on this.
+
+23. Must identical conditions on separate binds share an evaluation? I assume either implementation is allowed. `identicalRequiredExpressionsCannotBeDeferredToTheLastTarget` checks the first target only, which must run at its own position in either case.
+
+24. How can tests observe the sequence without specifying a generator? I assume each evaluated `random()` takes one draw, skipped `if` branches take none, and navigation to an unconditional input takes none. `SimulatedSessionDrawOrderTest` compares eight single draws with one edit that takes eight draws.
+
+25. How far does the fixed order within one element extend? I assume the same form keeps that order across edits, seeds, loads and process starts. `oneOrderForConditionsOfOneElementExplainsEveryEditAndReload` and `identicalInterviewsHaveIdenticalInstancesInFreshJvms` accept either order if consistent.

@@ -1,0 +1,30 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head>
+    <h:title>Consumers precede their inputs</h:title>
+    <model>
+      <instance>
+        <data id="order-dependencies">
+          <dependent/><report/><joined/><left/><right/><base/>
+          <tick>0</tick><answer>initial</answer>
+        </data>
+      </instance>
+      <bind nodeset="/data/dependent" type="string"
+            relevant="/data/tick = 2 and /data/left = '2-new:2'"
+            readonly="/data/tick = 2 and /data/right = 'new:2-new'"
+            required="/data/tick = 2 and /data/joined = '2-new:2|new:2-new'"/>
+      <bind nodeset="/data/report" type="string"
+            calculate="concat(/data/answer, '/', /data/joined, '/', /data/tick)"/>
+      <bind nodeset="/data/joined" type="string" calculate="concat(/data/left, '|', /data/right)"/>
+      <bind nodeset="/data/left" type="string" calculate="concat(/data/base, ':', /data/tick)"/>
+      <bind nodeset="/data/right" type="string" calculate="concat(/data/answer, ':', /data/base)"/>
+      <bind nodeset="/data/base" type="string" calculate="concat(/data/tick, '-', /data/answer)"/>
+      <bind nodeset="/data/tick" type="int"/>
+      <bind nodeset="/data/answer" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/tick"><label>Number</label></input>
+    <input ref="/data/answer"><label>Text</label></input>
+    <input ref="/data/dependent"><label>Conditional</label></input>
+  </h:body>
+</h:html>
