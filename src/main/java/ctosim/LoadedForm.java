@@ -235,6 +235,7 @@ public final class LoadedForm {
     }
 
     private static FormEntryController start(FormDef def) {
+        CalculationOrder.fix(def);
         def.initialize(true, new InstanceInitializationFactory());
         return new FormEntryController(new FormEntryModel(def));
     }
