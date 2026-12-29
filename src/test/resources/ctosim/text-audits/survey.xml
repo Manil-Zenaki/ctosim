@@ -1,0 +1,19 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Audit</h:title><model>
+    <instance><data id="audit" version="1">
+      <age/><fruit/><log/><meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/age" type="int" required="true()"/>
+    <bind nodeset="/data/fruit" type="string" required="true()"/>
+    <bind nodeset="/data/log" type="string" readonly="true()" calculate="''"/>
+    <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/age"><label>Age</label></input>
+    <select1 ref="/data/fruit"><label>Fruit</label>
+      <item><label>Pêche, "jaune"</label><value>p</value></item>
+      <item><label>苹果</label><value>a</value></item>
+    </select1>
+  </h:body>
+</h:html>

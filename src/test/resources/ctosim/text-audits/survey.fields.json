@@ -1,0 +1,5 @@
+{"form_id":"audit","title":"Audit","version":"1","fields":[
+  {"name":"age","type":"integer","xpath":"/data/age","row":2},
+  {"name":"fruit","type":"select_one fruits","xpath":"/data/fruit","row":3},
+  {"name":"log","type":"text audit","xpath":"/data/log","row":4,"appearance":"eventlog; choices"}
+]}

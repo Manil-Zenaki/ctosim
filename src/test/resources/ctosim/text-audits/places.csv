@@ -1,0 +1,7 @@
+code,display,area,sortby
+D,"Café, nord",west,4
+B,Excluded,east,1
+A,東京,west,2
+C,,west,3
+A,Duplicate,west,5
+,No code,west,1
