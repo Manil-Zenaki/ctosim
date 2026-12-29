@@ -391,3 +391,12 @@ ended. Everything not mentioned here is unchanged.
   fits; in Amendment 4 the draw is one of the 50 that are rejected.
 - An answer drawn from a pattern still matches it in full, and patterns that
   are checked quickly give the same answers as before for the same seed.
+
+Clarification (Amendment 5): questions 34–37 of the questions file. The two
+seconds cover one answer asked of the generator, retries and fallbacks
+included; loading the form and reading its hints are outside (34). No limit is
+set for a single check: a costly check that ends with a match may be accepted
+(35). The number of draws made is not observable; a single answer may be
+missing after 50 rejected draws, and rejected draws do not disable the pattern
+for the next answers (36). "The same answers as before" is meant for the same
+seed and the same sequence of questions; no reference output is prescribed (37).
