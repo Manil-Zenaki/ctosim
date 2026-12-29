@@ -745,3 +745,5 @@ public stub bodies were read while updating the tests.
   `test_long_run_of_enabled_children_is_not_discarded_with_its_parent`,
   `test_adjacent_disabled_containers_do_not_hide_each_others_enabled_children`,
   and `test_errors_in_enabled_children_are_not_suppressed_by_disabled_parent`.
+
+49. Does spec 16's handling of unfamiliar tokens, case and blanks affect conversion? I assume only the audit reader interprets the settings. The converter trims the ends and preserves all interior text, including unknown options and repeated separators, for every enabled text audit. `test_only_outer_whitespace_is_removed`, `test_header_and_type_normalization_do_not_collapse_setting_spaces` and `test_each_audit_keeps_its_own_settings_across_disabled_rows` depend on this.
