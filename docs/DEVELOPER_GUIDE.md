@@ -390,8 +390,14 @@ date: they would differ every time.
 
 `backcheck/` holds the back-check's export, `differences.csv` (each
 difference and its reason: the answer key) and `ipabcstats.do`, which runs
-IPA's `ipabcstats` as it is. The do-file needs `id` and a `username` field in
-both forms; otherwise it is not written and the run report says why.
+IPA's `ipabcstats` as it is. The do-file needs `id`, and to know who
+did each interview: the form's `username` field or, without one, the question
+named by `enumeratorQuestion` (survey) and by `backchecker` in `backcheck`
+(back-check). Otherwise it is not written and the run report says why.
+
+`"enumeratorQuestion": "id02"` (spec 07 Amendment 16) also gives that question
+one answer per enumerator, in every simulation. When its list is filtered by
+an earlier question, such as the team leader, that one is fixed as well.
 
 #### Constraints
 

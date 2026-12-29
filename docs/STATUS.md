@@ -423,11 +423,14 @@ export, `differences.csv` and `ipabcstats.do` (`BackCheckDoFile`). Unclassified
 shared questions are type 3 (owner's choice). Bench on five pairs of real
 forms; on the two with a `username` field, IPA's `ipabcstats` finds exactly the
 non-blank differences of `differences.csv` (45 of 98, 37 of 182). Three pairs
-have no `username`: no do-file, and the report says so. The bench also showed a
+have no `username`: `enumeratorQuestion` (04 A22, 07 A16, 10 A9, 11 A27) names
+the question that holds the enumerator, gives it one answer per enumerator, its
+team included, and the do-file uses it. The bench also showed a
 pattern whose check never ended: the work is now bounded (09 A5), in characters
 read, so results stay reproducible. Java 16532 and Stata 274 tests green
 (dispute 10/9 upheld). **Next**: text audits; the owner will produce the
-missing `eventlog` files.
+missing `eventlog` files with the form in `samples/eventlog/` (README in French),
+to put in `samples/private/eventlog/`.
 
 ## Waiting on the project owner
 
