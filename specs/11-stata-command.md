@@ -854,3 +854,10 @@ that a question then has several lines in an event log and that its time is the
 sum of its visits; that the questions of one screen each have the whole screen's
 duration, so that adding them up counts it several times; and that the data do
 not change otherwise.
+
+Clarification (Amendment 29): questions AC1–AC5 were reviewed one by one and
+confirmed: the count is a scalar and the path a macro; files that the
+configuration alone asks for are written, but without the option neither result
+exists (AC1); only the files of this run are counted, whatever an earlier run
+left in the directory (AC2); the wording of the display and of the help is free
+(AC3, AC4). The package is built before the tests run (AC5).
