@@ -1242,7 +1242,7 @@ public final class FormWalker {
                 trail.visit(screenOf(def, index), offered(prompt, index, ref), again, other -> {
                     TreeElement node = def.getMainInstance().resolveReference(other);
                     return node != null && node.isRelevant();
-                });
+                }, field -> field.prompt() == null ? field : offered(field.prompt(), field.index(), field.ref()));
             }
             return mark;
         }
@@ -1254,12 +1254,13 @@ public final class FormWalker {
             }
         }
 
-        /** The current question with the choices it offers, in the order displayed. */
+        /** A question with the choices it now offers, in the order displayed. */
         private AuditTrail.Field offered(FormEntryPrompt prompt, FormIndex index, TreeReference ref) {
             String path = violationPath(ref);
             QuestionKind kind = kind(prompt);
             List<String[]> choices = new ArrayList<>(); // values and labels
-            if (kind == QuestionKind.SELECT_ONE || kind == QuestionKind.SELECT_MULTIPLE) {
+            boolean select = kind == QuestionKind.SELECT_ONE || kind == QuestionKind.SELECT_MULTIPLE;
+            if (select) {
                 try {
                     choices = displayed(prompt, ref, path);
                 } catch (RuntimeException e) { // reported when the question is answered
@@ -1268,7 +1269,7 @@ public final class FormWalker {
                     }
                 }
             }
-            return new AuditTrail.Field(index, ref, path, choices.stream().map(c -> c[0]).toList(),
+            return new AuditTrail.Field(index, ref, path, select ? prompt : null, choices.stream().map(c -> c[0]).toList(),
                     choices.stream().map(c -> c[1]).toList());
         }
 

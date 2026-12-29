@@ -12,8 +12,10 @@ import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.TreeMap;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import org.javarosa.core.model.FormIndex;
 import org.javarosa.core.model.instance.TreeReference;
+import org.javarosa.form.api.FormEntryPrompt;
 
 /**
  * What the enumerator sees during one interview, and the text audit it gives. The walker tells the
@@ -36,8 +38,9 @@ final class AuditTrail {
     /** The shortest visit when going back. */
     private static final long GLIMPSE = 100;
 
-    /** A field shown, with the choices it offers. */
-    record Field(FormIndex index, TreeReference ref, String path, List<String> values, List<String> labels) { }
+    /** A field shown, with the choices it offers; {@code prompt}: to read a select's choices again, or null. */
+    record Field(FormIndex index, TreeReference ref, String path, FormEntryPrompt prompt, List<String> values,
+                 List<String> labels) { }
 
     private sealed interface Item permits Step, Pause, Reopening { }
 
@@ -82,19 +85,19 @@ final class AuditTrail {
     /**
      * The enumerator comes to {@code field}, on {@code screen}: for the first time in the course of the
      * form, or, when {@code again}, because of a repair or a correction. {@code shown} tells which
-     * fields are relevant.
+     * fields are relevant, and {@code now} gives a field with the choices it offers at this moment.
      */
-    void visit(String screen, Field field, boolean again, Predicate<TreeReference> shown) {
+    void visit(String screen, Field field, boolean again, Predicate<TreeReference> shown, UnaryOperator<Field> now) {
         List<List<Field>> earlier = List.of();
         if (draws.nextDouble() < goBackRate && !reopened) {
-            earlier = earlier(screen, field.index(), shown);
+            earlier = earlier(screen, field.index(), shown, now);
         }
         List<Field> fields = new ArrayList<>();
         if (again) {
             for (Known other : known.values()) {
                 if (other.screen().equals(screen) && !other.field().path().equals(field.path())
                         && shown.test(other.field().ref())) {
-                    fields.add(other.field());
+                    fields.add(now.apply(other.field()));
                 }
             }
         }
@@ -103,7 +106,8 @@ final class AuditTrail {
         known.put(field.index(), new Known(screen, field));
     }
 
-    private List<List<Field>> earlier(String screen, FormIndex from, Predicate<TreeReference> shown) {
+    private List<List<Field>> earlier(String screen, FormIndex from, Predicate<TreeReference> shown,
+                                      UnaryOperator<Field> now) {
         List<List<Field>> screens = new ArrayList<>();
         String at = null;
         for (Known other : known.headMap(from, false).descendingMap().values()) {
@@ -117,7 +121,7 @@ final class AuditTrail {
                 at = other.screen();
                 screens.add(new ArrayList<>());
             }
-            screens.get(screens.size() - 1).add(0, other.field());
+            screens.get(screens.size() - 1).add(0, now.apply(other.field()));
         }
         return screens;
     }
