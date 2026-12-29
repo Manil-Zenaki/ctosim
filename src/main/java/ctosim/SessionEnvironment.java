@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.SplittableRandom;
 import java.util.function.Supplier;
 import org.javarosa.core.model.FormDef;
+import org.javarosa.core.model.IFormElement;
+import org.javarosa.core.model.QuestionDef;
 import org.javarosa.core.model.condition.EvaluationContext;
 import org.javarosa.core.model.condition.IFunctionHandler;
 import org.javarosa.core.model.data.DateTimeData;
@@ -20,6 +22,7 @@ import org.javarosa.core.model.utils.DateUtils;
 import org.javarosa.core.model.utils.IPreloadHandler;
 import org.javarosa.core.util.MathUtils;
 import org.javarosa.core.util.PropertyUtils;
+import org.javarosa.xpath.expr.XPathNumericLiteral;
 
 /**
  * Where a session takes the time and randomness that the form's expressions and metadata
@@ -67,6 +70,20 @@ final class SessionEnvironment {
         form.getPreloader().addPreloadHandler(new TimestampPreload(clock));
         form.getPreloader().addPreloadHandler(new PropertyPreload(properties));
         form.getPreloader().addPreloadHandler(new UidPreload(draws));
+        seedRandomOrders(form, draws);
+    }
+
+    /** Choices with randomize=true and no seed: the engine would shuffle them with draws of its own. */
+    private static void seedRandomOrders(IFormElement parent, Draws draws) {
+        if (parent instanceof QuestionDef question && question.getDynamicChoices() != null
+                && question.getDynamicChoices().randomize && question.getDynamicChoices().randomSeedExpr == null) {
+            String path = ((TreeReference) question.getBind().getReference()).genericize().toString(false);
+            question.getDynamicChoices().randomSeedExpr =
+                    new XPathNumericLiteral((double) draws.next("randomize", "", path).nextInt());
+        }
+        if (parent.getChildren() != null) {
+            parent.getChildren().forEach(child -> seedRandomOrders(child, draws));
+        }
     }
 
     /**
