@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Randomized itemsets</h:title>
+    <model>
+      <instance>
+        <data id="randomized_itemsets">
+          <tick>8</tick>
+          <first/><second/><many/><filtered/><fixed/><specified/><plain/>
+          <row jr:template=""><cap/><pick/><picks/></row>
+          <row><cap>8</cap><pick/><picks/></row>
+          <row><cap>6</cap><pick/><picks/></row>
+          <row><cap>8</cap><pick/><picks/></row>
+          <draw/><identifier/><initial/><meta><instanceID/></meta>
+        </data>
+      </instance>
+      <instance id="pool">
+        <root>
+          <item><name>a</name><label>Árbol</label><level>2</level></item>
+          <item><name>b</name><label>Birch</label><level>7</level></item>
+          <item><name>c</name><label>Cedar</label><level>4</level></item>
+          <item><name>d</name><label>Dogwood</label><level>1</level></item>
+          <item><name>e</name><label>Elm</label><level>6</level></item>
+          <item><name>f</name><label>Fir</label><level>8</level></item>
+          <item><name>g</name><label>Ginkgo</label><level>3</level></item>
+          <item><name>h</name><label>榛</label><level>5</level></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/tick" type="int"/>
+      <bind nodeset="/data/first" type="select1"/>
+      <bind nodeset="/data/second" type="select1"/>
+      <bind nodeset="/data/many" type="select"/>
+      <bind nodeset="/data/filtered" type="select1"/>
+      <bind nodeset="/data/fixed" type="select1"/>
+      <bind nodeset="/data/specified" type="select"/>
+      <bind nodeset="/data/plain" type="select1"/>
+      <bind nodeset="/data/row/cap" type="int"/>
+      <bind nodeset="/data/row/pick" type="select1"/>
+      <bind nodeset="/data/row/picks" type="select"/>
+      <bind nodeset="/data/draw" type="decimal" calculate="if(/data/tick >= 0, random(), 0)"/>
+      <bind nodeset="/data/identifier" type="string" calculate="if(/data/tick >= 0, uuid(), '')"/>
+      <bind nodeset="/data/initial" type="decimal" calculate="once(random())"/>
+      <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/tick"><label>Maximum level</label></input>
+    <select1 ref="/data/first">
+      <label>First</label>
+      <itemset nodeset="randomize(instance('pool')/root/item)">
+        <value ref="name"/><label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/second">
+      <label>Second</label>
+      <itemset nodeset="randomize(instance('pool')/root/item)">
+        <value ref="name"/><label ref="label"/>
+      </itemset>
+    </select1>
+    <select ref="/data/many">
+      <label>Many</label>
+      <itemset nodeset="randomize(instance('pool')/root/item)">
+        <value ref="name"/><label ref="label"/>
+      </itemset>
+    </select>
+    <select1 ref="/data/filtered">
+      <label>Filtered</label>
+      <itemset nodeset="randomize(instance('pool')/root/item[level &lt;= /data/tick])">
+        <value ref="name"/><label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/fixed">
+      <label>Literal seed</label>
+      <itemset nodeset="randomize(instance('pool')/root/item, 271828)">
+        <value ref="name"/><label ref="label"/>
+      </itemset>
+    </select1>
+    <select ref="/data/specified">
+      <label>Seed from field</label>
+      <itemset nodeset="randomize(instance('pool')/root/item, /data/tick)">
+        <value ref="name"/><label ref="label"/>
+      </itemset>
+    </select>
+    <select1 ref="/data/plain">
+      <label>List order</label>
+      <itemset nodeset="instance('pool')/root/item">
+        <value ref="name"/><label ref="label"/>
+      </itemset>
+    </select1>
+    <group ref="/data/row">
+      <label>Row</label>
+      <repeat nodeset="/data/row">
+        <select1 ref="/data/row/pick">
+          <label>Pick one</label>
+          <itemset nodeset="randomize(instance('pool')/root/item)">
+            <value ref="name"/><label ref="label"/>
+          </itemset>
+        </select1>
+        <select ref="/data/row/picks">
+          <label>Pick several</label>
+          <itemset nodeset="randomize(instance('pool')/root/item[level &lt;= /data/tick and level &lt;= current()/../cap])">
+            <value ref="name"/><label ref="label"/>
+          </itemset>
+        </select>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

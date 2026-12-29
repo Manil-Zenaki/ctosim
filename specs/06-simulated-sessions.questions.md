@@ -341,3 +341,11 @@ the unchanged clock/random/session rules it explicitly incorporates, and spec
 24. How can tests observe the sequence without specifying a generator? I assume each evaluated `random()` takes one draw, skipped `if` branches take none, and navigation to an unconditional input takes none. `SimulatedSessionDrawOrderTest` compares eight single draws with one edit that takes eight draws.
 
 25. How far does the fixed order within one element extend? I assume the same form keeps that order across edits, seeds, loads and process starts. `oneOrderForConditionsOfOneElementExplainsEveryEditAndReload` and `identicalInterviewsHaveIdenticalInstancesInFreshJvms` accept either order if consistent.
+
+26. Must common items retain their relative order when a filter changes the eligible set? I assume only identical sets must have identical orders, even after intervening edits and across repeats. `filtersCanRemoveAllButOneOrAllChoicesAndThenRestoreThem` and `repeatsShareAnOrderButStillApplyEachRowsFilter` leave the order between different sets open.
+
+27. Does “each once” count list entries or distinct values? I assume each source entry counts, since spec 02 preserves duplicate values as separate items. `distinctSourceItemsWithTheSameValueAreBothOffered` checks their multiplicity.
+
+28. How much variation is required? I assume occasional collisions are allowed and a random shuffle normally varies both permutations and positions. `changingTheSeedProducesVariedPermutations` requires at least 32 orders in 64 seeds and each item in at least all but two positions. `differentQuestionsDrawingFromTheSameListGetSeparateOrders` allows 12 seeds to see six distinct orders together.
+
+29. What is the baseline for unchanged random values? I assume removing only the one-argument shuffles leaves all other draws identical at the same nodes and expressions. `randomizingChoicesDoesNotChangePreloadsOrOtherDraws` compares those forms and `extraChoiceReadsCannotAdvanceRandomOrUuidExpressions` varies prompt reads within the same form.
