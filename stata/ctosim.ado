@@ -294,6 +294,10 @@ program define ctosim, rclass
     else {
         _ctosim_abspath `"`dofile'"'
         local dopath `"`r(path)'"'
+        * its dates are read in either order, by a temporary copy of it (spec 11, Amendment 28)
+        tempfile either
+        mata: st_local("order", _ctosim_dates(st_local("dopath"), st_local("either")))
+        if "`order'" != "" local dopath `"`either'"'
         local here `"`c(pwd)'"'
         quietly cd `"`outdir'"'
         capture noisily run `"`dopath'"'
@@ -302,6 +306,11 @@ program define ctosim, rclass
         if `rc' {
             _ctosim_problems `formerrors' `unsatisfied' `"`report'"'
             exit `rc'
+        }
+        if "`order'" != "" {
+            display as text "ctosim: this do-file reads dates in the order `order', but the simulated export writes them in the order MDY"
+            display as text "  (Dec 29, 2026), as SurveyCTO does; ctosim read them all the same. With a real export written this way,"
+            display as text "  the do-file would lose its dates without an error: see {help ctosim##dates:the help on dates}"
         }
     }
     _ctosim_problems `formerrors' `unsatisfied' `"`report'"'
@@ -374,5 +383,46 @@ void _ctosim_line(string scalar style, string scalar text)
     text = subinstr(text, "}", "{c )-}")
     text = subinstr(text, char(1), "{c -(}")
     printf("{" + style + "}%s\n", text)
+}
+
+/* Copies a SurveyCTO import do-file, adding to its conversions of dates a last reading that has the
+   month first. Returns the order of its conversions, or "" when they need nothing: no copy is made. */
+string scalar _ctosim_dates(string scalar source, string scalar target)
+{
+    string colvector lines, copy
+    string scalar order, found, call, dtvar, text0, year, seconds, indent, text
+    real scalar i, fh
+
+    lines = cat(source)
+    copy = J(0, 1, "")
+    order = found = ""
+    dtvar = char(96) + "dtvar" + char(39) // the template's macros, not expanded here
+    text0 = char(96) + "tempdtvar" + char(39)
+    call = "^\s*(cap(t|tu|tur|ture)?\s+)?replace\s+" + dtvar + "\s*=\s*(clock|date)\(\s*" + text0 + "\s*,\s*" +
+        char(34) + "([DMY][DMY][DMY])(hms?)?" + char(34) + "\s*(,\s*[0-9]+\s*)?\)"
+    for (i = 1; i <= rows(lines); i++) {
+        if (ustrregexm(lines[i], call)) {
+            found = ustrregexs(4)
+            text = ustrregexs(3)
+            year = ustrregexs(6)
+        }
+        else if (found != "" & ustrregexm(lines[i], "^(\s*)drop\s+" + text0)) {
+            if (found != "MDY") {
+                indent = ustrregexs(1)
+                if (order == "") order = found
+                for (seconds = "hms"; seconds != ""; seconds = (seconds == "hms" & text == "clock" ? "hm" : "")) {
+                    copy = copy \ (indent + "cap replace " + dtvar + "=" + text + "(" + text0 + "," + char(34) + "MDY" +
+                        (text == "clock" ? seconds : "") + char(34) + year + ") if " + dtvar + "==.")
+                }
+            }
+            found = ""
+        }
+        copy = copy \ lines[i]
+    }
+    if (order == "") return("")
+    fh = fopen(target, "w")
+    for (i = 1; i <= rows(copy); i++) fput(fh, copy[i])
+    fclose(fh)
+    return(order)
 }
 end
