@@ -469,3 +469,53 @@ test used the export reader on generated files.
 Each generated file still needs a header, 50 data rows and a matching
 `K0001` entry. Both cases retain the export reader for `Lookup_WIDE.csv`
 and the existing media, warning, report and console checks.
+
+## Dispute 10: a default that is not offered when the question is reached
+
+**Tests:** `CliLostAnswerReportTest` (both tests, for the question `extra` of
+`causes.xml`) and `CliRepeatedChoiceReportTest` (both tests, for the question
+`/data/other/basket` of `repeated.xml`).
+
+**Position:** both questions have a default that their filter refuses at the
+moment the interview reaches them: `extra` has `blue` when `later` is already
+`done`; `basket` has `obsolete`, which is not in the list at all. The engine
+removes such a default as soon as it reads the choices to show the question.
+The walker then finds the question blank and answers it with an offered choice
+(`green` for `extra`), as it did before this amendment, and spec 07 Amendment 17
+says that the answers do not change. At the end the question holds an offered
+answer, so it has no `RETURN` record; nor an `ERASED` one, since no accepted
+answer was lost. The expected entries cannot occur with these forms.
+
+A default gives a `RETURN` record when it is still offered (or not read) when
+the question is reached and refused afterwards, for instance when the filter
+depends on a later question, or when the question is never shown because it is
+read-only or calculated. The other expectations of the four tests are not
+disputed.
+
+**Also in `repeated.xml`:** the defaults `keep b a` and `a` of `member/basket`
+are written in two instances of a counted repeat that also has a template,
+whose `basket` is empty. An XLSForm cannot give a different default to each
+instance: the converter writes the same content in the template and in the
+initial instance. ctosim creates all instances of a counted repeat from its
+template (spec 07, Amendment 3, and clarification 34), so these two defaults
+never reach the interview and `basket` gets generated answers (`a b keep` in
+submission 1): the expected `<value>`, answer and choice of the first entry
+cannot be observed either. A default written in the template reaches every
+instance.
+
+## Dispute 11: earlier tests that do not know the lines of Amendment 10
+
+**Tests:** those of `CliAmendment1ReportTest`, `CliAmendment2ReportTest`,
+`CliAmendment3ReportTest`, `CliAmendment3LifecycleTest`,
+`CliAmendment4PipelineTest` and `CliRepairedBlocksTest` that compare whole
+sections `FORM ERRORS`, `Unsatisfied constraints` or `Repaired blocks`.
+
+**Spec:** Amendment 10, "Lines added to the existing sections".
+
+**Position:** these tests were written for the sections as they were. They fail
+because each entry now ends with the added lines: the field's expressions
+(`constraint: ...` and so on) and `to correct: ...`. The lines they expect are
+all there, unchanged and in the same order, before the added ones. They should
+accept the added lines at the end of each entry, whose text is free for the
+advice only. What they check about headings, rows, counts, lists of submissions,
+values, order and line breaks is not disputed.

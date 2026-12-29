@@ -628,3 +628,37 @@ the impossible check irrelevant. Keep every assertion, including one
 repair in `row[3]`, amounts 1, 1 and 6, and no warnings or unsatisfied
 constraints. The bracketed indices in the recorded path and the checks
 of the submitted XML stay unchanged.
+
+## Dispute 9: two tests of Amendment 18
+
+### 1. No "required" warning for an empty list
+
+**Test:** `FormWalkerEmptyChoiceListTest.requiredMultipleWithFixedOverrideStaysBlankAndWalkContinues`,
+its last two assertions (one warning, about `required`).
+
+**Spec:** Amendment 18 says "The walker leaves it blank, as before" and "The
+warnings do not change". In "Questions", the warning about a required question
+is for one that ends without a value "because its constraint could not be
+satisfied, or its answer could not be converted".
+
+**Position:** neither case applies. Spec 05 makes a select question without
+choices always blank, whatever its override, so the generator returns `null`
+and rule 5 leaves it blank: no answer is refused or converted, and there was no
+warning before the amendment. The expected list of warnings is empty. The rest
+of the test is not disputed.
+
+### 2. A filter that compares with a repeated field
+
+**Test:** `FormWalkerEmptyChoiceVisitTest.repeatInstancesKeepLocalValuesAndTheFollowingQuestionSeesAllRows`,
+for the question `after`, whose filter outside the repeat is
+`zone = /data/row/area` with two rows.
+
+**Position:** the engine cannot evaluate this filter. It stops with
+"XPath evaluation: type mismatch. This field is repeated: /data/row[1]/area[1];
+/data/row[2]/area[1]. You may need to use the indexed-repeat() function", so
+the interview gets a form error at that question (spec 07, form errors). It is
+not a question that "offers no choice": what it offers is unknown, and the
+problem is already reported as a form error. A filter that takes several
+values, such as `selected(join(' ', /data/row/area), zone)`, is evaluated
+without error and can show the values of all rows. The records of the
+questions inside the repeat are not disputed.

@@ -1207,3 +1207,21 @@ submission, in the order in which they are met. `references` follows Amendment 8
 question is reached; fields are written `${name}` in `search` as in the filter.
 The list is unmodifiable and may be empty; `Submission.of` gives none, and only
 the original of an interview sent twice has records. The warnings do not change.
+
+Clarification (Amendments 17 and 18): questions 105-114 were reviewed one by
+one. Confirmed: a computed `jr:choice-name` reads the choices again, while a
+change of the filter's fields alone can leave the answer in place (105); the
+recorded values are those before the answer that caused the loss, also for the
+field that was answered (106); a computed field counts once, for the question
+named by its second argument (107); paths are written as in warnings (108,
+113); a kept default does not prevent an empty list from being recorded (110);
+the question itself is in the `references` of Amendment 17, not in those of
+Amendment 18 (111); only the spaces that the converter adds are removed (112);
+the first encounter gives the place and the values (114). Not confirmed: a
+required question with an empty list has no "required" warning, as before
+(109).
+
+A default that the question no longer offers when the interview reaches it is
+removed by the engine before the walker answers; no answer was accepted yet, so
+there is no record. A filter that the engine cannot evaluate is a form error,
+not an empty list.

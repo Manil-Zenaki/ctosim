@@ -151,3 +151,29 @@ Decisions for each disputed test:
   unverified because of this environment blocker.
 - `git diff --check` passed. No production source was read or modified,
   no dependencies were installed or copied, and no drives were mapped.
+
+## Dispute 3: draws do not reveal the order of the calculations
+
+**Tests:** the three tests of `SimulatedSessionDrawOrderTest` (five cases).
+
+**Spec:** Amendment 4 fixes the order in which expressions are computed. It
+does not say that the values of `random()` are handed out in that order. The
+"Randomness" section only says that they come from the session's random
+sequence and that this sequence is determined by the seed; the answer to
+question 6 already leaves the generator, the order of the draws and their
+number open.
+
+**Position:** the tests assume (question 24) that the n-th draw of a session
+is the same number whichever field takes it: a number drawn eight times by
+`reference` is expected in `zulu`, `visible`, `alpha` and so on. In ctosim a
+draw depends on the seed, on the field that takes it and on how many it took
+before. That is allowed, and wanted: adding a field with `random()` does not
+change the draws of the others, and existing configurations keep their data.
+With such draws the tests cannot tell any order, right or wrong. The position
+of a calculation can be observed without draws, for example through
+`jr:choice-name`, whose result depends on what is computed before it, as
+`SimulatedSessionCalculationOrderTest` does.
+
+**Not disputed:** the fixed order itself, for calculations, relevance,
+read-only and required conditions, nor its stability between edits, seeds,
+loads and processes.

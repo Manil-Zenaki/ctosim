@@ -674,3 +674,11 @@ XLSForm, submission numbers and `<N>` those of the back-check's submissions.
 - When the back-check's form has at least one of these sections, one line that
   starts with `Back-check form:` says that it has problems and names
   `run-report.txt`, before the lines above.
+
+Clarification (Amendment 10): questions 59-63 were reviewed one by one and
+confirmed: the wording of the advice is free (59); any one of the five sections
+is enough for the line about the back-check's form, which is given once (60);
+choice columns are in the order of the filter, blanks as `(blank)` (61); the
+cause is that of the recorded losses, and a repeat count that refers to a field
+is shown as `${field}` (62); a repair always comes from a constraint, so its
+line is always there today (63).

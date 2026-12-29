@@ -880,3 +880,7 @@ back-check's form (spec 10, Amendment 10).
   problems where it explains form errors: what an enumerator would see, what the
   data have, and that the report gives the row, the expression, the values and
   what to correct.
+
+Clarification (Amendment 30): questions AD1-AD5 were reviewed one by one and
+confirmed. In particular, the final message gives every count, zeros included
+(AD3), and one description of the report's details is enough in the help (AD4).

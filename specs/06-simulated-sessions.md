@@ -190,3 +190,11 @@ prescribed.
 
 "Reproducibility" therefore also holds between two runs of the program, on the
 same or on different computers.
+
+Clarification (Amendment 4): questions 22-25 were reviewed one by one.
+Confirmed: a choice filter does not make a `jr:choice-name` field depend on the
+fields of the filter (22); equal conditions of several elements may share one
+computation, at the place of the first (23); the order between expressions of
+one element is fixed for a form (25). Question 24 is not confirmed: a draw
+depends on the seed, on the expression that takes it, on its node and on how
+many it took there before, so draws do not show the order of calculations.
