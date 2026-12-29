@@ -171,3 +171,22 @@ value inside an expression, and the time stays observable through
 `format-date-time(now(), ...)` or `decimal-date-time(now())`. Tests that
 read the time of day, or a timestamp, from a field calculated as
 `now()` are superseded by that amendment.
+
+## Amendment 4: the order of calculations
+
+When an answer changes, every field computed from it is computed again. A
+field is always computed after the fields its expression uses. Between fields
+that do not use one another the engine had no fixed order: it could change from
+one run of the program to the next, and with it the data of forms where that
+order matters (a field that reads a question's choices with `jr:choice-name`,
+when the choice filter uses another computed field).
+
+In every session, simulated or ordinary, such fields are now computed in the
+order of the form, that of their elements in the primary instance. The same
+holds for the other expressions that depend on an answer (relevance, read-only
+and required conditions), whose place is that of the first element they apply
+to; the order between several expressions of one element is fixed but not
+prescribed.
+
+"Reproducibility" therefore also holds between two runs of the program, on the
+same or on different computers.

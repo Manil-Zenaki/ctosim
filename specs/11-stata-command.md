@@ -861,3 +861,22 @@ configuration alone asks for are written, but without the option neither result
 exists (AC1); only the files of this run are counted, whatever an earlier run
 left in the directory (AC2); the wording of the display and of the help is free
 (AC3, AC4). The package is built before the tests run (AC5).
+
+## Amendment 30: every problem of the form
+
+The report has two more sections on the form's problems, and those of the
+back-check's form (spec 10, Amendment 10).
+
+- The command shows all of them in red before the warnings, every line included,
+  like `FORM ERRORS` (Amendment 6). `Repaired blocks` is still not displayed.
+- It saves `r(emptychoices)`, the number of questions without any choice,
+  `r(lostanswers)`, the number of questions whose answers the form erases or may
+  erase, both for the survey and 0 without the section; and, with `backcheck()`
+  only, `r(bcformproblems)`, the sum of the numbers in the titles of the
+  back-check form's sections, without its `Repaired blocks`.
+- The final message in red (Amendment 6) is also shown when one of these results
+  is not 0, and gives their numbers.
+- The help file documents the results where the others are, and explains both
+  problems where it explains form errors: what an enumerator would see, what the
+  data have, and that the report gives the row, the expression, the values and
+  what to correct.

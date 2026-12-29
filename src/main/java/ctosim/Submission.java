@@ -118,6 +118,16 @@ public final class Submission {
         return repairs;
     }
 
+    /** The answers that the form erases, or may erase. See specs/07-form-walker.md, Amendment 17. */
+    public List<LostAnswer> lostAnswers() {
+        throw new UnsupportedOperationException();
+    }
+
+    /** The select questions reached without any choice to offer. See specs/07-form-walker.md, Amendment 18. */
+    public List<EmptyChoiceList> emptyChoiceLists() {
+        throw new UnsupportedOperationException();
+    }
+
     /** The questions left blank because no answer met their constraint. See specs/07-form-walker.md, Amendment 8. */
     public List<UnsatisfiedConstraint> unsatisfiedConstraints() {
         return unsatisfiedConstraints;

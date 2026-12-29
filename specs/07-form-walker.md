@@ -1101,3 +1101,109 @@ of an answer that did not change, and an outlier goes to another question
 (101); when a filter keeps its own rule, the answer is stable for each
 enumerator and answer of that filter (103); the survey id keeps its own answer
 when it filters the list (104).
+
+## Amendment 17: answers that the form erases
+
+When the engine reads the choices of a select question again and the answer held
+is no longer among them, it removes that answer, or the choices of a
+`select_multiple` that are no longer offered. Nobody is told: the enumerator
+gave an answer and the data have a blank. The walker now records these answers,
+and those that it kept only by luck. The answers themselves do not change, and
+neither do the warnings.
+
+### API addition
+
+```java
+public record LostAnswer(
+        int submission,                    // the submission number
+        String field,                      // the question's name
+        String path,                       // its path, with repeat indices, as in a warning
+        Cause cause,
+        String answer,                     // the answer given, as stored in the instance
+        List<String> lost,                 // the values of that answer that are not offered, in its order
+        String choiceFilter,               // see below
+        Map<String, String> references,    // see below
+        Map<String, String> choice,        // see below
+        List<String> readers) {            // see below
+    public enum Cause { ERASED, ORDER, RETURN }
+}
+
+public final class Submission {
+    public java.util.List<LostAnswer> lostAnswers();
+}
+```
+
+### What is recorded
+
+Only select questions with a choice filter and without `search()` are
+concerned.
+
+- `ERASED`: during the interview, the question lost all or part of an answer
+  that had been accepted, without the walker changing or clearing it, whether
+  while that answer was being recorded or because of a later one.
+- `ORDER`: the answer was kept, but it would be lost if the choices were read
+  before the other computed fields: some computed field reads the question's
+  choices with `jr:choice-name`, and the answer is not among those offered when
+  the question holds it and every computed field still has the value it had just
+  before the answer. This does not depend on where these fields are in the form.
+- `RETURN`: at the end of the interview, before any correction (spec 13,
+  Amendment 8), a relevant question holds an answer that is not among the
+  choices it then offers: it would be lost if the enumerator came back to the
+  question. Answers that come from a default or a calculation count too. It is
+  not looked for in a submission with a repaired block (Amendment 14), whose
+  answers were changed on purpose.
+
+A question instance has at most one record for each submission: the first
+`ERASED` one; else the first `ORDER` one; else the `RETURN` one. An answer that
+was changed or cleared afterwards by the walker keeps its record.
+
+- `choiceFilter` is the filter as written in the XLSForm: the condition on the
+  list's items. Fields are written `${name}`, whether the XForm has an absolute
+  path or a relative one, with or without `current()/`, and the space that the
+  converter puts on each side is removed.
+- `references` has the fields that the filter refers to, as in Amendment 8 but
+  with the question itself when the filter refers to it. The values are those
+  with which the answer is not offered: for `ERASED` and `ORDER`, those from
+  just before the answer that caused the loss, except the question's own, which
+  is the answer held; for `RETURN`, those of the end of the interview.
+- `choice` has, for the first value of `lost`, the columns of the choice list
+  that the filter uses, with that choice's value in each, an empty string when
+  the cell is blank. It is empty when the list has no such choice.
+- `readers` has the names of the computed fields that read the question's
+  choices with `jr:choice-name`, in the order of the form.
+
+`lostAnswers()` follows the order of the questions in the form, repeat instances
+in their order; it is unmodifiable and may be empty. `Submission.of` gives none.
+When an interview is sent twice (spec 14), only the original has records, as for
+form errors.
+
+## Amendment 18: questions that offer no choice
+
+A select question may offer no choice at all: a filter that no row meets, or a
+`search()` that finds nothing. An enumerator is blocked when the question is
+required. The walker leaves it blank, as before, and now records it.
+
+### API addition
+
+```java
+public record EmptyChoiceList(
+        int submission,
+        String field,
+        String path,                       // with repeat indices
+        boolean required,                  // whether the question is required at that moment
+        String choiceFilter,               // as in Amendment 17; empty without a filter
+        String search,                     // the call to search() as written in the appearance; empty without one
+        Map<String, String> references) {} // the fields that the filter and the search refer to, with their values
+
+public final class Submission {
+    public java.util.List<EmptyChoiceList> emptyChoiceLists();
+}
+```
+
+There is one record each time the interview reaches a select question that is
+not read-only and offers no choice, at most one for each question instance and
+submission, in the order in which they are met. `references` follows Amendment 8
+(the filter's fields first, then the search's), with their values when the
+question is reached; fields are written `${name}` in `search` as in the filter.
+The list is unmodifiable and may be empty; `Submission.of` gives none, and only
+the original of an interview sent twice has records. The warnings do not change.

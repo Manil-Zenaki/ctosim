@@ -591,3 +591,86 @@ limit of 29 characters is for the compared variables only (55); the forms of
 the commands that the tests recognize are `encode` or `egen group()` (56), and
 `drop if` or `keep if` (57); an id that the back-check form does not accept is
 answered as usual, so it can be blank (58).
+
+## Amendment 10: a report that is enough to correct the form
+
+Whoever corrects the form must find in the report, for each problem, where it
+is, the expression at fault, the values that show it and what to change. This
+amendment adds two problems (spec 07, Amendments 17 and 18), completes the
+sections that exist, and covers the back-check's form. What is not mentioned
+does not change; the lines added below come after those that each entry already
+has, in the order given.
+
+### Two new sections
+
+They come right after `FORM ERRORS`, or in its place without one, in this
+order. Grouping, rows, `<k>`, `<N>`, the lists of submissions, `(blank)` and line
+breaks follow Amendment 1.
+
+```
+QUESTIONS WITHOUT ANY CHOICE: <F>
+  <field>, row <row>: required, an enumerator would be blocked
+    submissions (<k> of <N>): <s1>, <s2>, ...
+    choice filter: <filter>
+    search: <search>
+    in submission <s>: <name> = <value>; ...
+    to correct: <advice>
+ANSWERS ERASED BY THE FORM: <F>
+  <field>, row <row>: <value> is not always offered
+    erased in submissions (<k> of <N>): <s1>, ...
+    may be erased, depending on the order of calculations, in submissions (<k> of <N>): <s1>, ...
+    would be erased if the enumerator came back, in submissions (<k> of <N>): <s1>, ...
+    choice filter: <filter>
+    in submission <s>, answer <answer>: <name> = <value>; ...
+    choice <value>: <column> = <value>; ...
+    choices read again by: <name>, row <row>; ...
+    to correct: <advice>
+```
+
+- `QUESTIONS WITHOUT ANY CHOICE`: a question that was never required when it had
+  no choice has `not required, left blank` instead. The details are those of its
+  first record, or of its first required record when it has one. The `choice
+  filter`, `search` and `in submission` lines are left out when they would be
+  empty.
+- `ANSWERS ERASED BY THE FORM`: the details are those of the question's first
+  `ERASED` record, else its first `ORDER` record, else its first `RETURN`
+  record; `<value>` is the first of its `lost`. Each of the three lists of
+  submissions is there only when it has a submission. The `choice` and `choices
+  read again by` lines are left out when they would be empty.
+
+### Lines added to the existing sections
+
+- `FORM ERRORS`: one line for each expression that the form has for the field, in
+  this order and only for those it has: `    calculation: `, `    relevance: `,
+  `    constraint: `, `    required: ` and `    read only: ` (these two only when
+  they are not a constant), `    choice filter: `, `    repeat count: `; then
+  `    to correct: <advice>`.
+- `Unsatisfied constraints`: `    to correct: <advice>`.
+- `Repaired blocks`: `    constraint: <constraint>` when the blocked question has
+  one, then `    to correct: <advice>`.
+
+Expressions are written as in the XLSForm, fields as `${name}` (spec 07,
+Amendment 17), also in the `constraint` lines added here. The wording of the advice is free; it is one line, in English, that
+names the field and says what to look at in the XLSForm. When the run has
+fictitious attachments, the advice of `QUESTIONS WITHOUT ANY CHOICE` says that the
+invented content of these files may be the cause.
+
+### The back-check's form
+
+With `--backcheck`, the problems found while simulating the back-check have the
+same sections (`FORM ERRORS`, the two above, `Unsatisfied constraints`,
+`Repaired blocks`), in this order, right after the `Back-check:` section. Their
+first line starts with `Back-check form: `, for example
+`Back-check form: Unsatisfied constraints: 2`. Rows are those of the back-check's
+XLSForm, submission numbers and `<N>` those of the back-check's submissions.
+
+### On `out`
+
+- When there is a section `QUESTIONS WITHOUT ANY CHOICE`, one more line starts
+  with that title and a colon, gives `<F>`, names the questions in the order of
+  the section, and names `run-report.txt`; likewise for `ANSWERS ERASED BY THE
+  FORM`. They come just before the `FORM ERRORS:` line, which stays the last, or
+  at the end without one.
+- When the back-check's form has at least one of these sections, one line that
+  starts with `Back-check form:` says that it has problems and names
+  `run-report.txt`, before the lines above.
