@@ -1,0 +1,57 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+<h:head><h:title>Regional offices</h:title><model>
+<instance><data id="branches"><team_backup/><office><region/><team/></office><answer/></data></instance>
+<instance id="units">
+  <root>
+    <item><name>A</name><label>Alpha</label><area>east</area></item>
+    <item><name>B</name><label>Beta</label><area>west</area></item>
+    <item><name>C</name><label>Gamma</label><area>east</area></item>
+    <item><name>D</name><label>Delta</label><area>west</area></item>
+  </root>
+</instance>
+<instance id="staff">
+  <root>
+    <item><name>A1</name><label>Anya</label><unit>A</unit></item>
+    <item><name>A2</name><label>Ali</label><unit>A</unit></item>
+    <item><name>B1</name><label>Ben</label><unit>B</unit></item>
+    <item><name>B2</name><label>Bea</label><unit>B</unit></item>
+    <item><name>C1</name><label>Cam</label><unit>C</unit></item>
+    <item><name>C2</name><label>Cal</label><unit>C</unit></item>
+    <item><name>D1</name><label>Dan</label><unit>D</unit></item>
+    <item><name>D2</name><label>Del</label><unit>D</unit></item>
+  </root>
+</instance>
+<bind nodeset="/data/team_backup" type="string"/>
+<bind nodeset="/data/office/region" type="string"/>
+<bind nodeset="/data/office/team" type="string"/>
+<bind nodeset="/data/answer" type="string" relevant="/data/team_backup != 'closed'"/>
+</model></h:head>
+<h:body>
+  <select1 ref="/data/team_backup">
+    <label>Office status</label>
+    <item><label>Open</label><value>open</value></item>
+    <item><label>Standby</label><value>standby</value></item>
+    <item><label>Closed</label><value>closed</value></item>
+  </select1>
+  <group ref="/data/office">
+    <label>Office</label>
+    <select1 ref="/data/office/region">
+      <label>Region</label>
+      <item><label>East</label><value>east</value></item>
+      <item><label>West</label><value>west</value></item>
+    </select1>
+    <select1 ref="/data/office/team">
+      <label>Team</label>
+      <itemset nodeset="instance('units')/root/item[area = current()/../region]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+  </group>
+  <select1 ref="/data/answer">
+    <label>Interviewer</label>
+    <itemset nodeset="instance('staff')/root/item[unit = /data/office/team]">
+      <label ref="label"/><value ref="name"/>
+    </itemset>
+  </select1>
+</h:body>
+</h:html>

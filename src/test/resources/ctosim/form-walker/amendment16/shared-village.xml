@@ -1,0 +1,30 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head><h:title>Shared village</h:title><model>
+    <instance><data id="shared-village"><team/><household/><answer/></data></instance>
+    <instance id="roster">
+      <root>
+        <item><name>n1</name><label>Ada</label><village>N</village></item>
+        <item><name>n2</name><label>Bo</label><village>N</village></item>
+        <item><name>s1</name><label>Cy</label><village>S</village></item>
+        <item><name>s2</name><label>Dee</label><village>S</village></item>
+      </root>
+    </instance>
+    <bind nodeset="/data/team" type="string"/>
+    <bind nodeset="/data/household" type="string"/>
+    <bind nodeset="/data/answer" type="string"/>
+  </model></h:head>
+  <h:body>
+    <select1 ref="/data/team" appearance="search('households')">
+      <label>Village</label><item><label>Village name</label><value>leader</value></item>
+    </select1>
+    <select1 ref="/data/household" appearance="search('households', 'matches', 'leader', /data/team)">
+      <label>Household</label><item><label>Household name</label><value>hid</value></item>
+    </select1>
+    <select1 ref="/data/answer">
+      <label>Enumerator</label>
+      <itemset nodeset="instance('roster')/root/item[village = current()/../team]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>

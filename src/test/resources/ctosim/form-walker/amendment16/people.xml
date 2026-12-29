@@ -1,0 +1,10 @@
+<instance id="people">
+  <root>
+    <item><name>n1</name><label>Ada</label><leader>N</leader><shift>am</shift></item>
+    <item><name>s1</name><label>Bo</label><leader>S</leader><shift>am</shift></item>
+    <item><name>n2</name><label>Cy</label><leader>N</leader><shift>pm</shift></item>
+    <item><name>s2</name><label>Dee</label><leader>S</leader><shift>pm</shift></item>
+    <item><name>n3</name><label>Eli</label><leader>N</leader><shift>am</shift></item>
+    <item><name>س٣</name><label>Farah</label><leader>S</leader><shift>pm</shift></item>
+  </root>
+</instance>

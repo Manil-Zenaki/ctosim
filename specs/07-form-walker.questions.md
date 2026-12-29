@@ -1794,3 +1794,9 @@ No production source was opened, searched, or changed.
 100. What if the first visit used a fallback that is still valid at the revisit? `aRevisitUsesTheEnumeratorInsteadOfReplayingAnEarlierFallback` assumes the current enumerator takes precedence whenever accepted. Spec 13 keeps the original enumerator in the plan, so `explicitSecondAttemptUsesTheVisitingEnumeratorForTheSameHousehold` varies the enumerator through explicit visits.
 
 101. Can a protected question consume an outlier target or have a fault recorded against it? `FormWalkerEnumeratorFieldworkTest` assumes unchanged answers have no replacement record and an outlier goes to the remaining eligible question.
+
+102. How much spread is required, and when is there enough room? `FormWalkerEnumeratorListTest` and `FormWalkerEnumeratorCascadeTest` assume two enumerators use different values of a two-choice parent and that equally sized, disjoint lists can be filled to their combined eligible capacity. They leave the order of assignment and the choice of whom to duplicate when full open.
+
+103. What fixes the assignment when a filter also serves another rule? `FormWalkerEnumeratorSharedFilterTest` assumes a stable assignment per enumerator and shared answer, with distinct people within each shared list when it can hold all enumerators. `aSharedConsentAncestorChangesTheAvailableTeamsForTheSameEnumerator` applies this to the intermediate team as well.
+
+104. Does survey ID precedence include the ID itself when it directly filters the roster? `whenTheSurveyIdItselfFiltersTheListTheVisitsIdWins` assumes the explicit visit ID still wins, as it does for a survey ID outside an enumerator filter.
