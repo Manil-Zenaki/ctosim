@@ -911,3 +911,13 @@ Separate definitions identifying `dontKnowCodes` as the team's don't-know codes 
 **AC4. How is the help organized?** `test_ta29_help` expects the switch in syntax and options and both returns among stored results. `test_ta29_guide` looks for the explanations in one visible section and a numeric assignment illustrating `goBackRate`. Both allow paraphrases.
 
 **AC5. Is the prebuilt package available?** All `test_ta29_*` files assume the standard runner has its package. Stata could not start because `target/stata-package/ctosim.jar` was missing.
+
+**AD1. How are the counts stored?** `test_fp30_survey`, `test_fp30_backcheck` and `test_fp30_import` assume numeric scalars, with `bcformproblems` entirely absent without the option, as in Amendment 26.
+
+**AD2. How should the sections appear?** `test_fp30_display` follows Amendments 4 and 6. Each line appears once in red, in order within its section, with indentation and the order between sections left free.
+
+**AD3. Which counts does the final message give?** `test_fp30_final` and `test_fp30_import` expect each applicable count, including zeros, identifiable by its label in the final red message. They allow multiple lines and varied wording.
+
+**AD4. Where should the help explain the problems?** `test_fp30_help` expects the returns alongside `r(formerrors)` and `r(unsatisfied)`, and both explanations in the visible form errors section. One shared description of the report details suffices.
+
+**AD5. Is the prebuilt package available?** All `test_fp30_*` files assume the standard runner has its package. The missing `target/stata-package/ctosim.jar` prevented Stata from starting.
