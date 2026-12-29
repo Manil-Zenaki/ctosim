@@ -1,0 +1,264 @@
+package ctosim;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * The problems of one form met during a run, as the sections of the run report: for each, the row,
+ * the expression at fault, the values that show it and what to change (spec 10, Amendments 1, 3, 6
+ * and 10).
+ */
+final class FormProblems {
+
+    private static final String INDENT = "    ";
+
+    private final FormExpressions expressions;
+    private final int n;
+    private final boolean inventedFiles;
+    private final Map<String, Integer> rows = new HashMap<>();
+    private final Map<String, Integer> rowsByName = new HashMap<>();
+    private final Map<String, List<FormError>> errors;
+    private final Map<String, List<EmptyChoiceList>> empty;
+    private final Map<String, List<LostAnswer>> lost;
+    private final Map<String, List<UnsatisfiedConstraint>> unsatisfied;
+    private final Map<String, List<Repair>> repaired;
+
+    /** {@code n}: the submissions of the run; {@code inventedFiles}: whether it has fictitious attachments. */
+    FormProblems(LoadedForm form, FieldCatalog catalog, List<Submission> submissions, int n, boolean inventedFiles) {
+        this.expressions = form.expressions();
+        this.n = n;
+        this.inventedFiles = inventedFiles;
+        for (FieldInfo f : catalog.fields()) {
+            rows.putIfAbsent(f.xpath(), f.row());
+            rowsByName.putIfAbsent(f.name(), f.row());
+        }
+        errors = byField(submissions, Submission::formErrors, FormError::path);
+        empty = byField(submissions, Submission::emptyChoiceLists, EmptyChoiceList::path);
+        lost = byField(submissions, Submission::lostAnswers, LostAnswer::path);
+        unsatisfied = byField(submissions, Submission::unsatisfiedConstraints, UnsatisfiedConstraint::path);
+        repaired = byField(submissions, Submission::repairs, Repair::blockerPath);
+    }
+
+    /** Records by path without repeat indices, in the order of their first one. */
+    private static <T> Map<String, List<T>> byField(List<Submission> submissions, Function<Submission, List<T>> records,
+                                                    Function<T, String> path) {
+        Map<String, List<T>> result = new LinkedHashMap<>();
+        for (Submission s : submissions) {
+            for (T record : records.apply(s)) {
+                result.computeIfAbsent(path.apply(record).replaceAll("\\[\\d+]", ""), k -> new ArrayList<>()).add(record);
+            }
+        }
+        return result;
+    }
+
+    // --- Names, for what the run prints -------------------------------------------------
+
+    List<String> erroneous() {
+        return errors.values().stream().map(r -> r.get(0).field()).toList();
+    }
+
+    List<String> withoutChoice() {
+        return empty.values().stream().map(r -> r.get(0).field()).toList();
+    }
+
+    List<String> erased() {
+        return lost.values().stream().map(r -> r.get(0).field()).toList();
+    }
+
+    List<String> impossible() {
+        return unsatisfied.values().stream().map(r -> r.get(0).field()).toList();
+    }
+
+    // --- Sections -----------------------------------------------------------------------
+
+    /** Every section, each title after {@code prefix}. */
+    List<String> all(String prefix) {
+        List<String> all = new ArrayList<>();
+        for (List<String> section : List.of(blocking(), choices(), constraints(), repairs())) {
+            section.forEach(line -> all.add(line.startsWith(" ") ? line : prefix + line));
+        }
+        return all;
+    }
+
+    List<String> blocking() {
+        List<String> section = new ArrayList<>();
+        if (!errors.isEmpty()) {
+            section.add("FORM ERRORS (an enumerator would be blocked): " + errors.size());
+        }
+        errors.forEach((path, records) -> {
+            FormError first = records.get(0);
+            section.add(title(first.field(), path) + ": " + first.message());
+            section.add(INDENT + submissions(records.stream().map(FormError::submission).toList()));
+            expressions.of(path).forEach((name, text) -> section.add(INDENT + name + ": " + text));
+            section.add(advice(errorAdvice(first)));
+        });
+        return lines(section);
+    }
+
+    private static String errorAdvice(FormError error) {
+        if (error.message().contains("field is repeated")) {
+            return "an expression of " + error.field() + " uses a field of a repeat that has several values there; choose one "
+                    + "with indexed-repeat(), or use all of them with join(), sum(), count-if() or a similar function";
+        }
+        return "the engine cannot evaluate an expression of " + error.field() + "; look in it for what the message says "
+                + "(a misspelt function or field, a wrong number or type of arguments, a pattern that is not valid)";
+    }
+
+    /** The two sections on the choices of select questions. */
+    List<String> choices() {
+        List<String> section = new ArrayList<>();
+        if (!empty.isEmpty()) {
+            section.add("QUESTIONS WITHOUT ANY CHOICE: " + empty.size());
+        }
+        empty.forEach((path, records) -> {
+            EmptyChoiceList shown = records.stream().filter(EmptyChoiceList::required).findFirst().orElse(records.get(0));
+            section.add(title(shown.field(), path) + (shown.required() ? ": required, an enumerator would be blocked"
+                    : ": not required, left blank"));
+            section.add(INDENT + submissions(records.stream().map(EmptyChoiceList::submission).toList()));
+            optional(section, "choice filter: ", shown.choiceFilter());
+            optional(section, "search: ", shown.search());
+            optional(section, "in submission " + shown.submission() + ": ", pairs(shown.references()));
+            section.add(advice("with these values, no choice is left for " + shown.field()
+                    + "; add the missing rows to its choice list or to the attached file, correct the filter, or give the "
+                    + "question a relevance that skips it when there is nothing to choose"
+                    + (inventedFiles ? " (this run has fictitious attached files: their invented content may be the "
+                    + "cause, so check with the real files first)" : "")));
+        });
+        if (!lost.isEmpty()) {
+            section.add("ANSWERS ERASED BY THE FORM: " + lost.size());
+        }
+        lost.forEach((path, records) -> {
+            LostAnswer shown = records.stream().min(java.util.Comparator.comparing(LostAnswer::cause)).orElseThrow();
+            String value = shown.lost().get(0);
+            section.add(title(shown.field(), path) + ": " + value + " is not always offered");
+            for (LostAnswer.Cause cause : LostAnswer.Cause.values()) {
+                List<Integer> numbers = records.stream().filter(r -> r.cause() == cause).map(LostAnswer::submission).toList();
+                if (!numbers.isEmpty()) {
+                    section.add(INDENT + switch (cause) {
+                        case ERASED -> "erased in ";
+                        case ORDER -> "may be erased, depending on the order of calculations, in ";
+                        case RETURN -> "would be erased if the enumerator came back, in ";
+                    } + submissions(numbers));
+                }
+            }
+            section.add(INDENT + "choice filter: " + shown.choiceFilter());
+            String values = pairs(shown.references());
+            section.add(INDENT + "in submission " + shown.submission() + ", answer " + shown.answer()
+                    + (values.isEmpty() ? "" : ": " + values));
+            optional(section, "choice " + value + ": ", pairs(shown.choice()));
+            optional(section, "choices read again by: ", shown.readers().stream()
+                    .map(name -> name + row(rowsByName.get(name))).collect(Collectors.joining("; ")));
+            section.add(advice(lostAdvice(shown, value)));
+        });
+        return lines(section);
+    }
+
+    private static String lostAdvice(LostAnswer shown, String value) {
+        List<String> blanks = shown.choice().entrySet().stream().filter(e -> e.getValue().isEmpty())
+                .map(Map.Entry::getKey).toList();
+        if (shown.choice().isEmpty()) {
+            return "the choice list of " + shown.field() + " has no choice " + value
+                    + ": add it, or correct the default or the calculation that gives this value";
+        }
+        return "the filter of " + shown.field() + " must keep a choice once it is the answer"
+                + (blanks.isEmpty() ? "" : "; choice " + value + " has a blank cell in column " + String.join(", ", blanks)
+                + " of the choices sheet: fill it like the other rows if it was forgotten")
+                + "; otherwise change the filter so that it does not depend on this answer or on later ones";
+    }
+
+    List<String> constraints() {
+        List<String> section = new ArrayList<>();
+        if (!unsatisfied.isEmpty()) {
+            section.add("Unsatisfied constraints: " + unsatisfied.size());
+        }
+        unsatisfied.forEach((path, records) -> {
+            UnsatisfiedConstraint first = records.get(0);
+            section.add(title(first.field(), path) + ": " + first.constraint());
+            section.add(INDENT + submissions(records.stream().map(UnsatisfiedConstraint::submission).toList()));
+            optional(section, "in submission " + first.submission() + ": ", pairs(first.references()));
+            section.add(advice("no answer to " + first.field() + " was found that meets this constraint"
+                    + (first.references().isEmpty() ? "" : " with these values") + "; correct the constraint"
+                    + (first.references().isEmpty() ? "" : ", or add one to the earlier questions so that they cannot "
+                    + "take such values")));
+        });
+        return lines(section);
+    }
+
+    List<String> repairs() {
+        List<String> section = new ArrayList<>();
+        if (!repaired.isEmpty()) {
+            section.add("Repaired blocks: " + repaired.size());
+        }
+        repaired.forEach((path, records) -> {
+            String blocker = records.get(0).blocker();
+            section.add(title(blocker, path));
+            section.add(INDENT + submissions(records.stream().map(Repair::submission).toList()));
+            Map<String, List<Repair>> byField = records.stream().collect(Collectors.groupingBy(
+                    r -> r.path().replaceAll("\\[\\d+]", ""), LinkedHashMap::new, Collectors.toList()));
+            for (List<Repair> changes : byField.values()) {
+                Repair first = changes.get(0);
+                section.add(INDENT + first.field() + " changed in "
+                        + changes.stream().map(Repair::submission).distinct().count() + " submissions; in submission "
+                        + first.submission() + ": " + shown(first.before()) + " -> " + shown(first.after()));
+            }
+            optional(section, "constraint: ", expressions.constraint(path).strip());
+            section.add(advice("nothing if the constraint of " + blocker + " is a check that enumerators can meet by "
+                    + "correcting earlier answers; make sure that its message tells them which ones, or add constraints "
+                    + "to these questions so that the error is seen at once"));
+        });
+        return lines(section);
+    }
+
+    // --- Lines ----------------------------------------------------------------------------
+
+    private String title(String field, String path) {
+        return "  " + field + row(rows.get(path));
+    }
+
+    private static String row(Integer row) {
+        return row == null ? "" : ", row " + row;
+    }
+
+    private String submissions(Collection<Integer> records) {
+        SortedSet<Integer> numbers = new TreeSet<>(records);
+        return "submissions (" + numbers.size() + " of " + n + "): " + list(numbers);
+    }
+
+    /** Submission numbers in order, the first twenty then ", ..." (spec 10, Amendment 1). */
+    static String list(SortedSet<Integer> numbers) {
+        return numbers.stream().limit(20).map(String::valueOf).collect(Collectors.joining(", "))
+                + (numbers.size() > 20 ? ", ..." : "");
+    }
+
+    private static void optional(List<String> section, String label, String text) {
+        if (!text.isEmpty()) {
+            section.add(INDENT + label + text);
+        }
+    }
+
+    private static String advice(String text) {
+        return INDENT + "to correct: " + text;
+    }
+
+    private static String pairs(Map<String, String> values) {
+        return values.entrySet().stream().map(e -> e.getKey() + " = " + shown(e.getValue()))
+                .collect(Collectors.joining("; "));
+    }
+
+    private static String shown(String value) {
+        return value.isEmpty() ? "(blank)" : value;
+    }
+
+    private static List<String> lines(List<String> section) {
+        section.replaceAll(line -> line.replaceAll("\\R", " "));
+        return section;
+    }
+}

@@ -398,12 +398,8 @@ public final class Cli {
             backCheck.files().forEach(name -> files.add(BACK_CHECK + "/" + name));
         }
         files.add(REPORT);
-        Map<String, List<UnsatisfiedConstraint>> byQuestion = unsatisfiedByQuestion(submissions);
-        List<String> unsatisfied = unsatisfiedSection(byQuestion, catalog, config.submissions());
-        Map<String, List<FormError>> byField = formErrorsByField(submissions);
-        List<String> formErrors = formErrorsSection(byField, catalog, config.submissions());
-        String report = report(o, form, config, files, warnings, fakeNames, formErrors, unsatisfied,
-                repairedSection(submissions, catalog, config.submissions()),
+        FormProblems found = new FormProblems(form, catalog, submissions, config.submissions(), !fakeNames.isEmpty());
+        String report = report(o, form, config, files, warnings, fakeNames, found,
                 config.exportNotes() ? notesSection(submissions, catalog, config.submissions()) : List.of(), problems,
                 backCheck == null ? List.of() : backCheck.section());
         try {
@@ -421,25 +417,28 @@ public final class Cli {
         if (problems >= 0) {
             all.add(problems + " submissions with an injected problem; see " + ANSWER_KEY);
         }
-        if (!unsatisfied.isEmpty()) {
-            List<String> fields = new ArrayList<>();
-            for (List<UnsatisfiedConstraint> records : byQuestion.values()) {
-                fields.add(records.get(0).field());
-            }
-            all.add(fields.size() + " questions whose constraints could not be satisfied: "
-                    + String.join(", ", fields) + "; see " + REPORT);
+        if (!found.impossible().isEmpty()) {
+            all.add(found.impossible().size() + " questions whose constraints could not be satisfied: "
+                    + String.join(", ", found.impossible()) + "; see " + REPORT);
         }
         if (!fakeNames.isEmpty()) {
             all.add("Fictitious attachments, with invented content: " + String.join(", ", fakeNames)
                     + " (in " + FAKE_DIRECTORY + "/)");
         }
-        if (!formErrors.isEmpty()) {
-            List<String> fields = new ArrayList<>();
-            for (List<FormError> records : byField.values()) {
-                fields.add(records.get(0).field());
-            }
-            all.add("FORM ERRORS: " + fields.size() + " fields of the form have errors that would block an enumerator: "
-                    + String.join(", ", fields) + "; see " + REPORT);
+        if (backCheck != null && backCheck.problems()) {
+            all.add("Back-check form: this form has problems; see " + REPORT);
+        }
+        if (!found.withoutChoice().isEmpty()) {
+            all.add("QUESTIONS WITHOUT ANY CHOICE: " + found.withoutChoice().size() + " questions had nothing to choose: "
+                    + String.join(", ", found.withoutChoice()) + "; see " + REPORT);
+        }
+        if (!found.erased().isEmpty()) {
+            all.add("ANSWERS ERASED BY THE FORM: " + found.erased().size() + " questions lose their answers, or may: "
+                    + String.join(", ", found.erased()) + "; see " + REPORT);
+        }
+        if (!found.erroneous().isEmpty()) {
+            all.add("FORM ERRORS: " + found.erroneous().size() + " fields of the form have errors that would block an "
+                    + "enumerator: " + String.join(", ", found.erroneous()) + "; see " + REPORT);
         }
         return all.toArray(new String[0]);
     }
@@ -500,7 +499,7 @@ public final class Cli {
     /** The back-check's form, with the configuration that answers it and the files invented for it. */
     private record SecondForm(LoadedForm form, FieldCatalog catalog, SimulationConfig config, List<String> fakeNames) { }
 
-    private record BackCheckOutput(List<String> files, List<String> section, String summary) { }
+    private record BackCheckOutput(List<String> files, List<String> section, String summary, boolean problems) { }
 
     /** Converts and loads the back-check's form, before the survey is simulated so that a mistake shows at once. */
     private static SecondForm secondForm(Options o, SimulationConfig config, boolean faked, List<String> warnings)
@@ -603,8 +602,12 @@ public final class Cli {
         section.add("  differences: " + drawn + " drawn, " + (differences.size() - drawn - blank - unplanned)
                 + " from injected problems, " + blank + " blank on one side, " + unplanned + " other");
         section.replaceAll(line -> line.replaceAll("\\R", " "));
+        List<String> problems = new FormProblems(second.form(), second.catalog(), result.submissions(), checked,
+                o.fakeAttachments()).all("Back-check form: ");
+        section.addAll(problems);
         return new BackCheckOutput(files, section, "Back-check: " + checked + " interviews checked, "
-                + differences.size() + " differences; see " + BACK_CHECK + "/" + DIFFERENCES);
+                + differences.size() + " differences; see " + BACK_CHECK + "/" + DIFFERENCES,
+                !problems.isEmpty());
     }
 
     private static String names(String label, List<String> questions) {
@@ -656,134 +659,12 @@ public final class Cli {
         }
     }
 
-    /** The form errors of all submissions by field path without repeat indices, in order (spec 10, Amendment 3). */
-    private static Map<String, List<FormError>> formErrorsByField(List<Submission> submissions) {
-        Map<String, List<FormError>> byField = new java.util.LinkedHashMap<>();
-        for (Submission s : submissions) {
-            for (FormError e : s.formErrors()) {
-                byField.computeIfAbsent(e.path().replaceAll("\\[\\d+]", ""), k -> new ArrayList<>()).add(e);
-            }
-        }
-        return byField;
-    }
-
-    /** The "FORM ERRORS" section of the report (spec 10, Amendment 3); empty when there is none. */
-    private static List<String> formErrorsSection(Map<String, List<FormError>> byField, FieldCatalog catalog, int n) {
-        if (byField.isEmpty()) {
-            return List.of();
-        }
-        Map<String, Integer> rows = rows(catalog);
-        List<String> section = new ArrayList<>();
-        section.add("FORM ERRORS (an enumerator would be blocked): " + byField.size());
-        for (Map.Entry<String, List<FormError>> e : byField.entrySet()) {
-            FormError first = e.getValue().get(0);
-            Integer row = rows.get(e.getKey());
-            section.add("  " + first.field() + (row == null ? "" : ", row " + row) + ": " + first.message());
-            java.util.TreeSet<Integer> numbers = new java.util.TreeSet<>();
-            for (FormError error : e.getValue()) {
-                numbers.add(error.submission());
-            }
-            section.add("    submissions (" + numbers.size() + " of " + n + "): " + submissionList(numbers));
-        }
-        section.replaceAll(line -> line.replaceAll("\\R", " "));
-        return section;
-    }
-
     private static Map<String, Integer> rows(FieldCatalog catalog) {
         Map<String, Integer> rows = new HashMap<>();
         for (FieldInfo f : catalog.fields()) {
             rows.putIfAbsent(f.xpath(), f.row());
         }
         return rows;
-    }
-
-    /** Submission numbers in order, the first twenty then ", ..." (spec 10, Amendment 1). */
-    private static String submissionList(java.util.SortedSet<Integer> numbers) {
-        StringBuilder list = new StringBuilder();
-        int shown = 0;
-        for (int number : numbers) {
-            if (shown == 20) {
-                list.append(", ...");
-                break;
-            }
-            list.append(shown++ == 0 ? "" : ", ").append(number);
-        }
-        return list.toString();
-    }
-
-    /** The unsatisfied constraints of all submissions by question path without repeat indices, in order. */
-    private static Map<String, List<UnsatisfiedConstraint>> unsatisfiedByQuestion(List<Submission> submissions) {
-        Map<String, List<UnsatisfiedConstraint>> byQuestion = new java.util.LinkedHashMap<>();
-        for (Submission s : submissions) {
-            for (UnsatisfiedConstraint u : s.unsatisfiedConstraints()) {
-                byQuestion.computeIfAbsent(u.path().replaceAll("\\[\\d+]", ""), k -> new ArrayList<>()).add(u);
-            }
-        }
-        return byQuestion;
-    }
-
-    /** The "Unsatisfied constraints" section of the report (spec 10, Amendment 1); empty when there is none. */
-    private static List<String> unsatisfiedSection(Map<String, List<UnsatisfiedConstraint>> byQuestion,
-                                                   FieldCatalog catalog, int n) {
-        if (byQuestion.isEmpty()) {
-            return List.of();
-        }
-        Map<String, Integer> rows = rows(catalog);
-        List<String> section = new ArrayList<>();
-        section.add("Unsatisfied constraints: " + byQuestion.size());
-        for (Map.Entry<String, List<UnsatisfiedConstraint>> e : byQuestion.entrySet()) {
-            UnsatisfiedConstraint first = e.getValue().get(0);
-            Integer row = rows.get(e.getKey());
-            section.add("  " + first.field() + (row == null ? "" : ", row " + row) + ": " + first.constraint());
-            java.util.TreeSet<Integer> numbers = new java.util.TreeSet<>();
-            for (UnsatisfiedConstraint u : e.getValue()) {
-                numbers.add(u.submission());
-            }
-            section.add("    submissions (" + numbers.size() + " of " + n + "): " + submissionList(numbers));
-            if (!first.references().isEmpty()) {
-                List<String> values = new ArrayList<>();
-                first.references().forEach((name, value) -> values.add(name + " = " + (value.isEmpty() ? "(blank)" : value)));
-                section.add("    in submission " + first.submission() + ": " + String.join("; ", values));
-            }
-        }
-        section.replaceAll(line -> line.replaceAll("\\R", " "));
-        return section;
-    }
-
-    /** The "Repaired blocks" section of the report (spec 10, Amendment 6); empty when there is none. */
-    private static List<String> repairedSection(List<Submission> submissions, FieldCatalog catalog, int n) {
-        Map<String, List<Repair>> byBlocker = new java.util.LinkedHashMap<>();
-        for (Submission s : submissions) {
-            for (Repair r : s.repairs()) {
-                byBlocker.computeIfAbsent(r.blockerPath().replaceAll("\\[\\d+]", ""), k -> new ArrayList<>()).add(r);
-            }
-        }
-        if (byBlocker.isEmpty()) {
-            return List.of();
-        }
-        Map<String, Integer> rows = rows(catalog);
-        List<String> section = new ArrayList<>();
-        section.add("Repaired blocks: " + byBlocker.size());
-        byBlocker.forEach((path, records) -> {
-            Integer row = rows.get(path);
-            section.add("  " + records.get(0).blocker() + (row == null ? "" : ", row " + row));
-            java.util.TreeSet<Integer> numbers = new java.util.TreeSet<>();
-            Map<String, List<Repair>> byField = new java.util.LinkedHashMap<>();
-            for (Repair r : records) {
-                numbers.add(r.submission());
-                byField.computeIfAbsent(r.path().replaceAll("\\[\\d+]", ""), k -> new ArrayList<>()).add(r);
-            }
-            section.add("    submissions (" + numbers.size() + " of " + n + "): " + submissionList(numbers));
-            for (List<Repair> changes : byField.values()) {
-                Repair first = changes.get(0);
-                section.add("    " + first.field() + " changed in "
-                        + changes.stream().map(Repair::submission).distinct().count() + " submissions; in submission "
-                        + first.submission() + ": " + (first.before().isEmpty() ? "(blank)" : first.before()) + " -> "
-                        + (first.after().isEmpty() ? "(blank)" : first.after()));
-            }
-        });
-        section.replaceAll(line -> line.replaceAll("\\R", " "));
-        return section;
     }
 
     /** The "Notes" section of the report (spec 10, Amendment 7); empty when the form has no note. */
@@ -822,7 +703,7 @@ public final class Cli {
     private static String shown(java.util.TreeSet<Integer> numbers, int n, int instances, int records) {
         return "shown in " + numbers.size() + " of " + n + " submissions"
                 + (instances < 0 ? "" : " (" + instances + " of " + records + " repeat instances)")
-                + (numbers.isEmpty() ? "" : ": " + submissionList(numbers));
+                + (numbers.isEmpty() ? "" : ": " + FormProblems.list(numbers));
     }
 
     /** The displays of one note over the submissions. */
@@ -881,8 +762,8 @@ public final class Cli {
     }
 
     private static String report(Options o, LoadedForm form, SimulationConfig config, List<String> files,
-                                 List<String> warnings, List<String> fakeNames, List<String> formErrors,
-                                 List<String> unsatisfied, List<String> repaired, List<String> notes, long problems,
+                                 List<String> warnings, List<String> fakeNames, FormProblems found,
+                                 List<String> notes, long problems,
                                  List<String> backCheck) {
         StringBuilder r = new StringBuilder();
         line(r, "ctosim run report");
@@ -895,16 +776,19 @@ public final class Cli {
         line(r, "Fieldwork: " + ISO.format(config.start()) + " for " + config.fieldworkDays()
                 + " days, time zone " + config.timeZone().getId());
         line(r, "Enumerators: " + config.enumerators());
-        for (String text : formErrors) {
+        for (String text : found.blocking()) {
+            line(r, text);
+        }
+        for (String text : found.choices()) {
             line(r, text);
         }
         if (!fakeNames.isEmpty()) {
             line(r, "Fictitious attachments: " + String.join(", ", fakeNames));
         }
-        for (String text : unsatisfied) {
+        for (String text : found.constraints()) {
             line(r, text);
         }
-        for (String text : repaired) {
+        for (String text : found.repairs()) {
             line(r, text);
         }
         for (String text : notes) {
