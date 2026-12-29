@@ -771,3 +771,8 @@ The help file's section on back-checks also says that a form without a
 survey's question that holds the enumerator) or the setting `backchecker` (the
 back-check's), that the simulator then gives this question one answer per
 enumerator, and shows an example. The options and results are unchanged.
+
+Clarification (Amendment 27): questions AA1–AA3 were reviewed one by one and
+confirmed: the wording is free, in the section on back-checks (AA1); one
+example with `enumeratorQuestion` is enough (AA2); the package is built before
+the tests run (AA3).

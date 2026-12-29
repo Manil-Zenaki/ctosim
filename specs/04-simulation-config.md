@@ -1138,3 +1138,7 @@ public java.util.Optional<String> enumeratorQuestion();   // empty when the key 
 
 Copies (`withSeed` and the others) keep it. The name is not checked against
 the form here.
+
+Clarification (Amendment 22): questions 107–109 were reviewed one by one and
+confirmed: names are the same when they are equal as decoded strings (107);
+whitespace is that of `id` (108); no wording of the messages is fixed (109).

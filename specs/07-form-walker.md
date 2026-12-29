@@ -1088,3 +1088,16 @@ team, so the rule of this amendment also covers those answers:
   spec 13), or that asks for the consent or the availability, keeps its own
   rule; the enumerator's question then depends on the enumerator and on that
   answer.
+
+Clarification (Amendment 16): questions 96–104 were reviewed one by one.
+Confirmed: which choice stands for which enumerator is not fixed, only that it
+is stable for the same list (96, 102); a code that is only in `otherCodes` may
+be chosen, and no fault changes it (97); every instance of the question in a
+repeat follows the rule, and its place among other special roles is not
+prescribed beyond the part on lists (98); an answer that cannot be converted to
+the question's type is not accepted by it (99); at a revisit the enumerator's
+answer wins over the first visit's, fallback included (100); no record is made
+of an answer that did not change, and an outlier goes to another question
+(101); when a filter keeps its own rule, the answer is stable for each
+enumerator and answer of that filter (103); the survey id keeps its own answer
+when it filters the list (104).
