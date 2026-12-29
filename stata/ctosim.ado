@@ -10,7 +10,7 @@ program define ctosim, rclass
     local idgiven = ustrregexm(`"`0'"', "(^|[ ,])id\(")
     syntax using/ [, N(string) SEED(string) CONFIG(string) SAVING(string) MEDIA(string) ///
         SERVER(string) DOFILE(string) REPLACE CLEAR FAKEPRELOAD ID(string) PROBLEMS EXPORTNOTES ///
-        BACKCHECK(string)]
+        BACKCHECK(string) TEXTAUDITS]
     if `idgiven' {
         local idword `id'
         if !ustrregexm(`"`idword'"', "^\S+$") {
@@ -180,6 +180,7 @@ program define ctosim, rclass
     if `idgiven' local args `"`args' --id "`idword'""'
     if "`problems'" != "" local args `"`args' --problems"'
     if "`exportnotes'" != "" local args `"`args' --export-notes"'
+    if "`textaudits'" != "" local args `"`args' --text-audits"'
     if `"`backcheck'"' != "" {
         _ctosim_abspath `"`backcheck'"'
         local args `"`args' --backcheck "`r(path)'""'
@@ -215,6 +216,7 @@ program define ctosim, rclass
     local bcdifferences ""
     local bcwide ""
     local bcdofile ""
+    local audits 0
     file open `fh' using `"`report'"', read text
     file read `fh' line
     local section ""
@@ -251,6 +253,9 @@ program define ctosim, rclass
         }
         else if substr(`"`macval(line)'"', 1, 2) == "  " {
             if "`section'" == "files" & `"`wide'"' == "" local wide = substr(`"`macval(line)'"', 3, .)
+            if "`section'" == "files" & ustrregexm(`"`macval(line)'"', "^  media/TA_\*\.csv \(([0-9]+) files\)$") {
+                local audits = ustrregexs(1)
+            }
             if "`section'" == "files" & ustrregexm(`"`macval(line)'"', "^  (backcheck/.+)$") {
                 local bcfile = ustrregexs(1)
                 if `"`bcwide'"' == "" local bcwide `"`bcfile'"'
@@ -273,6 +278,11 @@ program define ctosim, rclass
     if "`injected'" != "" {
         display as text "ctosim: " as result "`injected'" as text ///
             " submissions with an injected problem; answer key: " as result `"`answerkey'"'
+    }
+
+    * ---- text audits (spec 11, Amendment 29) ----
+    if "`textaudits'" != "" & `audits' > 0 {
+        display as text "ctosim: " as result "`audits'" as text " text audit files in " as result `"`outdir'/media"'
     }
 
     * ---- back-checks (spec 11, Amendment 26) ----
@@ -328,6 +338,10 @@ program define ctosim, rclass
     if "`injected'" != "" {
         return scalar problems = real("`injected'")
         return local answerkey `"`answerkey'"'
+    }
+    if "`textaudits'" != "" {
+        return scalar textaudits = `audits'
+        if `audits' > 0 return local mediadir `"`outdir'/media"'
     }
     if "`bcchecked'" != "" {
         return scalar backchecks = real("`bcchecked'")
