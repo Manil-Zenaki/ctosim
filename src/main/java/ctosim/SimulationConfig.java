@@ -26,6 +26,7 @@ public final class SimulationConfig {
     static final int MAX_INTERVIEWS_PER_DAY = 1_000;
     static final int DEFAULT_INTERVIEWS_PER_DAY = 4;
     static final double DEFAULT_OTHER_RATE = 0.03;
+    static final double DEFAULT_GO_BACK_RATE = 0.05;
 
     static final List<String> DEFAULT_SPECIAL_VALUES = List.of(
             "-99", "-98", "-97", "-96", "-88", "-77", "-999", "-888", "-777", "97", "98", "99", "999");
@@ -65,6 +66,8 @@ public final class SimulationConfig {
     private final boolean exportNotes;
     private final String enumeratorQuestion;
     private final BackCheckPlan backCheck;
+    private final boolean textAudits;
+    private final double goBackRate;
 
     SimulationConfig(long seed, int submissions, LocalDateTime start, int fieldworkDays, double missingRate,
                      double specialRate, List<String> specialValues, int repeatMin, int repeatMax,
@@ -177,7 +180,7 @@ public final class SimulationConfig {
         this(seed, submissions, start, fieldworkDays, missingRate, specialRate, specialValues, repeatMin, repeatMax,
                 integerRange, decimalRange, fields, timeZone, enumerators, speedViolationRate, profiles, area, textPools,
                 id, interviewsPerDay, problems, consent, villages, dontKnowCodes, refuseCodes, otherCodes, otherRate,
-                formUpdate, visits, List.of(), List.of(), false, null, null);
+                formUpdate, visits, List.of(), List.of(), false, null, null, false, DEFAULT_GO_BACK_RATE);
     }
 
     SimulationConfig(long seed, int submissions, LocalDateTime start, int fieldworkDays, double missingRate,
@@ -188,7 +191,10 @@ public final class SimulationConfig {
                      int interviewsPerDay, ProblemRates problems, Consent consent, Villages villages,
                      List<String> dontKnowCodes, List<String> refuseCodes, List<String> otherCodes, double otherRate,
                      FormUpdate formUpdate, VisitPlan visits, List<Correction> corrections, List<RepairRule> repairs,
-                     boolean exportNotes, BackCheckPlan backCheck, String enumeratorQuestion) {
+                     boolean exportNotes, BackCheckPlan backCheck, String enumeratorQuestion, boolean textAudits,
+                     double goBackRate) {
+        this.textAudits = textAudits;
+        this.goBackRate = goBackRate;
         this.backCheck = backCheck;
         this.exportNotes = exportNotes;
         this.enumeratorQuestion = enumeratorQuestion;
@@ -353,7 +359,8 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, backcheckers, speedViolationRate, profiles, area, textPools, null, interviewsPerDay, null,
                 consent == null ? null : new Consent(consent.fields(), 1, consent.yes(), consent.no()), villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, null, visits, List.of(), repairs, exportNotes, null, null);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, null, visits, List.of(), repairs, exportNotes, null, null,
+                textAudits, goBackRate);
     }
 
     SimulationConfig withId(String id) {
@@ -361,7 +368,7 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
-                enumeratorQuestion);
+                enumeratorQuestion, textAudits, goBackRate);
     }
 
     /** The form's consent questions; empty when the configuration names none. See Amendment 8. */
@@ -421,17 +428,21 @@ public final class SimulationConfig {
 
     /** Whether text audits are written. See specs/16-text-audits.md. */
     public boolean textAudits() {
-        throw new UnsupportedOperationException();
+        return textAudits;
     }
 
     /** The probability, at each screen, that the enumerator goes back. See specs/16-text-audits.md. */
     public double goBackRate() {
-        throw new UnsupportedOperationException();
+        return goBackRate;
     }
 
     /** This configuration with another value of {@link #textAudits()}. */
     public SimulationConfig withTextAudits(boolean textAudits) {
-        throw new UnsupportedOperationException();
+        return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
+                specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
+                timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
+                enumeratorQuestion, textAudits, goBackRate);
     }
 
     /** This configuration with another value of {@link #exportNotes()}. */
@@ -440,7 +451,7 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
-                enumeratorQuestion);
+                enumeratorQuestion, textAudits, goBackRate);
     }
 
     /** What to change when a question is blocked, in file order. See Amendment 19. */
@@ -464,7 +475,7 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
-                enumeratorQuestion);
+                enumeratorQuestion, textAudits, goBackRate);
     }
 
     /** Text pools in file order; empty when not set. */
@@ -487,7 +498,7 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, more,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
-                enumeratorQuestion);
+                enumeratorQuestion, textAudits, goBackRate);
     }
 
     public SimulationConfig withSeed(long seed) {
@@ -495,7 +506,7 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
-                enumeratorQuestion);
+                enumeratorQuestion, textAudits, goBackRate);
     }
 
     public SimulationConfig withSubmissions(int submissions) {
@@ -506,6 +517,6 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
-                enumeratorQuestion);
+                enumeratorQuestion, textAudits, goBackRate);
     }
 }

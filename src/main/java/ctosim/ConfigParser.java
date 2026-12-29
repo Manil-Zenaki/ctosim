@@ -48,7 +48,8 @@ final class ConfigParser {
             "missingRate", "specialRate", "specialValues", "repeats", "integerRange", "decimalRange", "fields", "timeZone",
             "enumerators", "speedViolationRate", "profiles", "area", "textPools", "id", "interviewsPerDay", "problems", "consent",
             "villages", "dontKnowCodes", "refuseCodes", "otherCodes", "otherRate", "formUpdate", "visits",
-            "corrections", "repairs", "exportNotes", "backcheck", "enumeratorQuestion");
+            "corrections", "repairs", "exportNotes", "backcheck", "enumeratorQuestion",
+            "textAudits", "goBackRate");
     private static final Set<String> MIN_MAX = Set.of("min", "max");
     private static final Set<String> OVERRIDE_KEYS = Set.of("value", "min", "max", "weights", "texts", "missingRate",
             "distribution", "expr", "area", "when");
@@ -163,7 +164,9 @@ final class ConfigParser {
                 root.has("corrections") ? corrections(root.get("corrections")) : List.of(),
                 root.has("repairs") ? repairs(root.get("repairs")) : List.of(),
                 root.has("exportNotes") && flag(root.get("exportNotes"), "exportNotes"),
-                root.has("backcheck") ? backCheck(root.get("backcheck")) : null, enumeratorQuestion);
+                root.has("backcheck") ? backCheck(root.get("backcheck")) : null, enumeratorQuestion,
+                root.has("textAudits") && flag(root.get("textAudits"), "textAudits"),
+                root.has("goBackRate") ? rate(root.get("goBackRate"), "goBackRate") : d.goBackRate());
     }
 
     private boolean flag(JsonNode node, String path) throws ConfigException {
