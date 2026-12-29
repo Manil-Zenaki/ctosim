@@ -49,7 +49,8 @@ class ConversionResult:
             "form_id": self.form_id,
             "title": self.title,
             "version": self.version,
-            "fields": [{"name": f.name, "type": f.type, "xpath": f.xpath, "row": f.row} for f in self.fields],
+            "fields": [{"name": f.name, "type": f.type, "xpath": f.xpath, "row": f.row}
+                       | ({"appearance": f.appearance} if f.appearance else {}) for f in self.fields],
         }
         with open(catalog_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
