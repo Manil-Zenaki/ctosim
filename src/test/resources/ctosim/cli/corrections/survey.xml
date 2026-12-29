@@ -1,0 +1,30 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Survey evidence</h:title><model>
+    <instance><data id="survey"><desert/><fruit>red</fruit><gate/><meta><instanceID/></meta>
+    </data></instance>
+    <instance id="colors"><root>
+      <item><name>red</name><label>Red</label></item>
+      <item><name>gold</name><label>Gold</label></item>
+    </root></instance>
+    <bind nodeset="/data/desert" type="select1"/>
+    <bind nodeset="/data/fruit" type="select1"/>
+    <bind nodeset="/data/gate" type="select1" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <select1 ref="/data/desert"><label>None</label>
+      <itemset nodeset="instance('colors')/root/item[name = 'purple']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/fruit"><label>Color</label>
+      <itemset nodeset="instance('colors')/root/item[name !=  /data/gate ]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/gate"><label>Block</label>
+      <item><label>Red</label><value>red</value></item>
+    </select1>
+  </h:body>
+</h:html>

@@ -1,0 +1,9 @@
+{"form_id":"repeated","title":"Repeat evidence","version":null,"fields":[
+  {"name":"two","type":"calculate","xpath":"/data/two","row":2},
+  {"name":"member","type":"begin repeat","xpath":"/data/member","row":3},
+  {"name":"site","type":"select_one items","xpath":"/data/member/site","row":4},
+  {"name":"basket","type":"select_multiple items","xpath":"/data/member/basket","row":5},
+  {"name":"other","type":"begin group","xpath":"/data/other","row":7},
+  {"name":"site","type":"select_one items","xpath":"/data/other/site","row":8},
+  {"name":"stop","type":"select_one done","xpath":"/data/stop","row":10}
+]}

@@ -1,0 +1,5 @@
+{"form_id":"survey","title":"Survey evidence","version":null,"fields":[
+  {"name":"desert","type":"select_one colors","xpath":"/data/desert","row":2},
+  {"name":"fruit","type":"select_one colors","xpath":"/data/fruit","row":3},
+  {"name":"gate","type":"select_one blocks","xpath":"/data/gate","row":4}
+]}

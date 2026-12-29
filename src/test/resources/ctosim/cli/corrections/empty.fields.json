@@ -1,0 +1,11 @@
+{"form_id":"empty","title":"Empty lists","version":null,"fields":[
+  {"name":"serial","type":"integer","xpath":"/data/serial","row":2},
+  {"name":"zone","type":"calculate","xpath":"/data/zone","row":3},
+  {"name":"vacant","type":"calculate","xpath":"/data/vacant","row":4},
+  {"name":"zulu","type":"select_one places","xpath":"/data/zulu","row":5},
+  {"name":"alpha","type":"select_multiple places","xpath":"/data/alpha","row":8},
+  {"name":"lookup","type":"select_one villages","xpath":"/data/lookup","row":9},
+  {"name":"mixed","type":"select_one columns","xpath":"/data/mixed","row":10},
+  {"name":"delayed","type":"select_one places","xpath":"/data/delayed","row":11},
+  {"name":"inverse","type":"select_one places","xpath":"/data/inverse","row":12}
+]}

@@ -1,0 +1,62 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Empty lists</h:title><model>
+    <instance><data id="empty"><serial/><zone>Québec</zone><vacant/>
+      <zulu/><alpha/><lookup/><mixed/><delayed/><inverse/><nowhere/><meta><instanceID/></meta>
+    </data></instance>
+    <instance id="places"><root>
+      <item><name>p</name><label>Paris</label><area>France</area><num>2</num></item>
+    </root></instance>
+    <instance id="columns"><root>
+      <item><name>code</name><label>village</label><area>France</area></item>
+    </root></instance>
+    <bind nodeset="/data/serial" type="int" required="true()"/>
+    <bind nodeset="/data/zone" type="string"/>
+    <bind nodeset="/data/vacant" type="string"/>
+    <bind nodeset="/data/zulu" type="select1" required="/data/serial = 2"/>
+    <bind nodeset="/data/alpha" type="select" required="/data/serial != 2"/>
+    <bind nodeset="/data/lookup" type="select1"/>
+    <bind nodeset="/data/mixed" type="select1"/>
+    <bind nodeset="/data/nowhere" type="select1"/>
+    <bind nodeset="/data/delayed" type="select1"/>
+    <bind nodeset="/data/inverse" type="select1"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/serial"><label>ID</label></input>
+    <select1 ref="/data/zulu"><label>Place</label>
+      <itemset nodeset="instance('places')/root/item[num =  current()/../serial  and&#10;area =  /data/zone  and name =  /data/vacant ]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select ref="/data/alpha"><label>Alternatives</label>
+      <itemset nodeset="instance('places')/root/item[num =  /data/serial  and area = 'absent']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+    <select1 ref="/data/lookup" appearance="minimal search('villages', 'matches', 'region',  /data/zone , 'id',  /data/serial )">
+      <label>Village</label><item><label>village</label><value>code</value></item>
+    </select1>
+    <select1 ref="/data/mixed" appearance="search('villages', 'matches', 'id',  /data/serial , 'region',  /data/zone )">
+      <label>Filtered lookup</label>
+      <itemset nodeset="instance('columns')/root/item[area !=  /data/zone ]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/delayed"><label>Other</label>
+      <itemset nodeset="instance('places')/root/item[num =  /data/serial ]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/inverse"><label>Alternative</label>
+      <itemset nodeset="instance('places')/root/item[num !=  /data/serial ]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/nowhere"><label>Unlisted</label>
+      <itemset nodeset="instance('places')/root/item[area = 'absent']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>

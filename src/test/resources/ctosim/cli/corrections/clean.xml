@@ -1,0 +1,11 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Plain survey</h:title><model>
+    <instance><data id="clean"><ordinary/><meta><instanceID/></meta></data></instance>
+    <bind nodeset="/data/ordinary" type="string" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/ordinary"><label>Ordinary</label></input>
+  </h:body>
+</h:html>

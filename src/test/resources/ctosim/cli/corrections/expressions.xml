@@ -1,0 +1,26 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Expressions</h:title><model>
+    <instance><data id="expressions"><flag>open</flag><broken/><plain/><meta><instanceID/></meta>
+    </data></instance>
+    <instance id="codes"><root>
+      <item><name>valid</name><label>Valid</label><state>open</state></item>
+    </root></instance>
+    <bind nodeset="/data/flag" type="string"/>
+    <bind nodeset="/data/broken" type="select1" calculate="if( /data/flag  = 'open', 'valid', '')"
+          relevant="string-length( ../flag ) &gt; 0"
+          constraint="regex(concat(.,  /data/flag ),&#10;'[')"
+          required=" /data/flag  != 'closed'" readonly=" ../flag  = 'locked'"/>
+    <bind nodeset="/data/plain" type="string" required="false()" readonly="false()"
+          constraint="regex(., '[')"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <select1 ref="/data/broken"><label>Codes</label>
+      <itemset nodeset="instance('codes')/root/item[state =  current()/../flag ]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <input ref="/data/plain"><label>Plain</label></input>
+  </h:body>
+</h:html>

@@ -1,0 +1,53 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Repeat evidence</h:title><model>
+    <instance><data id="repeated"><two>2</two>
+      <member jr:template=""><site/><basket/></member>
+      <member><site/><basket>keep b a</basket></member>
+      <member><site/><basket>a</basket></member>
+      <other><site/><basket>obsolete</basket></other>
+      <stop/><meta><instanceID/></meta>
+    </data></instance>
+    <instance id="items"><root>
+      <item><name>a</name><label>A</label><area>Nord</area><tag>A1</tag></item>
+      <item><name>b</name><label>B</label><area>Côte&#13;Sud</area><tag/></item>
+      <item><name>keep</name><label>Keep</label><area>OK</area><tag>ok</tag></item>
+    </root></instance>
+    <bind nodeset="/data/two" type="int"/>
+    <bind nodeset="/data/member/site" type="select1"/>
+    <bind nodeset="/data/member/basket" type="select"/>
+    <bind nodeset="/data/other/site" type="select1" required="true()"/>
+    <bind nodeset="/data/other/basket" type="select1"/>
+    <bind nodeset="/data/stop" type="select1" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <repeat nodeset="/data/member" jr:count="/data/two">
+      <select1 ref="/data/member/site"><label>First site</label>
+        <itemset nodeset="instance('items')/root/item[name = 'none']">
+          <label ref="label"/><value ref="name"/>
+        </itemset>
+      </select1>
+      <select ref="/data/member/basket"><label>Contents</label>
+        <itemset nodeset="instance('items')/root/item[area = 'OK' or tag = 'x' or&#13;&#10; /data/stop  != 'yes']">
+          <label ref="label"/><value ref="name"/>
+        </itemset>
+      </select>
+    </repeat>
+    <group ref="/data/other"><label>Other</label>
+      <select1 ref="/data/other/site"><label>Second site</label>
+        <itemset nodeset="instance('items')/root/item[name = 'missing']">
+          <label ref="label"/><value ref="name"/>
+        </itemset>
+      </select1>
+      <select1 ref="/data/other/basket"><label>Old default</label>
+        <itemset nodeset="instance('items')/root/item[name !=  /data/stop ]">
+          <label ref="label"/><value ref="name"/>
+        </itemset>
+      </select1>
+    </group>
+    <select1 ref="/data/stop"><label>Stop</label>
+      <item><label>Yes</label><value>yes</value></item>
+    </select1>
+  </h:body>
+</h:html>

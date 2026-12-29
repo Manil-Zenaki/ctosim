@@ -1,0 +1,13 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Check only</h:title><model>
+    <instance><data id="unsatisfied"><impossible/><meta><instanceID/></meta></data></instance>
+    <bind nodeset="/data/impossible" type="select1" constraint="1=0" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <select1 ref="/data/impossible"><label>Impossible</label>
+      <item><label>One</label><value>one</value></item>
+    </select1>
+  </h:body>
+</h:html>

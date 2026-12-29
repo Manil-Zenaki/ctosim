@@ -1,0 +1,40 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Loss causes</h:title><model>
+    <instance><data id="causes"><offset>0</offset><serial/><scenario/><pick/><mirror/>
+      <z_reader/><a_reader/><later/><extra>blue</extra><meta><instanceID/></meta>
+    </data></instance>
+    <instance id="codes"><root>
+      <item><name>red</name><label>Red</label><code>1</code></item>
+      <item><name>blue</name><label>Blue</label><code>2</code></item>
+      <item><name>green</name><label>Green</label><code>3</code></item>
+    </root></instance>
+    <bind nodeset="/data/offset" type="int" required="true()"/>
+    <bind nodeset="/data/serial" type="int" required="true()"/>
+    <bind nodeset="/data/scenario" type="int" calculate="if(/data/offset = 0, /data/serial, /data/offset - /data/serial)"/>
+    <bind nodeset="/data/pick" type="select1" required="true()"/>
+    <bind nodeset="/data/mirror" type="string" calculate="string(/data/pick)"/>
+    <bind nodeset="/data/z_reader" type="string" calculate="jr:choice-name(/data/mirror, '/data/pick')"/>
+    <bind nodeset="/data/a_reader" type="string" calculate="jr:choice-name(/data/mirror, '/data/pick')"/>
+    <bind nodeset="/data/later" type="select1" required="true()"/>
+    <bind nodeset="/data/extra" type="select1"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/offset"><label>Scenario order</label></input>
+    <input ref="/data/serial"><label>Scenario ID</label></input>
+    <select1 ref="/data/pick"><label>Pick</label>
+      <itemset nodeset="instance('codes')/root/item[code =  /data/scenario  and (name !=  /data/pick  or (code = 2 and name =  /data/mirror ) or (code = 3 and  /data/later  != 'done'))]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/later"><label>Finished</label>
+      <item><label>Done</label><value>done</value></item>
+    </select1>
+    <select1 ref="/data/extra"><label>Another loss</label>
+      <itemset nodeset="instance('codes')/root/item[name = 'green' or  /data/later  != 'done']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>

@@ -1,0 +1,3 @@
+{"form_id":"unsatisfied","title":"Check only","version":null,"fields":[
+  {"name":"impossible","type":"select_one single","xpath":"/data/impossible","row":27}
+]}

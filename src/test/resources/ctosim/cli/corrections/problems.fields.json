@@ -1,0 +1,11 @@
+{"form_id":"problems","title":"Check details","version":null,"fields":[
+  {"name":"target","type":"calculate","xpath":"/data/target","row":9},
+  {"name":"switcher","type":"select_one switches","xpath":"/data/switcher","row":10},
+  {"name":"amount","type":"integer","xpath":"/data/amount","row":11},
+  {"name":"balance","type":"select_one actions","xpath":"/data/balance","row":12},
+  {"name":"bad_code","type":"text","xpath":"/data/bad_code","row":13},
+  {"name":"desert","type":"select_one fruit_list","xpath":"/data/desert","row":14},
+  {"name":"fruit","type":"select_one fruit_list","xpath":"/data/fruit","row":15},
+  {"name":"finish","type":"select_one exclude","xpath":"/data/finish","row":16},
+  {"name":"wrong","type":"select_one numbers","xpath":"/data/wrong","row":17}
+]}

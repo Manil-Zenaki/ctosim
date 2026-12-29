@@ -1,0 +1,50 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Check details</h:title><model>
+    <instance><data id="problems"><target>7</target><switcher/><amount>9</amount><balance/>
+      <bad_code/><desert/><fruit/><finish/><wrong/><meta><instanceID/></meta>
+    </data></instance>
+    <instance id="fruit_list"><root>
+      <item><name>apple</name><label>Apple</label><area>north</area></item>
+    </root></instance>
+    <bind nodeset="/data/target" type="int"/>
+    <bind nodeset="/data/switcher" type="select1" required="true()"/>
+    <bind nodeset="/data/amount" type="int"/>
+    <bind nodeset="/data/balance" type="select1" required="true()"
+          relevant="/data/switcher = 'on'" constraint=" /data/amount  =  /data/target "/>
+    <bind nodeset="/data/bad_code" type="string" required="true()" readonly="false()"
+          constraint="regex(., '[')"/>
+    <bind nodeset="/data/desert" type="select1" required="true()"/>
+    <bind nodeset="/data/fruit" type="select1" required="true()"/>
+    <bind nodeset="/data/finish" type="select1" required="true()"/>
+    <bind nodeset="/data/wrong" type="select1" required="true()" constraint=". =  /data/target "/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <select1 ref="/data/switcher"><label>Apply balance check</label>
+      <item><label>Yes</label><value>on</value></item>
+      <item><label>No</label><value>off</value></item>
+    </select1>
+    <input ref="/data/amount"><label>Amount</label></input>
+    <select1 ref="/data/balance"><label>Balance</label>
+      <item><label>OK</label><value>ok</value></item>
+    </select1>
+    <input ref="/data/bad_code"><label>Bad pattern</label></input>
+    <select1 ref="/data/desert"><label>Unserved</label>
+      <itemset nodeset="instance('fruit_list')/root/item[area =  /data/target ]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/fruit"><label>Fruit</label>
+      <itemset nodeset="instance('fruit_list')/root/item[name !=  /data/finish ]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/finish"><label>Exclude</label>
+      <item><label>Apple</label><value>apple</value></item>
+    </select1>
+    <select1 ref="/data/wrong"><label>Impossible</label>
+      <item><label>Eight</label><value>8</value></item>
+    </select1>
+  </h:body>
+</h:html>

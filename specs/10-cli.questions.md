@@ -932,3 +932,13 @@ These are supplementary checks, not a successful Maven build. Logs:
 57. How should JUnit recognize exclusion of unanswered IDs? `CliBackCheckMissingIdTest` assumes each import filters its current ID column before saving or comparing, even if that export happens to have all IDs present or all absent. It recognizes direct `drop if` or `keep if` commands using missingness or empty-string comparisons. Equivalent multi-step filters may need different assertions.
 
 58. How can a shared, exact ID be left blank when the survey supplied a value? `blankMappedIdIsFilteredFromTheComparisonWhileZeroIsAValidId` assumes spec 15's ordinary generation fallback applies when the check form rejects 1, so the optional field's `missingRate` of 1 leaves it blank while an accepted 0 copies exactly.
+
+59. How should tests recognize free English advice? The tests using `CliCorrectionSupport` look for the field name and a common English correction verb or form term on the same line. `inventedFilesAreMentionedAsAPossibleCauseInTheAdviceItself` also looks for words indicating invented file content and possible causation, even for a filtered question without its own search. Equivalent wording may need additional vocabulary.
+
+60. Does “at least one of these sections” on the back-check's output include all five problem sections? `CliCorrectionSectionsTest` assumes any one suffices, including an unsatisfied constraint alone, and that the back-check gets a single problem notice. Only the survey gets separate summaries of the new sections.
+
+61. In what order should choice columns appear? `CliLostAnswerReportTest` assumes the record's iteration order. `CliRepeatedChoiceReportTest` uses the same order in the list and filter and assumes a blank choice cell is printed as `(blank)`.
+
+62. Which loss cause or field should be expected when engine evaluation order or navigation determines it? `CliLostAnswerReportTest` and `repeatNavigationErrorsShowExpressionsForTheFieldNamedByTheEngine` use the public fieldwork records for those decisions. They assume a repeat named in an error shows its direct `jr:count` reference as `${two}`.
+
+63. Can a repair have no constraint to display? Spec 07 Amendment 14 describes repairs only after constraint failures. `CliCorrectionSectionsTest` covers the constraint line when present and leaves the unreachable omission case open.

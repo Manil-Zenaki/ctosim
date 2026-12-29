@@ -1,0 +1,11 @@
+{"form_id":"causes","title":"Loss causes","version":null,"fields":[
+  {"name":"offset","type":"integer","xpath":"/data/offset","row":2},
+  {"name":"serial","type":"integer","xpath":"/data/serial","row":3},
+  {"name":"scenario","type":"calculate","xpath":"/data/scenario","row":4},
+  {"name":"pick","type":"select_one codes","xpath":"/data/pick","row":5},
+  {"name":"mirror","type":"calculate","xpath":"/data/mirror","row":6},
+  {"name":"z_reader","type":"calculate","xpath":"/data/z_reader","row":7},
+  {"name":"a_reader","type":"calculate","xpath":"/data/a_reader","row":11},
+  {"name":"later","type":"select_one finish","xpath":"/data/later","row":12},
+  {"name":"extra","type":"select_one codes","xpath":"/data/extra","row":13}
+]}
