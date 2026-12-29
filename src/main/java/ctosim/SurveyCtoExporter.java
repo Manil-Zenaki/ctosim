@@ -126,6 +126,11 @@ public final class SurveyCtoExporter {
         buildLayout(catalog.fields(), counted, choices);
     }
 
+    /** This exporter with the paths of text audits in their columns. See specs/16-text-audits.md. */
+    public SurveyCtoExporter withTextAudit(TextAudit audit) {
+        throw new UnsupportedOperationException();
+    }
+
     public String wideFileName() {
         return fileTitle() + "_WIDE.csv";
     }

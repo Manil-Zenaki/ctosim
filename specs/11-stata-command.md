@@ -814,3 +814,32 @@ read the month first or that has none. The stored results are unchanged.
 The help file says all this where it explains `dofile()`, with the remedy:
 replace `DMY` with `MDY` in the do-file when the real CSV file writes the month
 first.
+
+## Amendment 29: option `textaudits`
+
+`ctosim using "form.xlsx", textaudits ...` runs the simulator with
+`--text-audits` (spec 16). The data loaded are the same as without the option,
+except the form's `text audit` variable, which holds `media\TA_<uuid>.csv`, or
+nothing for a submission without an audit.
+
+When at least one file was written, the command displays their number and the
+path of their directory, in plain text, and saves:
+
+| Result | Content |
+|---|---|
+| `r(textaudits)` | number of text audit files of the survey |
+| `r(mediadir)` | path of the directory that holds them, absolute like the other paths |
+
+Without a file, `r(textaudits)` is 0 and `r(mediadir)` is absent. Without the
+option neither exists. Both concern the survey, not its back-check.
+
+The help file documents the option and the results where the others are, and has
+a section on text audits, which explains: that the form needs a field of type
+`text audit`, whose appearance decides the content (`eventlog`, `choices`,
+`p=#`); that the visits follow the simulated interview, with its pauses and its
+corrections; that enumerators go back to earlier questions, with the
+configuration key `goBackRate` (default 0.05, 0 for never), with an example;
+that a question then has several lines in an event log and that its time is the
+sum of its visits; that the questions of one screen each have the whole screen's
+duration, so that adding them up counts it several times; and that the data do
+not change otherwise.

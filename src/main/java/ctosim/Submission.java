@@ -105,6 +105,11 @@ public final class Submission {
         return notes;
     }
 
+    /** The visits to the form's fields; empty unless config.textAudits(). See specs/16-text-audits.md. */
+    public List<AuditEvent> audit() {
+        throw new UnsupportedOperationException();
+    }
+
     /** The answers changed because a question was blocked. See specs/07-form-walker.md, Amendment 14. */
     public List<Repair> repairs() {
         return repairs;

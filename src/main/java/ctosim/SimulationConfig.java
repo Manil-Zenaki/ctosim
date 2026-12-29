@@ -419,6 +419,21 @@ public final class SimulationConfig {
         return java.util.Optional.ofNullable(enumeratorQuestion);
     }
 
+    /** Whether text audits are written. See specs/16-text-audits.md. */
+    public boolean textAudits() {
+        throw new UnsupportedOperationException();
+    }
+
+    /** The probability, at each screen, that the enumerator goes back. See specs/16-text-audits.md. */
+    public double goBackRate() {
+        throw new UnsupportedOperationException();
+    }
+
+    /** This configuration with another value of {@link #textAudits()}. */
+    public SimulationConfig withTextAudits(boolean textAudits) {
+        throw new UnsupportedOperationException();
+    }
+
     /** This configuration with another value of {@link #exportNotes()}. */
     public SimulationConfig withExportNotes(boolean exportNotes) {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,

@@ -454,3 +454,18 @@ not mentioned here is unchanged.
   `repeat`).
 - Amendment 4 (long runs of rows left out) and the other rules about
   rows left out apply to the rows left out under this rule.
+
+## Amendment 9: the appearance of text audits in the catalog
+
+The appearance of a `text audit` row says what the audit records (spec 16). It
+has no place in the XForm, so the catalog keeps it. The entry of an enabled row
+of type `text audit` whose `appearance` cell is not empty (after trimming) has a
+fifth key, after `row`: `"appearance"`, the cell's text, trimmed.
+
+```json
+{"name": "text_aud", "type": "text audit", "xpath": "/data/text_aud", "row": 4, "appearance": "p=100;eventlog;choices"}
+```
+
+`FieldInfo` has the attribute `appearance`, the same text, or `None` in every
+other case. Every other entry has the four keys as before, and the XForm does
+not change.
