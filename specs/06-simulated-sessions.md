@@ -237,3 +237,7 @@ Amendment 4 hold for it, two calls are independent of each other, and different
 seeds give different values. The length may be any expression, a field for
 instance. `uuid()` and the other random values do not change, and neither do
 ordinary sessions.
+
+Clarification (Amendment 6): questions 30-32 were reviewed one by one and
+confirmed; negative and fractional lengths, and a length that refers to a blank
+field, are not prescribed (30).
