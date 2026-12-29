@@ -56,7 +56,7 @@ public final class FieldCatalog {
                 }
             }
             fields.add(new FieldInfo(field.get("name").asText(), field.get("type").asText(),
-                    field.get("xpath").asText(), field.get("row").asInt()));
+                    field.get("xpath").asText(), field.get("row").asInt(), field.path("appearance").asText("")));
         }
         String id = formId.asText();
         JsonNode titleNode = root.get("title");

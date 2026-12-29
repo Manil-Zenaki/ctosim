@@ -78,7 +78,7 @@ public final class SurveyCtoExporter {
     }
 
     /** {@code notes}: the notes' records by xpath followed by the suffix of their repeat instances. */
-    private record Parsed(Element root, String id, String instanceName, Map<String, NoteDisplay> notes) { }
+    private record Parsed(Element root, String id, String instanceName, Map<String, NoteDisplay> notes, int number) { }
 
     private final String formId;
     private final String title;
@@ -89,6 +89,8 @@ public final class SurveyCtoExporter {
     private final boolean hasInstanceName;
     private final List<Item> rootItems = new ArrayList<>();
     private final List<Repeat> repeats = new ArrayList<>();
+    /** The text audits whose files the columns name, or null: they hold URLs then (spec 16). */
+    private final TextAudit audit;
     /** Whether the notes have columns (Amendment 4). */
     private final boolean notes;
     /** For each note by xpath, the positions of the repeats among its steps. */
@@ -115,6 +117,7 @@ public final class SurveyCtoExporter {
         this.version = catalog.version();
         this.serverName = serverName;
         this.notes = notes;
+        this.audit = null;
 
         FormDef def = form.newEntryController().getModel().getForm();
         this.rootName = def.getMainInstance().getRoot().getName();
@@ -128,7 +131,21 @@ public final class SurveyCtoExporter {
 
     /** This exporter with the paths of text audits in their columns. See specs/16-text-audits.md. */
     public SurveyCtoExporter withTextAudit(TextAudit audit) {
-        throw new UnsupportedOperationException();
+        return new SurveyCtoExporter(this, Objects.requireNonNull(audit, "audit"));
+    }
+
+    private SurveyCtoExporter(SurveyCtoExporter other, TextAudit audit) {
+        this.formId = other.formId;
+        this.title = other.title;
+        this.version = other.version;
+        this.serverName = other.serverName;
+        this.rootName = other.rootName;
+        this.hasInstanceName = other.hasInstanceName;
+        this.notes = other.notes;
+        this.rootItems.addAll(other.rootItems);
+        this.repeats.addAll(other.repeats);
+        this.noteRepeats.putAll(other.noteRepeats);
+        this.audit = audit;
     }
 
     public String wideFileName() {
@@ -419,17 +436,7 @@ public final class SurveyCtoExporter {
     }
 
     private Parsed parse(Submission submission) {
-        Element root;
-        try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            factory.setNamespaceAware(true);
-            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            builder.setErrorHandler(null);
-            root = builder.parse(new InputSource(new StringReader(submission.instanceXml()))).getDocumentElement();
-        } catch (ParserConfigurationException | SAXException | IOException e) {
-            throw invalid(submission, "the instance is not well-formed XML (" + e.getMessage() + ")");
-        }
+        Element root = root(submission);
         if (!localName(root).equals(rootName)) {
             throw invalid(submission, "the root element is " + localName(root) + ", not " + rootName);
         }
@@ -437,14 +444,34 @@ public final class SurveyCtoExporter {
             throw invalid(submission, "the root element's id is not " + formId);
         }
         Element meta = child(root, "meta");
+        Element instanceName = meta == null ? null : child(meta, "instanceName");
+        // SurveyCTO drops the trailing spaces of instance names.
+        return new Parsed(root, instanceId(submission, root),
+                instanceName == null ? "" : instanceName.getTextContent().replaceAll(" +$", ""), notesOf(submission),
+                submission.number());
+    }
+
+    /** The root element of a submission's instance. */
+    static Element root(Submission submission) {
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            factory.setNamespaceAware(true);
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            builder.setErrorHandler(null);
+            return builder.parse(new InputSource(new StringReader(submission.instanceXml()))).getDocumentElement();
+        } catch (ParserConfigurationException | SAXException | IOException e) {
+            throw invalid(submission, "the instance is not well-formed XML (" + e.getMessage() + ")");
+        }
+    }
+
+    static String instanceId(Submission submission, Element root) {
+        Element meta = child(root, "meta");
         Element instanceId = meta == null ? null : child(meta, "instanceID");
         if (instanceId == null) {
             throw invalid(submission, "the instance has no meta/instanceID element");
         }
-        Element instanceName = child(meta, "instanceName");
-        // SurveyCTO drops the trailing spaces of instance names.
-        return new Parsed(root, instanceId.getTextContent(),
-                instanceName == null ? "" : instanceName.getTextContent().replaceAll(" +$", ""), notesOf(submission));
+        return instanceId.getTextContent();
     }
 
     private static IllegalArgumentException invalid(Submission submission, String reason) {
@@ -656,10 +683,14 @@ public final class SurveyCtoExporter {
                 return List.of(stored.isEmpty() ? "" : attachmentUrl(p.id(), stored));
             }
             case TEXT_AUDIT -> {
-                return List.of(element == null ? "" : attachmentUrl(p.id(), "TA_" + uuid(p) + ".csv"));
+                String file = "TA_" + uuid(p.id()) + ".csv";
+                if (audit != null) {
+                    return List.of(audit.has(p.number(), p.root()) ? "media\\" + file : "");
+                }
+                return List.of(element == null ? "" : attachmentUrl(p.id(), file));
             }
             case AUDIO_AUDIT -> {
-                return List.of(element == null ? "" : attachmentUrl(p.id(), "AA_" + uuid(p) + "_AFTER_0S.m4a"));
+                return List.of(element == null ? "" : attachmentUrl(p.id(), "AA_" + uuid(p.id()) + "_AFTER_0S.m4a"));
             }
             default -> {
                 return List.of(stored);
@@ -667,8 +698,9 @@ public final class SurveyCtoExporter {
         }
     }
 
-    private static String uuid(Parsed p) {
-        return p.id().startsWith("uuid:") ? p.id().substring(5) : p.id();
+    /** An instance ID without its prefix. */
+    static String uuid(String id) {
+        return id.startsWith("uuid:") ? id.substring(5) : id;
     }
 
     /** The metadata columns that end every row of the wide and main long files. */
