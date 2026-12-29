@@ -1,0 +1,8 @@
+<instance id="options">
+  <root>
+    <item><name>a</name><label>Apple</label><stop>close</stop><zone>nord</zone><tag>red</tag></item>
+    <item><name>b</name><label>Banana</label><stop>later</stop><zone>sud</zone><tag>yellow</tag></item>
+    <item><name>café</name><label>Coffee</label><stop>close</stop><zone>nord</zone><tag/></item>
+    <item><name>d</name><label>Date</label><stop>never</stop><zone>est</zone><tag>brown</tag></item>
+  </root>
+</instance>

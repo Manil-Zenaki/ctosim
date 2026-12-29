@@ -1800,3 +1800,11 @@ No production source was opened, searched, or changed.
 103. What fixes the assignment when a filter also serves another rule? `FormWalkerEnumeratorSharedFilterTest` assumes a stable assignment per enumerator and shared answer, with distinct people within each shared list when it can hold all enumerators. `aSharedConsentAncestorChangesTheAvailableTeamsForTheSameEnumerator` applies this to the intermediate team as well.
 
 104. Does survey ID precedence include the ID itself when it directly filters the roster? `whenTheSurveyIdItselfFiltersTheListTheVisitsIdWins` assumes the explicit visit ID still wins, as it does for a survey ID outside an enumerator filter.
+
+105. When does the engine reread a filtered list? `FormWalkerLostDuringInterviewTest` and the block cases in `FormWalkerLostAnswerFieldworkTest` assume an evaluated `jr:choice-name` refreshes its target's choices and a filter change alone can leave the old answer in place. The ORDER fixtures make the reader depend on the updated calculation so the real read keeps the answer.
+
+106. Which value is recorded when a later answer itself changes the filter? `laterErasureUsesPreTriggerValuesAndRecordsFollowFormOrder` and the two partial erasure tests use the value before that later answer, even for the triggering field itself. Only the select supplies its held answer.
+
+107. Does the same calculation calling `jr:choice-name` twice count twice, and which argument identifies the question? The ORDER tests in `FormWalkerLostDuringInterviewTest` count each field once and use the second argument, even when the first names another question using the same list.
+
+108. How much of the warning path is fixed? `FormWalkerLostAnswerSupport.only` and `formOrderIncludesEveryInstanceWithLocalAndAcrossRepeatReferenceValues` allow a root prefix and an optional question index of one, and require one-based repeat indices. `walkerClearingAnAnswerAtFinalValidationPreservesOrderAndItsWarningPath` compares the entire path where a matching warning exists.
