@@ -1,0 +1,56 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Choice between two filter updates</h:title>
+    <model>
+      <instance>
+        <data id="order-filters">
+          <tick>1</tick>
+          <visible/><zulu>1</zulu>
+          <group><middle/><locked/></group>
+          <alpha>1</alpha><mandatory/>
+          <pick/>
+        </data>
+      </instance>
+      <!-- Each label encodes the current zulu and alpha values, respectively.
+           Only the itemset uses the filters directly (Amendment 4, point 22). -->
+      <instance id="options">
+        <root>
+          <item><z>1</z><a>1</a><name>x</name><label>AA</label></item>
+          <item><z>1</z><a>2</a><name>x</name><label>AB</label></item>
+          <item><z>2</z><a>1</a><name>x</name><label>BA</label></item>
+          <item><z>2</z><a>2</a><name>x</name><label>BB</label></item>
+        </root>
+      </instance>
+      <!-- Reverse bind order so it cannot substitute for primary instance order. -->
+      <bind nodeset="/data/tick" type="int"/>
+      <bind nodeset="/data/pick" type="select1"/>
+      <bind nodeset="/data/mandatory" type="string"
+            required="/data/tick &gt; 0 and jr:choice-name('x', '/data/pick') = 'BB'"/>
+      <bind nodeset="/data/alpha" type="int" calculate="if(/data/tick = 1, 1, 2)"/>
+      <bind nodeset="/data/group/locked" type="string"
+            readonly="/data/tick &gt; 0 and jr:choice-name('x', '/data/pick') = 'AB'"/>
+      <bind nodeset="/data/group/middle" type="string"
+            calculate="if(/data/tick &gt; 0, jr:choice-name('x', '/data/pick'), '')"/>
+      <bind nodeset="/data/zulu" type="int" calculate="/data/tick"
+            required="/data/tick &gt; 0 and starts-with(jr:choice-name('x', '/data/pick'), 'B')"
+            readonly="/data/tick &gt; 0 and starts-with(jr:choice-name('x', '/data/pick'), 'A')"/>
+      <bind nodeset="/data/visible" type="string"
+            relevant="/data/tick &gt; 0 and jr:choice-name('x', '/data/pick') = 'AA'"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/tick"><label>Stage</label></input>
+    <input ref="/data/mandatory"><label>Required after</label></input>
+    <input ref="/data/group/locked"><label>Read-only between</label></input>
+    <input ref="/data/zulu"><label>First filter</label></input>
+    <input ref="/data/visible"><label>Relevant before</label></input>
+    <select1 ref="/data/pick">
+      <label>Choice</label>
+      <itemset nodeset="instance('options')/root/item[z = /data/zulu and a = /data/alpha]">
+        <label ref="label"/>
+        <value ref="name"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>

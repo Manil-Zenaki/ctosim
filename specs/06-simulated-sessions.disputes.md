@@ -177,3 +177,42 @@ of a calculation can be observed without draws, for example through
 **Not disputed:** the fixed order itself, for calculations, relevance,
 read-only and required conditions, nor its stability between edits, seeds,
 loads and processes.
+
+## Adjudication (2026-12-29)
+
+### Disputes 1 and 2 — retain the previous corrections
+
+1. Amendment 1 drops the time of day in numeric date comparisons. The four
+   boolean bind cases already compare a formatted local date and time, so
+   the expected true condition is valid.
+2. Amendment 3 limits date-valued calculations to the date. All nine tests
+   now observe the time through the formatted string in `now_value`. Keep
+   those assertions and the separate checks of actions, preloads and elapsed
+   seconds.
+
+### Dispute 3 — upheld for all three tests (five cases)
+
+Amendment 4 explicitly rejects assumption 24. A draw depends on the
+expression, its node and its previous draws as well as the seed. Eight
+edits of `reference` therefore cannot predict draws at other nodes. The
+two sessions also receive different answers, so the identical-interview
+guarantee does not establish the asserted equalities.
+
+Replaced `SimulatedSessionDrawOrderTest` with `SimulatedSessionFilterOrderTest`.
+In `order-filters.xml` the two letters of the offered label record the
+current values of `zulu` and `alpha`. Under clarification 22 the choice
+filter creates no dependency for a `jr:choice-name` reader.
+
+1. **Independent calculations (three seeds).** Drop the comparisons with
+   draws 1, 3 and 8. In primary instance order the nested reader runs after
+   `zulu` and before `alpha`. It must see `BA` going from `AA` to `BB` and
+   `AB` on the reverse edit.
+2. **Independent conditions.** Drop the thresholds on draws 2, 4 and 5.
+   Check relevance before both updates, read-only between them and required
+   after both. Each flag must reflect the label at its element's position.
+3. **Conditions on one element.** Neither permutation of draws 6 and 7
+   establishes the order. Under clarification 25 each condition on `zulu`
+   may read the first letter before or after its own element's calculation.
+   Check that each keeps that choice across edits, seeds and loads. When
+   both see the same letter, their order relative to each other is
+   unobservable here, so the test makes no claim about which ran first.
