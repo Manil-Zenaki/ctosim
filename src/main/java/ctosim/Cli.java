@@ -35,6 +35,7 @@ public final class Cli {
             "      --id NAME           question holding the survey id: each submission gets its own value",
             "      --problems          inject fieldwork problems and list them in answer-key.csv",
             "      --export-notes      add columns that tell which notes were displayed, and count them in the report",
+            "      --text-audits       write the text audits of a form that has a text audit field, in media/",
             "      --backcheck FORM    also simulate the back-check of the survey with this second form (.xlsx or .xml)",
             "  -h, --help              show this help");
 
@@ -49,6 +50,8 @@ public final class Cli {
             "-o", "--output", "-m", "--media", "--server", "--python", "--id", "--backcheck");
     /** Where the back-check's files go, in the output directory (spec 10, Amendment 8). */
     static final String BACK_CHECK = "backcheck";
+    /** Where the text audits go (spec 16). */
+    private static final String MEDIA = "media";
     /** White space that a name must not start or end with (spec 04, Amendment 4). */
     private static final java.util.regex.Pattern EDGE_SPACE = java.util.regex.Pattern.compile("^[ \t\r\n\f]|[ \t\r\n\f]$");
     private static final DateTimeFormatter ISO = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss", Locale.ROOT);
@@ -72,7 +75,7 @@ public final class Cli {
 
     private record Options(Path form, boolean xlsx, Path config, Integer submissions, Long seed, Path output,
                            Path media, String server, String python, boolean fakeAttachments, String id,
-                           boolean problems, boolean exportNotes, Path backCheck) { }
+                           boolean problems, boolean exportNotes, boolean textAudits, Path backCheck) { }
 
     /** Where fictitious attached files are written, in the output directory (spec 10, Amendment 2). */
     static final String FAKE_DIRECTORY = "attachments";
@@ -133,6 +136,7 @@ public final class Cli {
         String id = null;
         boolean problems = false;
         boolean exportNotes = false;
+        boolean textAudits = false;
         String backCheck = null;
         for (int i = 0; i < args.length; i++) {
             String arg = args[i];
@@ -145,6 +149,13 @@ public final class Cli {
                     throw new UsageException("option --export-notes is given twice");
                 }
                 exportNotes = true;
+                continue;
+            }
+            if (arg.equals("--text-audits")) {
+                if (textAudits) {
+                    throw new UsageException("option --text-audits is given twice");
+                }
+                textAudits = true;
                 continue;
             }
             if (arg.equals("--problems")) {
@@ -237,7 +248,7 @@ public final class Cli {
             python = env == null || env.isEmpty() ? "python" : env;
         }
         return new Options(formPath, xlsx, config == null ? null : Path.of(config), n, s, out, mediaDir, server, python,
-                fake, id, problems, exportNotes, backCheck == null ? null : Path.of(backCheck));
+                fake, id, problems, exportNotes, textAudits, backCheck == null ? null : Path.of(backCheck));
     }
 
     private static boolean isXlsx(String form) {
@@ -269,6 +280,9 @@ public final class Cli {
         }
         if (o.exportNotes()) {
             config = config.withExportNotes(true); // spec 10, Amendment 7
+        }
+        if (o.textAudits()) {
+            config = config.withTextAudits(true); // spec 16
         }
         if (!Files.isRegularFile(o.form())) {
             throw new RunException(o.form() + ": the form file does not exist");
@@ -321,16 +335,22 @@ public final class Cli {
         }
         warnings.addAll(fieldwork.warnings());
 
+        java.util.Optional<TextAudit> audit = TextAudit.of(catalog, config); // spec 16
+        if (config.textAudits() && audit.isEmpty()) {
+            warnings.add("text audits were asked for, but the form has no text audit field");
+        }
+        List<String> audits;
         SurveyCtoExporter exporter;
         Map<String, String> longFiles;
         try {
-            exporter = new SurveyCtoExporter(catalog, form, o.server(), config.exportNotes());
+            exporter = exporter(catalog, form, o, config);
             longFiles = exporter.longFiles(submissions);
         } catch (IllegalArgumentException e) {
             throw new RunException(e.getMessage());
         }
         try {
             exporter.writeAll(submissions, o.output());
+            audits = writeTextAudits(audit, submissions, o.output());
         } catch (IOException e) {
             throw new RunException(o.output() + ": the exports cannot be written (" + e + ")");
         }
@@ -373,6 +393,7 @@ public final class Cli {
             files.add("form.xml");
             files.add("form.fields.json");
         }
+        files.addAll(audits);
         if (backCheck != null) {
             backCheck.files().forEach(name -> files.add(BACK_CHECK + "/" + name));
         }
@@ -453,6 +474,27 @@ public final class Cli {
         }
     }
 
+    // ---- text audits (spec 16) ----
+
+    private static SurveyCtoExporter exporter(FieldCatalog catalog, LoadedForm form, Options o, SimulationConfig config) {
+        SurveyCtoExporter exporter = new SurveyCtoExporter(catalog, form, o.server(), config.exportNotes());
+        return TextAudit.of(catalog, config).map(exporter::withTextAudit).orElse(exporter);
+    }
+
+    /** Writes the text audits below {@code directory}; returns the line of the report for them, if any. */
+    private static List<String> writeTextAudits(java.util.Optional<TextAudit> audit, List<Submission> submissions,
+                                                Path directory) throws IOException {
+        Map<String, String> files = audit.isEmpty() ? Map.of() : audit.get().files(submissions);
+        if (files.isEmpty()) {
+            return List.of();
+        }
+        Path media = Files.createDirectories(directory.resolve(MEDIA));
+        for (Map.Entry<String, String> file : files.entrySet()) {
+            Files.writeString(media.resolve(file.getKey()), file.getValue(), StandardCharsets.UTF_8);
+        }
+        return List.of(MEDIA + "/TA_*.csv (" + files.size() + " files)");
+    }
+
     // ---- the back-check (spec 10, Amendment 8) ----
 
     /** The back-check's form, with the configuration that answers it and the files invented for it. */
@@ -507,7 +549,7 @@ public final class Cli {
         SurveyCtoExporter exporter;
         BackCheckDoFile.Script script;
         try {
-            exporter = new SurveyCtoExporter(second.catalog(), second.form(), o.server(), config.exportNotes());
+            exporter = exporter(second.catalog(), second.form(), o, second.config());
             files.add(exporter.wideFileName());
             files.addAll(exporter.longFiles(result.submissions()).keySet());
             script = BackCheckDoFile.of(check, config, mainCatalog, second.catalog(), mainExporter.wideFileName(),
@@ -517,7 +559,9 @@ public final class Cli {
         }
         Path directory = o.output().resolve(BACK_CHECK);
         files.add(DIFFERENCES);
+        List<String> audits;
         try {
+            audits = writeTextAudits(TextAudit.of(second.catalog(), second.config()), result.submissions(), directory);
             exporter.writeAll(result.submissions(), directory);
             Files.writeString(directory.resolve(DIFFERENCES), BackCheck.csv(result.differences()), StandardCharsets.UTF_8);
             if (script.text() != null) {
@@ -533,6 +577,7 @@ public final class Cli {
             files.add("form.xml");
             files.add("form.fields.json");
         }
+        files.addAll(audits);
 
         List<BackCheck.SharedQuestion> compared = check.compared().stream().map(BackCheck.Link::shared).toList();
         List<BackCheck.Difference> differences = check.ofCompared(result.differences());
