@@ -776,3 +776,41 @@ Clarification (Amendment 27): questions AA1–AA3 were reviewed one by one and
 confirmed: the wording is free, in the section on back-checks (AA1); one
 example with `enumeratorQuestion` is enough (AA2); the package is built before
 the tests run (AA3).
+
+## Amendment 28: dates of a do-file that reads the day first
+
+SurveyCTO's import template turns the text of each date into a Stata date with
+an order written in the do-file: `clock(..., "DMYhms", ...)`,
+`clock(..., "DMYhm", ...)` and `date(..., "DMY", ...)` in most of them. The
+export, and the simulator's CSV files, write the month first
+(`Dec 29, 2026 11:13:34 AM`). Stata then gives missing values without an error,
+and the template drops the text: every date is lost.
+
+With `dofile()`, the variables that the template converts, those of its
+`datetime_fields#` and `date_fields#` macros, are filled in whatever the order
+of the day, the month and the year in the template's conversions:
+
+- a text that the do-file's own order can read gets the value it gives;
+- a text that it cannot read and that is written month first gets the value of
+  that reading, with the same type, format and precision;
+- an empty text, or one that neither order can read, stays missing.
+
+Only the template's own conversions of these variables are concerned, in
+do-files for the wide and for the long format. Everything else in the do-file,
+including statements that the user added with `clock()` or `date()` and the
+template's section on corrections, does what it does when the do-file is run
+without ctosim. The file named by `dofile()` is never changed, and nothing is
+added to the output directory. The working directory and the error codes are as
+before.
+
+When the template's conversions do not read the month first, the command says
+so after the data are loaded, in plain text (not red): the do-file reads dates
+in another order than the simulated export writes them, ctosim read them all the
+same, and a real export written this way would lose its dates with this do-file.
+The message names the do-file's order (`DMY`) and the export's (`MDY`). It is
+shown once, not once per variable, and never for a do-file whose conversions
+read the month first or that has none. The stored results are unchanged.
+
+The help file says all this where it explains `dofile()`, with the remedy:
+replace `DMY` with `MDY` in the do-file when the real CSV file writes the month
+first.
