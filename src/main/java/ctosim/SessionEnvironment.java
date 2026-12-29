@@ -13,6 +13,7 @@ import org.javarosa.core.model.IFormElement;
 import org.javarosa.core.model.QuestionDef;
 import org.javarosa.core.model.condition.EvaluationContext;
 import org.javarosa.core.model.condition.IFunctionHandler;
+import org.javarosa.core.model.data.DateData;
 import org.javarosa.core.model.data.DateTimeData;
 import org.javarosa.core.model.data.IAnswerData;
 import org.javarosa.core.model.data.StringData;
@@ -20,6 +21,7 @@ import org.javarosa.core.model.instance.TreeElement;
 import org.javarosa.core.model.instance.TreeReference;
 import org.javarosa.core.model.utils.DateUtils;
 import org.javarosa.core.model.utils.IPreloadHandler;
+import org.javarosa.core.model.utils.QuestionPreloader;
 import org.javarosa.core.util.MathUtils;
 import org.javarosa.core.util.PropertyUtils;
 import org.javarosa.xpath.expr.XPathFuncExpr;
@@ -71,6 +73,7 @@ final class SessionEnvironment {
         ec.addFunctionHandler(function("username", () -> properties.getOrDefault("username", "")));
 
         form.getPreloader().addPreloadHandler(new TimestampPreload(clock));
+        form.getPreloader().addPreloadHandler(new TodayPreload(clock));
         form.getPreloader().addPreloadHandler(new PropertyPreload(properties));
         form.getPreloader().addPreloadHandler(new UidPreload(draws));
         seedRandomOrders(form, draws);
@@ -225,6 +228,32 @@ final class SessionEnvironment {
                 node.setAnswer(new DateTimeData(toDate(clock.now())));
                 return true;
             }
+            return false;
+        }
+    }
+
+    /** A field of type today: the clock's date when the session opens; the engine's own for other dates. */
+    private static final class TodayPreload implements IPreloadHandler {
+        private final SimulatedClock clock;
+        private final QuestionPreloader engine = new QuestionPreloader();
+
+        TodayPreload(SimulatedClock clock) {
+            this.clock = clock;
+        }
+
+        @Override
+        public String preloadHandled() {
+            return "date";
+        }
+
+        @Override
+        public IAnswerData handlePreload(String params) {
+            return "today".equals(params) ? new DateData(toDate(clock.now().toLocalDate().atStartOfDay()))
+                    : engine.getQuestionPreload(preloadHandled(), params);
+        }
+
+        @Override
+        public boolean handlePostProcess(TreeElement node, String params) {
             return false;
         }
     }
