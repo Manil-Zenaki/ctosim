@@ -1,0 +1,5 @@
+{"form_id":"verification","title":"Verification","version":"1","fields":[
+  {"name":"username","type":"username","xpath":"/data/username","row":2},
+  {"name":"CaseID","type":"integer","xpath":"/data/CaseID","row":3},
+  {"name":"answer","type":"text","xpath":"/data/answer","row":4}
+]}

@@ -928,3 +928,7 @@ These are supplementary checks, not a successful Maven build. Logs:
 55. Does the 29-character limit also apply to a source used only to create numeric labels? `thirtyCharacterSourceCanSupplyLabelsThoughTooLongForComparison` assumes it limits the compared variables passed to IPA, so an importable 30-character source can still provide labels.
 
 56. Which labelled conversion commands should the Java tests recognize? `CliAmendment9Script` assumes direct `encode` or `egen group(...), label` in the relevant import block, with the result passed to the corresponding IPA option. Equivalent multi-step conversions may need different assertions.
+
+57. How should JUnit recognize exclusion of unanswered IDs? `CliBackCheckMissingIdTest` assumes each import filters its current ID column before saving or comparing, even if that export happens to have all IDs present or all absent. It recognizes direct `drop if` or `keep if` commands using missingness or empty-string comparisons. Equivalent multi-step filters may need different assertions.
+
+58. How can a shared, exact ID be left blank when the survey supplied a value? `blankMappedIdIsFilteredFromTheComparisonWhileZeroIsAValidId` assumes spec 15's ordinary generation fallback applies when the check form rejects 1, so the optional field's `missingRate` of 1 leaves it blank while an accepted 0 copies exactly.

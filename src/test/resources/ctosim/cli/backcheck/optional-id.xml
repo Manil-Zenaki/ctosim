@@ -1,0 +1,15 @@
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Verification</h:title><model>
+    <instance><data id="verification" version="1">
+      <username/><CaseID/><answer/><meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/username" type="string" readonly="true()" jr:preload="property" jr:preloadParams="username"/>
+    <bind nodeset="/data/CaseID" type="int" constraint=". != 1"/>
+    <bind nodeset="/data/answer" type="string" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/CaseID"><label>Case ID</label></input>
+    <input ref="/data/answer"><label>Answer</label></input>
+  </h:body>
+</h:html>
