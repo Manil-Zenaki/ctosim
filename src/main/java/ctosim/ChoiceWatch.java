@@ -385,7 +385,7 @@ final class ChoiceWatch {
                 continue;
             }
             List<TreeReference> nodes = new EvaluationContext(def.getMainInstance()).expandReference(at.contextualize(ref));
-            if (nodes != null) {
+            if (nodes != null && nodes.stream().noneMatch(this::isGroup)) { // indexed-repeat() names its repeat
                 List<String> texts = new ArrayList<>();
                 for (TreeReference node : nodes) {
                     TreeElement element = def.getMainInstance().resolveReference(node);
@@ -395,6 +395,11 @@ final class ChoiceWatch {
             }
         }
         return result;
+    }
+
+    private boolean isGroup(TreeReference node) {
+        TreeElement element = def.getMainInstance().resolveReference(node);
+        return element != null && element.hasChildren();
     }
 
     private List<TreeReference> fields(String expression) {

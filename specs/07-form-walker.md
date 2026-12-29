@@ -1225,3 +1225,5 @@ A default that the question no longer offers when the interview reaches it is
 removed by the engine before the walker answers; no answer was accepted yet, so
 there is no record. A filter that the engine cannot evaluate is a form error,
 not an empty list.
+The repeat group that `indexed-repeat()` names is not a field: `references` leaves
+it out.
