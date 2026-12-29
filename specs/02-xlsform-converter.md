@@ -469,3 +469,7 @@ fifth key, after `row`: `"appearance"`, the cell's text, trimmed.
 `FieldInfo` has the attribute `appearance`, the same text, or `None` in every
 other case. Every other entry has the four keys as before, and the XForm does
 not change.
+
+Clarification (Amendment 9): question 49 was reviewed and confirmed: the
+converter does not interpret the settings; it trims the ends and keeps the rest
+of the text as written, unknown options included.
