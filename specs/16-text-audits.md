@@ -281,3 +281,6 @@ Answers to the questions of `specs/16-text-audits.questions.md`:
    for instance after an earlier answer was repaired or corrected: whether that
    answer is kept, emptied or given again, and what is computed from it, is the
    same with and without text audits.
+9. Yes (question 7): going back to a select whose filter now leaves other
+   choices shows these choices and changes neither its answer nor anything
+   computed from it.
