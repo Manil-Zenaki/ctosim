@@ -2,9 +2,7 @@
         xmlns:jr="http://openrosa.org/javarosa">
   <h:head><h:title>Repeat evidence</h:title><model>
     <instance><data id="repeated"><two>2</two>
-      <member jr:template=""><site/><basket/></member>
-      <member><site/><basket>keep b a</basket></member>
-      <member><site/><basket>a</basket></member>
+      <member jr:template=""><site/><basket>keep b a</basket></member>
       <other><site/><basket>obsolete</basket></other>
       <stop/><meta><instanceID/></meta>
     </data></instance>
@@ -17,7 +15,7 @@
     <bind nodeset="/data/member/site" type="select1"/>
     <bind nodeset="/data/member/basket" type="select"/>
     <bind nodeset="/data/other/site" type="select1" required="true()"/>
-    <bind nodeset="/data/other/basket" type="select1"/>
+    <bind nodeset="/data/other/basket" type="select1" readonly="true()"/>
     <bind nodeset="/data/stop" type="select1" required="true()"/>
     <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
   </model></h:head>

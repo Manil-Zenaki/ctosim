@@ -14,6 +14,7 @@ import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import static ctosim.CliCorrectionSupport.assertCorrectedSection;
 import static ctosim.CliTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -70,17 +71,17 @@ class CliAmendment1ReportTest {
         int start = run.report().indexOf("Unsatisfied constraints: ");
         assertTrue(enumerators >= 0);
         assertEquals(run.report().indexOf('\n', enumerators) + 1, start);
-        assertEquals(questionsSection(1), section(run.report()));
+        assertCorrectedSection(questionsSection(1), section(run.report()));
         assertEquals(1, run.report().split("Unsatisfied constraints:", -1).length - 1);
     }
 
     @Test void questionsUseFirstRecordOrderInsteadOfAlphabeticalOrCatalogOrder() throws Exception {
-        assertEquals(questionsSection(3), section(execute("questions", 3).report()));
+        assertCorrectedSection(questionsSection(3), section(execute("questions", 3).report()));
     }
 
     @ParameterizedTest @ValueSource(ints = {1, 19, 20, 21, 25})
     void submissionListsTruncateOnlyAfterTheTwentiethNumberWhileCountsStayExact(int count) throws Exception {
-        assertEquals(questionsSection(count), section(execute("questions", count).report()));
+        assertCorrectedSection(questionsSection(count), section(execute("questions", count).report()));
     }
 
     @Test void questionWithoutCatalogEntryOmitsOnlyItsRowAnnotation() throws Exception {
@@ -88,20 +89,20 @@ class CliAmendment1ReportTest {
         var catalog = JSON.readTree(Files.readString(input.catalog()));
         ((com.fasterxml.jackson.databind.node.ArrayNode) catalog.get("fields")).remove(1);
         write(input.catalog(), JSON.writeValueAsString(catalog));
-        assertEquals(questionsSection(1).replace("zeta, row 7:", "zeta:"),
+        assertCorrectedSection(questionsSection(1).replace("zeta, row 7:", "zeta:"),
                 section(execute(input, 1, Map.of()).report()));
     }
 
     @Test void catalogEntryWithSameNameAtAnotherPathDoesNotSupplyTheRow() throws Exception {
         Input input = input("questions");
         write(input.catalog(), Files.readString(input.catalog()).replace("/data/zeta", "/data/elsewhere/zeta"));
-        assertEquals(questionsSection(1).replace("zeta, row 7:", "zeta:"),
+        assertCorrectedSection(questionsSection(1).replace("zeta, row 7:", "zeta:"),
                 section(execute(input, 1, Map.of()).report()));
     }
 
     @Test void referencesPreserveExpressionOrderUnicodeAndZeroAndLabelOnlyEmptyValuesBlank() throws Exception {
         Run run = execute("references", 2);
-        assertEquals("""
+        assertCorrectedSection("""
                 Unsatisfied constraints: 1
                   answer, row 5: (.=${zref}) and (.=${aref}) and (.=${mref})
                     submissions (2 of 2): 1, 2
@@ -119,7 +120,7 @@ class CliAmendment1ReportTest {
                 .replace("café 東京", "café&#10;東京&#13;fin")
                 .replace(") and (", ")&#10;and&#13;("));
         Run run = execute(input, 1, Map.of());
-        assertEquals("""
+        assertCorrectedSection("""
                 Unsatisfied constraints: 1
                   answer, row 5: (.=${zref}) and (.=${aref}) and (.=${mref})
                     submissions (1 of 1): 1
@@ -136,7 +137,7 @@ class CliAmendment1ReportTest {
     @ParameterizedTest @ValueSource(ints = {3, 21})
     void allNestedRepeatIndicesAreRemovedAndEachSubmissionIsCountedOnce(int count) throws Exception {
         Run run = execute("nested", count);
-        assertEquals("Unsatisfied constraints: 3\n"
+        assertCorrectedSection("Unsatisfied constraints: 3\n"
                 + "  same, row 5: . = 'never' and (${marker}>0)\n" + membership(count)
                 + "    in submission 1: marker = 1\n"
                 + "  same, row 9: false()\n" + membership(count)
@@ -164,7 +165,7 @@ class CliAmendment1ReportTest {
         Run run = execute(input, 8, Map.of("zref", Map.of("texts", List.of("red", "blue", "green", "gold"))));
         List<String> values = column(run.output().resolve("Constraint references_WIDE.csv"), "zref");
         assertTrue(values.stream().distinct().count() > 1, "Fixture must exercise changing reference values");
-        assertEquals("Unsatisfied constraints: 1\n"
+        assertCorrectedSection("Unsatisfied constraints: 1\n"
                 + "  answer, row 5: (.=${zref}) and (.=${aref}) and (.=${mref})\n" + membership(8)
                 + "    in submission 1: zref = " + values.get(0) + "; aref = (blank); mref = 0\n",
                 section(run.report()));
@@ -184,13 +185,13 @@ class CliAmendment1ReportTest {
         Input input = input("questions");
         write(input.form(), Files.readString(input.form()).replace(" constraint=", " required=\"true()\" constraint="));
         Run run = execute(input, 2, Map.of());
-        assertEquals(questionsSection(2), section(run.report()));
+        assertCorrectedSection(questionsSection(2), section(run.report()));
         assertEquals(8, warnings(run.output()).size(), "Each of four failures retains both warnings");
     }
 
     @Test void endOfFormFailuresFollowEarlierRecordsRatherThanQuestionBodyOrder() throws Exception {
         Run run = execute(input("end-check"), 2, Map.of("gate", Map.of("value", "closed")));
-        assertEquals("""
+        assertCorrectedSection("""
                 Unsatisfied constraints: 2
                   alpha, row 3: false()
                     submissions (2 of 2): 1, 2
@@ -210,7 +211,7 @@ class CliAmendment1ReportTest {
         assertTrue(failures.stream().anyMatch(n -> n >= 10), "Exercise numeric rather than lexical sorting");
         String listed = failures.stream().limit(20).map(Object::toString).collect(Collectors.joining(", "))
                 + (failures.size() > 20 ? ", ..." : "");
-        assertEquals("Unsatisfied constraints: 1\n"
+        assertCorrectedSection("Unsatisfied constraints: 1\n"
                 + "  answer, row 3: (${gate}='pass')\n"
                 + "    submissions (" + failures.size() + " of 32): " + listed + "\n"
                 + "    in submission " + failures.get(0) + ": gate = fail\n", section(run.report()));
@@ -309,7 +310,7 @@ class CliAmendment1ReportTest {
     @Test void repeatedCallsDoNotLeakConstraintGroupsAndOverwriteTheOldSection() throws Exception {
         Input input = input("questions");
         Run first = execute(input, 2, Map.of());
-        assertEquals(questionsSection(2), section(first.report()));
+        assertCorrectedSection(questionsSection(2), section(first.report()));
         write(input.form(), Files.readString(input.form()).replace(". = 'never'", "true()").replace("false()", "true()"));
         Run second = execute(input, 1, Map.of());
         assertFalse(second.report().contains("Unsatisfied constraints:"));
@@ -332,7 +333,7 @@ class CliAmendment1ReportTest {
         Result result = child(temp.resolve("child"), converterEnvironment(), "UTC", source.toString(),
                 "-c", settings.toString(), "-o", output.toString(), "--python", python().toString());
         success(result);
-        assertEquals(questionsSection(1), section(report(output)));
+        assertCorrectedSection(questionsSection(1), section(report(output)));
         assertEquals("converter diagnostic", warnings(output).get(0));
         assertEquals(3, warnings(output).size());
         assertEquals(List.of("Constraint report_WIDE.csv", "Constraint report.csv", "form.xml",

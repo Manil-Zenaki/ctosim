@@ -79,6 +79,20 @@ final class CliAmendment3Support {
     // Messages belong to the engine, so obtain them from the independent public walk.
     // Catalog rows and all formatting expectations remain independent CLI assertions.
     static String expected(List<Submission> submissions, Map<String, Integer> rows) {
+        return expected(submissions, rows, Map.of());
+    }
+
+    static String expected(List<Submission> submissions, Map<String, Integer> rows,
+                           Map<String, String> changedExpressions) {
+        // Use the fixtures' XLSForm expressions, independent of the engine messages.
+        Map<String, String> expressions = new LinkedHashMap<>(Map.of(
+                "/data/zeta", "    constraint: " + REGEX + "\n",
+                "/data/alpha", "    constraint: . != string(${phone})\n",
+                "/data/outer/inner/same", "    constraint: " + REGEX + "\n",
+                "/data/left/same", "    constraint: regex(., '(')\n",
+                "/data/right/same", "    constraint: regex(., '*')\n",
+                "/data/respondent", "    constraint: " + REGEX + "\n"));
+        expressions.putAll(changedExpressions);
         Map<String, List<FormError>> groups = new LinkedHashMap<>();
         for (Submission submission : submissions) for (FormError error : submission.formErrors())
             groups.computeIfAbsent(unindexed(error.path()), ignored -> new ArrayList<>()).add(error);
@@ -92,6 +106,8 @@ final class CliAmendment3Support {
             var numbers = new TreeSet<Integer>();
             for (FormError error : records) numbers.add(error.submission());
             text.append(membership(List.copyOf(numbers), submissions.size()));
+            assertTrue(expressions.containsKey(path), "No expected expressions for " + path);
+            text.append(expressions.get(path));
         });
         return text.toString();
     }

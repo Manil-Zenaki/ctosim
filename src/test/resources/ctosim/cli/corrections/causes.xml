@@ -28,13 +28,13 @@
         <label ref="label"/><value ref="name"/>
       </itemset>
     </select1>
-    <select1 ref="/data/later"><label>Finished</label>
-      <item><label>Done</label><value>done</value></item>
-    </select1>
     <select1 ref="/data/extra"><label>Another loss</label>
       <itemset nodeset="instance('codes')/root/item[name = 'green' or  /data/later  != 'done']">
         <label ref="label"/><value ref="name"/>
       </itemset>
+    </select1>
+    <select1 ref="/data/later"><label>Finished</label>
+      <item><label>Done</label><value>done</value></item>
     </select1>
   </h:body>
 </h:html>

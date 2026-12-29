@@ -12,6 +12,7 @@ import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import static ctosim.CliCorrectionSupport.assertCorrectedSection;
 import static ctosim.CliTestSupport.*;
 import static ctosim.CliAmendment3Support.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,7 +26,7 @@ class CliAmendment3ReportTest {
         Run run = execute(temp, "errors", 1);
         List<Submission> oracle = submissions(run, 1);
         assertEquals(List.of("zeta", "alpha"), oracle.get(0).formErrors().stream().map(FormError::field).toList());
-        assertEquals(expected(oracle, ROWS), section(run.report()));
+        assertCorrectedSection(expected(oracle, ROWS), section(run.report()));
         int enumerators = run.report().indexOf("Enumerators: ");
         assertTrue(enumerators >= 0);
         assertEquals(run.report().indexOf('\n', enumerators) + 1, run.report().indexOf(HEADER));
@@ -35,7 +36,7 @@ class CliAmendment3ReportTest {
 
     @Test void fieldOrderFollowsFirstRecordsRatherThanAlphabeticalInstanceOrCatalogOrder() throws Exception {
         Run run = execute(temp, "errors", 3);
-        assertEquals(expected(submissions(run, 3), ROWS), section(run.report()));
+        assertCorrectedSection(expected(submissions(run, 3), ROWS), section(run.report()));
         assertTrue(section(run.report()).indexOf("  zeta,") < section(run.report()).indexOf("  alpha,"));
         summary(run.result(), 2, "zeta, alpha", 3);
     }
@@ -43,7 +44,7 @@ class CliAmendment3ReportTest {
     @ParameterizedTest @ValueSource(ints = {1, 19, 20, 21, 25})
     void submissionListsKeepExactCountsAndTruncateOnlyBeyondTwentyDistinctNumbers(int count) throws Exception {
         Run run = execute(temp, "errors", count);
-        assertEquals(expected(submissions(run, count), ROWS), section(run.report()));
+        assertCorrectedSection(expected(submissions(run, count), ROWS), section(run.report()));
         String membership = membership(IntStream.rangeClosed(1, count).boxed().toList(), count);
         assertEquals(2, section(run.report()).split(java.util.regex.Pattern.quote(membership), -1).length - 1);
     }
@@ -54,7 +55,7 @@ class CliAmendment3ReportTest {
         ((com.fasterxml.jackson.databind.node.ArrayNode) catalog.get("fields")).remove(4);
         write(input.catalog(), JSON.writeValueAsString(catalog));
         Run run = execute(temp, input, 2, Map.of());
-        assertEquals(expected(submissions(run, 2), Map.of("/data/alpha", 19)), section(run.report()));
+        assertCorrectedSection(expected(submissions(run, 2), Map.of("/data/alpha", 19)), section(run.report()));
         assertTrue(section(run.report()).contains("  zeta: "));
         summary(run.result(), 2, "zeta, alpha", 3);
     }
@@ -63,7 +64,7 @@ class CliAmendment3ReportTest {
         Input input = input(temp, "errors");
         write(input.catalog(), Files.readString(input.catalog()).replace("/data/zeta", "/data/unrelated/zeta"));
         Run run = execute(temp, input, 1, Map.of());
-        assertEquals(expected(submissions(run, 1), Map.of("/data/alpha", 19)), section(run.report()));
+        assertCorrectedSection(expected(submissions(run, 1), Map.of("/data/alpha", 19)), section(run.report()));
     }
 
     @ParameterizedTest @ValueSource(ints = {2, 21})
@@ -71,7 +72,7 @@ class CliAmendment3ReportTest {
         Run run = execute(temp, "nested", count);
         List<Submission> oracle = submissions(run, count);
         for (Submission submission : oracle) assertEquals(6, submission.formErrors().size());
-        assertEquals(expected(oracle, Map.of("/data/outer/inner/same", 5,
+        assertCorrectedSection(expected(oracle, Map.of("/data/outer/inner/same", 5,
                 "/data/left/same", 9, "/data/right/same", 12)), section(run.report()));
         assertTrue(section(run.report()).startsWith(HEADER + "3\n"));
         assertEquals(3, section(run.report()).lines().filter(s -> s.startsWith("    submissions (")).count());
@@ -93,7 +94,8 @@ class CliAmendment3ReportTest {
         assertTrue(failed.stream().anyMatch(n -> n >= 10), "Exercise numeric rather than lexicographic order");
         List<Submission> oracle = submissions(run, count);
         String message = oracle.get(failed.get(0) - 1).formErrors().get(0).message();
-        assertEquals(HEADER + "1\n  zeta, row 7: " + message + "\n" + membership(failed, count), section(run.report()));
+        assertCorrectedSection(HEADER + "1\n  zeta, row 7: " + message + "\n" + membership(failed, count)
+                + "    relevance: ${gate} = 'fail'\n    constraint: " + REGEX + "\n", section(run.report()));
         summary(run.result(), 1, "zeta", 3);
     }
 
@@ -110,7 +112,8 @@ class CliAmendment3ReportTest {
         List<Submission> oracle = submissions(rerun, 16);
         assertEquals(List.of("alpha"), oracle.get(0).formErrors().stream().map(FormError::field).toList());
         assertTrue(oracle.stream().skip(1).anyMatch(s -> s.formErrors().stream().anyMatch(e -> e.field().equals("zeta"))));
-        assertEquals(expected(oracle, ROWS), section(rerun.report()));
+        assertCorrectedSection(expected(oracle, ROWS, Map.of("/data/zeta",
+                "    relevance: ${gate} = '" + later + "'\n    constraint: " + REGEX + "\n")), section(rerun.report()));
         summary(rerun.result(), 2, "alpha, zeta", 3);
     }
 
@@ -122,7 +125,8 @@ class CliAmendment3ReportTest {
         List<Submission> oracle = submissions(run, 12);
         assertTrue(oracle.stream().flatMap(s -> s.formErrors().stream()).map(FormError::message).distinct().count() > 1,
                 "Fixture must produce different engine messages for the same field");
-        assertEquals(expected(oracle, Map.of("/data/zeta", 7)), section(run.report()));
+        assertCorrectedSection(expected(oracle, Map.of("/data/zeta", 7),
+                Map.of("/data/zeta", "    constraint: regex(., concat('[', ${gate}))\n")), section(run.report()));
     }
 
     @Test void messageComesFromFirstRepeatInstanceInsteadOfTheLast() throws Exception {
@@ -131,8 +135,10 @@ class CliAmendment3ReportTest {
         Run run = execute(temp, input, 2, Map.of());
         List<Submission> oracle = submissions(run, 2);
         assertTrue(oracle.get(0).formErrors().stream().limit(4).map(FormError::message).distinct().count() > 1);
-        assertEquals(expected(oracle, Map.of("/data/outer/inner/same", 5,
-                "/data/left/same", 9, "/data/right/same", 12)), section(run.report()));
+        assertCorrectedSection(expected(oracle, Map.of("/data/outer/inner/same", 5,
+                "/data/left/same", 9, "/data/right/same", 12),
+                Map.of("/data/outer/inner/same", "    constraint: regex(., concat('[', position(..)))\n")),
+                section(run.report()));
     }
 
     @Test void unicodeFieldsAndMessagesSurviveUtf8AndEveryReportEntryStaysOnOneLine() throws Exception {
@@ -144,8 +150,9 @@ class CliAmendment3ReportTest {
         List<Submission> oracle = submissions(run, 1);
         assertTrue(oracle.get(0).formErrors().get(0).message().contains("café"));
         assertTrue(oracle.get(0).formErrors().get(0).message().contains("東京"));
-        assertEquals(expected(oracle, Map.of("/data/réponse", 7, "/data/alpha", 19)), section(run.report()));
-        assertEquals(5, section(run.report()).lines().count());
+        assertCorrectedSection(expected(oracle, Map.of("/data/réponse", 7, "/data/alpha", 19),
+                Map.of("/data/réponse", "    constraint: regex(., '[café 東京 fin')\n")), section(run.report()));
+        assertEquals(9, section(run.report()).lines().count());
         assertFalse(run.report().contains("\r"));
         assertFalse(run.report().startsWith("\uFEFF"));
         assertTrue(run.report().endsWith("\n") && !run.report().endsWith("\n\n"));

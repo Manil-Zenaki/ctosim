@@ -302,8 +302,10 @@ class CliAmendment4PipelineTest {
         assertTrue(expected.submissions().stream().allMatch(s -> s.unsatisfiedConstraints().size() == 1));
         exports(input, output, expected, "example");
         assertEquals(expectedWarnings(expected), warnings(output));
-        assertTrue(report(output).contains("Unsatisfied constraints: 1\n  bad, row 12: false()\n"
-                + "    submissions (2 of 2): 1, 2\nFiles:\n"));
+        String report = report(output);
+        CliCorrectionSupport.assertCorrectedSection("Unsatisfied constraints: 1\n  bad, row 12: false()\n"
+                + "    submissions (2 of 2): 1, 2\n",
+                report.substring(report.indexOf("Unsatisfied constraints: "), report.indexOf("Files:\n")));
         var lines = result.out().lines().toList();
         assertEquals(3, lines.size());
         assertTrue(lines.get(2).contains("bad") && lines.get(2).contains("run-report.txt"));
@@ -319,7 +321,8 @@ class CliAmendment4PipelineTest {
         Result result = simulate(input, output, "-c", configuration(temp, settings).toString());
         success(result);
         Expected expected = expected(input, temp, settings);
-        assertEquals(CliAmendment3Support.expected(expected.submissions(), Map.of("/data/respondent", 7)),
+        CliCorrectionSupport.assertCorrectedSection(
+                CliAmendment3Support.expected(expected.submissions(), Map.of("/data/respondent", 7)),
                 CliAmendment3Support.section(report(output)));
         exports(input, output, expected, "example");
         assertEquals(expectedWarnings(expected), warnings(output));

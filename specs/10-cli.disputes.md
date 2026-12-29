@@ -519,3 +519,48 @@ all there, unchanged and in the same order, before the added ones. They should
 accept the added lines at the end of each entry, whose text is free for the
 advice only. What they check about headings, rows, counts, lists of submissions,
 values, order and line breaks is not disputed.
+
+## Adjudication of Dispute 10
+
+Accept the three fixture corrections. Keep the report assertions in both
+tests of each class. Spec 10 Amendment 10 reports recorded losses. Spec 07
+Amendment 17 and its clarification exclude a default removed before an
+answer is accepted. A relevant question that still holds an unavailable
+default at the end can instead have a `RETURN` record.
+
+1. In `causes.xml`, ask `extra` before `later`. This lets the interview
+   keep `blue` while it is offered. Answering `done` then excludes it, so
+   `CliLostAnswerReportTest` can check the final filter values and the
+   separate entry after `pick`.
+2. In `repeated.xml`, make `/data/other/basket` read-only. Its default
+   `obsolete` has no choice row at any time. Keeping it out of ordinary
+   answering preserves that value for the end check and exercises the
+   omission of the empty choice details in `CliRepeatedChoiceReportTest`.
+3. Put `keep b a` on the counted `member` template and remove the two
+   conflicting initial instances. Spec 07 Amendment 3 describes counted
+   instances created from the template. Both now start with the same
+   answer. After `stop` becomes `yes`, the first lost value in answer
+   order is `b`. The 20- and 21-submission cases still check grouping
+   across instances and separation of the two paths named `basket`.
+
+## Adjudication of Dispute 11
+
+Accept the changes to all six classes. Spec 10 Amendment 10 appends
+details to each entry. The earlier comparisons ended the entry too soon.
+The shared comparison checks every fixed line exactly and uses the
+existing advice check from clarification 59 once at the end of each entry.
+
+- **Unsatisfied constraints.** In `CliAmendment1ReportTest`,
+  `CliAmendment2ReportTest`, `CliAmendment4PipelineTest` and
+  `CliRepairedBlocksTest`, require advice after the submission list and
+  any references. Keep the original section boundaries and ordering.
+- **Form errors.** In `CliAmendment3ReportTest`,
+  `CliAmendment3LifecycleTest` and `CliAmendment4PipelineTest`, require
+  the fixture's relevance expression when present, then its constraint
+  and advice. Check XLSForm references and the modified expressions in
+  the individual cases. The Unicode example now has nine lines, one
+  heading and four lines per field.
+- **Repaired blocks.** In `CliRepairedBlocksTest`, each blocker has the
+  constraint `1=0`. Require it after all changes for that blocker and
+  before its advice. Keep the exact checks on counts, examples, blank
+  values, line breaks and the absence of a section without repairs.

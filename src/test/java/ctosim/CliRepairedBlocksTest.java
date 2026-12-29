@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import static ctosim.CliCorrectionSupport.assertCorrectedSection;
 import static ctosim.CliTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -45,7 +46,7 @@ class CliRepairedBlocksTest {
         int files = report.indexOf("\nFiles:\n");
         assertTrue(enumerators >= 0 && files > enumerators, report);
         int start = report.indexOf('\n', enumerators + 1) + 1;
-        assertEquals(expected, report.substring(start, files + 1));
+        assertCorrectedSection(expected, report.substring(start, files + 1));
         assertEquals(expected.contains("Repaired blocks:") ? 1L : 0L,
                 report.lines().filter(line -> line.startsWith("Repaired blocks:")).count(), report);
     }
@@ -58,6 +59,7 @@ class CliRepairedBlocksTest {
                   check_text, row 37
                     submissions (1 of 1): 1
                     answer changed in 1 submissions; in submission 1: before -> after
+                    constraint: 1=0
                 """);
     }
 
@@ -69,6 +71,7 @@ class CliRepairedBlocksTest {
                   check_text, row 37
                     submissions (1 of 1): 1
                     answer changed in 1 submissions; in submission 1: (blank) -> filled
+                    constraint: 1=0
                 """);
     }
 
@@ -80,6 +83,7 @@ class CliRepairedBlocksTest {
                   check_text, row 37
                     submissions (1 of 1): 1
                     answer changed in 1 submissions; in submission 1: été A B C -> 東京  D E & F
+                    constraint: 1=0
                 """);
     }
 
@@ -119,6 +123,7 @@ class CliRepairedBlocksTest {
                   check_text, row 37
                     submissions (2 of 2): 1, 2
                     answer changed in 2 submissions; in submission 1: old -> mixed
+                    constraint: 1=0
                 """);
     }
 
@@ -146,6 +151,7 @@ class CliRepairedBlocksTest {
                   check_text, row 37
                     submissions (20 of 20): 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
                     answer changed in 20 submissions; in submission 1: bad -> good
+                    constraint: 1=0
                 """);
     }
 
@@ -157,6 +163,7 @@ class CliRepairedBlocksTest {
                   check_text, row 37
                     submissions (21 of 21): 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, ...
                     answer changed in 21 submissions; in submission 1: bad -> good
+                    constraint: 1=0
                 """);
     }
 
@@ -172,6 +179,7 @@ class CliRepairedBlocksTest {
                   check_quota, row 16
                     submissions (3 of 3): 1, 2, 3
                     quota changed in 3 submissions; in submission 1: 0 -> 7
+                    constraint: 1=0
                 """);
     }
 
@@ -199,20 +207,23 @@ class CliRepairedBlocksTest {
                     submissions (3 of 5): %s
                 """.formatted(numbers(ids, "1", "2", "3"))
                 + changes(ids, new Change("amount", 10, List.of("1", "2")),
-                        new Change("amount", 20, List.of("3")));
+                        new Change("amount", 20, List.of("3")))
+                + "    constraint: 1=0\n";
         // /data/second/gate has no catalog entry. Its repair of west/amount
         // must not contribute to the same field's count under first/gate.
         String secondGate = """
                   gate
                     submissions (1 of 5): %s
                 """.formatted(numbers(ids, "4"))
-                + changes(ids, new Change("amount", 10, List.of("4")));
+                + changes(ids, new Change("amount", 10, List.of("4")))
+                + "    constraint: 1=0\n";
         String pair = """
                   check_pair, row 20
                     submissions (4 of 5): %s
                 """.formatted(numbers(ids, "1", "2", "3", "4"))
                 + changes(ids, new Change("zulu", 30, List.of("1", "2")),
-                        new Change("alpha", 40, List.of("3", "4")));
+                        new Change("alpha", 40, List.of("3", "4")))
+                + "    constraint: 1=0\n";
 
         // Id 5 has no repair. The first other visit repairs its own gate
         // before check_pair. The other gate first appears on a later visit.

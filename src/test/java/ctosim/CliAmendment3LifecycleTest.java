@@ -10,6 +10,7 @@ import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import static ctosim.CliCorrectionSupport.assertCorrectedSection;
 import static ctosim.CliTestSupport.*;
 import static ctosim.CliAmendment3Support.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -89,7 +90,7 @@ class CliAmendment3LifecycleTest {
         Input input = input(temp, "errors");
         replace(input, REPEATED, "true()");
         Run run = execute(temp, input, 1, Map.of());
-        assertEquals(expected(submissions(run, 1), Map.of("/data/zeta", 7)), section(run.report()));
+        assertCorrectedSection(expected(submissions(run, 1), Map.of("/data/zeta", 7)), section(run.report()));
         assertTrue(section(run.report()).startsWith(HEADER + "1\n"));
         summary(run.result(), 1, "zeta", 3);
     }
@@ -104,7 +105,9 @@ class CliAmendment3LifecycleTest {
         Run run = execute(temp, input, 2, Map.of("gate", Map.of("value", "unsafe")));
         List<Submission> oracle = submissions(run, 2);
         assertEquals(List.of("alpha", "zeta"), oracle.get(0).formErrors().stream().map(FormError::field).toList());
-        assertEquals(expected(oracle, Map.of("/data/zeta", 7, "/data/alpha", 19)), section(run.report()));
+        assertCorrectedSection(expected(oracle, Map.of("/data/zeta", 7, "/data/alpha", 19),
+                Map.of("/data/zeta", "    constraint: if(${gate} = 'safe', true(), regex(., '['))\n")),
+                section(run.report()));
         summary(run.result(), 2, "alpha, zeta", 3);
     }
 
@@ -114,7 +117,7 @@ class CliAmendment3LifecycleTest {
         assertTrue(section(first.report()).contains("submissions (21 of 21):"));
         replace(input, REPEATED, "true()");
         Run second = execute(temp, input, 1, Map.of());
-        assertEquals(expected(submissions(second, 1), Map.of("/data/zeta", 7)), section(second.report()));
+        assertCorrectedSection(expected(submissions(second, 1), Map.of("/data/zeta", 7)), section(second.report()));
         summary(second.result(), 1, "zeta", 3);
         replace(input, REGEX, "true()");
         Run third = execute(temp, input, 1, Map.of());
@@ -157,7 +160,7 @@ class CliAmendment3LifecycleTest {
                 "-c", settings.toString(), "-o", output.toString(), "--python", python().toString());
         success(result);
         Run run = new Run(new Input(output.resolve("form.xml"), output.resolve("form.fields.json")), settings, output, result, report(output));
-        assertEquals(expected(submissions(run, 1), Map.of("/data/zeta", 7, "/data/alpha", 19)), section(run.report()));
+        assertCorrectedSection(expected(submissions(run, 1), Map.of("/data/zeta", 7, "/data/alpha", 19)), section(run.report()));
         assertEquals("converter diagnostic", warnings(output).get(0));
         assertTrue(reportFiles(output).containsAll(List.of("form.xml", "form.fields.json", "run-report.txt")));
         assertEquals(1, column(output.resolve("Form errors_WIDE.csv"), "after").size());

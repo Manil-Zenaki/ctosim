@@ -92,6 +92,23 @@ abstract class CliCorrectionSupport {
         }
     }
 
+    // Expected text gives every fixed line. Each two-space field heading starts
+    // an entry whose final line is free-form advice for that field.
+    static void assertCorrectedSection(String expected, String actual) {
+        List<String> lines = List.of(actual.split("\n", -1));
+        Lines report = new Lines(lines, 0);
+        String field = null;
+        // Keep the trailing empty string to check the final LF and close the last entry.
+        for (String line : expected.split("\n", -1)) {
+            if (!line.startsWith("    ")) {
+                if (field != null) report.advice(field);
+                field = line.startsWith("  ") ? line.substring(2).split("[:,]", 2)[0] : null;
+            }
+            report.expect(line);
+        }
+        assertEquals(lines.size(), report.index, actual);
+    }
+
     static void containsWord(String text, String word) {
         assertTrue(Pattern.compile("\\b" + Pattern.quote(word) + "\\b").matcher(text).find(), text);
     }

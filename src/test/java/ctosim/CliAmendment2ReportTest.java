@@ -60,9 +60,10 @@ class CliAmendment2ReportTest {
         Result result = fake(input, output, config(temp, json), "-n", "2");
         success(result);
         String report = report(output);
-        assertTrue(report.contains("Enumerators: 5\nFictitious attachments: a_ages.csv, z_people.csv\n"
+        CliCorrectionSupport.assertCorrectedSection("Enumerators: 5\nFictitious attachments: a_ages.csv, z_people.csv\n"
                 + "Unsatisfied constraints: 1\n  impossible, row 10: . < 0 and . > 0\n"
-                + "    submissions (2 of 2): 1, 2\nFiles:\n"), report);
+                + "    submissions (2 of 2): 1, 2\n",
+                report.substring(report.indexOf("Enumerators: "), report.indexOf("Files:\n")));
         assertEquals(2, warnings(output).size(), "Every unsatisfied-constraint warning remains");
         assertTrue(warnings(output).stream().allMatch(s -> s.contains("impossible")));
         List<String> lines = result.out().lines().toList();
