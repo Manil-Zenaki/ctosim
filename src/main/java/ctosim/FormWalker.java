@@ -933,15 +933,28 @@ public final class FormWalker {
             }
         }
         java.util.regex.Matcher m = java.util.regex.Pattern
-                .compile(" ?/" + java.util.regex.Pattern.quote(root) + "((?:/[\\p{L}\\p{N}_.\\-]+)+) ?")
+                .compile("/" + java.util.regex.Pattern.quote(root) + "((?:/[\\p{L}\\p{N}_.\\-]+)+)")
                 .matcher(new String(masked));
+        return named(expression, m, steps -> steps.substring(steps.lastIndexOf('/') + 1));
+    }
+
+    /**
+     * {@code expression} with each match of {@code paths} written ${name}, the name coming from its
+     * first group; a space on both sides of a path is the converter's and goes with it.
+     */
+    static String named(String expression, java.util.regex.Matcher paths, java.util.function.UnaryOperator<String> name) {
         StringBuilder out = new StringBuilder();
         int last = 0;
-        while (m.find()) {
-            String steps = m.group(1);
-            out.append(expression, last, m.start()).append("${").append(steps.substring(steps.lastIndexOf('/') + 1))
-                    .append('}');
-            last = m.end();
+        while (paths.find()) {
+            int from = paths.start();
+            int to = paths.end();
+            if (from > last && expression.charAt(from - 1) == ' ' && to < expression.length()
+                    && expression.charAt(to) == ' ') {
+                from--;
+                to++;
+            }
+            out.append(expression, last, from).append("${").append(name.apply(paths.group(1))).append('}');
+            last = to;
         }
         return out.append(expression.substring(last)).toString();
     }

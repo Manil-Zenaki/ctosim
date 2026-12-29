@@ -28,7 +28,7 @@ final class FormExpressions {
                    List<String> readers, boolean readAgain) { }
 
     private static final Pattern FIELD = Pattern.compile(
-            " ?(?:current\\(\\)/)?(?:\\.\\./)+(?:[\\p{L}\\p{N}_.\\-]+/)*([\\p{L}_][\\p{L}\\p{N}_.\\-]*) ?");
+            "(?:current\\(\\)/)?(?:\\.\\./)+(?:[\\p{L}\\p{N}_.\\-]+/)*([\\p{L}_][\\p{L}\\p{N}_.\\-]*)");
     private static final Pattern CHOICE_NAME = Pattern.compile("jr:choice-name\\s*\\(");
 
     private final String root;
@@ -136,14 +136,7 @@ final class FormExpressions {
     /** An XForm expression with its fields written ${name}, whether by an absolute or a relative path. */
     String sheet(String expression) {
         String absolute = FormWalker.readable(expression, root);
-        Matcher m = FIELD.matcher(maskLiterals(absolute));
-        StringBuilder out = new StringBuilder();
-        int last = 0;
-        while (m.find()) {
-            out.append(absolute, last, m.start()).append("${").append(m.group(1)).append('}');
-            last = m.end();
-        }
-        return out.append(absolute.substring(last)).toString();
+        return FormWalker.named(absolute, FIELD.matcher(maskLiterals(absolute)), name -> name);
     }
 
     /** The conditions between the brackets of a nodeset, joined when there are several. */
