@@ -815,6 +815,17 @@ The help file says all this where it explains `dofile()`, with the remedy:
 replace `DMY` with `MDY` in the do-file when the real CSV file writes the month
 first.
 
+Clarification (Amendment 28): questions AB1–AB5 were reviewed one by one. The
+template's conversions are its loops over the `datetime_fields#` and
+`date_fields#` macros; a comment, a user's statement or the section on
+corrections is not one (AB1). All the readings of the do-file come first, with
+seconds then without, and the month-first reading after them, with the same
+limit for years of two digits; for an unusual order such as `MYD`, whether the
+message is shown is not prescribed (AB2). The message names the do-file's actual
+order (`YMD`, ...); after an error of the do-file it is not prescribed (AB3). The
+wording of the help is free (AB4). The package is built before the tests run
+(AB5).
+
 ## Amendment 29: option `textaudits`
 
 `ctosim using "form.xlsx", textaudits ...` runs the simulator with
