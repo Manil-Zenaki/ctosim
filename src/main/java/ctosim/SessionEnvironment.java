@@ -22,6 +22,7 @@ import org.javarosa.core.model.utils.DateUtils;
 import org.javarosa.core.model.utils.IPreloadHandler;
 import org.javarosa.core.util.MathUtils;
 import org.javarosa.core.util.PropertyUtils;
+import org.javarosa.xpath.expr.XPathFuncExpr;
 import org.javarosa.xpath.expr.XPathNumericLiteral;
 
 /**
@@ -46,7 +47,8 @@ final class SessionEnvironment {
         ec.addFunctionHandler(function(TODAY, () -> DateUtils.roundDate(new Date())));
         ec.addFunctionHandler(function(NOW, Date::new));
         ec.addFunctionHandler(function(RANDOM, () -> MathUtils.getRand().nextDouble()));
-        ec.addFunctionHandler(function(UUID, PropertyUtils::genUUID));
+        ec.addFunctionHandler(keyed(UUID, (args, e) -> args.length < 2 ? PropertyUtils.genUUID()
+                : PropertyUtils.genGUID(length(args[1]))));
     }
 
     /**
@@ -60,7 +62,8 @@ final class SessionEnvironment {
         ec.addFunctionHandler(function(TODAY, () -> toDate(clock.now().toLocalDate().atStartOfDay())));
         ec.addFunctionHandler(function(NOW, () -> toDate(clock.now())));
         ec.addFunctionHandler(keyed(RANDOM, (args, e) -> draws.next("random", args, e).nextDouble()));
-        ec.addFunctionHandler(keyed(UUID, (args, e) -> uuid(draws.next("uuid", args, e))));
+        ec.addFunctionHandler(keyed(UUID, (args, e) -> args.length < 2 ? uuid(draws.next("uuid", args, e))
+                : code(draws.next("uuid-length", args, e), length(args[1]))));
         ec.addFunctionHandler(function("duration", // screen time: pauses do not count (spec 07, Amendment 12)
                 () -> (double) Math.floorDiv(Duration.between(opened, clock.now()).minus(clock.paused()).toNanos(),
                         1_000_000_000L)));
@@ -108,8 +111,8 @@ final class SessionEnvironment {
         }
 
         SplittableRandom next(String kind, Object[] args, EvaluationContext ec) {
-            String site = args.length > 0 ? org.javarosa.xpath.expr.XPathFuncExpr.toString(
-                    org.javarosa.xpath.expr.XPathFuncExpr.unpack(args[0])) : "";
+            String site = args.length > 0 ? XPathFuncExpr.toString(
+                    XPathFuncExpr.unpack(args[0])) : "";
             TreeReference context = ec.getContextRef();
             return next(kind, site, context == null ? "" : context.toString(true));
         }
@@ -134,6 +137,20 @@ final class SessionEnvironment {
         long high = (random.nextLong() & 0xffffffffffff0fffL) | 0x0000000000004000L;
         long low = (random.nextLong() & 0x3fffffffffffffffL) | 0x8000000000000000L;
         return new java.util.UUID(high, low).toString();
+    }
+
+    /** The value of uuid(length): digits and capital letters. */
+    private static String code(SplittableRandom random, int length) {
+        StringBuilder code = new StringBuilder();
+        for (int i = 0; i < length; i++) {
+            code.append(Character.toUpperCase(Character.forDigit(random.nextInt(36), 36)));
+        }
+        return code.toString();
+    }
+
+    /** The argument of uuid(length), read as the engine does. */
+    private static int length(Object argument) {
+        return XPathFuncExpr.toInt(argument).intValue();
     }
 
     private static IFunctionHandler keyed(String name, java.util.function.BiFunction<Object[], EvaluationContext, Object> body) {

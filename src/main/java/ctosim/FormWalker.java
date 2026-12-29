@@ -3283,7 +3283,7 @@ public final class FormWalker {
             m.appendTail(resolved);
             String text = resolved.toString().replaceAll("\\bprofile\\(\\s*\\)",
                     java.util.regex.Matcher.quoteReplacement(literal(profile)));
-            text = EngineExpressions.rewriteExpression(text, new int[] {1_000_000}, genericPath(ref));
+            text = EngineExpressions.rewriteExpression(text, new int[] {1_000_000, 1_000_000}, genericPath(ref));
             try {
                 FormDef def = session.getModel().getForm();
                 EvaluationContext ec = new EvaluationContext(def.getEvaluationContext(), ref);

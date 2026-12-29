@@ -97,7 +97,7 @@ final class EngineExpressions {
 
     /** The form with its expressions rewritten, or {@code original} when nothing changes. */
     static byte[] rewrite(Document doc, byte[] original) throws TransformerException {
-        int[] indexCounter = {0};
+        int[] indexCounter = {0, 0}; // the numbered calls, and the calls uuid(length)
         List<Element> binds = elements(doc, "bind");
         boolean changed = rewriteAttributes(binds, BIND_EXPRESSIONS, "nodeset", indexCounter);
         changed |= rewriteAttributes(elements(doc, "setvalue"), new String[] {"value"}, "ref", indexCounter);
@@ -319,6 +319,12 @@ final class EngineExpressions {
                             out.append(++indexCounter[0]);
                         }
                         out.append(')');
+                        i = close + 1;
+                        continue;
+                    }
+                    if (name.equals("uuid") && args.size() == 1) { // uuid(length), with numbers of its own
+                        out.append(SessionEnvironment.UUID).append('(').append(++indexCounter[1]).append(',')
+                                .append(rewriteExpression(args.get(0), indexCounter, context)).append(')');
                         i = close + 1;
                         continue;
                     }
