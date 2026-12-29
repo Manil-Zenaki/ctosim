@@ -427,8 +427,8 @@ have no `username`: `enumeratorQuestion` (04 A22, 07 A16, 10 A9, 11 A27) names
 the question that holds the enumerator, gives it one answer per enumerator, its
 team included, and the do-file uses it. The bench also showed a
 pattern whose check never ended: the work is now bounded (09 A5), in characters
-read, so results stay reproducible. Java 16532 and Stata 274 tests green
-(dispute 10/9 upheld). **Next**: text audits; the owner will produce the
+read, so results stay reproducible. Java 16684 and Stata 275 tests green
+(disputes 10/9 and 11/11 upheld). **Next**: text audits; the owner will produce the
 missing `eventlog` files with the form in `samples/eventlog/` (README in French),
 to put in `samples/private/eventlog/`.
 
