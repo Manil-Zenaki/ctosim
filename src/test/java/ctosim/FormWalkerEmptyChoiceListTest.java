@@ -53,8 +53,7 @@ class FormWalkerEmptyChoiceListTest {
         assertEquals("ok", value(s, "next"));
         assertEquals(1, s.answered());
         assertEquals(List.of(), s.unsatisfiedConstraints());
-        assertEquals(1, s.warnings().size(), s.warnings()::toString);
-        assertWarning(s, "submission 17:", "pick", "required");
+        assertEquals(List.of(), s.warnings());
     }
 
     @Test void filterRestoresFieldNamesAndKeepsDistinctPrimaryReferencesInTextOrder() throws Exception {

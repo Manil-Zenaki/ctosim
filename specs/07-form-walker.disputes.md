@@ -662,3 +662,25 @@ problem is already reported as a form error. A filter that takes several
 values, such as `selected(join(' ', /data/row/area), zone)`, is evaluated
 without error and can show the values of all rows. The records of the
 questions inside the repeat are not disputed.
+
+## Adjudication of Dispute 9
+
+### Point 1 — Accepted
+
+The clarification of Amendments 17 and 18 (109) explicitly excludes a
+"required" warning for an empty list. The fixed override does not create
+an offered choice. The test now expects no warnings and still checks that
+the record marks `pick` as required, the answer stays blank and the walk
+continues to `next`.
+
+### Point 2 — Accepted
+
+Amendment 10 describes the error from comparing a single value with a
+reference to two repeat instances. The final clarification of Amendment 18
+classifies a filter evaluation failure as a form error. A separate test
+keeps the direct comparison and expects a form error for `after`, with only
+the four in-repeat empty lists recorded. The original test now uses
+`selected(join(' ', /data/row/area), zone)`. No zone matches either area,
+so the filter evaluates successfully and offers no choices. This preserves
+the Amendment 8 and 18 checks for local values within each row and
+`area1 area2` outside the repeat.

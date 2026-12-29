@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class FormWalkerEmptyChoiceVisitTest {
     private static final String NONE = "zone = 'west'";
 
-    @Test void repeatInstancesKeepLocalValuesAndTheFollowingQuestionSeesAllRows() throws Exception {
-        LoadedForm form = survey("""
+    private static LoadedForm twoRowsWithFollowingSelect(String filter) throws Exception {
+        return survey("""
                 <size>2</size><row jr:template=""><area/><zulu/><alpha/></row><after/>
                 """,
                 bind("size", "int", "") + calc("row/area", "concat('area',position(..))")
@@ -23,8 +23,13 @@ class FormWalkerEmptyChoiceVisitTest {
                         + bind("after", "string", ""),
                 "<repeat nodeset=\"/data/row\" jr:count=\"/data/size\">"
                         + one("row/zulu", "zone =  current()/../area ") + many("row/alpha", NONE)
-                        + "</repeat>" + one("after", "zone =  /data/row/area "));
-        List<EmptyChoiceList> records = run(form).emptyChoiceLists();
+                        + "</repeat>" + one("after", filter));
+    }
+
+    @Test void repeatInstancesKeepLocalValuesAndTheFollowingQuestionSeesAllRows() throws Exception {
+        Submission s = run(twoRowsWithFollowingSelect("selected(join(' ',  /data/row/area ), zone)"));
+        assertEquals(List.of(), s.formErrors());
+        List<EmptyChoiceList> records = s.emptyChoiceLists();
         assertEquals(List.of("zulu", "alpha", "zulu", "alpha", "after"),
                 records.stream().map(EmptyChoiceList::field).toList());
         for (int i = 1; i <= 2; i++) {
@@ -38,6 +43,13 @@ class FormWalkerEmptyChoiceVisitTest {
             }
         }
         assertEquals(Map.of("area", "area1 area2"), records.get(4).references());
+    }
+
+    @Test void comparingAZoneDirectlyWithTwoAreasReportsAFormErrorAndNoEmptyListForAfter() throws Exception {
+        Submission s = run(twoRowsWithFollowingSelect("zone =  /data/row/area "));
+        assertEquals(List.of("after"), s.formErrors().stream().map(FormError::field).toList());
+        assertEquals(List.of("zulu", "alpha", "zulu", "alpha"),
+                s.emptyChoiceLists().stream().map(EmptyChoiceList::field).toList());
     }
 
     @Test void nestedPathsDistinguishTheSameChildIndexInDifferentParents() throws Exception {
