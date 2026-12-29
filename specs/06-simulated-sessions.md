@@ -198,3 +198,21 @@ computation, at the place of the first (23); the order between expressions of
 one element is fixed for a form (25). Question 24 is not confirmed: a draw
 depends on the seed, on the expression that takes it, on its node and on how
 many it took there before, so draws do not show the order of calculations.
+
+## Amendment 5: choices in random order
+
+A select question with `randomize=true` and no seed in its parameters
+(`randomize(...)` with one argument in the XForm) had its choices put in an
+order drawn by the engine itself, which the session's seed did not control: two
+identical simulations could give different answers to it.
+
+In a simulated session this order is now one of the session's random values: it
+is still random, and differs between questions and between seeds, but
+"Reproducibility" holds for it, also between two runs of the program (Amendment
+4). A question keeps its order for the whole session, as far as the same choices
+are offered, and all instances of a repeated question share one. The choices offered are the same as
+before, each once; a choice filter still applies. The other random values of the
+session do not change.
+
+A question whose parameters give a seed keeps the engine's order for that seed.
+Ordinary sessions do not change.
