@@ -252,3 +252,7 @@ In a simulated session it has the clock's date when the session is opened, like
 `start`, and keeps it when the clock advances, past midnight included. A
 calculation on the same field still replaces it, as before. The other values of
 the `date` preload, and ordinary sessions, do not change.
+
+Clarification (Amendment 7): question 34 is confirmed: the value is a date, its
+time of day is free. Question 33 is not: the engine refuses to open a form whose
+`date` preload is `tomorrow` or `today-extra`, before any session exists.

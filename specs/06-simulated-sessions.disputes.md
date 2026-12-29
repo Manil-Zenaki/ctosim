@@ -216,3 +216,21 @@ filter creates no dependency for a `jr:choice-name` reader.
    Check that each keeps that choice across edits, seeds and loads. When
    both see the same letter, their order relative to each other is
    unobservable here, so the test makes no claim about which ran first.
+
+## Dispute 4: `date` preloads that the engine refuses
+
+**Test:** `SimulatedSessionTodayFieldTest.otherDateParametersKeepTheirOrdinaryBehavior`,
+both cases (`tomorrow`, `today-extra`).
+
+**Position:** question 33 assumes that forms with these parameters can open.
+They cannot: the engine only knows `today` and parameters that start with
+`prevperiod-`, and `FormLoader.load` fails for the others ("the form engine
+could not initialise the form": "Range [0, 11) out of bounds for length 8"
+for `tomorrow`, "Attempt to set an IAnswerData class to null." for `today-extra`).
+It was so before Amendment 7, for ordinary and
+simulated sessions alike, since the form is refused before any session is
+opened; and "the other values of the `date` preload do not change". The test
+fails while it loads the form, before it looks at any session.
+
+**Not disputed:** the other tests of the class, and the principle that the
+engine's own handling of the other `date` parameters is kept.
