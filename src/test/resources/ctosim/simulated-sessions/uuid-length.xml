@@ -1,0 +1,45 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Identifiers of requested length</h:title>
+    <model>
+      <instance>
+        <data id="uuid-length">
+          <tick>16</tick>
+          <direct/><other/><derived/><width>17</width>
+          <pair/><mixed/><initial/><edited/>
+          <row jr:template=""><size>19</size><code/></row>
+          <row><size>19</size><code/></row>
+          <row><size>23</size><code/></row>
+          <row><size>19</size><code/></row>
+        </data>
+      </instance>
+      <bind nodeset="/data/tick" type="int"/>
+      <bind nodeset="/data/direct" type="string" calculate="uuid(/data/tick)"/>
+      <bind nodeset="/data/other" type="string" calculate="uuid(/data/tick)"/>
+      <!-- The consumer precedes its dependency in both instance and bind order. -->
+      <bind nodeset="/data/derived" type="string" calculate="uuid(/data/width * 2)"/>
+      <bind nodeset="/data/width" type="int" calculate="/data/tick + 1"/>
+      <bind nodeset="/data/pair" type="string"
+            calculate="if(/data/tick > 0, concat(uuid(20), '|', uuid(20)), '')"/>
+      <bind nodeset="/data/mixed" type="string" calculate="concat(uuid(), '|', uuid(18), '|', uuid())"/>
+      <bind nodeset="/data/initial" type="string"/>
+      <bind nodeset="/data/edited" type="string"/>
+      <bind nodeset="/data/row/size" type="int"/>
+      <bind nodeset="/data/row/code" type="string" calculate="uuid(../size)"/>
+      <setvalue event="odk-instance-first-load" ref="/data/initial" value="uuid(21)"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/tick">
+      <label>Length</label>
+      <setvalue event="xforms-value-changed" ref="/data/edited" value="uuid(/data/tick)"/>
+    </input>
+    <group ref="/data/row">
+      <label>Batch</label>
+      <repeat nodeset="/data/row">
+        <input ref="/data/row/size"><label>Code length</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

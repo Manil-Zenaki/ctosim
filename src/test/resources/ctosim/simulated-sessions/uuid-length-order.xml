@@ -1,0 +1,47 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Lengths on either side of a filter update</h:title>
+    <model>
+      <instance>
+        <data id="uuid-length-order">
+          <tick>1</tick><zBefore/><visible/><phase>1</phase>
+          <locked/><mandatory/><aAfter/><pick/>
+        </data>
+      </instance>
+      <instance id="options">
+        <root>
+          <item><stage>1</stage><name>x</name><label>Open</label></item>
+          <item><stage>2</stage><name>x</name><label>Closed</label></item>
+        </root>
+      </instance>
+      <!-- Only the itemset reads phase. Both readers depend directly on tick.
+           Their lengths expose the filter state even when the draws are independent. -->
+      <bind nodeset="/data/tick" type="int"/>
+      <bind nodeset="/data/pick" type="select1"/>
+      <bind nodeset="/data/aAfter" type="string"
+            calculate="uuid(/data/tick + string-length(jr:choice-name('x', '/data/pick')))"/>
+      <bind nodeset="/data/mandatory" type="string"
+            required="/data/tick > 0 and string-length(uuid(string-length(jr:choice-name('x', '/data/pick')))) = 6"/>
+      <bind nodeset="/data/locked" type="string"
+            readonly="/data/tick > 0 and string-length(uuid(string-length(jr:choice-name('x', '/data/pick')))) > 4"/>
+      <bind nodeset="/data/phase" type="int" calculate="/data/tick"/>
+      <bind nodeset="/data/visible" type="string"
+            relevant="/data/tick > 0 and string-length(uuid(string-length(jr:choice-name('x', '/data/pick')))) = 4"/>
+      <bind nodeset="/data/zBefore" type="string"
+            calculate="uuid(/data/tick + string-length(jr:choice-name('x', '/data/pick')))"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/tick"><label>Stage</label></input>
+    <input ref="/data/visible"><label>Visible while open</label></input>
+    <input ref="/data/locked"><label>Locked when closed</label></input>
+    <input ref="/data/mandatory"><label>Required when closed</label></input>
+    <select1 ref="/data/pick">
+      <label>Choice</label>
+      <itemset nodeset="instance('options')/root/item[stage = /data/phase]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>
