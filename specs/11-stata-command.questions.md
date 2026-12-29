@@ -891,3 +891,13 @@ Separate definitions identifying `dontKnowCodes` as the team's don't-know codes 
 **AA2. What must the example show?** `test_eq27_help` assumes a JSON fragment pairing `enumeratorQuestion` with a nonempty question name, as in spec 04 Amendment 22, suffices. It does not require a second example for `backchecker`.
 
 **AA3. Is the prebuilt package available?** `test_eq27_help` assumes the standard runner has its prebuilt package. Stata could not start because `target/stata-package/ctosim.jar` was missing.
+
+**AB1. What counts as a template conversion?** The `test_dates28_*` imports assume the published SurveyCTO conversion loops suffice without the rest of the generated script, including for numbered field lists and wildcards. `test_dates28_no_conversions` assumes declarations, comments, corrections and user expressions alone do not qualify.
+
+**AB2. How do the orders interact?** `test_dates28_wide`, `_long`, `_orders` and `_month_first` assume both native clock masks take precedence over an MDY retry, with the template's year cutoff. They treat MDY as the export order even for MYD templates and make no assumption about a MYD notice.
+
+**AB3. How should the notice be recognized?** The log tests assume the actual template order is named even for YMD, accept paraphrases and check for repeated comparisons or identical explanatory lines. `test_dates28_notice` uses the end of the import as the loading boundary. `test_dates28_failure` leaves notice behavior on failure open.
+
+**AB4. How much detail belongs in help?** `test_dates28_help` looks near visible `dofile()` text for the reading rules, scope, file preservation, notice, real-export risk and direction of the edit. It leaves exact wording, mask suffixes and layout open.
+
+**AB5. Is the prebuilt package available?** The `test_dates28_*` files assume the standard runner has its package. Stata could not start because `target/stata-package/ctosim.jar` was missing.

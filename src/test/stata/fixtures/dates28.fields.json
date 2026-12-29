@@ -1,0 +1,4 @@
+{"form_id":"dates28","title":"Date survey","version":"1","fields":[
+  {"name":"birthday","type":"date","xpath":"/data/birthday","row":2},
+  {"name":"appointment","type":"datetime","xpath":"/data/appointment","row":3}
+]}

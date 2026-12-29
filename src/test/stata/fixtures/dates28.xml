@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Date survey</h:title><model>
+    <instance><data id="dates28" version="1">
+      <birthday/><appointment/><meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/birthday" type="date" required="true()"/>
+    <bind nodeset="/data/appointment" type="dateTime" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/birthday"><label>Birthday</label></input>
+    <input ref="/data/appointment"><label>Appointment</label></input>
+  </h:body>
+</h:html>
