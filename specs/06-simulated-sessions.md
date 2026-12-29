@@ -222,3 +222,18 @@ confirmed: only the same set of choices must keep the same order (26); each
 entry of the list counts, also when two have the same value (27); collisions
 between seeds or questions are possible (28); the other random values are those
 of the same form without the random order (29).
+
+## Amendment 6: `uuid(length)`
+
+`uuid()` can have an argument, the number of characters wanted, as in `uuid(8)`:
+the engine then gives that many characters, digits and capital letters `A`-`Z`.
+"Randomness" only covered `uuid()`, and `uuid(length)` still drew from outside
+the session.
+
+In a simulated session, `uuid(length)` has the same form as before (`length`
+characters, each a digit or a capital letter `A`-`Z`, an empty text for a length
+of 0) and is one of the session's random values: "Reproducibility" and
+Amendment 4 hold for it, two calls are independent of each other, and different
+seeds give different values. The length may be any expression, a field for
+instance. `uuid()` and the other random values do not change, and neither do
+ordinary sessions.
