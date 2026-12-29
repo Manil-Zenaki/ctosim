@@ -241,3 +241,14 @@ ordinary sessions.
 Clarification (Amendment 6): questions 30-32 were reviewed one by one and
 confirmed; negative and fractional lengths, and a length that refers to a blank
 field, are not prescribed (30).
+
+## Amendment 7: the `today` field
+
+A form can have a field of type `today` (`jr:preload="date"
+jr:preloadParams="today"` in the XForm), filled with the date when the form is
+opened. "Time" did not mention it, and it still had the computer's date.
+
+In a simulated session it has the clock's date when the session is opened, like
+`start`, and keeps it when the clock advances, past midnight included. A
+calculation on the same field still replaces it, as before. The other values of
+the `date` preload, and ordinary sessions, do not change.
