@@ -33,6 +33,8 @@ XForm already converted ({cmd:.xml}) with its {cmd:.fields.json} file beside it.
 {synopt:{opt problems}}inject fieldwork problems on purpose and list them in an answer key; see {help ctosim##problems:Injected problems}{p_end}
 {synopt:{opt exportnotes}}add variables that tell which notes were displayed; see {help ctosim##notes:Display of the notes}{p_end}
 {synopt:{opt backcheck(filename)}}also simulate the back-check of the survey with this second form; see {help ctosim##backcheck:Back-checks}{p_end}
+{synopt:{opt textaudits}}
+write the text audit files (CSV) of the submissions; see {help ctosim##textaudits:Text audits}{p_end}
 {synoptline}
 
 
@@ -63,6 +65,26 @@ generates for the form ({it:Export} {hline 1} Stata template) is run in the
 output directory, where it finds the CSV under the name it expects. The
 simulated data then arrive exactly as the real data will, with converted
 dates, labels and text fields.
+
+{marker dates}{...}
+{phang2}
+{it:Order of the dates.} Most do-files made by SurveyCTO read dates with the day
+first ({cmd:DMY}, as in {cmd:clock(..., "DMYhms")}), while its CSV exports, and
+those of {cmd:ctosim}, write the month first ({cmd:MDY}: Dec 29, 2026). Stata then
+gives missing values without an error, and every date is lost. With
+{opt dofile()}, {cmd:ctosim} reads the dates that the template converts in both
+orders: the do-file's own order first, then month first for a text that it
+cannot read. An empty text, or one that neither order can read, stays missing.
+Only the template's conversions are concerned: the {cmd:clock()} and
+{cmd:date()} statements that you added and the section on corrections work as
+usual. The do-file itself is never changed.
+
+{phang2}
+{cmd:ctosim} displays a message when the do-file's order is not {cmd:MDY},
+because a real export written with the month first would lose its dates with this
+do-file. If your real CSV file writes the month first, replace {cmd:DMY} with
+{cmd:MDY} in the do-file ({cmd:DMYhms} with {cmd:MDYhms}, {cmd:DMYhm} with
+{cmd:MDYhm}).
 
 
 {title:Installation}
@@ -249,6 +271,7 @@ area and local place names, with {it:realistic.json}:{p_end}
 {synopt:{cmd:r(problems)}}with injected problems: number of submissions that carry one{p_end}
 {synopt:{cmd:r(backchecks)}}with {opt backcheck()}: number of interviews checked{p_end}
 {synopt:{cmd:r(bcdifferences)}}with {opt backcheck()}: number of differences in the compared questions{p_end}
+{synopt:{cmd:r(textaudits)}}with {opt textaudits}: number of text audit files of the survey{p_end}
 
 {p2col 5 16 20 2: Macros}{p_end}
 {synopt:{cmd:r(seed)}}seed used{p_end}
@@ -261,6 +284,7 @@ area and local place names, with {it:realistic.json}:{p_end}
 {synopt:{cmd:r(bcwide)}}with {opt backcheck()}: wide CSV of the back-check (absolute path){p_end}
 {synopt:{cmd:r(differences)}}with {opt backcheck()}: {cmd:differences.csv} (absolute path){p_end}
 {synopt:{cmd:r(bcdofile)}}with {opt backcheck()}: {cmd:ipabcstats.do} (absolute path), when it was written{p_end}
+{synopt:{cmd:r(mediadir)}}with {opt textaudits}: directory of the text audit files (absolute path), when there is at least one{p_end}
 
 
 {pstd}
@@ -709,6 +733,48 @@ displayed, including the notes that were never displayed. The real exports of
 SurveyCTO have no such columns.{p_end}
 
 {phang2}{cmd:. ctosim using "household.xlsx", n(200) exportnotes replace clear}{p_end}
+
+
+{marker textaudits}{...}
+{title:Text audits}
+
+{pstd}
+SurveyCTO can attach to each submission a CSV file that tells which questions
+were visited, when, and for how long. With option {opt textaudits}, or
+{cmd:"textAudits": true} in the configuration file, {cmd:ctosim} writes these
+files in the directory {cmd:media} of the output directory. The form needs a field
+of type {cmd:text audit}. The appearance of this field decides the content, as in
+SurveyCTO:{p_end}
+
+{phang2}- without {cmd:eventlog}: one line per question, with its total time in seconds;{p_end}
+{phang2}- {cmd:eventlog}: one line per event (form opened, question visited, form closed, reopened, finalised), in milliseconds;{p_end}
+{phang2}- {cmd:choices}: two more columns, the values and labels of the choices in the order displayed;{p_end}
+{phang2}- {cmd:p=#}: only # percent of the submissions have an audit.{p_end}
+
+{phang2}{cmd:. ctosim using "household.xlsx", n(200) textaudits replace clear}{p_end}
+
+{pstd}
+The visits follow the simulated interview, with its pauses (the form is closed,
+then reopened) and its corrections after the interview.{p_end}
+
+{pstd}
+Enumerators also go back to earlier questions, then forward again. The
+configuration key {cmd:goBackRate} is the probability, at each screen, that they
+do. The default is 0.05; with 0, enumerators never go back. For example:{p_end}
+
+{phang2}{cmd:{c -(}"textAudits": true, "goBackRate": 0.1{c )-}}{p_end}
+
+{pstd}
+Two things to know before computing the time per question:{p_end}
+
+{phang2}- In an event log, a question that was visited several times has several lines: its time is the sum of its visits.{p_end}
+{phang2}- The questions of one screen (field list) each have the duration of the whole screen. Adding them up counts that screen several times.{p_end}
+
+{pstd}
+The data are the same with and without this option, except the text audit
+variable, which holds the path of the file ({cmd:media\TA_...csv}) instead of a
+URL, as when the data are exported with SurveyCTO Desktop. It is empty for a
+submission without an audit.{p_end}
 
 
 {marker backcheck}{...}

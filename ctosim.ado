@@ -10,7 +10,7 @@ program define ctosim, rclass
     local idgiven = ustrregexm(`"`0'"', "(^|[ ,])id\(")
     syntax using/ [, N(string) SEED(string) CONFIG(string) SAVING(string) MEDIA(string) ///
         SERVER(string) DOFILE(string) REPLACE CLEAR FAKEPRELOAD ID(string) PROBLEMS EXPORTNOTES ///
-        BACKCHECK(string)]
+        BACKCHECK(string) TEXTAUDITS]
     if `idgiven' {
         local idword `id'
         if !ustrregexm(`"`idword'"', "^\S+$") {
@@ -180,6 +180,7 @@ program define ctosim, rclass
     if `idgiven' local args `"`args' --id "`idword'""'
     if "`problems'" != "" local args `"`args' --problems"'
     if "`exportnotes'" != "" local args `"`args' --export-notes"'
+    if "`textaudits'" != "" local args `"`args' --text-audits"'
     if `"`backcheck'"' != "" {
         _ctosim_abspath `"`backcheck'"'
         local args `"`args' --backcheck "`r(path)'""'
@@ -215,6 +216,7 @@ program define ctosim, rclass
     local bcdifferences ""
     local bcwide ""
     local bcdofile ""
+    local audits 0
     file open `fh' using `"`report'"', read text
     file read `fh' line
     local section ""
@@ -251,6 +253,9 @@ program define ctosim, rclass
         }
         else if substr(`"`macval(line)'"', 1, 2) == "  " {
             if "`section'" == "files" & `"`wide'"' == "" local wide = substr(`"`macval(line)'"', 3, .)
+            if "`section'" == "files" & ustrregexm(`"`macval(line)'"', "^  media/TA_\*\.csv \(([0-9]+) files\)$") {
+                local audits = ustrregexs(1)
+            }
             if "`section'" == "files" & ustrregexm(`"`macval(line)'"', "^  (backcheck/.+)$") {
                 local bcfile = ustrregexs(1)
                 if `"`bcwide'"' == "" local bcwide `"`bcfile'"'
@@ -275,6 +280,11 @@ program define ctosim, rclass
             " submissions with an injected problem; answer key: " as result `"`answerkey'"'
     }
 
+    * ---- text audits (spec 11, Amendment 29) ----
+    if "`textaudits'" != "" & `audits' > 0 {
+        display as text "ctosim: " as result "`audits'" as text " text audit files in " as result `"`outdir'/media"'
+    }
+
     * ---- back-checks (spec 11, Amendment 26) ----
     if "`bcchecked'" != "" {
         display as text "ctosim: " as result "`bcchecked'" as text " interviews checked by the back-check, " ///
@@ -294,6 +304,10 @@ program define ctosim, rclass
     else {
         _ctosim_abspath `"`dofile'"'
         local dopath `"`r(path)'"'
+        * its dates are read in either order, by a temporary copy of it (spec 11, Amendment 28)
+        tempfile either
+        mata: st_local("order", _ctosim_dates(st_local("dopath"), st_local("either")))
+        if "`order'" != "" local dopath `"`either'"'
         local here `"`c(pwd)'"'
         quietly cd `"`outdir'"'
         capture noisily run `"`dopath'"'
@@ -302,6 +316,11 @@ program define ctosim, rclass
         if `rc' {
             _ctosim_problems `formerrors' `unsatisfied' `"`report'"'
             exit `rc'
+        }
+        if "`order'" != "" {
+            display as text "ctosim: this do-file reads dates in the order `order', but the simulated export writes them in the order MDY"
+            display as text "  (Dec 29, 2026), as SurveyCTO does; ctosim read them all the same. With a real export written this way,"
+            display as text "  the do-file would lose its dates without an error: see {help ctosim##dates:the help on dates}"
         }
     }
     _ctosim_problems `formerrors' `unsatisfied' `"`report'"'
@@ -319,6 +338,10 @@ program define ctosim, rclass
     if "`injected'" != "" {
         return scalar problems = real("`injected'")
         return local answerkey `"`answerkey'"'
+    }
+    if "`textaudits'" != "" {
+        return scalar textaudits = `audits'
+        if `audits' > 0 return local mediadir `"`outdir'/media"'
     }
     if "`bcchecked'" != "" {
         return scalar backchecks = real("`bcchecked'")
@@ -374,5 +397,46 @@ void _ctosim_line(string scalar style, string scalar text)
     text = subinstr(text, "}", "{c )-}")
     text = subinstr(text, char(1), "{c -(}")
     printf("{" + style + "}%s\n", text)
+}
+
+/* Copies a SurveyCTO import do-file, adding to its conversions of dates a last reading that has the
+   month first. Returns the order of its conversions, or "" when they need nothing: no copy is made. */
+string scalar _ctosim_dates(string scalar source, string scalar target)
+{
+    string colvector lines, copy
+    string scalar order, found, call, dtvar, text0, year, seconds, indent, text
+    real scalar i, fh
+
+    lines = cat(source)
+    copy = J(0, 1, "")
+    order = found = ""
+    dtvar = char(96) + "dtvar" + char(39) // the template's macros, not expanded here
+    text0 = char(96) + "tempdtvar" + char(39)
+    call = "^\s*(cap(t|tu|tur|ture)?\s+)?replace\s+" + dtvar + "\s*=\s*(clock|date)\(\s*" + text0 + "\s*,\s*" +
+        char(34) + "([DMY][DMY][DMY])(hms?)?" + char(34) + "\s*(,\s*[0-9]+\s*)?\)"
+    for (i = 1; i <= rows(lines); i++) {
+        if (ustrregexm(lines[i], call)) {
+            found = ustrregexs(4)
+            text = ustrregexs(3)
+            year = ustrregexs(6)
+        }
+        else if (found != "" & ustrregexm(lines[i], "^(\s*)drop\s+" + text0)) {
+            if (found != "MDY") {
+                indent = ustrregexs(1)
+                if (order == "") order = found
+                for (seconds = "hms"; seconds != ""; seconds = (seconds == "hms" & text == "clock" ? "hm" : "")) {
+                    copy = copy \ (indent + "cap replace " + dtvar + "=" + text + "(" + text0 + "," + char(34) + "MDY" +
+                        (text == "clock" ? seconds : "") + char(34) + year + ") if " + dtvar + "==.")
+                }
+            }
+            found = ""
+        }
+        copy = copy \ lines[i]
+    }
+    if (order == "") return("")
+    fh = fopen(target, "w")
+    for (i = 1; i <= rows(copy); i++) fput(fh, copy[i])
+    fclose(fh)
+    return(order)
 }
 end
