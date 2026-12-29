@@ -1,0 +1,28 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Session opening dates</h:title>
+    <model>
+      <instance>
+        <data id="today-fields">
+          <today/>
+          <details><opened/></details>
+          <tick>0</tick>
+          <replacement/>
+          <dates/>
+        </data>
+      </instance>
+      <bind nodeset="/data/today" type="date" jr:preload="date" jr:preloadParams="today"/>
+      <bind nodeset="/data/details/opened" type="date" jr:preload="date" jr:preloadParams="today"/>
+      <bind nodeset="/data/tick" type="int"/>
+      <bind nodeset="/data/replacement" type="date" jr:preload="date" jr:preloadParams="today"
+            calculate="if(/data/tick = 0, date('2001-02-03'), today())"/>
+      <bind nodeset="/data/dates" type="string"
+            calculate="concat(/data/tick, '|', format-date-time(/data/details/opened, '%Y-%m-%d'),
+                              '|', format-date-time(today(), '%Y-%m-%d'))"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/tick"><label>Recalculate</label></input>
+  </h:body>
+</h:html>
