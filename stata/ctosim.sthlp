@@ -64,6 +64,26 @@ output directory, where it finds the CSV under the name it expects. The
 simulated data then arrive exactly as the real data will, with converted
 dates, labels and text fields.
 
+{marker dates}{...}
+{phang2}
+{it:Order of the dates.} Most do-files made by SurveyCTO read dates with the day
+first ({cmd:DMY}, as in {cmd:clock(..., "DMYhms")}), while its CSV exports, and
+those of {cmd:ctosim}, write the month first ({cmd:MDY}: Dec 29, 2026). Stata then
+gives missing values without an error, and every date is lost. With
+{opt dofile()}, {cmd:ctosim} reads the dates that the template converts in both
+orders: the do-file's own order first, then month first for a text that it
+cannot read. An empty text, or one that neither order can read, stays missing.
+Only the template's conversions are concerned: the {cmd:clock()} and
+{cmd:date()} statements that you added and the section on corrections work as
+usual. The do-file itself is never changed.
+
+{phang2}
+{cmd:ctosim} displays a message when the do-file's order is not {cmd:MDY},
+because a real export written with the month first would lose its dates with this
+do-file. If your real CSV file writes the month first, replace {cmd:DMY} with
+{cmd:MDY} in the do-file ({cmd:DMYhms} with {cmd:MDYhms}, {cmd:DMYhm} with
+{cmd:MDYhm}).
+
 
 {title:Installation}
 
