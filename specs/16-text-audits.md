@@ -252,3 +252,27 @@ configuration, and are reproducible. The draws of this module change nothing
 else: with and without `textAudits`, and whatever `goBackRate`, submissions
 have the same instance, times, warnings and records, and the exports differ
 only in the `text audit` columns.
+
+## Clarifications
+
+Answers to the questions of `specs/16-text-audits.questions.md`:
+
+1. Without pauses, repairs and adjustments for minimum times, a screen begins in
+   the second (of form time) that a `calculate_here` `duration()` placed just
+   before it shows; a note and the question whose time it shares begin and end
+   together with that question's time. The limit of 6 seconds applies to the
+   time that the walker gives the screen, before the end of the form or any
+   other visit is taken from it.
+2. In a converted form the seed is an expression of the XForm, so a field is an
+   absolute path (`/data/seed`). A field that holds the integer 5 gives the same
+   order as the literal `5`.
+3. A `p` outside 0 to 100, or not a finite number, cannot be read: all
+   submissions are audited.
+4. A submission built with `Submission.of` gets a file like any other: only the
+   draw and the relevant field count. Its content is not prescribed.
+5. A `null` element of the list throws `NullPointerException` too.
+6. Yes: the survey's line comes after its other files and before those of the
+   back-check; the back-check's line is the last before `run-report.txt`.
+7. A question to which the walker gives no time (it keeps a default value, or it
+   was blocked and repaired) takes a part of another question's time, as a note
+   does.
