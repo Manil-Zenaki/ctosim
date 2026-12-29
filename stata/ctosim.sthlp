@@ -767,6 +767,17 @@ The do-file {cmd:ipabcstats.do} makes the comparison with IPA's command
 is known, with option {opt id()} or the key {cmd:id} of the configuration file.
 Run it from its own directory, {cmd:backcheck}.{p_end}
 
+{pstd}
+It takes the enumerator and the back-checker from the {cmd:username} field of
+each form. When the survey's form has no {cmd:username} field, set the key
+{cmd:enumeratorQuestion} of the configuration file: it names the survey's
+question that holds the enumerator. When the back-check's form has none, set
+{cmd:backchecker}, in {cmd:backcheck}, to the back-check's question that holds
+the back-checker. {cmd:ctosim} then gives this question the same answer in all
+the interviews of an enumerator. For example:{p_end}
+
+{phang2}{cmd:"enumeratorQuestion": "id02", "backcheck": {"backchecker": "bc_name"}}{p_end}
+
 
 {marker fakepreload}{...}
 {title:Fictitious preload}
