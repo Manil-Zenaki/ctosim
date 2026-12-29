@@ -1,0 +1,6 @@
+{
+  "textAudits": false,
+  "goBackRate": 1,
+  "enumerators": 1,
+  "backcheck": { "share": 0.5 }
+}

@@ -901,3 +901,13 @@ Separate definitions identifying `dontKnowCodes` as the team's don't-know codes 
 **AB4. How much detail belongs in help?** `test_dates28_help` looks near visible `dofile()` text for the reading rules, scope, file preservation, notice, real-export risk and direction of the edit. It leaves exact wording, mask suffixes and layout open.
 
 **AB5. Is the prebuilt package available?** The `test_dates28_*` files assume the standard runner has its package. Stata could not start because `target/stata-package/ctosim.jar` was missing.
+
+**AC1. What constitutes a saved result?** The `test_ta29_*` command tests follow Amendment 26's convention. The count is a scalar, the absolute path a macro, and an absent result has no entry. `test_ta29_omitted` assumes configuration alone can produce files without exposing either Stata result.
+
+**AC2. Which files count on replacement?** `test_ta29_zero` counts only files written by the current survey run, regardless of any files left from an earlier run. It accepts either Stata missing type for an entirely blank audit column.
+
+**AC3. How should the summary look?** `test_ta29_single`, `test_ta29_partial` and `test_ta29_backcheck` look for a non-red count and survey directory, together or separately. The displayed path may be relative or absolute. No summary wording or zero-file display is assumed.
+
+**AC4. How is the help organized?** `test_ta29_help` expects the switch in syntax and options and both returns among stored results. `test_ta29_guide` looks for the explanations in one visible section and a numeric assignment illustrating `goBackRate`. Both allow paraphrases.
+
+**AC5. Is the prebuilt package available?** All `test_ta29_*` files assume the standard runner has its package. Stata could not start because `target/stata-package/ctosim.jar` was missing.
