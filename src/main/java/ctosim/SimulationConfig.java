@@ -63,6 +63,7 @@ public final class SimulationConfig {
     private final List<Correction> corrections;
     private final List<RepairRule> repairs;
     private final boolean exportNotes;
+    private final String enumeratorQuestion;
     private final BackCheckPlan backCheck;
 
     SimulationConfig(long seed, int submissions, LocalDateTime start, int fieldworkDays, double missingRate,
@@ -176,7 +177,7 @@ public final class SimulationConfig {
         this(seed, submissions, start, fieldworkDays, missingRate, specialRate, specialValues, repeatMin, repeatMax,
                 integerRange, decimalRange, fields, timeZone, enumerators, speedViolationRate, profiles, area, textPools,
                 id, interviewsPerDay, problems, consent, villages, dontKnowCodes, refuseCodes, otherCodes, otherRate,
-                formUpdate, visits, List.of(), List.of(), false, null);
+                formUpdate, visits, List.of(), List.of(), false, null, null);
     }
 
     SimulationConfig(long seed, int submissions, LocalDateTime start, int fieldworkDays, double missingRate,
@@ -187,9 +188,10 @@ public final class SimulationConfig {
                      int interviewsPerDay, ProblemRates problems, Consent consent, Villages villages,
                      List<String> dontKnowCodes, List<String> refuseCodes, List<String> otherCodes, double otherRate,
                      FormUpdate formUpdate, VisitPlan visits, List<Correction> corrections, List<RepairRule> repairs,
-                     boolean exportNotes, BackCheckPlan backCheck) {
+                     boolean exportNotes, BackCheckPlan backCheck, String enumeratorQuestion) {
         this.backCheck = backCheck;
         this.exportNotes = exportNotes;
+        this.enumeratorQuestion = enumeratorQuestion;
         this.repairs = List.copyOf(repairs);
         this.corrections = List.copyOf(corrections);
         this.visits = visits;
@@ -351,14 +353,15 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, backcheckers, speedViolationRate, profiles, area, textPools, null, interviewsPerDay, null,
                 consent == null ? null : new Consent(consent.fields(), 1, consent.yes(), consent.no()), villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, null, visits, List.of(), repairs, exportNotes, null);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, null, visits, List.of(), repairs, exportNotes, null, null);
     }
 
     SimulationConfig withId(String id) {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
+                enumeratorQuestion);
     }
 
     /** The form's consent questions; empty when the configuration names none. See Amendment 8. */
@@ -413,7 +416,7 @@ public final class SimulationConfig {
 
     /** The question that holds the enumerator. See specs/04-simulation-config.md, Amendment 22. */
     public java.util.Optional<String> enumeratorQuestion() {
-        throw new UnsupportedOperationException("not implemented yet");
+        return java.util.Optional.ofNullable(enumeratorQuestion);
     }
 
     /** This configuration with another value of {@link #exportNotes()}. */
@@ -421,7 +424,8 @@ public final class SimulationConfig {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
+                enumeratorQuestion);
     }
 
     /** What to change when a question is blocked, in file order. See Amendment 19. */
@@ -444,7 +448,8 @@ public final class SimulationConfig {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
+                enumeratorQuestion);
     }
 
     /** Text pools in file order; empty when not set. */
@@ -466,14 +471,16 @@ public final class SimulationConfig {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, more,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
+                enumeratorQuestion);
     }
 
     public SimulationConfig withSeed(long seed) {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
+                enumeratorQuestion);
     }
 
     public SimulationConfig withSubmissions(int submissions) {
@@ -483,6 +490,7 @@ public final class SimulationConfig {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
-                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck);
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
+                enumeratorQuestion);
     }
 }

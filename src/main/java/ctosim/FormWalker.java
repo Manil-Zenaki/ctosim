@@ -151,6 +151,9 @@ public final class FormWalker {
                         + form.formId() + "'");
             }
         }
+        config.enumeratorQuestion().filter(name -> !names.contains(name)).ifPresent(name -> // spec 07, Amendment 16
+                warnings.add("configuration: enumeratorQuestion: '" + name + "' does not name any element of form '"
+                        + form.formId() + "'"));
         FormDef def = form.newEntryController().getModel().getForm();
         List<QuestionDef> ordered = new ArrayList<>();
         questionsInOrder(def, ordered);
@@ -160,6 +163,7 @@ public final class FormWalker {
             questionPaths.add(ref.toString(false));
             questionNames.add(ref.getNameLast());
         }
+        enumeratorLists(ordered);
         for (RepairRule rule : config.repairs()) { // spec 07, Amendment 14
             if (!rule.blocker().equals("*") && !questionNames.contains(rule.blocker())) {
                 warnings.add("configuration: repairs: the blocker '" + rule.blocker()
@@ -184,6 +188,39 @@ public final class FormWalker {
             }
         }
         this.configWarnings = List.copyOf(warnings);
+    }
+
+    /** Names of the select questions that filter the list of enumerators (spec 07, Amendment 16). */
+    private final Set<String> enumeratorLists = new HashSet<>();
+
+    /** Finds the select questions that the enumerator's choices depend on, directly or not. */
+    private void enumeratorLists(List<QuestionDef> questions) {
+        Map<String, QuestionDef> selects = new HashMap<>();
+        Deque<QuestionDef> pending = new ArrayDeque<>();
+        for (QuestionDef q : questions) {
+            TreeReference ref = ((TreeReference) q.getBind().getReference()).genericize();
+            if (q.getControlType() == Constants.CONTROL_SELECT_ONE || q.getControlType() == Constants.CONTROL_SELECT_MULTI
+                    || q.getControlType() == Constants.CONTROL_RANK) {
+                selects.put(ref.toString(false), q);
+            }
+            if (config.enumeratorQuestion().filter(ref.getNameLast()::equals).isPresent()) {
+                pending.add(q);
+            }
+        }
+        while (!pending.isEmpty()) {
+            org.javarosa.core.model.ItemsetBinding itemset = pending.poll().getDynamicChoices();
+            if (itemset == null) {
+                continue;
+            }
+            for (TreeReference trigger : itemset.nodesetExpr.getTriggers(itemset.contextRef)) {
+                QuestionDef upper = trigger.getInstanceName() != null ? null
+                        : selects.get(trigger.genericize().toString(false));
+                if (upper != null && enumeratorLists.add(trigger.getNameLast())) {
+                    pending.add(upper);
+                }
+            }
+        }
+        config.enumeratorQuestion().ifPresent(enumeratorLists::remove);
     }
 
     /**
@@ -1026,6 +1063,14 @@ public final class FormWalker {
         private boolean availabilityAnswered;
         /** Screen seconds so far (spec 07, Amendment 12). */
         private long screen;
+        /** Who does the interview, from 1. */
+        private final int enumerator;
+        /** The enumerator's place, from 0, among those with the same answers to the questions met so far. */
+        private int place;
+        /** The sum of the ranks of their choices so far: it shifts the next ones, so that each question varies. */
+        private int shift;
+        /** The place and the shift when each question that filters the enumerators was first met, by path. */
+        private final Map<String, int[]> places = new HashMap<>();
 
         Walk(int number, Visit visit, IdHistory history, Injection injection) {
             this.injection = injection;
@@ -1046,7 +1091,8 @@ public final class FormWalker {
             this.profile = drawProfile(new SplittableRandom(seed(base, number, 9)));
             this.clock = new SimulatedClock(start);
             int drawnEnumerator = 1 + new SplittableRandom(seed(base, number, 5)).nextInt(config.enumerators());
-            int enumerator = visit == null ? drawnEnumerator : visit.enumerator();
+            this.enumerator = visit == null ? drawnEnumerator : visit.enumerator();
+            this.place = enumerator - 1;
             this.session = form.newSimulatedSession(clock, seed(base, number, 1), Map.of(
                     "username", injection.guide != null ? injection.guide.username()
                             : username(enumerator, config.enumerators()),
@@ -2003,6 +2049,15 @@ public final class FormWalker {
                     && giveVisit(prompt, ref, name, path, visits)) {
                 return;
             }
+            if (isEnumerator(name)) {
+                boolean number = kind(prompt) != QuestionKind.SELECT_ONE && kind(prompt) != QuestionKind.SELECT_MULTIPLE;
+                if (enumeratorLists.contains(name)
+                        ? giveList(prompt, ref, name, path) : givePerson(prompt, ref, name, path, number ? enumerator : place + shift + 1)) {
+                    return;
+                }
+                warn("field '" + name + "' (" + path + "): no answer that stands for enumerator " + enumerator
+                        + " is accepted by this question; answered as usual");
+            }
             if (injection.guide != null && guided(prompt, ref, name, path, injection.guide)) {
                 return;
             }
@@ -2174,6 +2229,9 @@ public final class FormWalker {
         // --- Back-checks (spec 15) --------------------------------------------------------
 
         private boolean fixedByGuide(TreeReference ref) {
+            if (isEnumerator(ref.getNameLast())) {
+                return true;
+            }
             Hint hint = injection.guide == null ? null : injection.guide.at(ref);
             return hint != null && hint.fixed();
         }
@@ -2186,15 +2244,7 @@ public final class FormWalker {
                 return false;
             }
             if (hint.kind() == HintKind.PERSON) {
-                String value = hint.value();
-                if (kind == QuestionKind.SELECT_ONE || kind == QuestionKind.SELECT_MULTIPLE) {
-                    List<String> offered = ordinaryChoices(kind, prepare(prompt, ref, name, path, kind, true).question());
-                    if (offered.isEmpty()) {
-                        return false;
-                    }
-                    value = offered.get((Integer.parseInt(value) - 1) % offered.size());
-                }
-                return answerWith(prompt, ref, name, path, value);
+                return givePerson(prompt, ref, name, path, Integer.parseInt(hint.value()));
             }
             if (hint.kind() != HintKind.SAME && differently(prompt, ref, name, path, kind, hint)) {
                 answered++;
@@ -2205,6 +2255,51 @@ public final class FormWalker {
                 return true;
             }
             return answerWith(prompt, ref, name, path, hint.value());
+        }
+
+        /**
+         * Whether the question holds the enumerator, or filters the list of enumerators without having
+         * a rule of its own (spec 07, Amendment 16).
+         */
+        private boolean isEnumerator(String name) {
+            return config.enumeratorQuestion().isPresent() && (config.enumeratorQuestion().get().equals(name)
+                    || enumeratorLists.contains(name) && !hasOwnRule(name));
+        }
+
+        /**
+         * Answers a question that filters the list of enumerators: they are dealt out over its choices,
+         * and those with the same choice are then told apart by the next questions.
+         */
+        private boolean giveList(FormEntryPrompt prompt, TreeReference ref, String name, String path) {
+            QuestionKind kind = kind(prompt);
+            if (kind == null) {
+                return false;
+            }
+            int[] before = places.computeIfAbsent(ref.genericize().toString(false), k -> new int[] {place, shift});
+            int offered = ordinaryChoices(kind, prepare(prompt, ref, name, path, kind, true).question()).size();
+            if (offered == 0 || !givePerson(prompt, ref, name, path, before[0] + before[1] + 1)) {
+                return false;
+            }
+            place = before[0] / offered;
+            shift = before[1] + (before[0] + before[1]) % offered;
+            return true;
+        }
+
+        /** Gives the answer that stands for a person: a choice of their own, or their number. */
+        private boolean givePerson(FormEntryPrompt prompt, TreeReference ref, String name, String path, int person) {
+            QuestionKind kind = kind(prompt);
+            if (kind == null) {
+                return false;
+            }
+            String value = Integer.toString(person);
+            if (kind == QuestionKind.SELECT_ONE || kind == QuestionKind.SELECT_MULTIPLE) {
+                List<String> offered = ordinaryChoices(kind, prepare(prompt, ref, name, path, kind, true).question());
+                if (offered.isEmpty()) {
+                    return false;
+                }
+                value = offered.get((person - 1) % offered.size());
+            }
+            return answerWith(prompt, ref, name, path, value);
         }
 
         private List<String> ordinaryChoices(QuestionKind kind, Question question) {
@@ -3236,6 +3331,11 @@ public final class FormWalker {
 
         /** The survey id, the upper questions of its cascade and answers given by a reinterview. */
         private boolean leftAlone(String name) {
+            return isEnumerator(name) || hasOwnRule(name);
+        }
+
+        /** Whether the plan or the configuration decides the question's answer. */
+        private boolean hasOwnRule(String name) {
             return config.id().isPresent() && config.id().get().equals(name)
                     || config.consent().isPresent() && config.consent().get().fields().contains(name)
                     || config.visits().isPresent() && (name.equals(config.visits().get().field())

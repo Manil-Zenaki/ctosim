@@ -48,7 +48,7 @@ final class ConfigParser {
             "missingRate", "specialRate", "specialValues", "repeats", "integerRange", "decimalRange", "fields", "timeZone",
             "enumerators", "speedViolationRate", "profiles", "area", "textPools", "id", "interviewsPerDay", "problems", "consent",
             "villages", "dontKnowCodes", "refuseCodes", "otherCodes", "otherRate", "formUpdate", "visits",
-            "corrections", "repairs", "exportNotes", "backcheck");
+            "corrections", "repairs", "exportNotes", "backcheck", "enumeratorQuestion");
     private static final Set<String> MIN_MAX = Set.of("min", "max");
     private static final Set<String> OVERRIDE_KEYS = Set.of("value", "min", "max", "weights", "texts", "missingRate",
             "distribution", "expr", "area", "when");
@@ -145,6 +145,11 @@ final class ConfigParser {
                         + (dontKnowCodes.contains(code) ? "\"don't know\"" : "\"refused\"") + " code; a code cannot mean both");
             }
         }
+        String enumeratorQuestion = root.has("enumeratorQuestion")
+                ? questionName(root.get("enumeratorQuestion"), "enumeratorQuestion") : null;
+        if (enumeratorQuestion != null && enumeratorQuestion.equals(id)) {
+            throw error("enumeratorQuestion", "\"" + id + "\" is also the survey id (id)");
+        }
         double otherRate = root.has("otherRate") ? rate(root.get("otherRate"), "otherRate") : d.otherRate();
         return new SimulationConfig(seed, submissions, start, days, missing, special, specialValues,
                 repeatMin, repeatMax, integerRange, decimalRange, fields, timeZone, enumerators, speedViolations,
@@ -158,7 +163,7 @@ final class ConfigParser {
                 root.has("corrections") ? corrections(root.get("corrections")) : List.of(),
                 root.has("repairs") ? repairs(root.get("repairs")) : List.of(),
                 root.has("exportNotes") && flag(root.get("exportNotes"), "exportNotes"),
-                root.has("backcheck") ? backCheck(root.get("backcheck")) : null);
+                root.has("backcheck") ? backCheck(root.get("backcheck")) : null, enumeratorQuestion);
     }
 
     private boolean flag(JsonNode node, String path) throws ConfigException {

@@ -47,10 +47,16 @@ final class BackCheckDoFile {
             return missing("Stata cannot import the survey id '" + (mainId == null ? config.id().get() : id)
                     + "' under its own name, or it is in a repeat");
         }
-        String agent = username(mainCatalog, mainNames);
-        String checker = username(catalog, names);
-        if (agent == null || checker == null) {
-            return missing("the " + (agent == null ? "survey" : "back-check") + "'s form has no username field");
+        String agent = person(mainCatalog, mainNames, config.enumeratorQuestion().orElse(null));
+        String checker = person(catalog, names,
+                config.backCheck().orElse(BackCheckPlan.defaults()).backchecker().orElse(null));
+        if (agent == null) {
+            return missing("the survey's form has no username field; name in enumeratorQuestion, in the configuration,"
+                    + " the question outside repeats that holds the enumerator");
+        }
+        if (checker == null) {
+            return missing("the back-check's form has no username field; name in backcheck.backchecker, in the"
+                    + " configuration, the question outside repeats that holds the back-checker");
         }
 
         List<Compared> compared = new ArrayList<>();
@@ -109,13 +115,15 @@ final class BackCheckDoFile {
         return names;
     }
 
-    private static String username(FieldCatalog catalog, Map<String, String> names) {
+    /** The column that tells who filled the form: its username field, else {@code question} (Amendment 9). */
+    private static String person(FieldCatalog catalog, Map<String, String> names, String question) {
         for (FieldInfo field : catalog.fields()) {
             if (field.type().trim().equalsIgnoreCase("username") && names.containsKey(field.name())) {
                 return names.get(field.name());
             }
         }
-        return null;
+        boolean asked = catalog.fields().stream().anyMatch(f -> f.name().equals(question));
+        return asked ? names.get(question) : null; // not a column made from another question, such as cost_1
     }
 
     private static String text(List<Compared> compared, List<String> leftOut, String mainId, String id,
@@ -166,7 +174,11 @@ final class BackCheckDoFile {
                 now.add(to);
             }
         });
-        if (!old.isEmpty()) {
+        if (now.stream().noneMatch(renamed::containsKey)) {
+            for (int i = 0; i < old.size(); i++) {
+                lines.add("rename " + old.get(i) + " " + now.get(i));
+            }
+        } else { // a new name is also an old one: all at once
             lines.add("rename (" + wrapped(old).strip() + ") ///\n    (" + wrapped(now).strip() + ")");
         }
         lines.addAll(copies);
@@ -188,7 +200,7 @@ final class BackCheckDoFile {
         kept.add(id);
         compared.stream().map(Compared::name).filter(kept::add).forEach(own::add);
         lines.add("keep ctosim_*" + wrapped(own));
-        lines.addAll(List.of("save \"`backcheck'\"", ""));
+        lines.addAll(List.of("drop if missing(" + id + ")", "save \"`backcheck'\"", ""));
 
         StringBuilder call = new StringBuilder("ipabcstats, surveydata(\"`survey'\") bcdata(\"`backcheck'\") id(" + id + ")");
         call.append(" ///\n    enumerator(ctosim_enumerator) backchecker(ctosim_backchecker)");
