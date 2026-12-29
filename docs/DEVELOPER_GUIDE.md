@@ -118,7 +118,26 @@ The output directory then holds:
 - `run-report.txt`: form, seed, configuration, output files and every
   warning (conversion, missing attached files, unimplemented functions,
   configuration fields that the form does not have, problems met while
-  filling each submission).
+  filling each submission). It starts with the form's problems, see below.
+
+**Problems of the form in the report.** `FormProblems` writes these sections,
+and the same for the back-check's form (`Back-check form: ...`):
+
+| Section | Problem |
+|---|---|
+| `FORM ERRORS` | an expression that the engine cannot evaluate |
+| `QUESTIONS WITHOUT ANY CHOICE` | a select question whose filter or `search()` leaves nothing |
+| `ANSWERS ERASED BY THE FORM` | an answer that its own choice filter no longer offers: erased, at risk because of the order of the calculations, or erased if the enumerator came back |
+| `Unsatisfied constraints` | a constraint that no answer met |
+| `Repaired blocks` | a constraint met by changing earlier answers |
+
+Each entry has the row in the XLSForm, the submissions, the expressions as
+written in the XLSForm, the values that show the problem and a `to correct:`
+line. When a field is blank because of another problem of the report, that line
+says which one to correct first. `ChoiceWatch` finds the two problems on
+choices during the walk (questions with `search()`, or a `random()` in their
+filter, are not watched for erased answers); `FormExpressions` gives back the
+expressions of the XLSForm.
 
 Exit status: 0 on success (even with warnings), 1 for a problem with an
 input or output file, 2 for a wrong command line. The same inputs always
@@ -469,6 +488,12 @@ and makes it runnable:
   (`index()`, `choice-label()`, `rank-value()`, list functions, ...) are
   implemented; `pulldata()` reads the attached CSV files; the rest are
   *stubbed functions* that return a fixed value and are reported.
+- **Order of the calculations** (`CalculationOrder`): JavaRosa keeps its
+  calculations in sets ordered by identity hash code, so the order of those that
+  do not depend on each other changed between runs. They are put in the order of
+  the form, by reflection on `TriggerableDag`. Choices with `randomize=true` and
+  no seed were shuffled by a generator of the engine: they get a seed from the
+  session (`SessionEnvironment`).
 - **Engine expression rewrites** (`EngineExpressions`): the engine merges
   identical expressions and evaluates them once, which breaks `index()`
   and `random()` in repeats, so such calls are numbered; `today()`,

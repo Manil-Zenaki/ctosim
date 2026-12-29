@@ -1,6 +1,6 @@
 # Project status and hand-over notes
 
-Last updated: 2026-12-22. Read `CLAUDE.md`, `docs/WORKFLOW.md` and
+Last updated: 2026-12-29. Read `CLAUDE.md`, `docs/WORKFLOW.md` and
 `docs/ARCHITECTURE.md` first; this file records where the work stands and
 what was learnt along the way.
 
@@ -443,13 +443,33 @@ spec 16, 02 A9, 11 A29. Bench on 26 forms, 60 interviews, `goBackRate` 1: the da
 are the same with and without audits, except on the form of the next paragraph.
 Java 16789, Stata 297 and Python 1102 tests green.
 
-**Known defect, older than text audits**: on one real form (DRC endline,
-household), two identical runs can differ in one or two members of the roster
-(`relation_new` answered or left blank, and what is computed from it).
-JavaRosa keeps its calculations in sets ordered by identity hash code
-(`QuickTriggerable`), so the order changes between runs. With
-`-XX:+UnlockExperimentalVMOptions -XX:hashCode=2` ten runs out of ten are
-identical, with and without audits. **Next**: make that order stable.
+2026-12-29, **every problem of the form in the report** (specs 06 Amendments 4-7,
+07 Amendments 17-18, 10 Amendment 10, 11 Amendment 30). It started from the DRC
+endline (household), whose data changed from run to run: choice 14 of
+`relation_new` has a blank `filter` cell, so the engine erased the answer or not
+depending on the order of its calculations.
+
+- Two runs now give the same data. The engine had four leaks: the order of the
+  calculations (fixed: the form's), `randomize=true` without a seed (LLRP
+  `K00_prov`), `uuid(length)` (SARGIL e-commerce `uniqueID`), both now drawn from
+  the seed, and the `today` field, which had the computer's date (10 forms).
+  Check with `-XX:+UnlockExperimentalVMOptions -XX:hashCode=0`, which makes a
+  dependence on identity hash codes visible in a few runs.
+- The report has the sections `QUESTIONS WITHOUT ANY CHOICE` and `ANSWERS ERASED
+  BY THE FORM`, and each problem has its expression, values and a `to correct:`
+  line, also for the back-check's form. Stata: `r(emptychoices)`,
+  `r(lostanswers)`, `r(bcformproblems)`.
+- The 74 forms under `samples/` run with the version before and after, 40
+  submissions each: 65 convert. Data identical for 60; the five others are DRC
+  (one submission), LLRP MSE and the three SARGIL e-commerce forms, only in the
+  fields above. The `today` fields changed after this comparison. Up to 20 %
+  slower on DRC.
+- Not watched for erased answers: questions with `search()`, filters with
+  `random()`. A default that is no longer offered when its question is reached
+  is replaced without a record.
+
+Java 16970, Stata 303 and Python 1102 tests green (disputes 06/3-4, 07/9, 10/10-11
+upheld).
 
 ## Waiting on the project owner
 
