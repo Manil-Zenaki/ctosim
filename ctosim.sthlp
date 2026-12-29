@@ -268,9 +268,12 @@ area and local place names, with {it:realistic.json}:{p_end}
 {synopt:{cmd:r(warnings)}}number of warnings in the run report{p_end}
 {synopt:{cmd:r(unsatisfied)}}number of questions whose constraint no answer could satisfy (0 when none){p_end}
 {synopt:{cmd:r(formerrors)}}number of fields with form errors, which would block an enumerator (0 when none){p_end}
+{synopt:{cmd:r(emptychoices)}}number of select questions that had no choice to offer (0 when none){p_end}
+{synopt:{cmd:r(lostanswers)}}number of questions whose answers the form erases or may erase (0 when none){p_end}
 {synopt:{cmd:r(problems)}}with injected problems: number of submissions that carry one{p_end}
 {synopt:{cmd:r(backchecks)}}with {opt backcheck()}: number of interviews checked{p_end}
 {synopt:{cmd:r(bcdifferences)}}with {opt backcheck()}: number of differences in the compared questions{p_end}
+{synopt:{cmd:r(bcformproblems)}}with {opt backcheck()}: total number of problems of the back-check's form{p_end}
 {synopt:{cmd:r(textaudits)}}with {opt textaudits}: number of text audit files of the survey{p_end}
 
 {p2col 5 16 20 2: Macros}{p_end}
@@ -312,12 +315,43 @@ and the submissions concerned. {cmd:r(formerrors)} gives the number of such
 fields.{p_end}
 
 {pstd}
-{bf:Final message.} When the form has form errors or unsatisfied
-constraints, {cmd:ctosim} ends with a message in red, shown last, after the
+{bf:Questions without any choice.} A select question can have no choice to
+offer: no row meets its {it:choice_filter}, or {cmd:search()} finds nothing in
+the attached file. When the question is required, the enumerator is blocked
+there: nothing can be selected and the form does not let them go on. When it is
+not required, they can only skip it. In both cases the question without any
+choice is blank in the data. {cmd:r(emptychoices)} gives the number of such
+questions. With {opt fakepreload}, check first with the real attached files:
+the invented ones may be the cause.{p_end}
+
+{pstd}
+{bf:Answers erased by the form.} SurveyCTO reads the choices of a question again
+when the enumerator comes back to it, or when a calculation uses
+{cmd:jr:choice-name()}. When the choice given as an answer no longer meets the
+filter, the answer is erased and nobody is told: the enumerator selected an
+answer, but it is missing in the data. {cmd:ctosim} lists the questions whose
+answers were erased, those whose answers may be erased depending on the order in
+which the form's calculations are made, and those whose answers would be erased
+if the enumerator came back to the question. {cmd:r(lostanswers)} gives the
+number of such questions. A frequent cause is a blank cell in a column of the
+{it:choices} sheet that the filter uses.{p_end}
+
+{pstd}
+{bf:What to correct.} For each form error, each question without any choice and
+each question with erased answers, the run report {cmd:run-report.txt} gives the
+row in the XLSForm, the expression at fault (for example the choice filter), the
+values with which the problem occurred and what to correct. With
+{opt backcheck()}, the problems of the back-check's form are listed in the same
+way, after {bf:Back-check form:}; {cmd:r(bcformproblems)} gives their total.{p_end}
+
+{pstd}
+{bf:Final message.} When the form has any of these problems, or the
+back-check's form has, {cmd:ctosim} ends with a message in red, shown last, after the
 data are loaded (and after the do-file of {opt dofile()} has run, or before
 its error when it fails): it gives the number of form errors (that would
-block an enumerator) and of unsatisfied constraints, and the absolute path of
-the run report {cmd:run-report.txt}. Fix the form before using it in the
+block an enumerator), of questions without any choice, of questions whose
+answers the form erases or may erase and of unsatisfied constraints, and the
+absolute path of the run report {cmd:run-report.txt}. Fix the form before using it in the
 field.{p_end}
 
 

@@ -209,6 +209,9 @@ program define ctosim, rclass
     local warnings 0
     local unsatisfied 0
     local formerrors 0
+    local emptychoices 0
+    local lostanswers 0
+    local bcproblems 0
     local fakefiles ""
     local injected ""
     local wide ""
@@ -246,6 +249,25 @@ program define ctosim, rclass
             local section unsatisfied
             mata: _ctosim_line("err", st_local("line"))
         }
+        else if ustrregexm(`"`macval(line)'"', "^QUESTIONS WITHOUT ANY CHOICE: ([0-9]+)$") {
+            local emptychoices = ustrregexs(1)
+            local section emptychoices
+            mata: _ctosim_line("err", st_local("line"))
+        }
+        else if ustrregexm(`"`macval(line)'"', "^ANSWERS ERASED BY THE FORM: ([0-9]+)$") {
+            local lostanswers = ustrregexs(1)
+            local section lostanswers
+            mata: _ctosim_line("err", st_local("line"))
+        }
+        else if ustrregexm(`"`macval(line)'"', "^Back-check form: (.+): ([0-9]+)$") {
+            * the same sections for the back-check's form (spec 11, Amendment 30)
+            local section ""
+            if ustrregexs(1) != "Repaired blocks" {
+                local bcproblems = `bcproblems' + real(ustrregexs(2))
+                local section bcproblems
+                mata: _ctosim_line("err", st_local("line"))
+            }
+        }
         else if ustrregexm(`"`macval(line)'"', "^Warnings: ([0-9]+)$") {
             local warnings = ustrregexs(1)
             local section warnings
@@ -266,7 +288,7 @@ program define ctosim, rclass
                 local bcdifferences = ustrregexs(1)
             }
             if "`section'" == "warnings" mata: _ctosim_line("txt", st_local("line"))
-            if inlist("`section'", "unsatisfied", "formerrors") mata: _ctosim_line("err", st_local("line"))
+            if inlist("`section'", "unsatisfied", "formerrors", "emptychoices", "lostanswers", "bcproblems") mata: _ctosim_line("err", st_local("line"))
         }
         else local section "" // another section, which is not displayed (spec 11, Amendment 25)
         file read `fh' line
@@ -296,6 +318,9 @@ program define ctosim, rclass
         }
     }
 
+    local found `formerrors' `emptychoices' `lostanswers' `unsatisfied'
+    if "`bcchecked'" != "" local found `found' `bcproblems'
+
     * ---- load the data ----
     local widepath `"`outdir'/`wide'"'
     if `"`dofile'"' == "" {
@@ -314,7 +339,7 @@ program define ctosim, rclass
         local rc = _rc
         quietly cd `"`here'"'
         if `rc' {
-            _ctosim_problems `formerrors' `unsatisfied' `"`report'"'
+            _ctosim_problems `"`report'"' `found'
             exit `rc'
         }
         if "`order'" != "" {
@@ -323,12 +348,14 @@ program define ctosim, rclass
             display as text "  the do-file would lose its dates without an error: see {help ctosim##dates:the help on dates}"
         }
     }
-    _ctosim_problems `formerrors' `unsatisfied' `"`report'"'
+    _ctosim_problems `"`report'"' `found'
 
     return scalar N = real("`runN'")
     return scalar warnings = real("`warnings'")
     return scalar unsatisfied = real("`unsatisfied'")
     return scalar formerrors = real("`formerrors'")
+    return scalar emptychoices = real("`emptychoices'")
+    return scalar lostanswers = real("`lostanswers'")
     return local fakepreload `"`fakefiles'"'
     return scalar seed = real("`runseed'")
     return local form_id `"`form_id'"'
@@ -346,17 +373,20 @@ program define ctosim, rclass
     if "`bcchecked'" != "" {
         return scalar backchecks = real("`bcchecked'")
         return scalar bcdifferences = real("`bcdifferences'")
+        return scalar bcformproblems = `bcproblems'
         return local bcwide `"`outdir'/`bcwide'"'
         return local differences `"`outdir'/backcheck/differences.csv"'
         if `"`bcdofile'"' != "" return local bcdofile `"`outdir'/`bcdofile'"'
     }
 end
 
-* The final message, in red, when the form has problems (spec 11, Amendment 6).
+* The final message, in red, when the form has problems (spec 11, Amendments 6 and 30).
 program define _ctosim_problems
-    args formerrors unsatisfied report
-    if `formerrors' == 0 & `unsatisfied' == 0 exit
-    local line `"ctosim: this form has problems: `formerrors' form errors (that would block an enumerator) and `unsatisfied' unsatisfied constraints; see `report'"'
+    args report formerrors emptychoices lostanswers unsatisfied backcheck
+    if `formerrors' + `emptychoices' + `lostanswers' + `unsatisfied' + 0`backcheck' == 0 exit
+    local line `"ctosim: this form has problems: `formerrors' form errors (that would block an enumerator), `emptychoices' questions without any choice, `lostanswers' questions whose answers the form erases or may erase, and `unsatisfied' unsatisfied constraints"'
+    if "`backcheck'" != "" local line `"`line'; back-check form: `backcheck' problems"'
+    local line `"`line'; see `report'"'
     mata: _ctosim_line("err", st_local("line"))
 end
 
