@@ -59,6 +59,7 @@ tests. Modules are built in this order:
 | 08 | `SurveyCtoExporter` | Java | Write submissions in SurveyCTO's export layouts (wide CSV and long CSVs), as checked against real exports of the coverage form in `samples/coverage/`. |
 | 09 | Constraint hints | Java | Read bounds, lengths and regex patterns from a question's constraint so the generator draws valid answers directly. |
 | 10 | CLI | Java | Convert, configure, simulate N submissions and write outputs plus a run report. |
+| 16 | `TextAudit` | Java | Write the text audit file of each submission from the visits that the walker records (`AuditTrail`, `AuditEvent`). |
 
 ## Input formats
 

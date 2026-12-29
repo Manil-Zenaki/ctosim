@@ -23,6 +23,7 @@ what was learnt along the way.
 | 13 | Fieldwork plan (`Fieldwork`) | done 2026-10-23: Amendments 1-3 (quota, cascade ids, steering); CLI `--id`, Stata `id()`; Amendment 4 2026-10-31 (village of the day, located villages) |
 | 14 | Injected problems (`AnswerKey`) | phase 2a 2026-10-23 (duplicates, durations, off hours, overlaps, travel; CLI `--problems`, Stata `problems`); phase 2b 2026-10-25 (Amendments 1-2: faulty enumerators, outliers within constraints, consent and fake refusals); Amendment 3 (form left open, `duration()` as screen time); Amendment 4 2026-10-31 (travel through located villages, without GPS) |
 | 15 | Back-check (`BackCheck`) | done 2026-12-29: `--backcheck`, Stata `backcheck()` |
+| 16 | Text audits (`TextAudit`) | done 2026-12-29: `--text-audits`, Stata `textaudits` |
 
 Suite (2026-10-18): 1083 Python, 7919 Java and 66 Stata tests, all green.
 
@@ -428,9 +429,27 @@ the question that holds the enumerator, gives it one answer per enumerator, its
 team included, and the do-file uses it. The bench also showed a
 pattern whose check never ended: the work is now bounded (09 A5), in characters
 read, so results stay reproducible. Java 16684 and Stata 275 tests green
-(disputes 10/9 and 11/11 upheld). **Next**: text audits; the owner will produce the
-missing `eventlog` files with the form in `samples/eventlog/` (README in French),
-to put in `samples/private/eventlog/`.
+(disputes 10/9 and 11/11 upheld).
+
+**Dates of the do-file** (2026-12-29): SurveyCTO's templates read `DMYhms` while its
+CSV files write `Dec 29, 2026`: every date was lost without an error. With
+`dofile()`, the Stata command reads both orders in a temporary copy of the do-file
+(11 A28).
+
+**Text audits** (2026-12-29): `--text-audits` / Stata `textaudits` /
+`textAudits` writes `media/TA_<uuid>.csv` in the format of four real files
+(`samples/eventlog/FINDINGS.md`), going back included (`goBackRate`, 0.05):
+spec 16, 02 A9, 11 A29. Bench on 26 forms, 60 interviews, `goBackRate` 1: the data
+are the same with and without audits, except on the form of the next paragraph.
+Java 16789, Stata 297 and Python 1102 tests green.
+
+**Known defect, older than text audits**: on one real form (DRC endline,
+household), two identical runs can differ in one or two members of the roster
+(`relation_new` answered or left blank, and what is computed from it).
+JavaRosa keeps its calculations in sets ordered by identity hash code
+(`QuickTriggerable`), so the order changes between runs. With
+`-XX:+UnlockExperimentalVMOptions -XX:hashCode=2` ten runs out of ten are
+identical, with and without audits. **Next**: make that order stable.
 
 ## Waiting on the project owner
 
