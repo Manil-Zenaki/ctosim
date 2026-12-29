@@ -276,3 +276,8 @@ Answers to the questions of `specs/16-text-audits.questions.md`:
 7. A question to which the walker gives no time (it keeps a default value, or it
    was blocked and repaired) takes a part of another question's time, as a note
    does.
+8. "The draws of this module change nothing else" (Randomness) also holds for a
+   select whose answer is no longer among the choices that its filter leaves,
+   for instance after an earlier answer was repaired or corrected: whether that
+   answer is kept, emptied or given again, and what is computed from it, is the
+   same with and without text audits.
