@@ -1,0 +1,8 @@
+<instance id="options">
+  <root>
+    <item><region>west</region><code>old</code><label>Old</label></item>
+    <item><region>both</region><code>shared</code><label>Shared</label></item>
+    <item><region>east</region><code>new</code><label>New</label></item>
+    <item><region>east</region><code>other</code><label>Other</label></item>
+  </root>
+</instance>
