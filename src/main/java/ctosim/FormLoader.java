@@ -136,7 +136,7 @@ public final class FormLoader {
         FunctionReferences refs = functionReferences(doc, source);
         SortedSet<String> stubbed = stubbedFunctions(refs, probe);
 
-        LoadedForm form = new LoadedForm(engineXml, source, formId, version, title,
+        LoadedForm form = new LoadedForm(engineXml, new FormExpressions(doc), source, formId, version, title,
                 Collections.unmodifiableSortedSet(stubbed), attachments,
                 attachments.missing(refs.pulldataSources()), durationCalculations(engineXml, source));
         try {
@@ -299,7 +299,7 @@ public final class FormLoader {
         return null;
     }
 
-    private static Element firstElement(Element parent) {
+    static Element firstElement(Element parent) {
         for (Node n = parent.getFirstChild(); n != null; n = n.getNextSibling()) {
             if (n instanceof Element e) {
                 return e;
@@ -309,7 +309,7 @@ public final class FormLoader {
     }
 
     /** Descendant elements with the given name, or all descendants when {@code localName} is null. */
-    private static java.util.List<Element> descendants(Element root, String ns, String localName) {
+    static java.util.List<Element> descendants(Element root, String ns, String localName) {
         NodeList list = localName == null
                 ? root.getElementsByTagNameNS("*", "*")
                 : root.getElementsByTagNameNS(ns, localName);

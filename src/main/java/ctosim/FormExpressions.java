@@ -1,0 +1,230 @@
+package ctosim;
+
+import static ctosim.FormLoader.XFORMS_NS;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+
+/**
+ * The form's expressions as its author wrote them in the XLSForm, for the reports (spec 07,
+ * Amendments 17 and 18; spec 10, Amendment 10). They come from the form as loaded, not from the copy
+ * that is adapted to the engine.
+ */
+final class FormExpressions {
+
+    /** What decides the choices of a select question; an empty text for what it has not. */
+    record Choices(String filter, String filterXPath, String search, List<String> searchArguments,
+                   List<String> readers, boolean readAgain) { }
+
+    private static final Pattern FIELD = Pattern.compile(
+            " ?(?:current\\(\\)/)?(?:\\.\\./)+(?:[\\p{L}\\p{N}_.\\-]+/)*([\\p{L}_][\\p{L}\\p{N}_.\\-]*) ?");
+    private static final Pattern CHOICE_NAME = Pattern.compile("jr:choice-name\\s*\\(");
+
+    private final String root;
+    private final Map<String, Map<String, String>> binds = new HashMap<>();
+    private final Map<String, String> repeatCounts = new HashMap<>();
+    private final Map<String, Choices> choices = new LinkedHashMap<>();
+
+    FormExpressions(Document doc) {
+        Element model = FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, "model").get(0);
+        Element data = null;
+        for (Element instance : FormLoader.descendants(model, XFORMS_NS, "instance")) {
+            data = FormLoader.firstElement(instance);
+            break;
+        }
+        root = data.getLocalName();
+        Map<String, Integer> places = new HashMap<>();
+        number(data, "/" + root, places);
+
+        Map<String, Set<String>> readers = new HashMap<>(); // question -> the paths of the fields that read its choices
+        Set<String> readAgain = new LinkedHashSet<>();
+        for (Element bind : FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, "bind")) {
+            String path = bind.getAttribute("nodeset").strip();
+            Map<String, String> expressions = new HashMap<>();
+            for (String name : List.of("calculate", "relevant", "constraint", "required", "readonly")) {
+                String text = bind.getAttribute(name);
+                if (!text.isBlank()) {
+                    expressions.put(name, text);
+                    for (String question : read(text, path)) {
+                        readAgain.add(question);
+                        if (name.equals("calculate")) {
+                            readers.computeIfAbsent(question, k -> new LinkedHashSet<>()).add(path);
+                        }
+                    }
+                }
+            }
+            binds.put(path, expressions);
+        }
+        for (Element output : FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, "output")) {
+            readAgain.addAll(read(output.getAttribute("value"), ""));
+        }
+        for (Element repeat : FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, "repeat")) {
+            String count = repeat.getAttributeNS(EngineExpressions.JAVAROSA_NS, "count").strip();
+            if (!count.isEmpty()) {
+                String path = repeat.getAttribute("nodeset").strip();
+                // The converter puts a count that is an expression in a field of its own.
+                Map<String, String> generated = binds.getOrDefault(count, Map.of());
+                repeatCounts.put(path, count.equals(path + "_count") && generated.containsKey("calculate")
+                        ? generated.get("calculate") : count);
+            }
+        }
+        for (String control : List.of("select1", "select")) {
+            for (Element select : FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, control)) {
+                String path = select.getAttribute("ref").strip();
+                String filter = "";
+                for (Element itemset : FormLoader.descendants(select, XFORMS_NS, "itemset")) {
+                    filter = predicates(itemset.getAttribute("nodeset"));
+                }
+                String appearance = select.getAttribute("appearance");
+                List<String> arguments = SearchChoices.searchArguments(appearance);
+                List<String> names = new ArrayList<>(readers.getOrDefault(path, Set.of()));
+                names.sort(java.util.Comparator.comparingInt(p -> places.getOrDefault(p, Integer.MAX_VALUE)));
+                names.replaceAll(p -> p.substring(p.lastIndexOf('/') + 1));
+                choices.put(path, new Choices(sheet(filter), filter,
+                        arguments == null ? "" : sheet(call(appearance, "search")),
+                        arguments == null ? List.of() : arguments, List.copyOf(names), readAgain.contains(path)));
+            }
+        }
+    }
+
+    /** What decides the choices of the select question at {@code path} (without indices), or null. */
+    Choices choices(String path) {
+        return choices.get(path);
+    }
+
+    /** The constraint of the field at {@code path}, or an empty text. */
+    String constraint(String path) {
+        return sheet(binds.getOrDefault(path, Map.of()).getOrDefault("constraint", ""));
+    }
+
+    /** Every expression of the field at {@code path} by its name in the report, in the report's order. */
+    Map<String, String> of(String path) {
+        Map<String, String> result = new LinkedHashMap<>();
+        Map<String, String> bind = binds.getOrDefault(path, Map.of());
+        put(result, "calculation", bind.get("calculate"));
+        put(result, "relevance", bind.get("relevant"));
+        put(result, "constraint", bind.get("constraint"));
+        put(result, "required", variable(bind.get("required")));
+        put(result, "read only", variable(bind.get("readonly")));
+        Choices list = choices.get(path);
+        put(result, "choice filter", list == null ? null : list.filterXPath());
+        put(result, "repeat count", repeatCounts.get(path));
+        return Collections.unmodifiableMap(result);
+    }
+
+    private void put(Map<String, String> to, String name, String expression) {
+        if (expression != null && !expression.isBlank()) {
+            to.put(name, sheet(expression).strip());
+        }
+    }
+
+    private static String variable(String condition) {
+        return condition == null || condition.replaceAll("\\s", "").matches("(true|false)(\\(\\))?") ? null : condition;
+    }
+
+    /** An XForm expression with its fields written ${name}, whether by an absolute or a relative path. */
+    String sheet(String expression) {
+        String absolute = FormWalker.readable(expression, root);
+        Matcher m = FIELD.matcher(maskLiterals(absolute));
+        StringBuilder out = new StringBuilder();
+        int last = 0;
+        while (m.find()) {
+            out.append(absolute, last, m.start()).append("${").append(m.group(1)).append('}');
+            last = m.end();
+        }
+        return out.append(absolute.substring(last)).toString();
+    }
+
+    /** The conditions between the brackets of a nodeset, joined when there are several. */
+    private static String predicates(String nodeset) {
+        String masked = maskLiterals(nodeset);
+        List<String> found = new ArrayList<>();
+        int depth = 0;
+        int from = 0;
+        for (int i = 0; i < masked.length(); i++) {
+            if (masked.charAt(i) == '[' && depth++ == 0) {
+                from = i + 1;
+            } else if (masked.charAt(i) == ']' && --depth == 0) {
+                found.add(nodeset.substring(from, i));
+            }
+        }
+        if (found.size() == 1) {
+            return found.get(0).strip().isEmpty() ? "" : found.get(0);
+        }
+        return String.join(" and ", found.stream().map(p -> "(" + p + ")").toList());
+    }
+
+    /** The questions whose choices {@code expression}, at {@code path}, reads with jr:choice-name. */
+    private static List<String> read(String expression, String path) {
+        List<String> questions = new ArrayList<>();
+        Matcher m = CHOICE_NAME.matcher(maskLiterals(expression));
+        while (m.find()) {
+            int close = EngineExpressions.closingParen(expression, m.end() - 1);
+            String call = close < 0 ? "" : expression.substring(m.end(), close).strip();
+            if (call.isEmpty() || call.charAt(call.length() - 1) != '\'' && call.charAt(call.length() - 1) != '"') {
+                continue;
+            }
+            int open = call.lastIndexOf(call.charAt(call.length() - 1), call.length() - 2);
+            questions.add(absolute(call.substring(open + 1, call.length() - 1).strip(), path));
+        }
+        return questions;
+    }
+
+    private static String absolute(String reference, String from) {
+        String at = from;
+        String rest = reference.startsWith("current()/") ? reference.substring("current()/".length()) : reference;
+        while (rest.startsWith("../")) {
+            at = at.contains("/") ? at.substring(0, at.lastIndexOf('/')) : "";
+            rest = rest.substring(3);
+        }
+        return rest.startsWith("/") ? rest : at + "/" + rest;
+    }
+
+    /** The first call of {@code function} in an appearance, as written. */
+    private static String call(String appearance, String function) {
+        Matcher m = Pattern.compile("(?<!\\S)" + function + "\\s*\\(").matcher(appearance);
+        if (!m.find()) {
+            return "";
+        }
+        int close = EngineExpressions.closingParen(appearance, m.end() - 1);
+        return close < 0 ? "" : appearance.substring(m.start(), close + 1);
+    }
+
+    /** The same text with the content of its string literals replaced, so that nothing is found there. */
+    private static String maskLiterals(String expression) {
+        char[] masked = expression.toCharArray();
+        char quote = 0;
+        for (int i = 0; i < masked.length; i++) {
+            if (quote == 0) {
+                if (masked[i] == '\'' || masked[i] == '"') {
+                    quote = masked[i];
+                }
+            } else if (masked[i] == quote) {
+                quote = 0;
+            } else {
+                masked[i] = '\u0001';
+            }
+        }
+        return new String(masked);
+    }
+
+    private static void number(Element element, String path, Map<String, Integer> places) {
+        places.putIfAbsent(path, places.size());
+        for (Node child = element.getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (child instanceof Element e) {
+                number(e, path + "/" + e.getLocalName(), places);
+            }
+        }
+    }
+}

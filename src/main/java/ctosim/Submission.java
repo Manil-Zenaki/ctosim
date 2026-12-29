@@ -19,16 +19,21 @@ public final class Submission {
     private final List<Repair> repairs;
     private final List<NoteDisplay> notes;
     private final List<AuditEvent> audit;
+    private final List<LostAnswer> lostAnswers;
+    private final List<EmptyChoiceList> emptyChoiceLists;
 
     Submission(int number, String instanceXml, LocalDateTime start, LocalDateTime end, LocalDateTime submitted,
                int answered, List<String> warnings) {
         this(number, instanceXml, start, end, submitted, answered, warnings, List.of(), List.of(), List.of(), List.of(),
-                List.of());
+                List.of(), List.of(), List.of());
     }
 
     Submission(int number, String instanceXml, LocalDateTime start, LocalDateTime end, LocalDateTime submitted,
                int answered, List<String> warnings, List<UnsatisfiedConstraint> unsatisfiedConstraints,
-               List<FormError> formErrors, List<Repair> repairs, List<NoteDisplay> notes, List<AuditEvent> audit) {
+               List<FormError> formErrors, List<Repair> repairs, List<NoteDisplay> notes, List<AuditEvent> audit,
+               List<LostAnswer> lostAnswers, List<EmptyChoiceList> emptyChoiceLists) {
+        this.lostAnswers = List.copyOf(lostAnswers);
+        this.emptyChoiceLists = List.copyOf(emptyChoiceLists);
         this.audit = List.copyOf(audit);
         this.notes = List.copyOf(notes);
         this.repairs = List.copyOf(repairs);
@@ -120,12 +125,12 @@ public final class Submission {
 
     /** The answers that the form erases, or may erase. See specs/07-form-walker.md, Amendment 17. */
     public List<LostAnswer> lostAnswers() {
-        throw new UnsupportedOperationException();
+        return lostAnswers;
     }
 
     /** The select questions reached without any choice to offer. See specs/07-form-walker.md, Amendment 18. */
     public List<EmptyChoiceList> emptyChoiceLists() {
-        throw new UnsupportedOperationException();
+        return emptyChoiceLists;
     }
 
     /** The questions left blank because no answer met their constraint. See specs/07-form-walker.md, Amendment 8. */

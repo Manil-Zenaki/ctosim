@@ -20,6 +20,7 @@ import org.javarosa.form.api.FormEntryModel;
 public final class LoadedForm {
 
     private final byte[] xml;
+    private final FormExpressions expressions;
     private final String sourceName;
     private final String formId;
     private final String version;
@@ -29,10 +30,11 @@ public final class LoadedForm {
     private final SortedSet<String> missingAttachments;
     private final Map<String, String> durationCalculations;
 
-    LoadedForm(byte[] xml, String sourceName, String formId, String version, String title,
+    LoadedForm(byte[] xml, FormExpressions expressions, String sourceName, String formId, String version, String title,
                SortedSet<String> stubbedFunctions, Attachments attachments, SortedSet<String> missingAttachments,
                Map<String, String> durationCalculations) {
         this.xml = xml.clone();
+        this.expressions = expressions;
         this.sourceName = sourceName;
         this.formId = formId;
         this.version = version;
@@ -46,6 +48,11 @@ public final class LoadedForm {
     private Map<String, String> calculations;
     private Map<String, String> constraints;
     private Map<String, String> relevances;
+
+    /** The form's expressions as its author wrote them. */
+    FormExpressions expressions() {
+        return expressions;
+    }
 
     /** The engine form's XML (spec 12 reads what the form reads from its attached files). */
     byte[] engineXml() {

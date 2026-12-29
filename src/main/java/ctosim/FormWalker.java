@@ -1040,10 +1040,14 @@ public final class FormWalker {
         private final AuditTrail trail;
         /** False once the form was finalised a first time. */
         private boolean interview = true;
+        /** Watches what becomes of the answers to filtered questions (spec 07, Amendments 17 and 18). */
+        private final ChoiceWatch choices;
         private int repairRounds;
         private final SplittableRandom repairDraws;
         /** The answers known while the form is gone through again, or null (spec 07, Amendment 14). */
         private Filled filled;
+        /** The answers that a reopening finds gone, because their questions no longer offer them, by path. */
+        private final Map<String, String> faded = new HashMap<>();
         /** The paths of the answers a reopening corrects: no repair changes them. */
         private Set<String> corrected = Set.of();
         private final Map<String, Integer> repeatTargets = new HashMap<>();
@@ -1105,6 +1109,7 @@ public final class FormWalker {
                     "username", injection.guide != null ? injection.guide.username()
                             : username(enumerator, config.enumerators()),
                     "deviceid", deviceIds[enumerator - 1]));
+            this.choices = new ChoiceWatch(number, form.expressions(), session.getModel().getForm());
         }
 
         Submission run() {
@@ -1145,6 +1150,7 @@ public final class FormWalker {
             }
             Submission first = finalise();
             interview = false;
+            choices.stop();
             if (!repairs.isEmpty()) {
                 injection.changes.removeIf(change -> !holds(change));
             }
@@ -1154,6 +1160,9 @@ public final class FormWalker {
         /** Checks the constraints and writes the instance, as when the enumerator finalises the form. */
         private Submission finalise() {
             enforceConstraints();
+            if (interview) {
+                choices.endOfInterview();
+            }
             FormDef def = session.getModel().getForm();
             reportSpeedViolations(def, def.getMainInstance().getRoot());
             refreshDurations(def, def.getMainInstance().getRoot());
@@ -1167,7 +1176,8 @@ public final class FormWalker {
             LocalDateTime end = clock.now();
             LocalDateTime submitted = end.plusMinutes(1 + new SplittableRandom(seed(config.seed(), number, 7)).nextInt(240));
             return new Submission(number, xml, start, end, submitted, answered, warnings, unsatisfied, errors, repairs, notes(def),
-                    trail == null ? List.of() : trail.events(start, seed(config.seed(), number, AUDIT_STREAM + 1)));
+                    trail == null ? List.of() : trail.events(start, seed(config.seed(), number, AUDIT_STREAM + 1)),
+                    choices.lost(), choices.empty());
         }
 
         // --- Notes (Amendment 15) -----------------------------------------------------------
@@ -1413,12 +1423,16 @@ public final class FormWalker {
             for (Correction correction : reopening.corrections()) {
                 qualifying.put(correction, new ArrayList<>());
             }
+            faded.clear();
             Set<Correction> failed = new java.util.HashSet<>(); // those whose condition gave a warning
             pass((prompt, ref) -> {
                 String path = ref.toString(true);
                 String value = currentText(ref);
                 QuestionKind kind = kind(prompt);
                 known.add(prompt, ref);
+                if (value != null && !value.isEmpty() && currentText(ref) == null) {
+                    faded.put(path, value);
+                }
                 if (value != null && !value.isEmpty() && kind != null && !automatic(prompt)) {
                     qualifying.forEach((correction, paths) -> {
                         if (correction.field().equals(ref.getNameLast()) && qualifies(correction, path, ref, failed)) {
@@ -1484,7 +1498,7 @@ public final class FormWalker {
         private Submission kept(Submission first) {
             return new Submission(number, first.instanceXml(), first.start(), first.end(), first.submitted(),
                     first.answered(), warnings, first.unsatisfiedConstraints(), first.formErrors(), first.repairs(), first.notes(),
-                    first.audit());
+                    first.audit(), first.lostAnswers(), first.emptyChoiceLists());
         }
 
         /** Whether the current answer is the instance a correction names, if any, and meets its condition, if any. */
@@ -1614,6 +1628,7 @@ public final class FormWalker {
             }
             // During the interview the enumerator is on the blocked question already.
             int mark = atEndOfForm ? visiting(session.getModel().getQuestionPrompt(), blocked, true) : -1;
+            choices.pause();
             try {
                 Map<String, List<Target>> found = new HashMap<>();
                 pass((prompt, ref) -> {
@@ -1637,13 +1652,21 @@ public final class FormWalker {
                     String old = currentText(target.ref());
                     before.put(target, old == null ? "" : old);
                 }
-                if (!changeOne(targets, blocked, at, cites) && !changeSeveral(targets, blocked, at, cites)) {
+                choices.trying(true);
+                boolean changed;
+                try {
+                    changed = changeOne(targets, blocked, at, cites) || changeSeveral(targets, blocked, at, cites);
+                } finally {
+                    choices.trying(false);
+                }
+                if (!changed) {
                     session.jumpToIndex(at);
                     if (atEndOfForm) {
                         unvisited(mark);
                     }
                     return false;
                 }
+                choices.repaired();
                 before.forEach((target, old) -> {
                     String now = currentText(target.ref());
                     if (now != null && !now.equals(old)) {
@@ -1679,6 +1702,7 @@ public final class FormWalker {
                 }
                 return true;
             } finally {
+                choices.resume();
                 if (outermost) {
                     filled = null;
                 }
@@ -1985,7 +2009,10 @@ public final class FormWalker {
             QuestionKind kind = kind(prompt);
             String before = currentText(ref);
             if (before == null || before.isEmpty()) {
-                return false; // emptied by another correction
+                before = faded.get(path);
+                if (before == null) {
+                    return false; // emptied by another correction
+                }
             }
             boolean ranking = ranking(prompt, kind);
             if (correction.value() != null) {
@@ -2160,6 +2187,20 @@ public final class FormWalker {
 
         private void question(FormEntryPrompt prompt) {
             TreeReference ref = session.getModel().getFormIndex().getReference();
+            answerQuestion(prompt, ref);
+            QuestionKind kind = kind(prompt);
+            if (isSelect(kind) && !automatic(prompt) && !choices.examined(ref)
+                    && displayed(prompt, ref, violationPath(ref)).isEmpty()) {
+                choices.empty(ref, prompt.isRequired()); // a default was kept: the choices were not read
+            }
+            choices.settled(ref);
+        }
+
+        private static boolean isSelect(QuestionKind kind) {
+            return kind == QuestionKind.SELECT_ONE || kind == QuestionKind.SELECT_MULTIPLE;
+        }
+
+        private void answerQuestion(FormEntryPrompt prompt, TreeReference ref) {
             display(prompt, ref);
             visiting(prompt, ref, filled != null);
             String key = identification(prompt, ref);
@@ -2232,7 +2273,8 @@ public final class FormWalker {
             if (here != null) {
                 FormDef def = session.getModel().getForm();
                 try {
-                    calculate(def, def.getMainInstance().resolveReference(ref), ref, here.getAttributeValue());
+                    choices.changing(ref, () -> calculate(def, def.getMainInstance().resolveReference(ref), ref,
+                            here.getAttributeValue()));
                 } catch (RuntimeException e) {
                     warn("field '" + name + "' (" + path + "): its calculate_here expression could not be evaluated ("
                             + e.getMessage() + "); value kept");
@@ -2321,7 +2363,7 @@ public final class FormWalker {
                     handled(ref, minimum);
                     return;
                 }
-                if (session.answerQuestion(data, true) == FormEntryController.ANSWER_OK) {
+                if (give(data)) {
                     answered++;
                     adjust(prompt, ref, name, kind, question, loaded);
                     handled(ref, minimum);
@@ -2639,7 +2681,7 @@ public final class FormWalker {
                 List<String> loaded = prepare(prompt, ref, name, path, kind, false).loaded();
                 data = loaded == null ? convert(prompt, value) : convertLoaded(kind, value, loaded);
             }
-            if (data != null && session.answerQuestion(data, true) == FormEntryController.ANSWER_OK) {
+            if (data != null && give(data)) {
                 answered++;
                 handled(ref, minimumSeconds(prompt));
                 return true;
@@ -2669,7 +2711,7 @@ public final class FormWalker {
             List<String> pool = reused ? offered : unused;
             String value = pool.get(new SplittableRandom(seed(config.seed(), number, 14)).nextInt(pool.size()));
             IAnswerData data = prepared.loaded() == null ? convert(prompt, value) : convertLoaded(kind, value, prepared.loaded());
-            if (data == null || session.answerQuestion(data, true) != FormEntryController.ANSWER_OK) {
+            if (data == null || !give(data)) {
                 return false;
             }
             history.received.add(value);
@@ -2744,7 +2786,7 @@ public final class FormWalker {
                 value = viable.get(random.nextInt(viable.size()));
             }
             IAnswerData data = prepared.loaded() == null ? convert(prompt, value) : convertLoaded(kind, value, prepared.loaded());
-            if (data == null || session.answerQuestion(data, true) != FormEntryController.ANSWER_OK) {
+            if (data == null || !give(data)) {
                 return false;
             }
             answered++;
@@ -2934,6 +2976,9 @@ public final class FormWalker {
                     loaded = choices;
                 }
             }
+            if (isSelect(kind) && !prompt.isReadOnly()) {
+                this.choices.examine(ref, choices.isEmpty(), prompt.isRequired());
+            }
             Question question = new Question(name, kind, choices, appearance == null ? "" : appearance,
                     prompt.isRequired(), ConstraintHints.forCurrentQuestion(session));
             return new Prepared(question, loaded);
@@ -3037,7 +3082,7 @@ public final class FormWalker {
                 String text = generator.generate(prepared.question(), clock.now().toLocalDate(), answers, override);
                 IAnswerData data = text == null ? null
                         : prepared.loaded() == null ? convert(prompt, text) : convertLoaded(kind, text, prepared.loaded());
-                if (data != null && session.answerQuestion(data, true) == FormEntryController.ANSWER_OK) {
+                if (data != null && give(data)) {
                     return true;
                 }
             }
@@ -3068,7 +3113,7 @@ public final class FormWalker {
                 }
                 if (!accepted.isEmpty()) {
                     IAnswerData chosen = accepted.get(answers.nextInt(accepted.size()));
-                    if (session.answerQuestion(chosen, true) == FormEntryController.ANSWER_OK) {
+                    if (give(chosen)) {
                         return true;
                     }
                 }
@@ -3083,7 +3128,7 @@ public final class FormWalker {
             }
             for (String candidate : question.hints().candidates()) {
                 IAnswerData data = loaded == null ? convert(prompt, candidate) : convertLoaded(kind, candidate, loaded);
-                if (data != null && session.answerQuestion(data, true) == FormEntryController.ANSWER_OK) {
+                if (data != null && give(data)) {
                     return true;
                 }
             }
@@ -3279,7 +3324,13 @@ public final class FormWalker {
         }
 
         private void clear(TreeReference ref) {
-            session.getModel().getForm().setValue(null, ref, true);
+            choices.changing(ref, () -> session.getModel().getForm().setValue(null, ref, true));
+        }
+
+        /** Answers the current question; false when the engine refuses the answer. */
+        private boolean give(IAnswerData data) {
+            return choices.giving(session.getModel().getFormIndex().getReference(), data,
+                    () -> session.answerQuestion(data, true) == FormEntryController.ANSWER_OK);
         }
 
         /**
@@ -3580,7 +3631,7 @@ public final class FormWalker {
         /** Answers the current question with {@code text}; false when the engine refuses it. */
         private boolean answer(FormEntryPrompt prompt, QuestionKind kind, List<String> loaded, String text) {
             IAnswerData data = loaded == null ? convert(prompt, text) : convertLoaded(kind, text, loaded);
-            return data != null && session.answerQuestion(data, true) == FormEntryController.ANSWER_OK;
+            return data != null && give(data);
         }
 
         /** Gives an outlier value the engine accepts; false, with the usual answer back, when there is none. */
