@@ -234,3 +234,22 @@ fails while it loads the form, before it looks at any session.
 
 **Not disputed:** the other tests of the class, and the principle that the
 engine's own handling of the other `date` parameters is kept.
+
+## Adjudication of dispute 4 and review of prior decisions
+
+1. **Keep the four boolean bind cases.** Amendment 1 drops the time of day
+   in numeric date comparisons. The corrected `format-date-time(now(), ...)`
+   condition preserves the hour and minute needed to check the opening time.
+2. **Keep the nine corrected clock tests.** Under Amendment 3 a date-valued
+   calculation stores only the date. The shared `now_value` calculation
+   returns formatted text, so its time assertions remain valid.
+3. **Keep the five filter-order cases.** Amendment 4 rejects assumption 24.
+   Draws at one node cannot establish evaluation order at another. The
+   choice labels expose the order of independent updates, and the checks
+   on one element require consistency without prescribing which runs first.
+4. **Uphold dispute 4 for both parameters.** Amendment 7 explicitly rejects
+   assumption 33. The engine refuses forms with `tomorrow` or `today-extra`
+   before any session exists, so comparing ordinary and simulated values
+   was invalid in both cases. The revised test first loads the same fixture
+   with `today`, then checks that loading fails for each disputed parameter.
+   The amendment specifies neither an exception type nor a message.

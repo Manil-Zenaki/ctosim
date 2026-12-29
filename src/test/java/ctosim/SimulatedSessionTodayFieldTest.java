@@ -5,7 +5,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.TimeZone;
-import org.javarosa.form.api.FormEntryController;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -149,18 +148,9 @@ class SimulatedSessionTodayFieldTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"tomorrow", "today-extra"})
-    void otherDateParametersKeepTheirOrdinaryBehavior(String parameter) throws Exception {
-        var form = singleDate(parameter);
-        LocalDate before = optionalDate(form.newEntryController());
-        var session = form.newSimulatedSession(new SimulatedClock(START), SEED);
-        LocalDate actual = optionalDate(session);
-        LocalDate after = optionalDate(form.newEntryController());
-        // A native date, if supplied, could roll over between openings.
-        assertTrue(java.util.Objects.equals(before, actual) || java.util.Objects.equals(after, actual),
-                () -> parameter + " produced " + actual + " instead of " + before + " or " + after);
-    }
-
-    private static LocalDate optionalDate(FormEntryController session) {
-        return value(session, "result") == null ? null : date(session, "result");
+    void unsupportedDatePreloadsAreRejectedWhenLoadingTheForm(String parameter) throws Exception {
+        // Verify the same fixture loads with a supported parameter.
+        singleDate("today");
+        assertThrows(Exception.class, () -> singleDate(parameter));
     }
 }
