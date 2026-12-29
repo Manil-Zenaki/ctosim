@@ -1808,3 +1808,15 @@ No production source was opened, searched, or changed.
 107. Does the same calculation calling `jr:choice-name` twice count twice, and which argument identifies the question? The ORDER tests in `FormWalkerLostDuringInterviewTest` count each field once and use the second argument, even when the first names another question using the same list.
 
 108. How much of the warning path is fixed? `FormWalkerLostAnswerSupport.only` and `formOrderIncludesEveryInstanceWithLocalAndAcrossRepeatReferenceValues` allow a root prefix and an optional question index of one, and require one-based repeat indices. `walkerClearingAnAnswerAtFinalValidationPreservesOrderAndItsWarningPath` compares the entire path where a matching warning exists.
+
+109. Does a required select with no choices get the usual required warning? `requiredMultipleWithFixedOverrideStaysBlankAndWalkContinues` applies the general rule for required questions ending blank and expects that warning alone, even with a fixed override.
+
+110. Does a kept default prevent recording? `nonReadOnlySelectWithAnExistingDefaultIsStillReached` assumes the question is reached even when rule 2 skips generation. It checks only the record.
+
+111. Does the question itself count as a reference? `selfReferenceIsRewrittenButExcludedFromTheAmendmentEightMap` follows Amendment 8 for the map and Amendment 17 for the filter text, so the name appears only in the text.
+
+112. How much spacing survives in `search`? `searchSnapshotsTheStillBlankFieldEvenWhenItsLaterValueMatches` and `sixArgumentSearchMergesFilterReferencesFirstWithoutMovingSharedKeys` remove one converter space on each side of a field as in the filter. `noMatchRecordsOnlyTheCallAndPreservesQuotedLiteralsAndSpacing` preserves other spacing.
+
+113. What path format is required? `onlyEmpty` and the path checks in `FormWalkerEmptyChoiceVisitTest` follow point 108, allowing a root prefix and optional question index of one while requiring each one-based repeat index.
+
+114. When a repair first reveals an earlier question, where does its record go? `repairRevisitDoesNotDuplicateAndNewlyReachedQuestionsFollowEarlierEncounters` uses the order of first empty encounters across passes. It does not choose between differing snapshots of the same question.

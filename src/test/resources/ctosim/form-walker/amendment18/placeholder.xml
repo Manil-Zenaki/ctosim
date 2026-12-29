@@ -1,0 +1,5 @@
+<instance id="options">
+  <root>
+    <item><name>code</name><label>Village</label><zone>1</zone><tag>Alpha</tag></item>
+  </root>
+</instance>
