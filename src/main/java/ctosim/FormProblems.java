@@ -126,11 +126,7 @@ final class FormProblems {
             optional(section, "choice filter: ", shown.choiceFilter());
             optional(section, "search: ", shown.search());
             optional(section, "in submission " + shown.submission() + ": ", pairs(shown.references()));
-            section.add(advice("with these values, no choice is left for " + shown.field()
-                    + "; add the missing rows to its choice list or to the attached file, correct the filter, or give the "
-                    + "question a relevance that skips it when there is nothing to choose"
-                    + (inventedFiles ? " (this run has fictitious attached files: their invented content may be the "
-                    + "cause, so check with the real files first)" : "")));
+            section.add(advice(emptyAdvice(shown)));
         });
         if (!lost.isEmpty()) {
             section.add("ANSWERS ERASED BY THE FORM: " + lost.size());
@@ -161,6 +157,39 @@ final class FormProblems {
         return lines(section);
     }
 
+    private String emptyAdvice(EmptyChoiceList shown) {
+        String blank = blank(shown.references());
+        String cause = !blank.isEmpty()
+                ? blank + " there, so nothing is left to choose in " + shown.field() + "; make it required if it was "
+                + "forgotten, or ask " + shown.field() + " only when it has a value (relevance)"
+                : shown.references().isEmpty()
+                ? "nothing is ever left to choose in " + shown.field() + "; correct this condition or its choice list"
+                : "no row of the choices of " + shown.field() + " goes with these values; add the missing rows, correct the "
+                + "condition, or skip the question for these values (relevance)";
+        return cause + (inventedFiles ? "; the invented content of the fictitious attached files may also be the cause, so "
+                + "check with the real files first" : "");
+    }
+
+    private String constraintAdvice(UnsatisfiedConstraint first) {
+        String start = "no answer to " + first.field() + " was found that meets this constraint";
+        if (first.references().isEmpty()) {
+            return start + "; correct the constraint";
+        }
+        String blank = blank(first.references());
+        return blank.isEmpty() ? start + " with these values; correct it, or add a constraint to the earlier questions so that "
+                + "they cannot take such values"
+                : start + ": " + blank + " there; make it required if it was forgotten, ask " + first.field() + " only when it "
+                + "has a value (relevance), or allow for a blank in the constraint";
+    }
+
+    /** "a, row 3, and b, row 4, are blank" for the fields without a value; empty when all have one. */
+    private String blank(Map<String, String> values) {
+        List<String> names = values.entrySet().stream().filter(e -> e.getValue().isEmpty())
+                .map(e -> rowsByName.containsKey(e.getKey()) ? e.getKey() + " (row " + rowsByName.get(e.getKey()) + ")" : e.getKey())
+                .toList();
+        return names.isEmpty() ? "" : String.join(", ", names) + (names.size() == 1 ? " is blank" : " are blank");
+    }
+
     private static String lostAdvice(LostAnswer shown, String value) {
         List<String> blanks = shown.choice().entrySet().stream().filter(e -> e.getValue().isEmpty())
                 .map(Map.Entry::getKey).toList();
@@ -184,10 +213,7 @@ final class FormProblems {
             section.add(title(first.field(), path) + ": " + first.constraint());
             section.add(INDENT + submissions(records.stream().map(UnsatisfiedConstraint::submission).toList()));
             optional(section, "in submission " + first.submission() + ": ", pairs(first.references()));
-            section.add(advice("no answer to " + first.field() + " was found that meets this constraint"
-                    + (first.references().isEmpty() ? "" : " with these values") + "; correct the constraint"
-                    + (first.references().isEmpty() ? "" : ", or add one to the earlier questions so that they cannot "
-                    + "take such values")));
+            section.add(advice(constraintAdvice(first)));
         });
         return lines(section);
     }
