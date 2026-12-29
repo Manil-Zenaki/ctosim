@@ -1659,7 +1659,7 @@ public final class Fieldwork {
         }
         return new Submission(s.number(), xml.substring(0, open) + replaced + xml.substring(close), s.start(), s.end(),
                 s.submitted(), s.answered(), s.warnings(), s.unsatisfiedConstraints(), s.formErrors(), s.repairs(),
-                s.notes());
+                s.notes(), s.audit());
     }
 
     /** A problem's count: its rate times N, rounded half up, at least 1 when the rate is above 0. */
@@ -1679,7 +1679,7 @@ public final class Fieldwork {
         String xml = own == null || theirs == null ? original.instanceXml() : original.instanceXml().replace(theirs, own);
         long later = 1 + new SplittableRandom(FormWalker.seed(config.seed(), number, 21)).nextInt(120);
         return new Submission(number, xml, original.start(), original.end(), original.submitted().plusMinutes(later),
-                original.answered(), List.of(), List.of(), List.of(), List.of(), original.notes());
+                original.answered(), List.of(), List.of(), List.of(), List.of(), original.notes(), original.audit());
     }
 
     private InjectedProblem resentRecord(Submission copy, Visit visit, Submission original) {

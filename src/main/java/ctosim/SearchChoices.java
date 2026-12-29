@@ -2,8 +2,9 @@ package ctosim;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import org.javarosa.xpath.XPathException;
@@ -17,8 +18,21 @@ final class SearchChoices {
 
     private static final Set<String> TYPES = Set.of("contains", "startswith", "endswith", "matches");
 
-    /** The choices to offer, and the reason no row could be loaded (null when the call worked). */
-    record Result(List<String> choices, String warning) { }
+    /**
+     * The choices to offer, and the reason no row could be loaded (null when the call worked). {@code rows}
+     * holds the row of the file that gave each loaded choice, whose columns are {@code header}.
+     */
+    record Result(List<String> choices, String warning, Map<String, List<String>> rows, List<String> header) {
+        Result(List<String> choices, String warning) {
+            this(choices, warning, Map.of(), List.of());
+        }
+
+        /** What {@code column} holds for a loaded choice; "" for the others. */
+        String cell(String choice, String column) {
+            List<String> row = rows.get(choice);
+            return row == null ? "" : SearchChoices.cell(row, header.indexOf(column));
+        }
+    }
 
     private SearchChoices() {
     }
@@ -88,19 +102,19 @@ final class SearchChoices {
                 return Double.isNaN(v) ? Double.POSITIVE_INFINITY : v;
             }));
         }
-        Set<String> loaded = new LinkedHashSet<>();
+        Map<String, List<String>> loaded = new LinkedHashMap<>();
         for (List<String> row : rows) {
             if (keep(row, table.header(), values, searched)) {
                 String value = cell(row, table.header().indexOf(valueColumn));
                 if (!value.isEmpty()) {
-                    loaded.add(value);
+                    loaded.putIfAbsent(value, row);
                 }
             }
         }
         List<String> choices = new ArrayList<>(formChoices.subList(0, placeholder));
-        choices.addAll(loaded);
+        choices.addAll(loaded.keySet());
         choices.addAll(formChoices.subList(placeholder + 1, formChoices.size()));
-        return new Result(choices, null);
+        return new Result(choices, null, loaded, table.header());
     }
 
     private static boolean keep(List<String> row, List<String> header, List<String> values, List<String> searched) {
@@ -124,9 +138,14 @@ final class SearchChoices {
 
     /** The arguments of the first search(...) call in the appearance, as written, or null. */
     static List<String> searchArguments(String appearance) {
+        return arguments(appearance, "search");
+    }
+
+    /** The arguments of the first call of {@code function} in the appearance, as written, or null. */
+    static List<String> arguments(String appearance, String function) {
         int at = -1;
-        for (int i = appearance.indexOf("search"); i >= 0; i = appearance.indexOf("search", i + 1)) {
-            int open = i + "search".length();
+        for (int i = appearance.indexOf(function); i >= 0; i = appearance.indexOf(function, i + 1)) {
+            int open = i + function.length();
             while (open < appearance.length() && Character.isWhitespace(appearance.charAt(open))) {
                 open++;
             }

@@ -18,15 +18,18 @@ public final class Submission {
     private final List<FormError> formErrors;
     private final List<Repair> repairs;
     private final List<NoteDisplay> notes;
+    private final List<AuditEvent> audit;
 
     Submission(int number, String instanceXml, LocalDateTime start, LocalDateTime end, LocalDateTime submitted,
                int answered, List<String> warnings) {
-        this(number, instanceXml, start, end, submitted, answered, warnings, List.of(), List.of(), List.of(), List.of());
+        this(number, instanceXml, start, end, submitted, answered, warnings, List.of(), List.of(), List.of(), List.of(),
+                List.of());
     }
 
     Submission(int number, String instanceXml, LocalDateTime start, LocalDateTime end, LocalDateTime submitted,
                int answered, List<String> warnings, List<UnsatisfiedConstraint> unsatisfiedConstraints,
-               List<FormError> formErrors, List<Repair> repairs, List<NoteDisplay> notes) {
+               List<FormError> formErrors, List<Repair> repairs, List<NoteDisplay> notes, List<AuditEvent> audit) {
+        this.audit = List.copyOf(audit);
         this.notes = List.copyOf(notes);
         this.repairs = List.copyOf(repairs);
         this.number = number;
@@ -107,7 +110,7 @@ public final class Submission {
 
     /** The visits to the form's fields; empty unless config.textAudits(). See specs/16-text-audits.md. */
     public List<AuditEvent> audit() {
-        throw new UnsupportedOperationException();
+        return audit;
     }
 
     /** The answers changed because a question was blocked. See specs/07-form-walker.md, Amendment 14. */

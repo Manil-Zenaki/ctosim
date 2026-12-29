@@ -24,6 +24,7 @@ import org.javarosa.core.model.FormDef;
 import org.javarosa.core.model.FormIndex;
 import org.javarosa.core.model.GroupDef;
 import org.javarosa.core.model.IFormElement;
+import org.javarosa.core.model.ItemsetBinding;
 import org.javarosa.core.model.QuestionDef;
 import org.javarosa.core.model.SelectChoice;
 import org.javarosa.core.model.condition.EvaluationContext;
@@ -1010,6 +1011,9 @@ public final class FormWalker {
         return seed(seed(base, number, 50), field.hashCode(), stream);
     }
 
+    /** The first of the four streams of text audits (spec 16), out of reach of those counted from 30. */
+    static final long AUDIT_STREAM = 1_000_000_001L;
+
     static long seed(long base, long number, long stream) {
         long h = base * 0x9E3779B97F4A7C15L + number;
         h = (h ^ (h >>> 31)) * 0xBF58476D1CE4E5B9L + stream;
@@ -1032,6 +1036,8 @@ public final class FormWalker {
         private final List<Repair> repairs = new ArrayList<>();
         /** The paths of the notes displayed during the interview (spec 07, Amendment 15). */
         private final Set<String> notesShown = new HashSet<>();
+        /** What the text audit tells, or null without text audits (spec 16). */
+        private final AuditTrail trail;
         /** False once the form was finalised a first time. */
         private boolean interview = true;
         private int repairRounds;
@@ -1089,6 +1095,8 @@ public final class FormWalker {
             this.violationDraws = new SplittableRandom(seed(base, number, 8));
             this.repairDraws = new SplittableRandom(seed(base, number, 60));
             this.profile = drawProfile(new SplittableRandom(seed(base, number, 9)));
+            this.trail = config.textAudits()
+                    ? new AuditTrail(config.goBackRate(), seed(base, number, AUDIT_STREAM)) : null;
             this.clock = new SimulatedClock(start);
             int drawnEnumerator = 1 + new SplittableRandom(seed(base, number, 5)).nextInt(config.enumerators());
             this.enumerator = visit == null ? drawnEnumerator : visit.enumerator();
@@ -1158,7 +1166,8 @@ public final class FormWalker {
             }
             LocalDateTime end = clock.now();
             LocalDateTime submitted = end.plusMinutes(1 + new SplittableRandom(seed(config.seed(), number, 7)).nextInt(240));
-            return new Submission(number, xml, start, end, submitted, answered, warnings, unsatisfied, errors, repairs, notes(def));
+            return new Submission(number, xml, start, end, submitted, answered, warnings, unsatisfied, errors, repairs, notes(def),
+                    trail == null ? List.of() : trail.events(start, seed(config.seed(), number, AUDIT_STREAM + 1)));
         }
 
         // --- Notes (Amendment 15) -----------------------------------------------------------
@@ -1215,6 +1224,182 @@ public final class FormWalker {
             return nodes == null ? List.of() : nodes;
         }
 
+        // --- Text audits (spec 16) ------------------------------------------------------------
+
+        /**
+         * Tells the text audit that the enumerator is on a question or a note; {@code again}: because of a
+         * repair or a correction. Returns a mark for {@link #unvisited}.
+         */
+        private int visiting(FormEntryPrompt prompt, TreeReference ref, boolean again) {
+            if (trail == null) {
+                return -1;
+            }
+            int mark = trail.mark();
+            if (TreeElement.getAttribute(prompt.getBindAttributes(), FormLoader.CTOSIM_NS,
+                    FormLoader.CALCULATE_HERE) == null) {
+                FormDef def = session.getModel().getForm();
+                FormIndex index = prompt.getIndex();
+                trail.visit(screenOf(def, index), offered(prompt, index, ref), again, other -> {
+                    TreeElement node = def.getMainInstance().resolveReference(other);
+                    return node != null && node.isRelevant();
+                });
+            }
+            return mark;
+        }
+
+        /** The enumerator was not on the question after all. */
+        private void unvisited(int mark) {
+            if (trail != null) {
+                trail.forget(mark);
+            }
+        }
+
+        /** The current question with the choices it offers, in the order displayed. */
+        private AuditTrail.Field offered(FormEntryPrompt prompt, FormIndex index, TreeReference ref) {
+            String path = violationPath(ref);
+            QuestionKind kind = kind(prompt);
+            List<String[]> choices = new ArrayList<>(); // values and labels
+            if (kind == QuestionKind.SELECT_ONE || kind == QuestionKind.SELECT_MULTIPLE) {
+                try {
+                    choices = displayed(prompt, ref, path);
+                } catch (RuntimeException e) { // reported when the question is answered
+                    if (!fromEngine(e)) {
+                        throw e;
+                    }
+                }
+            }
+            return new AuditTrail.Field(index, ref, path, choices.stream().map(c -> c[0]).toList(),
+                    choices.stream().map(c -> c[1]).toList());
+        }
+
+        private List<String[]> displayed(FormEntryPrompt prompt, TreeReference ref, String path) {
+            List<String[]> choices = new ArrayList<>();
+            Map<String, String> labels = new HashMap<>();
+            ItemsetBinding itemset = prompt.getQuestion().getDynamicChoices();
+            List<SelectChoice> read = itemset == null ? prompt.getQuestion().getChoices() : read(itemset, ref);
+            for (SelectChoice choice : read == null ? List.<SelectChoice>of() : read) {
+                String value = choice.getValue();
+                choices.add(new String[] {value, label(prompt, choice)});
+                labels.putIfAbsent(value, choices.get(choices.size() - 1)[1]);
+            }
+            String appearance = prompt.getQuestion().getAppearanceAttr() == null ? ""
+                    : prompt.getQuestion().getAppearanceAttr();
+            if (itemset != null && itemset.randomize && itemset.randomSeedExpr == null) {
+                appearance += " randomized"; // the engine's own order could not be reproduced
+            }
+            if (SearchChoices.searchArguments(appearance) != null) {
+                List<String> formChoices = SurveyCtoExporter.choiceValues(session.getModel().getForm(), prompt.getQuestion());
+                SearchChoices.Result search = SearchChoices.load(appearance, formChoices,
+                        expression -> evaluate(expression, ref), form.attachments());
+                if (search != null) {
+                    String column = labels.getOrDefault(SearchChoices.valueColumn(formChoices), "");
+                    choices.clear();
+                    for (String value : search.choices()) {
+                        String label = search.rows().containsKey(value) ? search.cell(value, column)
+                                : labels.getOrDefault(value, "");
+                        choices.add(new String[] {value, label.isEmpty() ? value : label});
+                    }
+                }
+            }
+            randomize(choices, appearance, ref, path);
+            return choices;
+        }
+
+        /**
+         * The choices of a list, without what the engine does when it is asked for them: it keeps them for
+         * later, and empties the answer that they do not hold. Text audits must change nothing.
+         */
+        private List<SelectChoice> read(ItemsetBinding itemset, TreeReference ref) {
+            ItemsetBinding copy = new ItemsetBinding();
+            copy.nodesetRef = itemset.nodesetRef;
+            copy.nodesetExpr = itemset.nodesetExpr;
+            copy.contextRef = itemset.contextRef;
+            copy.labelRef = itemset.labelRef;
+            copy.labelExpr = itemset.labelExpr;
+            copy.labelIsItext = itemset.labelIsItext;
+            copy.valueRef = itemset.valueRef;
+            copy.valueExpr = itemset.valueExpr;
+            copy.randomize = itemset.randomize && itemset.randomSeedExpr != null;
+            copy.randomSeedExpr = itemset.randomSeedExpr;
+            copy.copyMode = itemset.copyMode;
+            copy.copyExpr = itemset.copyExpr;
+            copy.copyRef = itemset.copyRef;
+            FormDef def = session.getModel().getForm();
+            TreeElement node = def.getMainInstance().resolveReference(ref);
+            IAnswerData answer = node.getValue();
+            node.setValue(null);
+            try {
+                return copy.getChoices(def, ref);
+            } finally {
+                node.setValue(answer);
+            }
+        }
+
+        private static String label(FormEntryPrompt prompt, SelectChoice choice) {
+            String label = null;
+            try {
+                label = prompt.getSelectChoiceText(choice);
+            } catch (RuntimeException e) {
+                // a label without a translation: the value stands for it
+            }
+            return label == null || label.isEmpty() ? choice.getValue() : label;
+        }
+
+        /** Shuffles the choices when the appearance asks for it, the first and last ones kept in place if need be. */
+        private void randomize(List<String[]> choices, String appearance, TreeReference ref, String path) {
+            List<String> args = SearchChoices.arguments(appearance, "randomized");
+            if (args == null && !List.of(appearance.trim().split("\\s+")).contains("randomized")) {
+                return;
+            }
+            if (args == null || args.equals(List.of(""))) {
+                args = List.of();
+            }
+            long order = seed(seed(config.seed(), number, AUDIT_STREAM + 2), path.hashCode(), 0);
+            if (args.size() % 2 == 1) {
+                order = seed(argument(args.get(0), ref).hashCode(), 0, AUDIT_STREAM + 2);
+            }
+            boolean pinned = args.size() == 2 || args.size() == 3;
+            int first = pinned ? count(argument(args.get(args.size() - 2), ref)) : 0;
+            int last = choices.size() - (pinned ? count(argument(args.get(args.size() - 1), ref)) : 0);
+            SplittableRandom random = new SplittableRandom(order);
+            for (int i = last - 1; i > first; i--) {
+                Collections.swap(choices, i, first + random.nextInt(i - first + 1));
+            }
+        }
+
+        private String argument(String expression, TreeReference ref) {
+            try {
+                return evaluate(expression, ref);
+            } catch (RuntimeException e) {
+                return expression;
+            }
+        }
+
+        private static int count(String text) {
+            try {
+                return (int) Math.max(0, Math.min(Integer.MAX_VALUE / 2, Double.parseDouble(text)));
+            } catch (NumberFormatException e) {
+                return 0;
+            }
+        }
+
+        /** What identifies the screen of a question: its outermost group shown on one screen, or itself. */
+        private static String screenOf(FormDef def, FormIndex index) {
+            StringBuilder screen = new StringBuilder();
+            IFormElement at = def;
+            for (FormIndex i = index; i != null; i = i.getNextLevel()) {
+                at = at.getChild(i.getLocalIndex());
+                screen.append(i.getLocalIndex()).append('_').append(i.getInstanceIndex()).append('/');
+                if (at instanceof GroupDef group && group.getAppearanceAttr() != null) {
+                    List<String> words = List.of(group.getAppearanceAttr().trim().split("\\s+"));
+                    if (words.contains("field-list") || words.contains("table-list")) {
+                        break;
+                    }
+                }
+            }
+            return screen.toString();
+        }
+
         // --- Reopened forms (spec 13, Amendment 8) ----------------------------------------
 
         /**
@@ -1260,6 +1445,9 @@ public final class FormWalker {
             clock.pause(reopening.delay());
             clock.advance(Duration.ofSeconds(reopening.seconds()));
             screen += reopening.seconds();
+            if (trail != null) {
+                trail.reopen(reopening.delay(), reopening.seconds());
+            }
             corrected = Set.copyOf(due.keySet());
             filled = known;
             // An answer can change questions before it: the form is gone over until nothing is left to do.
@@ -1269,7 +1457,11 @@ public final class FormWalker {
                     if (!due.containsKey(path)) {
                         return again(prompt, ref);
                     }
+                    int mark = visiting(prompt, ref, true);
                     boolean did = correct(prompt, ref, due.remove(path));
+                    if (!did) {
+                        unvisited(mark);
+                    }
                     injection.reopened |= did;
                     known.add(prompt, ref);
                     return did;
@@ -1290,7 +1482,8 @@ public final class FormWalker {
         /** The submission as first finalised, with the warnings its corrections gave. */
         private Submission kept(Submission first) {
             return new Submission(number, first.instanceXml(), first.start(), first.end(), first.submitted(),
-                    first.answered(), warnings, first.unsatisfiedConstraints(), first.formErrors(), first.repairs(), first.notes());
+                    first.answered(), warnings, first.unsatisfiedConstraints(), first.formErrors(), first.repairs(), first.notes(),
+                    first.audit());
         }
 
         /** Whether the current answer is the instance a correction names, if any, and meets its condition, if any. */
@@ -1418,6 +1611,8 @@ public final class FormWalker {
             if (outermost) {
                 filled = new Filled();
             }
+            // During the interview the enumerator is on the blocked question already.
+            int mark = atEndOfForm ? visiting(session.getModel().getQuestionPrompt(), blocked, true) : -1;
             try {
                 Map<String, List<Target>> found = new HashMap<>();
                 pass((prompt, ref) -> {
@@ -1443,6 +1638,9 @@ public final class FormWalker {
                 }
                 if (!changeOne(targets, blocked, at, cites) && !changeSeveral(targets, blocked, at, cites)) {
                     session.jumpToIndex(at);
+                    if (atEndOfForm) {
+                        unvisited(mark);
+                    }
                     return false;
                 }
                 before.forEach((target, old) -> {
@@ -1452,6 +1650,7 @@ public final class FormWalker {
                                 target.ref().toString(true), old, now));
                         session.jumpToIndex(target.index());
                         FormEntryPrompt prompt = session.getModel().getQuestionPrompt();
+                        visiting(prompt, target.ref(), true);
                         handled(target.ref(), minimumSeconds(prompt));
                         filled.add(prompt, target.ref());
                         String key = target.ref().genericize().toString(false);
@@ -1474,6 +1673,7 @@ public final class FormWalker {
                 if (node != null && node.isRelevant()
                         && (node.getValue() == null || !def.evaluateConstraint(blocked, node.getValue()))) {
                     clear(blocked);
+                    visiting(session.getModel().getQuestionPrompt(), blocked, true);
                     ask(session.getModel().getQuestionPrompt());
                 }
                 return true;
@@ -1960,6 +2160,7 @@ public final class FormWalker {
         private void question(FormEntryPrompt prompt) {
             TreeReference ref = session.getModel().getFormIndex().getReference();
             display(prompt, ref);
+            visiting(prompt, ref, filled != null);
             String key = identification(prompt, ref);
             if (key != null && injection.replay != null && injection.replay.containsKey(key)
                     && replay(prompt, ref, injection.replay.get(key))) {
@@ -3085,7 +3286,9 @@ public final class FormWalker {
          * minimum time, and the clock advances, by at least that minimum.
          */
         private void handled(TreeReference ref, double minimum) {
-            if (minimum > 0 && violationDraws.nextDouble() < Math.min(1, config.speedViolationRate() * injection.violationFactor)) {
+            boolean violated = minimum > 0
+                    && violationDraws.nextDouble() < Math.min(1, config.speedViolationRate() * injection.violationFactor);
+            if (violated) {
                 violations.add(violationPath(ref));
             }
             long seconds = MIN_SECONDS + timing.nextInt(MAX_SECONDS - MIN_SECONDS + 1);
@@ -3097,9 +3300,15 @@ public final class FormWalker {
             }
             clock.advance(Duration.ofSeconds(seconds));
             screen += seconds;
+            if (trail != null) {
+                trail.time(seconds, minimum, violated);
+            }
             if (injection.pausedAt == null && screen >= injection.pauseAt) { // false while pauseAt is NaN
                 injection.pausedAt = clock.now();
                 clock.pause(injection.pauseLength);
+                if (trail != null) {
+                    trail.pause(injection.pauseLength);
+                }
             }
         }
 
