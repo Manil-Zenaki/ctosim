@@ -3,9 +3,11 @@ package ctosim;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.function.Function;
@@ -25,6 +27,7 @@ final class FormProblems {
     private final boolean inventedFiles;
     private final Map<String, Integer> rows = new HashMap<>();
     private final Map<String, Integer> rowsByName = new HashMap<>();
+    private final Set<String> calculated = new HashSet<>();
     private final Map<String, List<FormError>> errors;
     private final Map<String, List<EmptyChoiceList>> empty;
     private final Map<String, List<LostAnswer>> lost;
@@ -39,6 +42,9 @@ final class FormProblems {
         for (FieldInfo f : catalog.fields()) {
             rows.putIfAbsent(f.xpath(), f.row());
             rowsByName.putIfAbsent(f.name(), f.row());
+            if (expressions.of(f.xpath()).containsKey("calculation")) {
+                calculated.add(f.name());
+            }
         }
         errors = byField(submissions, Submission::formErrors, FormError::path);
         empty = byField(submissions, Submission::emptyChoiceLists, EmptyChoiceList::path);
@@ -159,15 +165,27 @@ final class FormProblems {
 
     private String emptyAdvice(EmptyChoiceList shown) {
         String blank = blank(shown.references());
-        String cause = !blank.isEmpty()
-                ? blank + " there, so nothing is left to choose in " + shown.field() + "; make it required if it was "
-                + "forgotten, or ask " + shown.field() + " only when it has a value (relevance)"
+        String cause = !origin(shown.references()).isEmpty()
+                ? blank + " there, so nothing is left to choose in " + shown.field() + "; " + origin(shown.references())
+                : !blank.isEmpty()
+                ? blank + " there, so nothing is left to choose in " + shown.field() + "; "
+                + filled(shown.references()) + ", or skip " + shown.field() + " when there is no value (relevance)"
                 : shown.references().isEmpty()
                 ? "nothing is ever left to choose in " + shown.field() + "; correct this condition or its choice list"
                 : "no row of the choices of " + shown.field() + " goes with these values; add the missing rows, correct the "
                 + "condition, or skip the question for these values (relevance)";
-        return cause + (inventedFiles ? "; the invented content of the fictitious attached files may also be the cause, so "
-                + "check with the real files first" : "");
+        return cause + invented();
+    }
+
+    /** Whether the choices of the question come from an attached file. */
+    private boolean attached(String path) {
+        FormExpressions.Choices choices = expressions.choices(path);
+        return choices != null && !choices.search().isEmpty();
+    }
+
+    private String invented() {
+        return inventedFiles ? "; the invented content of the fictitious attached files may also be the cause, so check "
+                + "with the real files first" : "";
     }
 
     private String constraintAdvice(UnsatisfiedConstraint first) {
@@ -176,13 +194,38 @@ final class FormProblems {
             return start + "; correct the constraint";
         }
         String blank = blank(first.references());
+        if (!origin(first.references()).isEmpty()) {
+            return start + ": " + blank + " there; " + origin(first.references());
+        }
         return blank.isEmpty() ? start + " with these values; correct it, or add a constraint to the earlier questions so that "
                 + "they cannot take such values"
-                : start + ": " + blank + " there; make it required if it was forgotten, ask " + first.field() + " only when it "
-                + "has a value (relevance), or allow for a blank in the constraint";
+                : start + ": " + blank + " there; " + filled(first.references()) + ", skip " + first.field() + " when there is no value (relevance), or allow for a blank in the constraint";
     }
 
-    /** "a, row 3, and b, row 4, are blank" for the fields without a value; empty when all have one. */
+    /** How the fields without a value can get one: a question is answered, a computed field has a source. */
+    private String filled(Map<String, String> values) {
+        List<String> blank = values.entrySet().stream().filter(e -> e.getValue().isEmpty()).map(Map.Entry::getKey).toList();
+        List<String> computed = blank.stream().filter(calculated::contains).toList();
+        List<String> asked = blank.stream().filter(name -> !calculated.contains(name)).toList();
+        List<String> ways = new ArrayList<>();
+        if (!asked.isEmpty()) {
+            ways.add("make " + String.join(", ", asked) + " required if that was forgotten");
+        }
+        if (!computed.isEmpty()) {
+            ways.add("check why the calculation of " + String.join(", ", computed) + " gives nothing");
+        }
+        return String.join(", ", ways);
+    }
+
+    /** What to correct first, when fields are blank because of another problem of this report; else empty. */
+    private String origin(Map<String, String> values) {
+        List<String> names = values.entrySet().stream().filter(e -> e.getValue().isEmpty()).map(Map.Entry::getKey)
+                .filter(name -> impossible().contains(name) || withoutChoice().contains(name) || erroneous().contains(name)
+                        || erased().contains(name)).toList();
+        return names.isEmpty() ? "" : "correct first the problem of " + String.join(", ", names) + " given in this report";
+    }
+
+    /** "a (row 3), b (row 4) are blank" for the fields without a value; empty when all have one. */
     private String blank(Map<String, String> values) {
         List<String> names = values.entrySet().stream().filter(e -> e.getValue().isEmpty())
                 .map(e -> rowsByName.containsKey(e.getKey()) ? e.getKey() + " (row " + rowsByName.get(e.getKey()) + ")" : e.getKey())
@@ -213,7 +256,7 @@ final class FormProblems {
             section.add(title(first.field(), path) + ": " + first.constraint());
             section.add(INDENT + submissions(records.stream().map(UnsatisfiedConstraint::submission).toList()));
             optional(section, "in submission " + first.submission() + ": ", pairs(first.references()));
-            section.add(advice(constraintAdvice(first)));
+            section.add(advice(constraintAdvice(first) + (attached(path) ? invented() : "")));
         });
         return lines(section);
     }
