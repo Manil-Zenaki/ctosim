@@ -216,3 +216,9 @@ session do not change.
 
 A question whose parameters give a seed keeps the engine's order for that seed.
 Ordinary sessions do not change.
+
+Clarification (Amendment 5): questions 26-29 were reviewed one by one and
+confirmed: only the same set of choices must keep the same order (26); each
+entry of the list counts, also when two have the same value (27); collisions
+between seeds or questions are possible (28); the other random values are those
+of the same form without the random order (29).
