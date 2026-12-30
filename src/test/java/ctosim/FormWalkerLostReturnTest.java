@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import static ctosim.FormWalkerLostAnswerSupport.*;
 import static ctosim.FormWalkerTestSupport.*;
 import static ctosim.LostAnswer.Cause.ERASED;
+import static ctosim.LostAnswer.Cause.PREFILLED;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FormWalkerLostReturnTest {
@@ -41,13 +42,14 @@ class FormWalkerLostReturnTest {
         assertEquals("(not(stop = ${phase}) or tag = 'brown') and zone != 'ouest'", loss.choiceFilter());
     }
 
-    @Test void aCalculatedValueAbsentFromTheEntireListHasNoChoiceRow() throws Exception {
-        LoadedForm form = survey("<pick/><phase/>",
-                calc("pick", "if(/data/phase = 'close', 'missing', '')") + bind("phase", "string", ""),
-                one("pick", "zone = 'nord'") + input("phase"));
+    @Test void aCalculatedPrefillAbsentFromTheEntireListHasNoChoiceRow() throws Exception {
+        LoadedForm form = survey("<phase/><pick/>",
+                bind("phase", "string", "") + calc("pick", "if(/data/phase = 'close', 'missing', '')"),
+                input("phase") + one("pick", "zone = 'nord'"));
         Submission s = interview(form, CLOSE);
         assertEquals("", value(s, "pick"));
-        LostAnswer loss = only(s, "pick", ERASED);
+        assertEquals(List.of(), s.warnings());
+        LostAnswer loss = only(s, "pick", PREFILLED);
         assertEquals("missing", loss.answer());
         assertEquals(List.of("missing"), loss.lost());
         assertEquals("zone = 'nord'", loss.choiceFilter());

@@ -863,3 +863,25 @@ Under Amendment 25, "From then on, its calculation changes it no more, whether i
 kept, answered or left blank". Without a value when it is reached, the question is
 answered as usual and keeps that answer. What these tests want to show (a held value
 that no row of the list has) needs another way to get such a value into the question.
+
+## Adjudication of the calculated selects under Amendment 25
+
+1. **Accepted** for `FormWalkerLostAnswerBoundaryTest.aBareItemsetHasNoChoiceFilterEvenWhenTheCalculationHasNoMatchingRow`.
+   Answering `phase` first lets the calculation supply `unlisted` before the
+   walker reaches `pick`. The bare itemset has neither a filter nor `search()`,
+   so Amendment 19's pre-filled answer removal does not apply. Question rule 2
+   keeps the value. Only `phase` counts as answered and there is no loss record.
+
+2. **Accepted** for `FormWalkerLostReturnTest.aCalculatedValueAbsentFromTheEntireListHasNoChoiceRow`.
+   The renamed test `aCalculatedPrefillAbsentFromTheEntireListHasNoChoiceRow`
+   also answers `phase` first. Here the filtered select already holds
+   `missing` when reached. Amendment 19 removes it then and records
+   `PREFILLED`. The optional question stays blank without a warning.
+   Amendment 17 still requires an empty `choice` map because no row has
+   that value. This supersedes the earlier `ERASED` decision for this test.
+
+The new parameterized test
+`aLaterCalculationCannotReplaceTheAnswerToAnInitiallyBlankSelect` keeps
+the original order for both itemsets. Under Amendment 25, the initially
+blank `pick` takes an ordinary offered answer. Closing `phase` later cannot
+overwrite it, and neither list changes its offers, so there is no loss.

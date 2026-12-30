@@ -2,6 +2,8 @@ package ctosim;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static ctosim.FormWalkerLostAnswerSupport.*;
 import static ctosim.FormWalkerRepairSupport.*;
@@ -50,11 +52,26 @@ class FormWalkerLostAnswerBoundaryTest {
     }
 
     @Test void aBareItemsetHasNoChoiceFilterEvenWhenTheCalculationHasNoMatchingRow() throws Exception {
-        LoadedForm form = survey("<pick/><phase/>",
-                calc("pick", "if(/data/phase = 'close','unlisted','')") + bind("phase", "string", ""),
-                one("pick", "") + input("phase"));
+        LoadedForm form = survey("<phase/><pick/>",
+                bind("phase", "string", "") + calc("pick", "if(/data/phase = 'close','unlisted','')"),
+                input("phase") + one("pick", ""));
         Submission s = interview(form, CLOSE);
         assertEquals("unlisted", value(s, "pick"));
+        assertEquals(1, s.answered(), "Only phase needed an answer");
+        assertEquals(List.of(), s.lostAnswers());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "zone = 'nord'"})
+    void aLaterCalculationCannotReplaceTheAnswerToAnInitiallyBlankSelect(String filter) throws Exception {
+        LoadedForm form = survey("<pick/><phase/>",
+                calc("pick", "if(/data/phase = 'close','missing','')") + bind("phase", "string", ""),
+                one("pick", filter) + input("phase"));
+        Submission s = interview(form, CLOSE);
+        assertEquals("close", value(s, "phase"));
+        assertEquals(2, s.answered());
+        List<String> offered = filter.isEmpty() ? List.of("a", "b", "café", "d") : List.of("a", "café");
+        assertTrue(offered.contains(value(s, "pick")), s::instanceXml);
         assertEquals(List.of(), s.lostAnswers());
     }
 
