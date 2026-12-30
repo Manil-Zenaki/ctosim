@@ -1312,3 +1312,7 @@ Its question is not checked: it loses nothing at finalisation and has no record.
 `configWarnings()` has, after the others and in form order, one warning for each
 such question without `search()`, that names it, names `random()` and says that
 its answers are not checked.
+
+Clarification (Amendment 19): a question that offers nothing when the enumerator is
+sent back to it at finalisation has no record of Amendment 18: its `ERASED` record
+already tells the loss.

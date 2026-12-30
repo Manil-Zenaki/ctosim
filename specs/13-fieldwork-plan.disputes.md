@@ -476,3 +476,13 @@ other assertion.
    Amendment 9 leaves that rule in place. Using `unknownFunction(.)` lets
    the comparison check that the standalone walk neither warns about the
    condition nor applies the separate marker correction.
+
+# Dispute: an optional choice that a correction makes unavailable
+
+`FieldworkAmendment8LogicTest` expects `stop`, a question with a choice filter
+that is not required, to get a new answer when `route` is corrected. Amendment 10
+sends such answers to spec 07, Amendment 19: the answer is erased at finalisation
+and only a required question is answered again. So
+`choiceNoLongerInTheFilteredListIsReplacedFromTheNewList` should find a blank, and
+`editingTimeIncludesEachReplacementAndNewAnswerButNoUntouchedQuestion` should not
+count the time of that answer.

@@ -684,3 +684,29 @@ the four in-repeat empty lists recorded. The original test now uses
 so the filter evaluates successfully and offers no choices. This preserves
 the Amendment 8 and 18 checks for local values within each row and
 `area1 area2` outside the repeat.
+
+# Dispute: tests of Amendment 17 that Amendment 19 replaces
+
+Amendment 19 "replaces what Amendment 17 [...] say[s] otherwise". These tests
+still check the earlier behaviour: an answer erased by a `jr:choice-name` during
+the interview, or a filtered answer that is not offered at the end but stays in
+the data with a `RETURN` record. Now the first stays, the second is erased at
+finalisation with an `ERASED` record whose values are those of that moment,
+`RETURN` is only for `search()`, and a repaired submission has neither record.
+
+- `FormWalkerLostReturnTest`: `aLaterAnswerCanHide...`, `partialLossUses...`,
+  `aCalculatedValueAbsent...` (erased at finalisation too), `selfExclusion...`,
+  `filterKeepsLiteralPaths...`, `filterWithNoItemColumn...`, `formOrderIncludes...`.
+- `FormWalkerLostDuringInterviewTest`: `laterErasureUses...`,
+  `firstPartialErasure...`, `partialErasureTakesPriority...`,
+  `orderTakesPrecedence...`, `laterErasureReplacesOrder...`,
+  `aReaderAlone...`.
+- `FormWalkerLostAnswerBoundaryTest`: `submissionFactory...`,
+  `lossListIsUnmodifiable...`, `finalCheckDoesNotRemove...`.
+- `FormWalkerLostAnswerFieldworkTest`: `correctingTheFilterSource...`,
+  `correctingTheLostAnswerItself...` (nothing is left to correct),
+  `aResentCopy...`, `successfulRepair...`, `configuringARepair...`,
+  `aFailedRepair...`.
+
+Requested: bring them in line with Amendment 19, or remove those that its own
+tests already cover.

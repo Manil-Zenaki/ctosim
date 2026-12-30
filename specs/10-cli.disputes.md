@@ -603,3 +603,12 @@ Accept all three corrections.
    `CliRepeatedChoiceReportTest`. The read-only basket retains its
    default until finalisation. Repaired submissions remain excluded
    from the fruit loss list as Amendment 19 requires.
+
+# Dispute 13: how many interviews the back-check of `CliOfferReportTest` has
+
+`backCheckUsesItsOwnRowsSubmissionNumbersAndDenominatorForBothCauses` expects 2
+checks for 5 interviews with a share of 0.4. Spec 15 gives each enumerator the
+share, rounded, "and at least 1", and `basket-check.json` leaves the default
+number of enumerators, so each of the 5 interviews can be checked. The older
+`check.json` sets `"enumerators":1`. Requested: make the fixture or the expected
+number agree with spec 15.
