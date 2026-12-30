@@ -128,6 +128,7 @@ and the same for the back-check's form (`Back-check form: ...`):
 | `FORM ERRORS` | an expression that the engine cannot evaluate |
 | `QUESTIONS WITHOUT ANY CHOICE` | a select question whose filter or `search()` leaves nothing |
 | `ANSWERS ERASED BY THE FORM` | an answer that its question no longer offers: erased when the form is finalised (choice filter), kept but inconsistent (`search()`), pre-filled but not selected, or at risk because of the order of the calculations |
+| `NOTES THAT BLOCK THE FORM` | a required note still shown at the end: the form cannot be finalised |
 | `Unsatisfied constraints` | a constraint that no answer met |
 | `Repaired blocks` | a constraint met by changing earlier answers |
 
@@ -139,7 +140,11 @@ says which one to correct first. `ChoiceWatch` finds the two problems on
 choices during the walk and `FormWalker` does what a phone does with them
 (spec 07, Amendment 19; `samples/essai_terrain/FINDINGS.md`). A filter that uses
 `random()` is not checked: a warning names the question. `FormExpressions` gives
-back the expressions of the XLSForm.
+back the expressions of the XLSForm. At a finalisation, `FormWalker` goes back from a
+blocking note to the `search()` questions it is about; other blocking notes change the
+data only with a rule in `repairs` (spec 07, Amendment 21). Before suggesting a
+`pulldata()` constraint, `FormProblems` checks in the attached file that each code has
+one value only (spec 10, Amendment 13).
 
 Exit status: 0 on success (even with warnings), 1 for a problem with an
 input or output file, 2 for a wrong command line. The same inputs always
