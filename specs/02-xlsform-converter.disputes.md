@@ -437,3 +437,13 @@ No implementation source was read or changed, and no commit was made.
 expects no `appearance` key on an `audio audit` row. Amendment 10 gives these rows the
 key, and its clarification says that the four-key rule of Amendment 9 no longer covers
 them. The other types stay as the test says.
+
+## Adjudication of the audio audit dispute
+
+**Upheld.** Amendment 10 extends Amendment 9 to enabled `audio audit` rows
+with nonempty appearance text. The `recording` row qualifies, so
+`test_other_types_never_gain_catalog_appearance` now expects `p=40` in
+`FieldInfo.appearance` and as the fifth JSON key's value after `row`.
+The text audit still keeps `choices`. The group, ordinary text field,
+speed violations audit, select and companion still have four catalog keys
+because neither amendment grants those types an appearance entry.

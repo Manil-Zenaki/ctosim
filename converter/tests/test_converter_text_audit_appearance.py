@@ -143,7 +143,7 @@ def test_other_types_never_gain_catalog_appearance(workbook_factory, tmp_path):
         ["select_one colors or_other", "color", "Color", "minimal"],
     ], choices=[["list_name", "name", "label"], ["colors", "red", "Red"]])
     _assert_appearances(convert_xlsform(path), tmp_path, [
-        ("details", None), ("text_audit", None), ("recording", None), ("speed", None),
+        ("details", None), ("text_audit", None), ("recording", "p=40"), ("speed", None),
         ("log", "choices"), ("color", None), ("color_other", None),
     ])
 
