@@ -204,6 +204,8 @@ GPS = [
     dict(type="start", name="starttime"),
     dict(type="end", name="endtime"),
     dict(type="deviceid", name="deviceid"),
+    # A single audio audit: is the name of the field in the name of the file?
+    audio("aud_seul", "p=100;s=5;d=5"),
     dict(type="select_one passage", name="passage", label="1. Numéro du passage (voir le mode d'emploi)",
          required="yes"),
     # The same plot in four ways: corners on foot, trace on foot, corners and shape on the map.
@@ -250,7 +252,7 @@ def write(name, title, version, survey_rows, choice_rows):
 def main() -> None:
     write("ctosim_essai_fidelite", "ctosim essai fidelite", "2612300001", FIDELITE, FIDELITE_CHOICES)
     write("ctosim_essai_douteux", "ctosim essai douteux", "2612300001", DOUTEUX, DOUTEUX_CHOICES)
-    write("ctosim_essai_gps", "ctosim essai gps", "2612300002", GPS, FIDELITE_CHOICES[:3])
+    write("ctosim_essai_gps", "ctosim essai gps", "2612300003", GPS, FIDELITE_CHOICES[:3])
 
 
 if __name__ == "__main__":

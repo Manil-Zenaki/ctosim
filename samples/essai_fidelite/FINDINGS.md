@@ -1,0 +1,70 @@
+# What the fidelity trial showed
+
+## `ctosim_essai_fidelite.xlsx`
+
+Four submissions of version 2612300001, filled in by the project owner on 2026-12-30:
+passes 1 to 3 on an Android phone (SurveyCTO Collect 2.86.0), pass 4 on the web (web
+forms 2.86.1). The files stay private. ctosim was run on the same form with the same
+answers and the same changes (`corrections`).
+
+### Differs from ctosim
+
+| | SurveyCTO | ctosim |
+|---|---|---|
+| Names of the audio files | see below | `AA_<uuid>_AFTER_0S.m4a` for all |
+| Audio audit not recorded (`p=0`, second audit by time, start question never shown, not relevant, web) | blank cell | blank only when not relevant |
+| `v_txt_libre`: calculation on a question that is not read only, base changed from 10 to 20 | `base 10`: calculated once, not again (4 of 4 submissions, the 3 with the change included) | `base 20` |
+| 0/1 columns of a `select_multiple` with `search()` | one for each value present in the export: `multi_search_201`, `multi_search_203`, not 202, which nobody chose | one for the row of the choices sheet: `multi_search_code`, always 0 |
+| `personne_count` after `n_pers` went from 3 to 2 | 2 | 3 |
+| `month-year` on a `datetime` answered in March | the 30th, the day of the interview (the 28th once) and the time typed | a day at random |
+| `device-info()` on the phone | `google\|Pixel 7\|17\|SurveyCTO Collect 2.86.0 (55cec09)` | `ctosim` |
+
+**Audio files.** All eight audits of the form, on the phone:
+
+| Field | Appearance | File, after `AA_<uuid>` | Length |
+|---|---|---|---|
+| `aud_temps` | `p=100;s=5;d=15` | `-aud_temps_AFTER_5S.m4a` | 15 s |
+| `aud_temps_2` | `p=100;s=30-60;d=5` | none | |
+| `aud_a1` | `p=100;s=a1;d=a1` | `-aud_a1_a1.m4a` | 6 to 9 s |
+| `aud_a2_a3` | `p=100;s=a2;d=a3` | `-aud_a2_a3_a2.m4a` | 13 to 16 s |
+| `aud_sans_p` | `s=a3;d=a3` | `-aud_sans_p_a3.m4a` | 5 to 8 s |
+| `aud_p0`, `aud_jamais`, `aud_cache` | `p=0`; never started; not relevant | none | |
+
+So: `-`, the name of the field, `_`, then `AFTER_<s>S` or the name of the start
+question. Audits by time exclude each other, those on questions overlap one by time.
+**Not settled**: the files of the second and third coverage forms, with a single audit
+and `s=0`, were `AA_<uuid>_AFTER_0S.m4a`, without the name of the field. One audit
+against several, or two versions of SurveyCTO?
+
+### Same as ctosim
+
+- Read-only questions with a calculation follow the change (`40`, `base 20`); the
+  read-only choices and their 0/1 columns too.
+- Fewer people in a roster: **the extra instance stays in the data** with its answers
+  (`p_age_3` = 33 with `n_pers` = 2), and `sum()` and `join()` count it. Seen on the
+  phone, going straight to the end or through every screen.
+- Region changed: the `search()` answers stay unless the question is displayed again,
+  the filtered ones are erased (now for `select_multiple` too, and on the web).
+- Column names of repeats in three and four levels, `format-date()`, `position(..)`.
+- Text audits without `eventlog`: one line per question in the order of the first
+  visit, totals over all the visits, the removed instance included.
+- `lien`, with a blank `filter` cell: 14 kept 4 times of 4, 7 of 7 with the first trial.
+
+### Not simulated
+
+- **An instance removed in the middle.** After the first of three purchases was removed,
+  the two others had `index()` and `position(..)` 1 and **3**, not 1 and 2 (phone and web).
+- An answer hidden, then shown again, comes back (`cachee` = `abc`, passes 2 and 4).
+- Web: seconds in typed times, `device-info()` is the browser's.
+
+### Finalising
+
+On the web, the constraint broken by the lower ceiling (question 23) blocked the
+finalisation with its message. On the phone the answer was corrected before trying.
+
+### Still to know
+
+- Questions 8 and 11: `MODIF` and the choices B and C are in no submission. Not typed, or
+  replaced by the calculation?
+- `n_pers` is 2 in pass 2, where the instructions end with 3: the return to 3 was only
+  seen on the web (the age 33 was there).

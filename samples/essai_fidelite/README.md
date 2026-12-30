@@ -9,7 +9,8 @@ plusieurs fois si vous voulez.
 | `ctosim_essai_douteux.xlsx` | réglages absents de la documentation de SurveyCTO | 1 sur téléphone, 1 sur le web |
 | `ctosim_essai_gps.xlsx` | aire et périmètre d'un terrain, distances | 2 sur téléphone, 1 sur le web |
 
-**Le micro s'active** pendant le premier formulaire, et peut-être pendant le second.
+**Le micro s'active** pendant le premier formulaire, peut-être pendant le deuxième, et cinq
+secondes au début du troisième.
 Installez-vous seul(e) au calme et ne dites rien de personnel. Je n'ai pas besoin
 d'écouter les enregistrements : ne me les envoyez pas.
 

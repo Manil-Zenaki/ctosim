@@ -17,16 +17,20 @@ used: every submission below was filled in by the project owner on a test form.
 - **Gap**: known to differ.
 
 References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eventlog`
-(text audits), `samples/essai_terrain` (answers no longer offered, protections).
+(text audits), `samples/essai_terrain` (answers no longer offered, protections),
+`samples/essai_fidelite` (audio audits, calculated questions, rosters that change).
 
 ## Gaps
 
 | Feature | Forms | SurveyCTO | ctosim |
 |---|---|---|---|
-| `audio audit`: several in a form | 5 | audits that start and end on questions can all be recorded (documented) | the same file name for all of them, so one submission has several cells with one file |
-| `audio audit`: `p=` below 100 | 2 | that percentage of the submissions (documented) | always recorded |
-| `audio audit`: `s=`, `d=` | 12 | start and end, in seconds or on a question (documented) | ignored; the name always says `AFTER_0S`, seen only with `s=0` |
-| `device-info()` | 11 | `brand\|model\|Android version\|SurveyCTO Collect version (build)` (documented) | `ctosim` |
+| `audio audit`: names | 12 | `AA_<uuid>-<field>_AFTER_<s>S.m4a` or `-<field>_<start question>.m4a` (verified with several audits) | the same name, `AFTER_0S`, for all |
+| `audio audit`: `p=` below 100, audits by time that exclude each other, start never reached | 12 | blank cell (verified) | always recorded |
+| `device-info()` | 11 | `brand\|model\|Android version\|SurveyCTO Collect version (build)` (verified) | `ctosim` |
+| Question with a calculation, not read only | 12 | calculated once, not again when its base changes (verified) | calculated again |
+| 0/1 columns of a `select_multiple` with `search()` | 6 | one for each value present in the export (verified) | one for the row of the choices sheet |
+| `<repeat>_count` after the count went down | 30 | the new count, the extra instances staying in the data (verified) | the old count |
+| `month-year` on a `datetime` | 2 | the day of the interview (verified) | a day at random |
 | `sensor_stream` | 4 | a CSV file per submission, Android only (documented) | blank |
 | `phone-call-log()`, `phone-call-duration()` | 1 | the calls made during the interview (documented) | blank, `0` |
 | Plug-in `custom-table-grid` | 1 | the cells row by row, each followed by `\|` (README) | an ordinary text |
@@ -41,25 +45,19 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 
 | Feature | Forms | What to find out |
 |---|---|---|
-| File name of an audio audit that starts elsewhere than at 0, and the cell when nothing was recorded | 12 | the name; blank or not |
+| File name when the form has a single audio audit that does not start at 0 | 7 | with the name of the field or not |
 | `background` on `date` and `time` | 4 | documented for `geopoint` only; ctosim draws a value at random. Shown as an ordinary question, hidden, or filled in with the current time? |
-| Visible question with a calculation, or read only | 12 | when it is calculated again; the value stored when it is read only. Seen: an enumerator's change to a calculated integer is kept |
-| `select_multiple` with a calculation, or read only | 3 | the value and its 0/1 columns |
-| `search()` on a `select_multiple` | 6 | the 0/1 columns; whether an answer no longer offered is kept, as for `select_one` |
-| `text audit` without `eventlog`, after going back or removing an instance | 6 | the totals and the order of the lines |
+| A calculated answer that the enumerator changed, when its base changes afterwards | 12 | whether the change stays |
 | `text audit` with `p=` below 100 | 0 | the cell of a submission without a file |
-| Repeats in repeats, three and four levels | 3 | column names |
-| `position(..)` | 10 | the values after an instance is removed |
+| `index()`, `position(..)` after an instance is removed | 30 | seen twice: 1 and 3 for the two that remain. Not simulated: ctosim removes no instance |
 | Reference to one instance (`${q}[n]`) | 2 | whether SurveyCTO accepts it |
-| `month-year` on a `datetime` | 2 | the day and the time stored |
 | `or_other` | 1 | names and columns of the extra question |
 | `acknowledge` (not in the documentation) | 2 | the stored value |
-| `format-date()` | 3 | the value |
 | `area()` of a geopoint repeated for each corner of a plot | 1 | the value, also with fewer than three corners |
 | `geoshape`, closed `geotrace` | 0 | whether the first point is repeated at the end; `area()` of both (an open `geotrace` is verified) |
 | `distance-between()`, `short-geopoint()` | 0 | the values |
-| Order of the calculations | 48 | whether an answer can be erased by it on a phone |
-| Enumerator's moves: going back, changing `repeat_count`, removing an instance | 30 | what happens to the answers already given |
+| Order of the calculations | 48 | whether an answer can be erased by it on a phone: kept 7 times of 7 |
+| Removing an instance, or shortening a roster, on purpose | 30 | not simulated |
 | iPhone | – | everything |
 
 Appearances that only change the display according to the documentation, or are not
@@ -68,10 +66,11 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
 
 ## Verified
 
-- The other field types, and 41 of the 49 functions of the 48 forms, are in a reference form
+- The other field types, and 41 of the 49 functions of the 48 forms, are in a reference form of the
+  first five trials
   (`true()` and `false()` are not, but leave no doubt).
   `subscriberid`, `simserial` and `caseid` were always blank there.
-- Wide and long exports: columns, order, names in two levels of repeats, 0/1 columns,
+- Wide and long exports: columns, order, names in up to four levels of repeats, 0/1 columns,
   attachment addresses, `instanceName`, form versions.
 - Choice filters, `search()` on `select_one`, pre-filled answers that are not offered,
   blocking notes, required questions at finalisation (Android).
@@ -79,6 +78,7 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
 
 ## Next
 
-1. Correct the documented gaps that touch the data: audio audits, `device-info()`.
-2. The trial forms of `samples/essai_fidelite`, filled in on a phone and on the web.
+1. Correct the verified gaps: audio audits, calculated questions, `search()` columns, count
+   columns, `month-year`, `device-info()`.
+2. The two other trial forms of `samples/essai_fidelite` (doubtful settings, GPS).
 3. Compare the same answers in SurveyCTO and in ctosim, question by question.
