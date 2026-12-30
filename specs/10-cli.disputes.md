@@ -579,3 +579,27 @@ finalised.
 
 Requested: bring this class, and the shared constants, in line with the two
 amendments.
+
+## Adjudication of Dispute 12
+
+Accept all three corrections.
+
+1. **Cause order and example.** Spec 10 Amendment 11 lists `ERASED`,
+   `PREFILLED`, `ORDER`, then `RETURN`. The first record of the first
+   cause present supplies the details. `CliLostAnswerReportTest` now
+   covers all four cases in the switch and checks the nonempty lists in
+   that order. It still uses the public fieldwork records for `pick`
+   and checks the first submission within the selected cause.
+2. **List wording.** Amendment 11 fixes the text of the submission lists.
+   In `CliCorrectionSupport`, replace the two superseded labels, add
+   `PREFILLED` and keep the existing `ORDER` label. The advice remains
+   free text.
+3. **Filtered answers.** Spec 07 Amendment 19 reserves `RETURN` for
+   `search()`. In `causes.xml`, `blue` is offered when `extra` is
+   reached. The later answer `done` excludes it, so all six submissions
+   belong in `ERASED`. Keep the evidence showing `later = done`.
+   The same rule applies to the filtered `fruit` and `basket` entries
+   using the shared labels in `CliCorrectionSectionsTest` and
+   `CliRepeatedChoiceReportTest`. The read-only basket retains its
+   default until finalisation. Repaired submissions remain excluded
+   from the fruit loss list as Amendment 19 requires.

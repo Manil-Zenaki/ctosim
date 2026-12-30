@@ -11,21 +11,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CliLostAnswerReportTest extends CliCorrectionSupport {
     @Test
-    void showActualLossBeforeOrderRiskBeforeReturnRiskWithSeparateLists() throws Exception {
+    void finalisationLossesPrecedeCalculationOrderRisksWithSeparateLists() throws Exception {
         // Swap red and green without changing the seeded survey ID permutation.
         compareWithInterviewRecords("empty");
         compareWithInterviewRecords("reverse");
     }
 
     @Test
-    void withoutThePermanentlyExcludedChoicePreferOrderRiskToReturnRisk() throws Exception {
+    void laterExclusionStillTakesPriorityOverOrderRiskWithoutTheSelfExcludingChoice() throws Exception {
         compareWithInterviewRecords("order");
         compareWithInterviewRecords("reverse-order");
     }
 
     private void compareWithInterviewRecords(String settings) throws Exception {
-        // Red excludes itself, blue is restored by mirror, green is excluded later.
-        // The engine determines when a reader actually refreshes the itemset.
+        // Red excludes itself and green is excluded later. Blue is offered once mirror updates.
         var run = simulateForm("causes", 6, settings);
         var config = SimulationConfig.load(dir.resolve("settings.json")).withSeed(4711).withSubmissions(6);
         var plan = new Fieldwork(FormLoader.load(dir.resolve("causes.xml")), config);
@@ -33,14 +32,16 @@ class CliLostAnswerReportTest extends CliCorrectionSupport {
                 .filter(loss -> loss.field().equals("pick")).toList();
         var example = records.stream().min(Comparator.comparingInt((LostAnswer loss) -> switch (loss.cause()) {
             case ERASED -> 0;
-            case ORDER -> 1;
-            case RETURN -> 2;
+            case PREFILLED -> 1;
+            case ORDER -> 2;
+            case RETURN -> 3;
         }).thenComparingInt(LostAnswer::submission)).orElseThrow();
 
         Lines lines = run.problems();
         String value = example.lost().get(0);
         lines.expect(LOST + ": 2", "  pick, row 5: " + value + " is not always offered");
         causeLine(lines, records, LostAnswer.Cause.ERASED, ERASED);
+        causeLine(lines, records, LostAnswer.Cause.PREFILLED, PREFILLED);
         causeLine(lines, records, LostAnswer.Cause.ORDER, ORDER);
         causeLine(lines, records, LostAnswer.Cause.RETURN, RETURN);
         lines.expect("    choice filter: " + example.choiceFilter(),
@@ -51,7 +52,7 @@ class CliLostAnswerReportTest extends CliCorrectionSupport {
         lines.advice("pick");
 
         lines.expect("  extra, row 13: blue is not always offered",
-                RETURN + " (6 of 6): 1, 2, 3, 4, 5, 6",
+                ERASED + " (6 of 6): 1, 2, 3, 4, 5, 6",
                 "    choice filter: name = 'green' or ${later} != 'done'",
                 "    in submission 1, answer blue: later = done", "    choice blue: name = blue");
         lines.advice("extra");

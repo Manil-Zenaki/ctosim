@@ -79,7 +79,7 @@ class CliCorrectionSectionsTest extends CliCorrectionSupport {
         survey.expect(EMPTY + ": 1", "  desert, row 2: " + OPTIONAL, "    submissions" + fifty,
                 "    choice filter: name = 'purple'");
         survey.advice("desert");
-        survey.expect(LOST + ": 1", "  fruit, row 3: red is not always offered", RETURN + fifty,
+        survey.expect(LOST + ": 1", "  fruit, row 3: red is not always offered", ERASED + fifty,
                 "    choice filter: name != ${gate}",
                 "    in submission 1, answer red: gate = red", "    choice red: name = red");
         survey.advice("fruit");
@@ -139,11 +139,11 @@ class CliCorrectionSectionsTest extends CliCorrectionSupport {
     }
 
     private static void verifySections(Lines lines, String prefix, Path directory) throws Exception {
-        // Spec 07 excludes repaired submissions from RETURN. The switch is drawn
+        // Spec 07 excludes repaired submissions from ERASED. The switch is drawn
         // independently in each interview and is never itself repaired.
         var switches = column(directory.resolve("Check details_WIDE.csv"), "switcher");
         var repaired = positions(switches, "on");
-        var returned = positions(switches, "off");
+        var erased = positions(switches, "off");
         String all = "    submissions (20 of 20): " + TWENTY;
         lines.expect(prefix + ERRORS + ": 1");
         assertFalse(lines.starting("  bad_code, row 13: ").isBlank());
@@ -152,9 +152,9 @@ class CliCorrectionSectionsTest extends CliCorrectionSupport {
         lines.expect(prefix + EMPTY + ": 1", "  desert, row 14: " + REQUIRED, all,
                 "    choice filter: area = ${target}", "    in submission 1: target = 7");
         lines.advice("desert");
-        lines.expect(prefix + LOST + ": 1", "  fruit, row 15: apple is not always offered", RETURN + list(returned),
+        lines.expect(prefix + LOST + ": 1", "  fruit, row 15: apple is not always offered", ERASED + list(erased),
                 "    choice filter: name != ${finish}",
-                "    in submission " + returned.get(0) + ", answer apple: finish = apple",
+                "    in submission " + erased.get(0) + ", answer apple: finish = apple",
                 "    choice apple: name = apple");
         lines.advice("fruit");
         lines.expect(prefix + "Unsatisfied constraints: 1", "  wrong, row 17: . = ${target}", all,

@@ -25,13 +25,13 @@ class CliRepeatedChoiceReportTest extends CliCorrectionSupport {
                 "    choice filter: name = 'missing'");
         lines.advice("site");
         // First answer keeps 'keep', loses b then a, despite a preceding b in the list.
-        lines.expect(LOST + ": 2", "  basket, row 5: b is not always offered", RETURN + list,
+        lines.expect(LOST + ": 2", "  basket, row 5: b is not always offered", ERASED + list,
                 "    choice filter: area = 'OK' or tag = 'x' or ${stop} != 'yes'",
                 "    in submission 1, answer keep b a: stop = yes",
                 "    choice b: area = Côte Sud; tag = (blank)");
         lines.advice("basket");
         // Another path with the same name has neither a catalog row nor a matching choice.
-        lines.expect("  basket: obsolete is not always offered", RETURN + list,
+        lines.expect("  basket: obsolete is not always offered", ERASED + list,
                 "    choice filter: name != ${stop}",
                 "    in submission 1, answer obsolete: stop = yes");
         lines.advice("basket");

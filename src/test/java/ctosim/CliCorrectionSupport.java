@@ -17,9 +17,10 @@ abstract class CliCorrectionSupport {
     static final String CHECK = "Back-check form: ";
     static final String REQUIRED = "required, an enumerator would be blocked";
     static final String OPTIONAL = "not required, left blank";
-    static final String ERASED = "    erased in submissions";
+    static final String ERASED = "    erased when the form is finalised, in submissions";
+    static final String PREFILLED = "    pre-filled but not offered, in submissions";
     static final String ORDER = "    may be erased, depending on the order of calculations, in submissions";
-    static final String RETURN = "    would be erased if the enumerator came back, in submissions";
+    static final String RETURN = "    kept although no longer offered (erased if the enumerator comes back), in submissions";
 
     @TempDir(factory = WorkspaceTempFactory.class)
     Path dir;
