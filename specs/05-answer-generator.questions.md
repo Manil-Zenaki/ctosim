@@ -822,3 +822,5 @@ and `emptyAndLabelSelectsStayBlankEvenWhenRequiredAndFixedToOther` (both select 
 45. Which permutations survive the 20,000 limit? I assumed search stops at the first 20,000 in positional lexicographic order. `AnswerGeneratorRankingSearchTest.eightChoicesStopAfterExactlyTheFirst20000Of40320Orders` checks that prefix.
 
 46. What should `searchValues` return for a ranking with no choices or with `label`? I treated the blank rule as a requirement on `generate` and left those search results open. Only `AnswerGeneratorRankingBlankTest` covers these cases.
+
+47. Does Amendment 6 also change the dates offered by `searchValues`? I took “a date drawn” to refer to both overloads of `generate`. `AnswerGeneratorDateTimeMonthYearTest` covers those draws and leaves the search levels open.
