@@ -13,8 +13,10 @@
           <people jr:template="">
               <initial/>
           </people>
+          <meta><instanceID/></meta>
         </data>
       </instance>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
       <bind nodeset="/data/size" type="int"/>
       <bind nodeset="/data/optional" relevant="/data/size > 0"/>
       <bind nodeset="/data/optional/unseen" type="string" calculate="concat('ID-', /data/size )"/>

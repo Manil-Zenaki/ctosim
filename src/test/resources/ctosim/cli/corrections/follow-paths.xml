@@ -19,8 +19,10 @@
               <fee_name/>
           </fees>
           <description/>
+          <meta><instanceID/></meta>
         </data>
       </instance>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
       <bind nodeset="/data/first/units" type="int"/>
       <bind nodeset="/data/first/quote" type="int" calculate="../units"/>
       <bind nodeset="/data/second/units" type="int" calculate="1"/>

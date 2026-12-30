@@ -10,8 +10,10 @@
           <stop_here/>
           <estimate/>
           <impossible/>
+          <meta><instanceID/></meta>
         </data>
       </instance>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
       <bind nodeset="/data/size" type="int"/>
       <bind nodeset="/data/stop_here" type="string" readonly="true()" required="true()"/>
       <bind nodeset="/data/estimate" type="int" calculate="/data/size"/>

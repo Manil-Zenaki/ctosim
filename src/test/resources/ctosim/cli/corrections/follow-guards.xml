@@ -42,8 +42,10 @@
           <display_only jr:template="">
             <notice/>
           </display_only>
+          <meta><instanceID/></meta>
         </data>
       </instance>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
       <bind nodeset="/data/size" type="int"/>
       <bind nodeset="/data/covered/direct" type="string" relevant="index() &lt;= /data/size"/>
       <bind nodeset="/data/covered/by_position" type="string" relevant="position() > 0"/>

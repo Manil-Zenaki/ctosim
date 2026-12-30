@@ -18,8 +18,10 @@
               <item/>
           </costs>
           <tail/>
+          <meta><instanceID/></meta>
         </data>
       </instance>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
       <bind nodeset="/data/size" type="int"/>
       <bind nodeset="/data/family" type="string"/>
       <bind nodeset="/data/badge" type="string" calculate="concat( /data/family ,&#10;' – café ',&#13; /data/size )" readonly="false()"/>

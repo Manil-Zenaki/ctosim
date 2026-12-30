@@ -15,8 +15,10 @@
               <detail/>
           </rows>
           <grand/>
+          <meta><instanceID/></meta>
         </data>
       </instance>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
       <bind nodeset="/data/section/amount" type="int"/>
       <bind nodeset="/data/section/extra" type="int"/>
       <bind nodeset="/data/section/subtotal" type="int" calculate=" /data/section/extra  +  /data/section/amount "/>

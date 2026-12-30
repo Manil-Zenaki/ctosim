@@ -23,8 +23,10 @@
           <stock jr:template="">
               <animal/>
           </stock>
+          <meta><instanceID/></meta>
         </data>
       </instance>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
       <bind nodeset="/data/zulu" type="int"/>
       <bind nodeset="/data/alpha" type="int"/>
       <bind nodeset="/data/toggle" type="int"/>

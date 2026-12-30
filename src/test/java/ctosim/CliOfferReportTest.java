@@ -207,42 +207,49 @@ class CliOfferReportTest extends CliCorrectionSupport {
                 "    in submission 1, answer keep b a: slot = 1; finish = (blank)",
                 "    choice a: kind = fruit");
         guidance(lines, "basket", ON_ENTRY);
-        lines.expect(MAKE_REQUIRED, "Files:");
+        lines.expect(MAKE_REQUIRED);
+        memberRiskBeforeFiles(lines, "");
+    }
+
+    private static void memberRiskBeforeFiles(Lines lines, String prefix) {
+        lines.expect(prefix + "ANSWERS THAT DO NOT FOLLOW A CORRECTION: 1",
+                "  member, row 3: its extra instances stay when the count goes down",
+                "    repeat count: ${size}",
+                "    depends on: size, row 2",
+                "    protection, inside the repeat: a group around all its questions with relevance "
+                        + "index() <= ${size} (not yet tried on SurveyCTO)");
+        containsWord(lines.starting("    to correct: "), "member");
+        lines.expect("Files:");
     }
 
     // Slots 1 and 2 lose a on entry. Slots 3 and 4 lose b and a on finalisation.
     // Both cause lists include each submission exactly once. Slot 3 supplies the details.
-    private static void mixedBasket(Lines lines, int count) {
-        lines.expect("  basket, row 5: b is not always offered",
+    private static void mixedBasket(Lines lines, int count, String prefix) {
+        lines.expect(prefix + LOST + ": 1", "  basket, row 5: b is not always offered",
                 all(FINALISED, count), all(PREFILLED, count), BASKET_FILTER,
                 "    in submission 1, answer keep b a: slot = 3; finish = done",
                 "    choice b: kind = blé");
         guidance(lines, "basket", AT_END);
-        lines.expect(MAKE_REQUIRED, "Files:");
+        lines.expect(MAKE_REQUIRED);
+        memberRiskBeforeFiles(lines, prefix);
     }
 
     @Test
     void twentyDistinctSubmissionsInBothListsHaveNoEllipsis() throws Exception {
         Run run = simulateForm("offer-repeat", 20, null);
-        Lines lines = run.problems();
-        lines.expect(LOST + ": 1");
-        mixedBasket(lines, 20);
+        mixedBasket(run.problems(), 20, "");
     }
 
     @Test
     void twentyFirstDistinctSubmissionCountsButIsNotPrintedInEitherList() throws Exception {
         Run run = simulateForm("offer-repeat", 21, null);
-        Lines lines = run.problems();
-        lines.expect(LOST + ": 1");
-        mixedBasket(lines, 21);
+        mixedBasket(run.problems(), 21, "");
     }
 
     @Test
     void backCheckUsesItsOwnRowsSubmissionNumbersAndDenominatorForBothCauses() throws Exception {
         Run run = simulateForm("clean", 5, "basket-check", "--backcheck", form("offer-repeat").form().toString());
-        Lines lines = run.after("  differences: ");
-        lines.expect(CHECK + LOST + ": 1");
-        mixedBasket(lines, 2);
+        mixedBasket(run.after("  differences: "), 2, CHECK);
         checkNotice(run.out().get(run.out().size() - 1));
         assertFalse(run.out().stream().anyMatch(line -> line.startsWith(LOST + ":")));
     }

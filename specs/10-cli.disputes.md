@@ -768,3 +768,29 @@ example answer is `q`.
      and the test on the order of the disclosure of fictitious attachments (line 63) expect
      `Fictitious attachments:` right after `Enumerators:`. The new section comes right after
      `NOTES THAT BLOCK THE FORM`, "or in its place without one", which is before that line.
+
+## Adjudication of the Amendment 14 dispute
+
+1. **Accept the fixture correction.** Spec 10 requires the CLI to export
+   submissions before writing the report. Spec 08 requires a
+   `meta/instanceID` under the instance root for that export. Added the
+   element and its read-only UID preload bind to all eleven `follow-*.xml`
+   forms. Keep all fifteen `CliCorrectionRiskTest` cases unchanged. The
+   missing metadata prevented them from reaching the report assertions.
+
+2. **Accept both report-order corrections.** Amendment 14 reports risks
+   even when no answer changed during the run. Neither fixture has a
+   blocking note, so the new section takes that section's place.
+
+   - In all four `CliOfferReportTest` cases, the count of `member` is
+     `${size}` and the editable `basket` has no relevance guard. Its choice
+     filter does not protect the repeat. Expect the repeat risk between
+     the erasure entry and `Files:`, with the `Back-check form: ` prefix
+     on the heading only when this is the back-check. Keep the loss lists,
+     truncation checks and back-check denominator.
+   - In both `CliAmendment2ReportTest` cases, the count of `children`
+     depends on `qkey` through `repeat_total` and `child_count`. Its
+     editable `item` is unguarded. Expect this risk immediately after
+     `Enumerators:`, then the fictitious files in map order, then either
+     `Files:` or the unsatisfied constraint. Keep the console assertions
+     because Amendment 14 adds no console line.

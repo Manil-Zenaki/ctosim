@@ -12,8 +12,10 @@
           <guests jr:template="">
               <guest_name/>
           </guests>
+          <meta><instanceID/></meta>
         </data>
       </instance>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
       <bind nodeset="/data/size" type="int"/>
       <bind nodeset="/data/revision" type="int" calculate="/data/size"/>
       <bind nodeset="/data/visitors" type="int"/>

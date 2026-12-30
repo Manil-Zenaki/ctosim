@@ -14,12 +14,27 @@ import static org.junit.jupiter.api.Assertions.*;
 class CliAmendment2ReportTest {
     @TempDir(factory = WorkspaceTempFactory.class) Path temp;
 
-    @Test void fictitiousNamesUseFilesMapOrderImmediatelyAfterEnumerators() throws Exception {
+    private static CliCorrectionSupport.Lines afterLookupDisclosure(String report) {
+        List<String> lines = List.of(report.split("\n", -1));
+        int start = lines.indexOf("Enumerators: 5");
+        assertTrue(start >= 0, report);
+        var section = new CliCorrectionSupport.Lines(lines, start + 1);
+        section.expect("ANSWERS THAT DO NOT FOLLOW A CORRECTION: 1",
+                "  children, row 11: its extra instances stay when the count goes down");
+        assertFalse(section.starting("    repeat count: ").isBlank());
+        section.expect("    depends on: qkey, row 2");
+        assertFalse(section.starting("    protection, inside the repeat: ").isBlank());
+        CliCorrectionSupport.containsWord(section.starting("    to correct: "), "children");
+        section.expect("Fictitious attachments: a_ages.csv, z_people.csv");
+        return section;
+    }
+
+    @Test void fictitiousNamesUseFilesMapOrderImmediatelyAfterCorrectionRisks() throws Exception {
         Input input = lookups(temp.resolve("input"));
         Path output = temp.resolve("output");
         success(fake(input, output, config(temp, CLEAN_CONFIG)));
         String report = report(output);
-        assertTrue(report.contains("Enumerators: 5\nFictitious attachments: a_ages.csv, z_people.csv\nFiles:\n"), report);
+        afterLookupDisclosure(report).expect("Files:");
         assertEquals(1, report.lines().filter(s -> s.startsWith("Fictitious attachments:")).count());
         assertFalse(report.contains("Fictitious attachments: real.csv"), "A copied real file is not fictitious");
     }
@@ -60,10 +75,11 @@ class CliAmendment2ReportTest {
         Result result = fake(input, output, config(temp, json), "-n", "2");
         success(result);
         String report = report(output);
-        CliCorrectionSupport.assertCorrectedSection("Enumerators: 5\nFictitious attachments: a_ages.csv, z_people.csv\n"
-                + "Unsatisfied constraints: 1\n  impossible, row 10: . < 0 and . > 0\n"
-                + "    submissions (2 of 2): 1, 2\n",
-                report.substring(report.indexOf("Enumerators: "), report.indexOf("Files:\n")));
+        var section = afterLookupDisclosure(report);
+        section.expect("Unsatisfied constraints: 1", "  impossible, row 10: . < 0 and . > 0",
+                "    submissions (2 of 2): 1, 2");
+        section.advice("impossible");
+        section.expect("Files:");
         assertEquals(2, warnings(output).size(), "Every unsatisfied-constraint warning remains");
         assertTrue(warnings(output).stream().allMatch(s -> s.contains("impossible")));
         List<String> lines = result.out().lines().toList();
