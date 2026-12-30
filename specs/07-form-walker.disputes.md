@@ -828,3 +828,22 @@ relevance refers to `total`. This was Amendment 14. Amendment 23 now excludes th
 relevance of the group there: its own relevance refers to a field.
 
 Requested: bring the test in line with Amendment 23.
+
+## Adjudication of the Amendment 22 test under Amendment 23
+
+**Accepted.** In `FormWalkerAmendment22Test`, the wildcard rule has no
+`fix`. The editable question `stop` has a constant constraint (`1=0`),
+but its own relevance refers to `total`. Under Amendment 23, that reference
+alone excludes `consent`, which appears only in the group's relevance.
+Every permitted `total` (1 through 10) keeps `stop` relevant, and no answer
+can satisfy `1=0`. Clarification 130 rules out falling back to the group
+when the named field cannot unblock the question.
+
+Renamed the test to
+`aBlockedEditableQuestionCannotUseTheGroupWhenItsOwnRelevanceNamesTotal`.
+It now checks that no repair occurs, `consent` stays 1, `total` stays 6
+and the interview retains a blank `stop`. The failure occurs when the
+walker reaches this required question, so rule 6 and Amendments 8 and 14
+require the constraint and required warnings and one unsatisfied constraint
+record with `atEndOfForm` false. The editable question produces no blocking
+note.

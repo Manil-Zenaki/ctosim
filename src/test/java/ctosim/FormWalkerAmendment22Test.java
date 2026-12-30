@@ -129,11 +129,19 @@ class FormWalkerAmendment22Test {
         assertEquals(0, count(row, "interview"));
     }
 
-    @Test void aBlockedEditableQuestionCanStillUseTheGroupDespiteItsOwnRelevance() throws Exception {
+    @Test void aBlockedEditableQuestionCannotUseTheGroupWhenItsOwnRelevanceNamesTotal() throws Exception {
         LoadedForm form = interview(gate(STOP, "/data/interview/total>0"), check(STOP));
         Submission row = run(form, CLOSE_PHASE, rules(ANY));
-        change(row, "stop", "consent", "1", "2");
-        clearOfBlocks(row);
-        assertEquals(0, count(row, "interview"));
+        assertTrue(row.repairs().isEmpty());
+        assertEquals("1", value(row, "consent"));
+        assertEquals("6", value(row, "interview/total"));
+        assertEquals(1, count(row, STOP));
+        assertEquals("", value(row, STOP));
+        assertTrue(row.blockingNotes().isEmpty());
+        UnsatisfiedConstraint failure = FormWalkerAmendment8Support.onlyRecord(row);
+        assertEquals("stop", failure.field());
+        assertFalse(failure.atEndOfForm());
+        assertWarning(row, "stop", "could not be satisfied");
+        assertWarning(row, "stop", "required");
     }
 }
