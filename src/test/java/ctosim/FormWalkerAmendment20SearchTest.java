@@ -130,7 +130,7 @@ class FormWalkerAmendment20SearchTest extends FormWalkerAmendment3SearchSupport 
         silent(edited);
     }
 
-    @Test void replayDuringRepairAddsNeitherFilteredNorSearchRecords() throws Exception {
+    @Test void revisitingQuestionsAfterRepairRecordsNewlyEmptyFilteredAndSearchLists() throws Exception {
         var form = withSearch("<phase>open</phase><pick/><lookup/><empty/><stop/>",
                 PHASE_BIND + bind("pick", "string", REQUIRED) + bind("lookup", "string", REQUIRED + CHECK)
                         + bind("empty", "string", "") + gate("stop", "/data/phase = 'open'"),
@@ -142,7 +142,11 @@ class FormWalkerAmendment20SearchTest extends FormWalkerAmendment3SearchSupport 
         assertEquals("close", repair.after());
         assertEquals("", value(row, "pick"));
         assertEquals("", value(row, "lookup"));
-        assertEquals(List.of("empty"), row.emptyChoiceLists().stream().map(EmptyChoiceList::field).toList());
+        var records = row.emptyChoiceLists();
+        assertEquals(List.of("empty", "pick", "lookup"), records.stream().map(EmptyChoiceList::field).toList());
+        assertTrue(records.get(1).required());
+        assertEquals(Map.of("phase", "close"), records.get(1).references());
+        assertSearchRecord(row, records.get(2));
         assertTrue(row.lostAnswers().isEmpty());
     }
 }

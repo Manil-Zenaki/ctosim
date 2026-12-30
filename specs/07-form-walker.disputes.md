@@ -799,3 +799,23 @@ test names from the dispute.
   enumerator goes through the two required questions again and they offer nothing.
   The clarification of Amendment 20 says that they have a record there; only the
   answers that a repair tries add none.
+
+## Adjudication of the two Amendment 20 tests
+
+1. **Accepted the repeat configuration challenge.** In
+   `FormWalkerAmendment20FilteredTest.repeatInstancesHaveSeparatePathsAndDeduplicationStartsOverForEachSubmission`,
+   `settings` takes JSON members. Spec 04 defines `repeatMin()` and `repeatMax()`
+   as Java accessors and rejects unknown JSON keys. Changed the fixture to
+   `"repeats":{"min":2,"max":2}` so spec 07's enumerator-controlled repeat
+   has exactly two instances. Kept all path and deduplication assertions.
+
+2. **Accepted the repair challenge.** Amendment 20 clarification 122 excludes
+   trial answers. Once the repair changes `phase` to `close`, the enumerator
+   revisits the questions under Amendments 14 and 18. The first visit already
+   recorded `empty`. The revisit adds `pick` and `lookup` in that order, and
+   visiting `empty` again adds no duplicate. Renamed
+   `replayDuringRepairAddsNeitherFilteredNorSearchRecords` to
+   `revisitingQuestionsAfterRepairRecordsNewlyEmptyFilteredAndSearchLists`
+   and checked both required questions' references at the revisit. Kept the
+   blank answers and empty `lostAnswers()` checks because Amendment 19 excludes
+   `ERASED` and `RETURN` for a submission with a repaired block.

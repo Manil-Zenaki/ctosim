@@ -119,7 +119,7 @@ class FormWalkerAmendment20FilteredTest {
                 "<repeat nodeset=\"/data/row\">" + input("row/area")
                         + one("row/pick", "zone =  current()/../area  and " + ONLY_A)
                         + "</repeat>" + input("phase"));
-        var walker = new FormWalker(form, settings("\"repeatMin\":2,\"repeatMax\":2",
+        var walker = new FormWalker(form, settings("\"repeats\":{\"min\":2,\"max\":2}",
                 fields(CLOSE, "\"area\":{\"value\":\"nord\"}")));
         var initial = walker.walk(1);
         for (var row : List.of(initial, walker.walk(2))) {
