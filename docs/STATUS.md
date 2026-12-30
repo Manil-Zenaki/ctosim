@@ -526,6 +526,10 @@ DRC midline, MSE, Mauritania).
 
 Java 17259, Stata 324 and Python 1102 tests green (disputes 07 and 10/16 upheld).
 
+2026-12-30, **fidelity to SurveyCTO** (owner's priority): inventory of what the 48 private forms use,
+and what each behaviour rests on, in `docs/FIDELITY.md`. Only submissions filled in by the owner are
+used, never collected data. Gaps found: audio audits (file names, `p`, `s`, `d`), `device-info()`.
+
 ## Waiting on the project owner
 
 - **Published** on 2026-10-11: https://github.com/Manil-Zenaki/ctosim
