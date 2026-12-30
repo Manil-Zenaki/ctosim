@@ -515,10 +515,16 @@ attached files** (specs 07 Amendments 21-22, 10 Amendment 13, 11 Amendment 32).
   `repairs`; 12 forms have the new section. With the rule `*`, 11 of these 12 have
   corrected answers. On the form tried on a phone, `produit_b` is answered again.
 - Limits: with `*`, one answer is changed at a time, so a check that needs several
-  changes stays in the report; a blocked question that is not a note can still be
-  repaired by a filter question such as the consent, unless `consent` names it.
+  changes stays in the report. The survey id can be changed too when `id` does not
+  name it.
 
-Java 17203, Stata 324 and Python 1102 tests green (dispute 10/16 upheld).
+Same day, **the same rule for the questions blocked by a constraint** (spec 07
+Amendments 23-24): the relevances of the groups around a blocked question are used only
+when nothing else says what it is about, as with `1=0`. With `*` on the 48 forms, no
+consent is changed any more; four forms differ from the version before (DRC providers,
+DRC midline, MSE, Mauritania).
+
+Java 17259, Stata 324 and Python 1102 tests green (disputes 07 and 10/16 upheld).
 
 ## Waiting on the project owner
 
