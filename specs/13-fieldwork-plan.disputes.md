@@ -486,3 +486,20 @@ and only a required question is answered again. So
 `choiceNoLongerInTheFilteredListIsReplacedFromTheNewList` should find a blank, and
 `editingTimeIncludesEachReplacementAndNewAnswerButNoUntouchedQuestion` should not
 count the time of that answer.
+
+## Adjudication of the optional choice dispute (2026-12-30)
+
+1. **Upheld for the filtered choice.** Spec 13 Amendment 10 applies spec 07
+   Amendment 19 (“Finalisation erases”). In `branch.xml`, `stop` is optional
+   and its itemset filters by route without `search()` or `random()`. Changing
+   the route from 1 to 2 removes `North` from the list. The question stays
+   blank even though `South` is available. Renamed the test to
+   `optionalFilteredChoiceIsClearedWhenTheCorrectedRouteNoLongerOffersIt`
+   and checked the original answer, corrected route and blank final answer.
+
+2. **Upheld for editing time.** Amendment 8 charges question time for each
+   answer given during reopening. Clearing `stop` gives no answer, so
+   `editingTimeIncludesEachReplacementAndNewAnswerButNoUntouchedQuestion`
+   now excludes its 240 seconds. The corrected `route` (120 seconds), newly
+   relevant `after` (180) and constraint-driven replacement of `quantity`
+   (300) total 600 seconds, plus the unchanged 30–180 seconds for reopening.

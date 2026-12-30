@@ -41,10 +41,11 @@ class FieldworkAmendment8LogicTest {
         assertEquals("route-2", value(p.result(), "after"), "not eligible for correction at first finalisation");
     }
 
-    @Test void choiceNoLongerInTheFilteredListIsReplacedFromTheNewList() throws Exception {
+    @Test void optionalFilteredChoiceIsClearedWhenTheCorrectedRouteNoLongerOffersIt() throws Exception {
         var p = branch();
         assertEquals("North", value(p.original(), "stop"));
-        assertEquals("South", value(p.result(), "stop"));
+        assertEquals("2", value(p.result(), "route"));
+        assertEquals("", value(p.result(), "stop"));
     }
 
     @Test void invalidatedAnswersAreGivenAgainAndDependentCalculationsFollow() throws Exception {
@@ -66,7 +67,7 @@ class FieldworkAmendment8LogicTest {
 
     @Test void editingTimeIncludesEachReplacementAndNewAnswerButNoUntouchedQuestion() throws Exception {
         var p = branch();
-        long answers = 120 + 180 + 240 + 300;
+        long answers = 120 + 180 + 300; // route, after and quantity. Clearing stop takes no answer time.
         between(30, 180, editingSeconds(p.original(), p.result()) - answers, "opening overhead");
     }
 
