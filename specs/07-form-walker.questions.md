@@ -1862,3 +1862,9 @@ stays after a reopening (119).
 130. Does a field reference still prevent fallback when it yields no changeable answer? `aCalculationWithoutAnyMutableInputsStillCountsAsAField` and `aProtectedReferenceInOwnRelevanceDoesNotEnableGroupFallback` assume the reference itself counts, before expanding calculations or excluding protected answers.
 
 131. May a constraint name an answer that also controls the enclosing group? `aFieldMentionedByBothConstraintAndGroupRemainsEligible` assumes that answer remains eligible even when changing it hides the group, as in Amendment 22 for notes.
+
+132. Does a note with no relevance and a constant constraint still allow group repair? `aConstantConstraintWithoutOwnRelevanceStillAllowsGroupRepair` and `decimalPointsAndQuotedDotsAndPathsDoNotSuppressGroupRepair` assume yes. Only an actual field or self-reference in the constraint changes Amendment 22's fallback.
+
+133. In what order are a note's two sources of repair targets tried? `aDirectConstraintFieldTakesPriorityOverADifferentRelevanceField`, `constraintReferencesAreTriedInTextOrderBeforeTheOwnRelevance` and `directRelevancePrecedesAnIndirectConstraintReference` assume Amendment 14's order, with direct constraint references first, then direct relevance references, then calculation inputs.
+
+134. Can a constraint reference that yields no usable repair reopen the search in enclosing groups? `aProtectedConstraintReferenceStillRulesOutGroupRepair` and `aFieldOnlyInRequiredIsNotARepairTargetAndTheGroupIsNotAFallback` assume no. The reference counts before checking eligibility, and requiredness determines whether a change succeeds without supplying extra targets.

@@ -1,0 +1,49 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Constrained notes in a counted repeat</h:title>
+    <model>
+      <instance>
+        <data id="note-lines">
+          <showSection>yes</showSection>
+          <showLines>yes</showLines>
+          <size>2</size>
+          <section>
+            <line jr:template=""><flag>yes</flag><stop/></line>
+          </section>
+        </data>
+      </instance>
+      <bind nodeset="/data/showSection" type="string" required="true()"/>
+      <bind nodeset="/data/showLines" type="string" required="true()"/>
+      <bind nodeset="/data/size" type="int"/>
+      <bind nodeset="/data/section" relevant="/data/showSection = 'yes'"/>
+      <bind nodeset="/data/section/line" relevant="/data/showLines = 'yes'"/>
+      <bind nodeset="/data/section/line/flag" type="string" required="true()"/>
+      <bind nodeset="/data/section/line/stop" type="string" readonly="true()"
+            required="../flag = 'yes'" constraint="__CONSTRAINT__"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/showSection">
+      <label>Show section?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+    <select1 ref="/data/showLines">
+      <label>Show lines?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+    <group ref="/data/section">
+      <label>Section</label>
+      <repeat nodeset="/data/section/line" jr:count="/data/size">
+        <select1 ref="/data/section/line/flag">
+          <label>Needs review?</label>
+          <item><label>Yes</label><value>yes</value></item>
+          <item><label>No</label><value>no</value></item>
+        </select1>
+        <input ref="/data/section/line/stop"><label>Review this line</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>
