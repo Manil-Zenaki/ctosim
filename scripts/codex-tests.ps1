@@ -141,6 +141,8 @@ $session = (Select-String -Path $log -Pattern 'session id:\s*(\S+)' | Select-Obj
 # Maven cannot run in the Codex sandbox, so it runs here. Codex gets the errors once, in the
 # same session: it already knows the spec and its tests.
 function Get-CompileErrors {
+    # An unchanged test that a new signature breaks is only seen when everything is compiled again.
+    Remove-Item -Recurse -Force target/test-classes, target/maven-status -ErrorAction SilentlyContinue
     $out = & cmd /c "mvnw.cmd -o -q test-compile 2>&1"
     if ($LASTEXITCODE -eq 0) { return $null }
     return ($out | Where-Object { $_ -match 'ERROR' } | Select-Object -First 40) -join "`n"
