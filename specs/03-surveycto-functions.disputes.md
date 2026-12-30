@@ -437,3 +437,17 @@ an oracle. No production source was read or changed.
 `device-info()` to be `ctosim`. Spec 06, Amendment 9 replaces that value of spec 03 "in
 every session, simulated or ordinary" by a text of four parts. The other rows of the
 test are unaffected.
+
+## Adjudication of the `device-info()` dispute
+
+**Upheld.** Spec 06, Amendment 9 explicitly replaces spec 03's literal
+`ctosim` in every session. It requires the same text across ordinary
+sessions and gives the Pixel 7 text only as an example.
+
+Moved just the `device-info()` case from `scalarCases()` into
+`deviceInfoHasTheCollectFormatAndIsStableAcrossOrdinarySessions`. The
+test checks four pipe-separated parts, nonempty brand and model, a
+digits-only Android version, and the specified SurveyCTO Collect version
+with seven lowercase hexadecimal digits in parentheses. It checks that
+direct XPath evaluation and the initialized calculation agree in both
+ordinary sessions and that the text stays the same across them.

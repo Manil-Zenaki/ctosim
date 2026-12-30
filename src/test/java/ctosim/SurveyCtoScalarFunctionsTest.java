@@ -42,7 +42,6 @@ class SurveyCtoScalarFunctionsTest {
                 Arguments.of("format-number(/data/blank)", ""),
                 Arguments.of("enumerator-name()", "simulated"),
                 Arguments.of("enumerator-id()", "simulated"),
-                Arguments.of("device-info()", "ctosim"),
                 Arguments.of("collect-is-phone-app()", false));
     }
 
@@ -56,6 +55,21 @@ class SurveyCtoScalarFunctionsTest {
                     ? Long.toString(((Double) expected).longValue()) : expected.toString();
             assertEquals("[" + rendered + "]", value(child(root(session), "result")), "Initialized calculation");
         }
+    }
+
+    @Test
+    void deviceInfoHasTheCollectFormatAndIsStableAcrossOrdinarySessions() throws Exception {
+        String expression = "device-info()";
+        LoadedForm loaded = expressionForm(expression);
+        var first = loaded.newEntryController();
+        String info = assertInstanceOf(String.class, evaluate(first, expression));
+        assertTrue(info.matches("[^|]+\\|[^|]+\\|[0-9]+\\|SurveyCTO Collect "
+                + "[0-9]+\\.[0-9]+\\.[0-9]+ \\([0-9a-f]{7}\\)"), () -> "Unexpected device-info(): " + info);
+        assertEquals("[" + info + "]", value(child(root(first), "result")), "First calculation");
+
+        var second = loaded.newEntryController();
+        assertValue(info, evaluate(second, expression));
+        assertEquals("[" + info + "]", value(child(root(second), "result")), "Second calculation");
     }
 
     static Stream<Arguments> formattingCases() {
