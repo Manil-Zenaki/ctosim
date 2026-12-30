@@ -84,6 +84,7 @@ final class SurveyCtoFunctionLibrary {
                 fn(EngineExpressions.FORMAT_DATE_TIME, 2, 2, (a, ec) -> formatDateTime(a[0], a[1])),
                 fn(EngineExpressions.DECIMAL_TIME, 1, 1, (a, ec) -> decimalTime(XPathFuncExpr.unpack(a[0]))),
                 fn(EngineExpressions.STORE, 1, 1, (a, ec) -> stored(XPathFuncExpr.unpack(a[0]))),
+                fn(EngineExpressions.STORE_TODAY, 1, 1, (a, ec) -> stored(XPathFuncExpr.unpack(a[0]))),
                 fn("distance-between", 2, 2, (a, ec) -> distance(str(a[0]), str(a[1]))),
                 fn("short-geopoint", 1, 1, (a, ec) -> shortGeopoint(str(a[0]))),
                 fn("geo-scatter", 2, 2, (a, ec) -> str(a[0])),
@@ -297,7 +298,7 @@ final class SurveyCtoFunctionLibrary {
     }
 
     /** A calculation's result as SurveyCTO stores it: a date or date-time becomes its date only. */
-    private static Object stored(Object result) {
+    static Object stored(Object result) {
         if (result instanceof Date date) {
             Calendar c = Calendar.getInstance(); // the default time zone, which may have no zone id
             c.setTime(date);

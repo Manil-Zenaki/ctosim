@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
 import java.util.function.Supplier;
+import org.javarosa.core.model.Constants;
 import org.javarosa.core.model.FormDef;
 import org.javarosa.core.model.IFormElement;
 import org.javarosa.core.model.QuestionDef;
@@ -70,6 +71,13 @@ final class SessionEnvironment {
                 () -> (double) Math.floorDiv(Duration.between(opened, clock.now()).minus(clock.paused()).toNanos(),
                         1_000_000_000L)));
 
+        Date today = toDate(opened.toLocalDate().atStartOfDay());
+        ec.addFunctionHandler(keyed(EngineExpressions.STORE_TODAY, (args, e) -> {
+            Object result = XPathFuncExpr.unpack(args[0]);
+            return SurveyCtoFunctionLibrary.stored(result instanceof String text && !text.isBlank() && !isDate(text)
+                    ? today : result);
+        }));
+
         ec.addFunctionHandler(function("username", () -> properties.getOrDefault("username", "")));
 
         form.getPreloader().addPreloadHandler(new TimestampPreload(clock));
@@ -128,6 +136,15 @@ final class SessionEnvironment {
                 h *= 0x100000001b3L;
             }
             return h;
+        }
+    }
+
+    /** Whether the engine can store {@code text} in a date field. */
+    private static boolean isDate(String text) {
+        try {
+            return IAnswerData.wrapData(text, Constants.DATATYPE_DATE) != null;
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 

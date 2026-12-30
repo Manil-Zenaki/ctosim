@@ -54,7 +54,8 @@ import org.w3c.dom.NodeList;
  *   repeat has a template ({@code jr:template}) to create instances from.</li>
  *   <li><b>Dates stored by calculations.</b> Every {@code calculate} (except on time fields) is
  *   wrapped in {@code ctosim-store(...)}, which stores a date or date-time result as its date
- *   only, as SurveyCTO does.</li>
+ *   only, as SurveyCTO does. On a field of type {@code today} it is {@code ctosim-store-today(...)}, which
+ *   in a simulated session gives the date itself for a text that is not a date.</li>
  * </ul>
  */
 final class EngineExpressions {
@@ -62,6 +63,7 @@ final class EngineExpressions {
     static final String INTERNAL_INDEX = "ctosim-index";
     static final String JAVAROSA_NS = "http://openrosa.org/javarosa";
     static final String STORE = "ctosim-store";
+    static final String STORE_TODAY = "ctosim-store-today";
     static final String RANK_INDEX_IF = "ctosim-rank-index-if";
     static final String FORMAT_DATE_TIME = "ctosim-format-date-time";
     static final String DECIMAL_TIME = "ctosim-decimal-time";
@@ -261,7 +263,9 @@ final class EngineExpressions {
         if (local.equals("dateTime")) {
             bind.setAttribute("type", type.substring(0, colon + 1) + "string");
         }
-        return STORE + "(" + calculation + ")";
+        boolean today = local.equals("date") && bind.getAttributeNS(JAVAROSA_NS, "preload").equals("date")
+                && bind.getAttributeNS(JAVAROSA_NS, "preloadParams").equals("today");
+        return (today ? STORE_TODAY : STORE) + "(" + calculation + ")";
     }
 
     /**
