@@ -670,3 +670,19 @@ check the exact protections before the next entry or section.
    required and gets just those two lines. Check both lookup columns in
    each search's order, the key `code`, and the quoted filter value `'1'`
    for `route`. Keep the original cause, evidence, advice and list checks.
+
+# Dispute 15: other complete reports without the lines of Amendment 12
+
+Found by the whole suite, for the same reason as Dispute 14, and because spec 07,
+Amendment 20 adds a record.
+
+- `CliCorrectionSectionsTest`, the five tests on the forms `problems` and `survey`
+  (`allFiveSurveySections...`, `choiceNoticesFollow...`, `checkUsesItsOwnRows...`,
+  `problemsInTheCheckAlone...`, `evenAnUnsatisfied...`): the entry of `fruit` in
+  `survey` has a `protection, required: yes` line. In `problems`, `fruit` is required,
+  its only choice is erased at finalisation and nothing is left to choose, so it is
+  also in `QUESTIONS WITHOUT ANY CHOICE`.
+- `CliRepeatedChoiceReportTest`, both tests: the two entries named `basket` have the
+  lines of Amendment 12 that apply to them, such as the blank cell `tag` of choice `b`.
+
+Requested: bring the expected reports in line with the two amendments.
