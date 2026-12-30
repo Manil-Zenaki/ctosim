@@ -25,10 +25,17 @@ final class FormExpressions {
 
     /** What decides the choices of a select question; an empty text for what it has not. */
     record Choices(String filter, String filterXPath, String search, List<String> searchArguments,
-                   List<String> readers, boolean readAgain) { }
+                   List<String> readers) {
+
+        /** Whether the filter calls random(): what it offers cannot be known without another draw. */
+        boolean random() {
+            return RANDOM.matcher(maskLiterals(filterXPath)).find();
+        }
+    }
 
     private static final Pattern FIELD = Pattern.compile(
             "(?:current\\(\\)/)?(?:\\.\\./)+(?:[\\p{L}\\p{N}_.\\-]+/)*([\\p{L}_][\\p{L}\\p{N}_.\\-]*)");
+    private static final Pattern RANDOM = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:])random\\s*\\(");
     private static final Pattern CHOICE_NAME = Pattern.compile("jr:choice-name\\s*\\(");
 
     private final String root;
@@ -48,7 +55,6 @@ final class FormExpressions {
         number(data, "/" + root, places);
 
         Map<String, Set<String>> readers = new HashMap<>(); // question -> the paths of the fields that read its choices
-        Set<String> readAgain = new LinkedHashSet<>();
         for (Element bind : FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, "bind")) {
             String path = bind.getAttribute("nodeset").strip();
             Map<String, String> expressions = new HashMap<>();
@@ -56,18 +62,12 @@ final class FormExpressions {
                 String text = bind.getAttribute(name);
                 if (!text.isBlank()) {
                     expressions.put(name, text);
-                    for (String question : read(text, path)) {
-                        readAgain.add(question);
-                        if (name.equals("calculate")) {
-                            readers.computeIfAbsent(question, k -> new LinkedHashSet<>()).add(path);
-                        }
+                    for (String question : name.equals("calculate") ? read(text, path) : List.<String>of()) {
+                        readers.computeIfAbsent(question, k -> new LinkedHashSet<>()).add(path);
                     }
                 }
             }
             binds.put(path, expressions);
-        }
-        for (Element output : FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, "output")) {
-            readAgain.addAll(read(output.getAttribute("value"), ""));
         }
         for (Element repeat : FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, "repeat")) {
             String count = repeat.getAttributeNS(EngineExpressions.JAVAROSA_NS, "count").strip();
@@ -93,7 +93,7 @@ final class FormExpressions {
                 names.replaceAll(p -> p.substring(p.lastIndexOf('/') + 1));
                 choices.put(path, new Choices(sheet(filter), filter,
                         arguments == null ? "" : sheet(call(appearance, "search")),
-                        arguments == null ? List.of() : arguments, List.copyOf(names), readAgain.contains(path)));
+                        arguments == null ? List.of() : arguments, List.copyOf(names)));
             }
         }
     }

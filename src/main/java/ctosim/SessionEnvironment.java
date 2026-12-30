@@ -77,6 +77,7 @@ final class SessionEnvironment {
             return SurveyCtoFunctionLibrary.stored(result instanceof String text && !text.isBlank() && !isDate(text)
                     ? today : result);
         }));
+        ec.addFunctionHandler(new ChoiceNames(form));
 
         ec.addFunctionHandler(function("username", () -> properties.getOrDefault("username", "")));
 

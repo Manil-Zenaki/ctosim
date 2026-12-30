@@ -30,6 +30,7 @@ import org.javarosa.core.model.SelectChoice;
 import org.javarosa.core.model.condition.EvaluationContext;
 import org.javarosa.core.model.data.AnswerDataFactory;
 import org.javarosa.core.model.data.IAnswerData;
+import org.javarosa.core.model.data.MultipleItemsData;
 import org.javarosa.core.model.data.SelectMultiData;
 import org.javarosa.core.model.data.SelectOneData;
 import org.javarosa.core.model.data.StringData;
@@ -186,6 +187,15 @@ public final class FormWalker {
                 repairRules.put(rule.blocker(), new RepairRule(rule.blocker(), fix));
             } else {
                 repairRules.put(rule.blocker(), null); // nothing can be changed
+            }
+        }
+        Set<String> unchecked = new HashSet<>(); // spec 07, Amendment 19
+        for (QuestionDef q : ordered) {
+            String path = ((TreeReference) q.getBind().getReference()).genericize().toString(false);
+            FormExpressions.Choices choices = form.expressions().choices(path);
+            if (choices != null && choices.search().isEmpty() && choices.random() && unchecked.add(path)) {
+                warnings.add("field '" + path.substring(path.lastIndexOf('/') + 1) + "' (" + path + "): its answers are "
+                        + "not checked against the choices offered, because its choice filter uses random()");
             }
         }
         this.configWarnings = List.copyOf(warnings);
@@ -1053,14 +1063,14 @@ public final class FormWalker {
         private final AuditTrail trail;
         /** False once the form was finalised a first time. */
         private boolean interview = true;
-        /** Watches what becomes of the answers to filtered questions (spec 07, Amendments 17 and 18). */
+        /** Watches what becomes of the answers to filtered questions (spec 07, Amendments 17 to 19). */
         private final ChoiceWatch choices;
         private int repairRounds;
         private final SplittableRandom repairDraws;
         /** The answers known while the form is gone through again, or null (spec 07, Amendment 14). */
         private Filled filled;
-        /** The answers that a reopening finds gone, because their questions no longer offer them, by path. */
-        private final Map<String, String> faded = new HashMap<>();
+        /** Above 0 during a repair, when the enumerator goes through the form again screen by screen. */
+        private int repairing;
         /** The paths of the answers a reopening corrects: no repair changes them. */
         private Set<String> corrected = Set.of();
         private final Map<String, Integer> repeatTargets = new HashMap<>();
@@ -1122,7 +1132,11 @@ public final class FormWalker {
                     "username", injection.guide != null ? injection.guide.username()
                             : username(enumerator, config.enumerators()),
                     "deviceid", deviceIds[enumerator - 1]));
-            this.choices = new ChoiceWatch(number, form.expressions(), session.getModel().getForm());
+            this.choices = new ChoiceWatch(number, form.expressions(), session.getModel().getForm(),
+                    (question, ref) -> {
+                        SearchChoices.Result search = search(question, ref);
+                        return search == null || search.warning() != null ? null : search.choices();
+                    });
         }
 
         Submission run() {
@@ -1164,7 +1178,7 @@ public final class FormWalker {
             Submission first = finalise();
             interview = false;
             choices.stop();
-            if (!repairs.isEmpty()) {
+            if (!repairs.isEmpty() || first.lostAnswers().stream().anyMatch(l -> l.cause() == LostAnswer.Cause.ERASED)) {
                 injection.changes.removeIf(change -> !holds(change));
             }
             return injection.reopening == null ? first : reopen(first, injection.reopening);
@@ -1172,10 +1186,8 @@ public final class FormWalker {
 
         /** Checks the constraints and writes the instance, as when the enumerator finalises the form. */
         private Submission finalise() {
-            enforceConstraints();
-            if (interview) {
-                choices.endOfInterview();
-            }
+            settle();
+            choices.finalised();
             FormDef def = session.getModel().getForm();
             reportSpeedViolations(def, def.getMainInstance().getRoot());
             refreshDurations(def, def.getMainInstance().getRoot());
@@ -1191,6 +1203,106 @@ public final class FormWalker {
             return new Submission(number, xml, start, end, submitted, answered, warnings, unsatisfied, errors, repairs, notes(def),
                     trail == null ? List.of() : trail.events(start, seed(config.seed(), number, AUDIT_STREAM + 1)),
                     choices.lost(), choices.empty());
+        }
+
+        // --- Answers that are no longer offered (Amendment 19) -------------------------------
+
+        /**
+         * Erases, as the engine does when a form is finalised, the answers that their questions no longer
+         * offer; the enumerator is sent back to those that are required. The constraints hold in the end.
+         */
+        private void settle() {
+            enforceConstraints();
+            for (int round = 1; round <= MAX_CONSTRAINT_PASSES; round++) {
+                List<TreeReference> asked = eraseNotOffered();
+                if (asked == null) {
+                    return;
+                }
+                if (!asked.isEmpty()) {
+                    sendBack(asked);
+                }
+                enforceConstraints();
+            }
+            for (List<TreeReference> left = eraseNotOffered(); left != null; left = eraseNotOffered()) {
+                for (TreeReference ref : left) {
+                    warnIfRequired(true, ref.getNameLast(), ref.toString(true));
+                }
+                while (constraintPass(true)) {
+                    // each pass clears at least one value, so this ends
+                }
+            }
+        }
+
+        /** Erases what is not offered; the required questions left blank, or null when there was nothing to erase. */
+        private List<TreeReference> eraseNotOffered() {
+            List<TreeReference> refs = choices.toErase();
+            if (refs.isEmpty()) {
+                return null;
+            }
+            List<TreeReference> blank = new ArrayList<>();
+            FormDef def = session.getModel().getForm();
+            for (TreeReference ref : refs) {
+                List<String> gone = choices.notOffered(ref);
+                if (!gone.isEmpty()) {
+                    choices.erased(ref, gone);
+                    remove(ref, gone);
+                    TreeElement node = def.getMainInstance().resolveReference(ref);
+                    if (node.getValue() == null && node.isRequired() && node.isEnabled()) {
+                        blank.add(ref);
+                    }
+                }
+            }
+            return blank;
+        }
+
+        /** The enumerator answers the questions {@code asked} again, and those that this makes relevant. */
+        private void sendBack(List<TreeReference> asked) {
+            Filled before = filled;
+            filled = new Filled();
+            choices.trying(true); // a list that is empty now is part of the answer's loss, already recorded
+            try {
+                pass((prompt, ref) -> {
+                    filled.add(prompt, ref);
+                    return false;
+                }, null);
+                asked.forEach(ref -> filled.met.remove(ref.toString(true)));
+                for (int i = 0; i < MAX_CONSTRAINT_PASSES; i++) {
+                    forgetIrrelevant();
+                    if (!pass(this::again, null)) {
+                        break;
+                    }
+                }
+            } finally {
+                choices.trying(false);
+                filled = before;
+            }
+        }
+
+        /** Takes {@code gone} out of the answer of the question at {@code ref}. */
+        private void remove(TreeReference ref, List<String> gone) {
+            FormDef def = session.getModel().getForm();
+            IAnswerData value = def.getMainInstance().resolveReference(ref).getValue();
+            IAnswerData left = null;
+            if (value instanceof MultipleItemsData several) {
+                List<Selection> kept = ((List<?>) several.getValue()).stream().map(Selection.class::cast)
+                        .filter(selection -> !gone.contains(selection.getValue())).toList();
+                left = kept.isEmpty() ? null : new SelectMultiData(kept);
+            } else {
+                List<String> kept = new ArrayList<>(List.of(value.uncast().getString().trim().split("\\s+")));
+                if (kept.size() > gone.size()) { // several choices in a field of type string
+                    kept.removeAll(gone);
+                    left = new StringData(String.join(" ", kept));
+                }
+            }
+            def.setValue(left, ref, true);
+        }
+
+        /** What search() loads for {@code question} now, or null when it has none. */
+        private SearchChoices.Result search(QuestionDef question, TreeReference ref) {
+            // A choice filter does not apply: the placeholder and static choices come from the whole list.
+            return question.getAppearanceAttr() == null ? null : SearchChoices.load(question.getAppearanceAttr(),
+                    SurveyCtoExporter.choiceValues(session.getModel().getForm(), question),
+                    expression -> evaluate(expression, ref), form.attachments());
         }
 
         // --- Notes (Amendment 15) -----------------------------------------------------------
@@ -1436,16 +1548,12 @@ public final class FormWalker {
             for (Correction correction : reopening.corrections()) {
                 qualifying.put(correction, new ArrayList<>());
             }
-            faded.clear();
             Set<Correction> failed = new java.util.HashSet<>(); // those whose condition gave a warning
             pass((prompt, ref) -> {
                 String path = ref.toString(true);
                 String value = currentText(ref);
                 QuestionKind kind = kind(prompt);
                 known.add(prompt, ref);
-                if (value != null && !value.isEmpty() && currentText(ref) == null) {
-                    faded.put(path, value);
-                }
                 if (value != null && !value.isEmpty() && kind != null && !automatic(prompt)) {
                     qualifying.forEach((correction, paths) -> {
                         if (correction.field().equals(ref.getNameLast()) && qualifies(correction, path, ref, failed)) {
@@ -1642,6 +1750,7 @@ public final class FormWalker {
             // During the interview the enumerator is on the blocked question already.
             int mark = atEndOfForm ? visiting(session.getModel().getQuestionPrompt(), blocked, true) : -1;
             choices.pause();
+            repairing++;
             try {
                 Map<String, List<Target>> found = new HashMap<>();
                 pass((prompt, ref) -> {
@@ -1716,6 +1825,7 @@ public final class FormWalker {
                 return true;
             } finally {
                 choices.resume();
+                repairing--;
                 if (outermost) {
                     filled = null;
                 }
@@ -2008,11 +2118,17 @@ public final class FormWalker {
             if (automatic(prompt) || kind == null) {
                 return true;
             }
-            if (before == null || before.isEmpty() || wasOffered && !offers(prompt, ref, kind, before)) {
-                return false; // the engine empties a select whose answer is no longer offered
+            if (before == null || before.isEmpty() || wasOffered && !leftInPlace(prompt, kind)
+                    && !offers(prompt, ref, kind, before)) {
+                return false; // the enumerator sees that nothing is selected
             }
             FormDef def = session.getModel().getForm();
             return def.evaluateConstraint(ref, def.getMainInstance().resolveReference(ref).getValue());
+        }
+
+        /** Whether nobody comes back to a select that no longer offers its answer (Amendment 19): not in a repair. */
+        private boolean leftInPlace(FormEntryPrompt prompt, QuestionKind kind) {
+            return repairing == 0 && !ranking(prompt, kind);
         }
 
         /** Gives the corrected answer; false, with a warning when it was impossible, when nothing changed. */
@@ -2022,10 +2138,7 @@ public final class FormWalker {
             QuestionKind kind = kind(prompt);
             String before = currentText(ref);
             if (before == null || before.isEmpty()) {
-                before = faded.get(path);
-                if (before == null) {
-                    return false; // emptied by another correction
-                }
+                return false; // emptied by another correction
             }
             boolean ranking = ranking(prompt, kind);
             if (correction.value() != null) {
@@ -2200,13 +2313,30 @@ public final class FormWalker {
 
         private void question(FormEntryPrompt prompt) {
             TreeReference ref = session.getModel().getFormIndex().getReference();
+            preselected(prompt, ref);
             answerQuestion(prompt, ref);
             QuestionKind kind = kind(prompt);
             if (isSelect(kind) && !automatic(prompt) && !choices.examined(ref)
                     && displayed(prompt, ref, violationPath(ref)).isEmpty()) {
                 choices.empty(ref, prompt.isRequired()); // a default was kept: the choices were not read
             }
-            choices.settled(ref);
+        }
+
+        /** The path of the question whose pre-filled values were all removed, since it does not offer them. */
+        private String emptied;
+
+        /** Removes from a value that the question had before anyone came to it the choices it does not offer. */
+        private void preselected(FormEntryPrompt prompt, TreeReference ref) {
+            emptied = null;
+            if (automatic(prompt) || !isSelect(kind(prompt))) {
+                return;
+            }
+            List<String> gone = choices.notOffered(ref);
+            if (!gone.isEmpty()) {
+                choices.prefilled(ref, gone);
+                remove(ref, gone);
+                emptied = currentText(ref) == null ? ref.toString(true) : null;
+            }
         }
 
         private static boolean isSelect(QuestionKind kind) {
@@ -2286,8 +2416,7 @@ public final class FormWalker {
             if (here != null) {
                 FormDef def = session.getModel().getForm();
                 try {
-                    choices.changing(ref, () -> calculate(def, def.getMainInstance().resolveReference(ref), ref,
-                            here.getAttributeValue()));
+                    calculate(def, def.getMainInstance().resolveReference(ref), ref, here.getAttributeValue());
                 } catch (RuntimeException e) {
                     warn("field '" + name + "' (" + path + "): its calculate_here expression could not be evaluated ("
                             + e.getMessage() + "); value kept");
@@ -2334,7 +2463,16 @@ public final class FormWalker {
                 return;
             }
             boolean overridden = config.field(name).isPresent();
-            if (prompt.getAnswerValue() != null && !overridden && satisfiesConstraint(ref, prompt)) {
+            if (!overridden && path.equals(emptied) && !prompt.isRequired()) {
+                handled(ref, minimumSeconds(prompt)); // nothing is selected, and the enumerator goes on
+                return;
+            }
+            // The value of a select is read from the instance: the engine drops those that its own list
+            // does not hold, such as a value loaded by search().
+            IAnswerData held = isSelect(kind(prompt))
+                    ? session.getModel().getForm().getMainInstance().resolveReference(ref).getValue()
+                    : prompt.getAnswerValue();
+            if (held != null && !overridden && session.getModel().getForm().evaluateConstraint(ref, held)) {
                 return; // keep a default or a value set by a calculation or an action
             }
             QuestionKind kind = kind(prompt);
@@ -2968,19 +3106,27 @@ public final class FormWalker {
         private Prepared prepare(FormEntryPrompt prompt, TreeReference ref, String name, String path, QuestionKind kind,
                                  boolean report) {
             List<String> choices = new ArrayList<>();
-            if (prompt.getSelectChoices() != null && (kind == QuestionKind.SELECT_ONE || kind == QuestionKind.SELECT_MULTIPLE)) {
-                for (SelectChoice choice : prompt.getSelectChoices()) {
+            if (isSelect(kind)) {
+                // Reading the choices makes the engine drop an answer that they do not hold: not here.
+                TreeElement node = session.getModel().getForm().getMainInstance().resolveReference(ref);
+                IAnswerData answer = node.getValue();
+                List<SelectChoice> read;
+                try {
+                    read = prompt.getSelectChoices();
+                } finally {
+                    if (node.getValue() != answer) {
+                        node.setValue(answer);
+                    }
+                }
+                for (SelectChoice choice : read == null ? List.<SelectChoice>of() : read) {
                     choices.add(choice.getValue());
                 }
             }
             String appearance = prompt.getQuestion().getAppearanceAttr();
             // Choices loaded from an attached file by search() (spec 07, Amendment 3).
             List<String> loaded = null;
-            if (appearance != null && (kind == QuestionKind.SELECT_ONE || kind == QuestionKind.SELECT_MULTIPLE)) {
-                // A choice filter does not apply: the placeholder and static choices come from the whole list.
-                List<String> formChoices = SurveyCtoExporter.choiceValues(session.getModel().getForm(), prompt.getQuestion());
-                SearchChoices.Result search = SearchChoices.load(appearance, formChoices,
-                        expression -> evaluate(expression, ref), form.attachments());
+            if (isSelect(kind)) {
+                SearchChoices.Result search = search(prompt.getQuestion(), ref);
                 if (search != null) {
                     if (search.warning() != null && report) {
                         warn("field '" + name + "' (" + path + "): " + search.warning() + "; only its static choices are offered");
@@ -2995,10 +3141,6 @@ public final class FormWalker {
             Question question = new Question(name, kind, choices, appearance == null ? "" : appearance,
                     prompt.isRequired(), ConstraintHints.forCurrentQuestion(session));
             return new Prepared(question, loaded);
-        }
-
-        private boolean satisfiesConstraint(TreeReference ref, FormEntryPrompt prompt) {
-            return session.getModel().getForm().evaluateConstraint(ref, prompt.getAnswerValue());
         }
 
         // --- Constraints at the end of the form (Amendment 5) ---------------------------
@@ -3337,7 +3479,7 @@ public final class FormWalker {
         }
 
         private void clear(TreeReference ref) {
-            choices.changing(ref, () -> session.getModel().getForm().setValue(null, ref, true));
+            session.getModel().getForm().setValue(null, ref, true);
         }
 
         /** Answers the current question; false when the engine refuses the answer. */

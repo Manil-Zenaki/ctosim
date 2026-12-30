@@ -9,7 +9,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import org.javarosa.core.model.Constants;
 import org.javarosa.core.model.FormDef;
 import org.javarosa.core.model.GroupDef;
 import org.javarosa.core.model.IFormElement;
@@ -17,7 +20,6 @@ import org.javarosa.core.model.ItemsetBinding;
 import org.javarosa.core.model.QuestionDef;
 import org.javarosa.core.model.condition.EvaluationContext;
 import org.javarosa.core.model.data.IAnswerData;
-import org.javarosa.core.model.data.MultipleItemsData;
 import org.javarosa.core.model.instance.DataInstance;
 import org.javarosa.core.model.instance.TreeElement;
 import org.javarosa.core.model.instance.TreeReference;
@@ -32,33 +34,21 @@ import org.javarosa.xpath.expr.XPathUnaryOpExpr;
 import org.javarosa.xpath.parser.XPathSyntaxException;
 
 /**
- * Watches the select questions of one interview: the answers that the engine removes when it reads
- * their choices again, those it would remove in another order of calculation or at a later visit, and
- * the questions that offer nothing (spec 07, Amendments 17 and 18). It changes nothing in the form.
+ * Watches the select questions of one interview: the answers that finalisation removes, the pre-filled
+ * ones that are not offered, those that another order of calculation would remove, those that search()
+ * no longer finds, and the questions that offer nothing (spec 07, Amendments 17 to 19). It changes
+ * nothing in the form.
  */
 final class ChoiceWatch {
-
-    /** An answered question whose choices some expression reads again: the engine may empty it at any time. */
-    private static final class Held {
-        private final TreeReference ref;
-        private final TreeElement node;
-        private final FormExpressions.Choices choices;
-        private final boolean multiple;
-        private String answer = "";
-
-        private Held(TreeReference ref, TreeElement node, FormExpressions.Choices choices, boolean multiple) {
-            this.multiple = multiple;
-            this.ref = ref;
-            this.node = node;
-            this.choices = choices;
-        }
-    }
 
     private final int number;
     private final FormExpressions expressions;
     private final FormDef def;
-    private final Map<String, Held> held = new LinkedHashMap<>();
-    private final Map<String, LostAnswer> found = new LinkedHashMap<>();
+    /** The values that search() loads for a question now, or null when that cannot be known. */
+    private final BiFunction<QuestionDef, TreeReference, List<String>> loaded;
+    /** The first record of each question instance, by path: at a finalisation, and during the interview. */
+    private final Map<String, LostAnswer> erased = new HashMap<>();
+    private final Map<String, LostAnswer> found = new HashMap<>();
     private List<LostAnswer> lost = List.of();
     private final Map<String, EmptyChoiceList> empty = new LinkedHashMap<>();
     private final Set<String> examined = new HashSet<>();
@@ -69,7 +59,9 @@ final class ChoiceWatch {
     private boolean trying;
     private boolean stopped;
 
-    ChoiceWatch(int number, FormExpressions expressions, FormDef def) {
+    ChoiceWatch(int number, FormExpressions expressions, FormDef def,
+                BiFunction<QuestionDef, TreeReference, List<String>> loaded) {
+        this.loaded = loaded;
         this.number = number;
         this.expressions = expressions;
         this.def = def;
@@ -83,7 +75,7 @@ final class ChoiceWatch {
         return List.copyOf(empty.values());
     }
 
-    /** The interview is over: what a correction does to the answers is not the form's doing. */
+    /** The interview is over: from now on, only finalisation is watched. */
     void stop() {
         stopped = true;
     }
@@ -93,9 +85,7 @@ final class ChoiceWatch {
     }
 
     void resume() {
-        if (--paused == 0) {
-            held.values().forEach(h -> h.answer = text(h.node.getValue()));
-        }
+        paused--;
     }
 
     /** Whether answers are being tried, so that what the form offers means nothing. */
@@ -137,152 +127,122 @@ final class ChoiceWatch {
                 choices.filter(), choices.search(), Collections.unmodifiableMap(values)));
     }
 
-    // --- Answers that the form erases ---------------------------------------------------
+    // --- Answers that are not offered ------------------------------------------------------
 
-    /** Gives {@code data} to the question at {@code ref} through {@code act}, and looks at what the form does. */
+    /** Gives {@code data} to the question at {@code ref} through {@code act}; another order may erase it. */
     boolean giving(TreeReference ref, IAnswerData data, BooleanSupplier act) {
-        if (stopped || paused > 0) {
+        FormExpressions.Choices choices = stopped || paused > 0 ? null : filtered(ref);
+        if (choices == null || choices.readers().isEmpty() || !def.evaluateConstraint(ref, data)) {
             return act.getAsBoolean();
-        }
-        FormExpressions.Choices choices = filtered(ref);
-        if (choices == null || !choices.readAgain()) {
-            return watching(ref, act);
         }
         TreeElement node = def.getMainInstance().resolveReference(ref);
-        String given = text(data);
-        Map<String, String> values = values(choices.filterXPath(), ref, given);
-        List<String> early = choices.readers().isEmpty() || !def.evaluateConstraint(ref, data) ? List.of()
-                : refusedEarly(ref, node, data, choices);
-        if (!watching(ref, act)) {
-            return false;
-        }
-        String kept = text(node.getValue());
-        List<String> gone = without(given, kept, several(data));
-        if (!gone.isEmpty()) {
-            record(ref, choices, LostAnswer.Cause.ERASED, given, gone, values);
-        } else if (!early.isEmpty()) {
-            record(ref, choices, LostAnswer.Cause.ORDER, given, early, values);
-        }
-        Held h = held.computeIfAbsent(ref.toString(true), k -> new Held(ref, node, choices, several(data)));
-        h.answer = kept;
-        return true;
-    }
-
-    /** Changes the question at {@code ref} otherwise than by an answer. */
-    void changing(TreeReference ref, Runnable act) {
-        if (stopped || paused > 0) {
-            act.run();
-            return;
-        }
-        watching(ref, () -> {
-            act.run();
-            return true;
-        });
-        settled(ref);
-    }
-
-    /** The question at {@code ref} is done: what it holds now is its answer. */
-    void settled(TreeReference ref) {
-        Held h = held.get(ref.toString(true));
-        if (h != null) {
-            h.answer = text(h.node.getValue());
-        }
-    }
-
-    /** Runs {@code act} and records the answers to other questions that it makes the form erase. */
-    private boolean watching(TreeReference ref, BooleanSupplier act) {
-        if (held.isEmpty()) {
-            return act.getAsBoolean();
-        }
-        String self = ref.toString(true);
-        Map<Held, Map<String, String>> before = new LinkedHashMap<>();
-        held.forEach((path, h) -> {
-            if (!h.answer.isEmpty() && !path.equals(self)) {
-                before.put(h, values(h.choices.filterXPath(), h.ref, h.answer));
-            }
-        });
-        boolean done = act.getAsBoolean();
-        before.forEach((h, values) -> {
-            String kept = text(h.node.getValue());
-            if (!kept.equals(h.answer)) {
-                List<String> gone = without(h.answer, kept, h.multiple);
-                if (!gone.isEmpty() && !expressions.of(generic(h.ref)).containsKey("calculation")) {
-                    record(h.ref, h.choices, LostAnswer.Cause.ERASED, h.answer, gone, values);
-                }
-                h.answer = kept;
-            }
-        });
-        return done;
-    }
-
-    private void record(TreeReference ref, FormExpressions.Choices choices, LostAnswer.Cause cause, String answer,
-                        List<String> gone, Map<String, String> values) {
-        LostAnswer known = found.get(ref.toString(true));
-        if (known == null || cause.compareTo(known.cause()) < 0) {
-            found.put(ref.toString(true), new LostAnswer(number, ref.getNameLast(), ref.toString(true), cause, answer,
-                    List.copyOf(gone), choices.filter(), Collections.unmodifiableMap(values),
-                    Collections.unmodifiableMap(columns(ref, choices, gone.get(0))), choices.readers()));
-        }
-    }
-
-    /** The values of {@code data} not offered when the question holds it and nothing was computed from it yet. */
-    private List<String> refusedEarly(TreeReference ref, TreeElement node, IAnswerData data,
-                                      FormExpressions.Choices choices) {
         IAnswerData before = node.getValue();
+        List<String> early;
         node.setValue(data);
         try {
-            return refused(ref, data);
+            early = refused(ref);
         } finally {
             node.setValue(before);
         }
+        Map<String, String> values = early.isEmpty() ? Map.of() : values(choices.filterXPath(), ref, text(data));
+        if (!act.getAsBoolean()) {
+            return false;
+        }
+        if (!early.isEmpty()) {
+            found.putIfAbsent(ref.toString(true), record(ref, choices, LostAnswer.Cause.ORDER, text(data), early, values));
+        }
+        return true;
     }
 
-    /** Looks for the answers that a new visit would lose, then puts the records in form order. */
-    void endOfInterview() {
+    /** The values held by the question at {@code ref} that it does not offer now; none when it is not checked. */
+    List<String> notOffered(TreeReference ref) {
+        return checked(ref) == null ? List.of() : refused(ref);
+    }
+
+    /** The question at {@code ref}, reached with a value, does not offer {@code gone}. */
+    void prefilled(TreeReference ref, List<String> gone) {
+        if (!stopped) {
+            found.put(ref.toString(true), now(ref, LostAnswer.Cause.PREFILLED, gone));
+        }
+    }
+
+    /** The form is finalised while the question at {@code ref} does not offer {@code gone}. */
+    void erased(TreeReference ref, List<String> gone) {
+        erased.putIfAbsent(ref.toString(true), now(ref, LostAnswer.Cause.ERASED, gone));
+    }
+
+    /** The relevant questions with a choice filter whose answers are no longer offered, in form order. */
+    List<TreeReference> toErase() {
+        List<TreeReference> refs = new ArrayList<>();
+        each(def, new EvaluationContext(def.getMainInstance()), null, ref -> {
+            if (filtered(ref) != null && relevant(ref) && !refused(ref).isEmpty()) {
+                refs.add(ref);
+            }
+        });
+        return refs;
+    }
+
+    /** Puts the records in form order, with the answers that search() no longer finds. */
+    void finalised() {
         List<LostAnswer> ordered = new ArrayList<>();
-        collect(def, new EvaluationContext(def.getMainInstance()), null, ordered);
-        ordered.addAll(found.values()); // of instances that no longer exist
+        Map<String, LostAnswer> left = new LinkedHashMap<>(found);
+        if (!repaired) {
+            left.putAll(erased);
+        }
+        each(def, new EvaluationContext(def.getMainInstance()), null, ref -> {
+            LostAnswer record = left.remove(ref.toString(true));
+            if (record == null && !repaired && filtered(ref) == null && checked(ref) != null && relevant(ref)) {
+                List<String> gone = refused(ref);
+                record = gone.isEmpty() ? null : now(ref, LostAnswer.Cause.RETURN, gone);
+            }
+            if (record != null) {
+                ordered.add(record);
+            }
+        });
+        ordered.addAll(left.values()); // of instances that no longer exist
         lost = List.copyOf(ordered);
     }
 
-    private void collect(IFormElement parent, EvaluationContext context, TreeReference around, List<LostAnswer> to) {
+    private LostAnswer now(TreeReference ref, LostAnswer.Cause cause, List<String> gone) {
+        FormExpressions.Choices choices = checked(ref);
+        String answer = text(def.getMainInstance().resolveReference(ref).getValue());
+        Map<String, String> values = new LinkedHashMap<>();
+        for (String text : choices.search().isEmpty() ? List.of(choices.filterXPath()) : choices.searchArguments()) {
+            values(text, ref, answer).forEach(values::putIfAbsent);
+        }
+        return record(ref, choices, cause, answer, gone, values);
+    }
+
+    private LostAnswer record(TreeReference ref, FormExpressions.Choices choices, LostAnswer.Cause cause, String answer,
+                              List<String> gone, Map<String, String> values) {
+        boolean search = !choices.search().isEmpty();
+        return new LostAnswer(number, ref.getNameLast(), ref.toString(true), cause, answer, List.copyOf(gone),
+                search ? "" : choices.filter(), Collections.unmodifiableMap(values),
+                search ? Map.of() : Collections.unmodifiableMap(columns(ref, choices, gone.get(0))),
+                search ? List.of() : choices.readers(), choices.search());
+    }
+
+    private boolean relevant(TreeReference ref) {
+        TreeElement node = def.getMainInstance().resolveReference(ref);
+        return node != null && node.isRelevant();
+    }
+
+    /** Gives {@code to} every question of the form, with its repeat instances, in order. */
+    private static void each(IFormElement parent, EvaluationContext context, TreeReference around,
+                             Consumer<TreeReference> to) {
         if (parent.getChildren() == null) {
             return;
         }
         for (IFormElement child : parent.getChildren()) {
             if (child instanceof GroupDef group && group.getRepeat()) {
                 for (TreeReference instance : nodes(context, group.getBind().getReference(), around)) {
-                    collect(group, context, instance, to);
+                    each(group, context, instance, to);
                 }
             } else if (child instanceof QuestionDef question && question.getBind() != null) {
-                for (TreeReference ref : nodes(context, question.getBind().getReference(), around)) {
-                    FormExpressions.Choices choices = filtered(ref);
-                    if (choices != null) {
-                        String path = ref.toString(true);
-                        if (!found.containsKey(path) && !repaired) {
-                            comeBack(ref, choices);
-                        }
-                        LostAnswer record = found.remove(path);
-                        if (record != null) {
-                            to.add(record);
-                        }
-                    }
-                }
+                nodes(context, question.getBind().getReference(), around).forEach(to);
             } else {
-                collect(child, context, around, to);
+                each(child, context, around, to);
             }
-        }
-    }
-
-    private void comeBack(TreeReference ref, FormExpressions.Choices choices) {
-        TreeElement node = def.getMainInstance().resolveReference(ref);
-        if (node == null || !node.isRelevant() || node.getValue() == null) {
-            return;
-        }
-        String answer = text(node.getValue());
-        List<String> gone = refused(ref, node.getValue());
-        if (!gone.isEmpty()) {
-            record(ref, choices, LostAnswer.Cause.RETURN, answer, gone, values(choices.filterXPath(), ref, answer));
         }
     }
 
@@ -294,17 +254,40 @@ final class ChoiceWatch {
 
     // --- What a question offers -----------------------------------------------------------
 
-    /** How the choices of the question at {@code ref} are filtered, or null without a filter or with search(). */
+    /** The question at {@code ref} when it has a filter without random(), and no search(); else null. */
     private FormExpressions.Choices filtered(TreeReference ref) {
-        FormExpressions.Choices choices = expressions.choices(generic(ref));
-        return choices == null || choices.filterXPath().isEmpty() || !choices.search().isEmpty()
-                || choices.filterXPath().contains("random(") ? null : choices; // a draw would change the data
+        FormExpressions.Choices choices = checked(ref);
+        return choices == null || !choices.search().isEmpty() ? null : choices;
     }
 
-    /** The values of {@code data} that the question at {@code ref} does not offer now. */
-    private List<String> refused(TreeReference ref, IAnswerData data) {
+    /** The question at {@code ref} when it is known what it offers and that this can change; else null. */
+    private FormExpressions.Choices checked(TreeReference ref) {
+        FormExpressions.Choices choices = expressions.choices(generic(ref));
+        if (choices == null || choices.search().isEmpty() && (choices.filterXPath().isEmpty() || choices.random())) {
+            return null;
+        }
         QuestionDef question = FormDef.findQuestionByRef(ref, def);
-        ItemsetBinding itemset = question == null ? null : question.getDynamicChoices();
+        return question == null || several(question) && Ranking.is(question.getAppearanceAttr()) ? null : choices;
+    }
+
+    /** The values held by the question at {@code ref} that it does not offer now. */
+    private List<String> refused(TreeReference ref) {
+        TreeElement node = def.getMainInstance().resolveReference(ref);
+        String text = node == null ? "" : text(node.getValue());
+        if (text.isEmpty()) {
+            return List.of();
+        }
+        QuestionDef question = FormDef.findQuestionByRef(ref, def);
+        List<String> refused = new ArrayList<>(several(question) ? List.of(text.trim().split("\\s+")) : List.of(text));
+        if (!expressions.choices(generic(ref)).search().isEmpty()) {
+            List<String> values = loaded.apply(question, ref);
+            if (values == null) {
+                return List.of();
+            }
+            refused.removeAll(values);
+            return refused;
+        }
+        ItemsetBinding itemset = question.getDynamicChoices();
         if (itemset == null) {
             return List.of();
         }
@@ -318,7 +301,6 @@ final class ChoiceWatch {
         } catch (RuntimeException e) {
             return List.of(); // the engine reports the error where it matters
         }
-        List<String> refused = new ArrayList<>(values(data));
         refused.removeAll(offered);
         return refused;
     }
@@ -434,7 +416,7 @@ final class ChoiceWatch {
     }
 
     /** The node references of an expression, in the order they are written. */
-    private static void visit(XPathExpression expression, java.util.function.Consumer<TreeReference> to) {
+    private static void visit(XPathExpression expression, Consumer<TreeReference> to) {
         if (expression instanceof XPathBinaryOpExpr op) {
             visit(op.a, to);
             visit(op.b, to);
@@ -479,29 +461,7 @@ final class ChoiceWatch {
         return value == null ? "" : value.uncast().getString();
     }
 
-    /** The choices of an answer: several for a select_multiple. */
-    private static List<String> values(IAnswerData data) {
-        String text = text(data);
-        if (text.isEmpty()) {
-            return List.of();
-        }
-        return several(data) ? List.of(text.split(" ")) : List.of(text);
-    }
-
-    private static boolean several(IAnswerData data) {
-        return data instanceof MultipleItemsData;
-    }
-
-    /** The values of the answer {@code before} that {@code after} no longer has. */
-    private static List<String> without(String before, String after, boolean multiple) {
-        if (before.equals(after) || before.isEmpty()) {
-            return List.of();
-        }
-        if (!multiple) {
-            return List.of(before);
-        }
-        List<String> gone = new ArrayList<>(List.of(before.split(" ")));
-        gone.removeAll(List.of(after.split(" ")));
-        return gone;
+    private static boolean several(QuestionDef question) {
+        return question.getControlType() == Constants.CONTROL_SELECT_MULTI;
     }
 }

@@ -145,14 +145,15 @@ final class FormProblems {
                 List<Integer> numbers = records.stream().filter(r -> r.cause() == cause).map(LostAnswer::submission).toList();
                 if (!numbers.isEmpty()) {
                     section.add(INDENT + switch (cause) {
-                        case ERASED -> "erased in ";
-                        case PREFILLED -> throw new UnsupportedOperationException("spec 10, Amendment 11");
+                        case ERASED -> "erased when the form is finalised, in ";
+                        case PREFILLED -> "pre-filled but not offered, in ";
                         case ORDER -> "may be erased, depending on the order of calculations, in ";
-                        case RETURN -> "would be erased if the enumerator came back, in ";
+                        case RETURN -> "kept although no longer offered (erased if the enumerator comes back), in ";
                     } + submissions(numbers));
                 }
             }
-            section.add(INDENT + "choice filter: " + shown.choiceFilter());
+            optional(section, "choice filter: ", shown.choiceFilter());
+            optional(section, "search: ", shown.search());
             String values = pairs(shown.references());
             section.add(INDENT + "in submission " + shown.submission() + ", answer " + shown.answer()
                     + (values.isEmpty() ? "" : ": " + values));
@@ -234,17 +235,32 @@ final class FormProblems {
         return names.isEmpty() ? "" : String.join(", ", names) + (names.size() == 1 ? " is blank" : " are blank");
     }
 
-    private static String lostAdvice(LostAnswer shown, String value) {
+    private String lostAdvice(LostAnswer shown, String value) {
+        String field = shown.field();
         List<String> blanks = shown.choice().entrySet().stream().filter(e -> e.getValue().isEmpty())
                 .map(Map.Entry::getKey).toList();
-        if (shown.choice().isEmpty()) {
-            return "the choice list of " + shown.field() + " has no choice " + value
+        boolean search = !shown.search().isEmpty();
+        if (shown.choice().isEmpty() && !search) {
+            return "the choice list of " + field + " has no choice " + value
                     + ": add it, or correct the default or the calculation that gives this value";
         }
-        return "the filter of " + shown.field() + " must keep a choice once it is the answer"
-                + (blanks.isEmpty() ? "" : "; choice " + value + " has a blank cell in column " + String.join(", ", blanks)
-                + " of the choices sheet: fill it like the other rows if it was forgotten")
-                + "; otherwise change the filter so that it does not depend on this answer or on later ones";
+        String filled = blanks.isEmpty() ? "" : "; choice " + value + " has a blank cell in column "
+                + String.join(", ", blanks) + " of the choices sheet: fill it like the other rows if it was forgotten";
+        return switch (shown.cause()) {
+            case RETURN -> "the answer to " + field + " no longer goes with the fields that its search() uses, and nobody "
+                    + "is told: ask " + field + " after these fields, and add a check that blocks the end of the form when "
+                    + "they do not match (compare them with pulldata()), or tell enumerators to go through the next "
+                    + "questions again after a change" + invented();
+            case PREFILLED -> "the default or the calculation of " + field + " gives a value that is not selected because "
+                    + (search ? "its search() does not find it" : "its filter leaves it out") + ": correct this value or the "
+                    + (search ? "search() call" + invented() : "filter" + filled);
+            case ORDER -> "the filter of " + field + " must keep a choice once it is the answer" + filled
+                    + "; otherwise change the filter so that it does not depend on this answer or on fields computed from it";
+            case ERASED -> "the filter of " + field + " leaves out this answer at the end of the form" + filled
+                    + (blanks.isEmpty() ? ": ask " : "; otherwise ask ") + field + " after the fields that its filter uses, and make it required so that the "
+                    + "enumerator is sent back to it instead of losing the answer (they are blocked there when the filter then "
+                    + "leaves nothing to choose)";
+        };
     }
 
     List<String> constraints() {

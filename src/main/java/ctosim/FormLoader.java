@@ -9,9 +9,12 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import javax.xml.XMLConstants;
@@ -20,6 +23,8 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerException;
 import org.javarosa.core.model.FormDef;
+import org.javarosa.core.model.data.StringData;
+import org.javarosa.core.model.instance.TreeElement;
 import org.javarosa.core.services.PropertyManager;
 import org.javarosa.model.xform.XFormsModule;
 import org.javarosa.xform.util.XFormUtils;
@@ -155,12 +160,54 @@ public final class FormLoader {
             if (def == null) {
                 throw new FormLoadException(source + ": the form engine could not parse the form");
             }
+            if (new String(xml, StandardCharsets.UTF_8).contains("search")) { // else the form is not read again
+                keepLoadedDefaults(def, readXml(xml, source));
+            }
             SurveyCtoFunctions.register(def, attachments);
             return def;
         } catch (FormLoadException e) {
             throw e;
         } catch (Exception e) {
             throw new FormLoadException(source + ": the form engine rejected the form (" + e.getMessage() + ")", e);
+        }
+    }
+
+    /**
+     * Gives back to the questions with search() the values written in the form: the engine drops those
+     * that are not in the form's own list, which only has the names of the file's columns.
+     */
+    private static void keepLoadedDefaults(FormDef def, Document doc) {
+        Set<String> loaded = new HashSet<>(); // the paths of these questions
+        for (String control : List.of("select1", "select")) {
+            for (Element select : descendants(doc.getDocumentElement(), XFORMS_NS, control)) {
+                if (SearchChoices.searchArguments(select.getAttribute("appearance")) != null) {
+                    loaded.add(select.getAttribute("ref").strip());
+                }
+            }
+        }
+        if (!loaded.isEmpty()) {
+            keepLoadedDefaults(def.getMainInstance().getRoot(), firstElement(descendants(doc.getDocumentElement(),
+                    XFORMS_NS, "instance").get(0)), loaded);
+        }
+    }
+
+    /** {@code node} and {@code written} are the same element; their children are in the same order. */
+    private static void keepLoadedDefaults(TreeElement node, Element written, Set<String> loaded) {
+        String text = loaded.contains(node.getRef().genericize().toString(false)) ? written.getTextContent().strip() : "";
+        if (!text.isEmpty()) {
+            node.setValue(new StringData(text)); // the engine refuses a choice that is not in its list
+        }
+        int at = 0;
+        for (org.w3c.dom.Node child = written.getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (child instanceof Element element) {
+                while (at < node.getNumChildren() && !node.getChildAt(at).getName().equals(element.getLocalName())) {
+                    at++;
+                }
+                if (at == node.getNumChildren()) {
+                    return;
+                }
+                keepLoadedDefaults(node.getChildAt(at++), element, loaded);
+            }
         }
     }
 
