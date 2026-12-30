@@ -362,6 +362,29 @@ values with which the problem occurred and what to correct. With
 way, after {bf:Back-check form:}; {cmd:r(bcformproblems)} gives their total.{p_end}
 
 {pstd}
+{bf:Protections to copy.} For questions with erased answers or without any choice,
+the {cmd:protection} lines say how to program the form so that the problem cannot
+happen. They were tried on a phone:{p_end}
+
+{phang2}- {cmd:required: yes}: with a {it:choice_filter}, SurveyCTO sends the
+enumerator back to the question instead of losing the answer.{p_end}
+
+{phang2}- {cmd:constraint:} the formula to copy for a question with
+{cmd:search()}; being required is not enough there. It compares the answer with
+the attached file through {cmd:pulldata()}, which reads the first row that has this
+code: do not use it when a code of the file goes with several values (for example
+the same village code in two regions). The phone may say that an answer is
+required rather than show the constraint message.{p_end}
+
+{phang2}- {cmd:or a blocking note:} the other way, which can explain the problem to
+the enumerator. {cmd:ctosim} does not stop at such a note, so the question stays in
+the report.{p_end}
+
+{phang2}- {cmd:choices sheet:} and {cmd:attached file:} the cell to fill in, or the
+rows to add so that there is always something to choose. When a required question
+offers nothing, the form cannot be finalised.{p_end}
+
+{pstd}
 {bf:Final message.} When the form has any of these problems, or the
 back-check's form has, {cmd:ctosim} ends with a message in red, shown last, after the
 data are loaded (and after the do-file of {opt dofile()} has run, or before
