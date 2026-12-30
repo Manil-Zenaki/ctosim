@@ -1438,3 +1438,22 @@ Clarification (Amendment 22): questions 127 and 128 were reviewed one by one and
 confirmed. A relevance `true()` is a relevance of its own that names nothing to correct,
 so nothing is changed (127). An answer that the note's own relevance names can be
 changed even when a group around uses it too: it is what the note is about (128).
+
+## Amendment 23: the same for blocked questions that are not notes
+
+A question blocked by its constraint (Amendment 14) could also be repaired by changing
+the consent that opens the group around it, which empties the interview: for example a
+question with the constraint `. != 0`, without a relevance, in a group shown when
+`${consent} = 1`.
+
+Without `fix`, the answers that can be changed to repair such a question come from its
+constraint and from its own relevance, through calculations too. The relevances of the
+groups and repeats around it count only when neither its constraint nor its own
+relevance refers to anything, neither its own answer nor a field: for example `1=0`
+without a relevance, in a group that is shown when a total is wrong. When no change of
+these answers unblocks the question, the repair fails as in Amendment 14: the question
+is left blank or cleared, with its warnings and its record.
+
+This replaces "the relevance of the groups and repeats around it included" of Amendment
+14. Nothing changes for a rule with `fix`, including the values tried for the questions
+it names, nor for notes (Amendment 22).
