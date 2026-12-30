@@ -298,7 +298,8 @@ public final class AnswerGenerator {
                     : texts.isEmpty() ? notExcluded(hints, random, () -> text(q, texts, random)) : text(q, texts, random);
             case DATE -> monthYear(date(hinted(dateRange(range, today), question.hints()), random), words).toString();
             case TIME -> time(random);
-            case DATETIME -> date(hinted(dateRange(range, today), question.hints()), random) + "T" + time(random);
+            case DATETIME -> interviewDay(date(hinted(dateRange(range, today), question.hints()), random), words, today)
+                    + "T" + time(random);
             case GEOPOINT -> point(latitude(area, random), longitude(area, random));
             case GEOTRACE -> String.join("; ", trace(area, random));
             case GEOSHAPE -> shape(area, random);
@@ -556,6 +557,12 @@ public final class AnswerGenerator {
     /** SurveyCTO Collect stores the first day of the month for a month-year question. */
     private static LocalDate monthYear(LocalDate date, List<String> words) {
         return words.contains("month-year") ? date.withDayOfMonth(1) : date;
+    }
+
+    /** With a time, it stores the day of the interview, or the last of a shorter month (Amendment 6). */
+    private static LocalDate interviewDay(LocalDate date, List<String> words, LocalDate today) {
+        return words.contains("month-year")
+                ? date.withDayOfMonth(Math.min(today.getDayOfMonth(), date.lengthOfMonth())) : date;
     }
 
     /**
