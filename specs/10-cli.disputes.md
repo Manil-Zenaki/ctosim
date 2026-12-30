@@ -625,3 +625,19 @@ now form one group, so 0.4 × 5 gives two checks. Keep `mixedBasket(lines, 2)`
 in `CliOfferReportTest`. Spec 10 Amendment 10 requires the back-check's own
 submission numbers and denominator. Expecting 1 and 2 out of 2 for both
 Amendment 11 causes catches a report that uses the survey total of 5.
+
+# Dispute 14: complete reports without the lines of Amendment 12
+
+These tests of Amendments 10 and 11 compare whole entries and expect the next entry
+or section right after `to correct:`. Amendment 12 adds lines there.
+
+- `CliEmptyChoiceReportTest.firstRequiredOccurrence...`
+- `CliLostAnswerReportTest`: `finalisationLossesPrecede...`, `laterExclusionStill...`
+- `CliOfferReportTest`: `preFillOutranksReturn...`, `onlyTheUnavailableDefault...`,
+  `preFillOutranksOrder...`, `finalisationAlone...`, `twentyDistinct...`,
+  `twoPreFilledRepeats...`, `twentyFirstDistinct...`,
+  `finalisationTakesPrecedence...`, `reversingWhichIds...`,
+  `listsOfTwentyAndTwentyOne...`, `backCheckUsesItsOwnRows...`
+
+Requested: add the expected `protection` lines, or skip them where they are not the
+subject of the test.

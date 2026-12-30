@@ -763,3 +763,8 @@ call, without its quotes.
 The two sections of the back-check's form have the same lines. The advice after
 `to correct:` stays free; when there is a `constraint` line, it says that being
 required is not enough.
+
+Clarification (Amendment 12): questions 67-69 were reviewed one by one and
+confirmed: blank cells in the order of the `choice` line (67); the rule on brackets
+applies to the value and to the filter value (68); the wording on required is free
+(69).

@@ -788,3 +788,14 @@ test names from the dispute.
    erasures are recorded in form order.
 6. `aFailedRepair...` — An unsuccessful attempt also leaves the block
    unrepaired. Keep the blocker warning and require both erasures.
+
+# Dispute: two tests of Amendment 20
+
+- `FormWalkerAmendment20FilteredTest.repeatInstancesHaveSeparatePaths...` uses
+  `repeatMin` and `repeatMax`, which the configuration reader refuses as unknown
+  (spec 04 has `"repeats":{"min":2,"max":2}`). The rest of the test never runs.
+- `FormWalkerAmendment20SearchTest.replayDuringRepairAddsNeither...` expects no record
+  for `pick` and `lookup`. The repair is made (`phase` becomes `close`), then the
+  enumerator goes through the two required questions again and they offer nothing.
+  The clarification of Amendment 20 says that they have a record there; only the
+  answers that a repair tries add none.

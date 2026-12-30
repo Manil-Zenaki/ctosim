@@ -1336,3 +1336,13 @@ come after those of the interview, in form order; a question instance still has
 at most one record for each submission, the first. What the data hold, the
 warnings and `lostAnswers()` do not change. Attempts made during a repair
 (Amendment 14) add no record.
+
+Clarification (Amendment 20): questions 120-123 were reviewed one by one.
+Confirmed: the constraint warning of Amendment 5 stays, with the one on required
+questions when it is required (120); the record of the first finalisation stays
+after a reopening (121); whether the list is empty is seen once the answer is gone
+(123). Confirmed in part (122): a repair does not prevent a later record at
+finalisation, and the answers that a repair **tries** add none. Once a repair is
+made, the questions that the enumerator goes through again are reached as in
+Amendment 18: one that offers nothing then has its record, because the enumerator is
+blocked there.
