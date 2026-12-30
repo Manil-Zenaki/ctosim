@@ -129,6 +129,7 @@ and the same for the back-check's form (`Back-check form: ...`):
 | `QUESTIONS WITHOUT ANY CHOICE` | a select question whose filter or `search()` leaves nothing |
 | `ANSWERS ERASED BY THE FORM` | an answer that its question no longer offers: erased when the form is finalised (choice filter), kept but inconsistent (`search()`), pre-filled but not selected, or at risk because of the order of the calculations |
 | `NOTES THAT BLOCK THE FORM` | a required note still shown at the end: the form cannot be finalised |
+| `ANSWERS THAT DO NOT FOLLOW A CORRECTION` | not met in the run, but possible: a question filled in once by a calculation, a repeat whose count can go down (spec 10, Amendment 14) |
 | `Unsatisfied constraints` | a constraint that no answer met |
 | `Repaired blocks` | a constraint met by changing earlier answers |
 
@@ -545,7 +546,8 @@ checked byte for byte against two real exports (`samples/coverage/`,
 - repeats: wide columns suffixed by instance numbers (`job_days_6_1_2`),
   count columns for counted repeats (`member_count`, `child_count_1`);
   long files with `PARENT_KEY`, `KEY` and `SET-OF-<repeat>`;
-- media, text audit and audio audit fields: fictitious attachment URLs;
+- media, text audit and audio audit fields: fictitious attachment URLs; an audio audit is blank when its
+  settings `p` and `s` give no recording (spec 08, Amendment 5);
 - metadata: `SubmissionDate` first; `instanceID`, `instanceName` (when
   the form defines it), `formdef_version`, `KEY` last.
 

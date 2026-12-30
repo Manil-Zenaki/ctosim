@@ -530,6 +530,12 @@ Java 17259, Stata 324 and Python 1102 tests green (disputes 07 and 10/16 upheld)
 and what each behaviour rests on, in `docs/FIDELITY.md`. Only submissions filled in by the owner are
 used, never collected data. Gaps found: audio audits (file names, `p`, `s`, `d`), `device-info()`.
 
+2026-12-31, **six corrections from these submissions** (specs 02 A10, 05 A6, 06 A9, 07 A25, 08 A5):
+audio audits, questions filled in once by a calculation, 0/1 columns with `search()`, count columns,
+`month-year` on a `datetime`, `device-info()`. The two trial forms give the same results as the real
+submissions on these points. The report also names what does not follow a correction (specs 10 A14,
+11 A33). Its protection for repeats is still to be tried on SurveyCTO.
+
 ## Waiting on the project owner
 
 - **Published** on 2026-10-11: https://github.com/Manil-Zenaki/ctosim

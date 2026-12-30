@@ -24,13 +24,6 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 
 | Feature | Forms | SurveyCTO | ctosim |
 |---|---|---|---|
-| `audio audit`: names | 12 | `AA_<uuid>-<field>_AFTER_<s>S.m4a` or `-<field>_<start question>.m4a` (verified with several audits) | the same name, `AFTER_0S`, for all |
-| `audio audit`: `p=` below 100, audits by time that exclude each other, start never reached | 12 | blank cell (verified) | always recorded |
-| `device-info()` | 11 | `brand\|model\|Android version\|SurveyCTO Collect version (build)` (verified) | `ctosim` |
-| Question with a calculation, not read only | 8 | calculated once; neither the answer left as it was nor the one typed over it changes with its base (verified) | calculated again |
-| 0/1 columns of a `select_multiple` with `search()` | 6 | one for each value present in the export (verified) | one for the row of the choices sheet |
-| `<repeat>_count` after the count went down | 30 | the new count, the extra instances staying in the data (verified) | the old count |
-| `month-year` on a `datetime` | 2 | the day of the interview (verified) | a day at random |
 | `sensor_stream` | 4 | a CSV file per submission, Android only (documented) | blank |
 | `phone-call-log()`, `phone-call-duration()` | 1 | the calls made during the interview (documented) | blank, `0` |
 | Plug-in `custom-table-grid` | 1 | the cells row by row, each followed by `\|` (README) | an ordinary text |
@@ -74,11 +67,18 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
 - Choice filters, `search()` on `select_one`, pre-filled answers that are not offered,
   blocking notes, required questions at finalisation (Android); constraints checked again at
   finalisation (Android and web).
+- Since 2026-12-31: audio audits (names, blank cells; ctosim leaves the field's name out when the
+  form has a single one, seen with `s=0` only), questions filled in once by a calculation, 0/1
+  columns of a `select_multiple` with `search()`, `<repeat>_count` after the count went down,
+  `month-year` on a `datetime`, `device-info()` on a phone.
 - Text audits, with `eventlog;choices` and without any appearance but `p=100`; corrections after finalisation (Android).
 
 ## Next
 
-1. Correct the verified gaps: audio audits, calculated questions, `search()` columns, count
-   columns, `month-year`, `device-info()`.
+1. Corrected on 2026-12-31: audio audits, calculated questions, `search()` columns, count columns,
+   `month-year`, `device-info()`.
 2. The two other trial forms of `samples/essai_fidelite` (doubtful settings, GPS).
-3. Compare the same answers in SurveyCTO and in ctosim, question by question.
+3. Try on SurveyCTO the protection that the report suggests for a repeat whose count goes down: its
+   questions in a group with relevance `index() <= ${count}`. It must hide the extra person, and
+   `sum()` and `join()` must leave them out; also with the count raised again.
+4. Compare the same answers in SurveyCTO and in ctosim, question by question.

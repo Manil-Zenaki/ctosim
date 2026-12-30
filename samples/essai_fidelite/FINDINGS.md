@@ -7,7 +7,9 @@ passes 1 to 3 on an Android phone (SurveyCTO Collect 2.86.0), pass 4 on the web 
 forms 2.86.1). The files stay private. ctosim was run on the same form with the same
 answers and the same changes (`corrections`).
 
-### Differs from ctosim
+### Differed from ctosim
+
+Corrected on 2026-12-31 (`docs/FIDELITY.md`).
 
 | | SurveyCTO | ctosim |
 |---|---|---|
