@@ -63,7 +63,7 @@ class Normalized:
     survey: Sheet
     choices: Sheet | None
     settings: dict[str, Any]
-    fields: list[tuple] = field(default_factory=list)  # name, type, xpath, row, a text audit's appearance
+    fields: list[tuple] = field(default_factory=list)  # name, type, xpath, row, an audit's appearance
     warnings: list[str] = field(default_factory=list)
     uses_ctosim_namespace: bool = False
     or_other_lists: dict[str, str] = field(default_factory=dict)  # list name -> its copy with 'other'
@@ -178,8 +178,10 @@ def normalize(survey: Sheet, choices: Sheet | None, settings: Sheet | None) -> N
 
         if row[t_col] == "calculate":
             _drop_texts(s, row)
-        a_col = s.column("appearance") if type_text == "text audit" else None  # spec 02, Amendment 9
+        a_col = s.column("appearance") if type_text in ("text audit", "audio audit") else None  # spec 02, A9, A10
         appearance = text(row[a_col]).strip() if a_col is not None else ""
+        if a_col is not None:
+            row[a_col] = None  # pyxform would look for ${references} in it
         out.fields.append((name, type_text, _xpath(stack, name), number, appearance or None))
         if select and type_text.split()[2:] == ["or_other"]:
             _or_other(out, k, row, select.group(1), select.group(2), name, list_names)

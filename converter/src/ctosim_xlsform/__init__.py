@@ -28,7 +28,7 @@ class FieldInfo:
     type: str
     xpath: str
     row: int
-    appearance: str | None = None  # of a text audit (spec 02, Amendment 9)
+    appearance: str | None = None  # of a text or audio audit (spec 02, Amendments 9 and 10)
 
 
 @dataclass(frozen=True)
