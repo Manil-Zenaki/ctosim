@@ -822,3 +822,49 @@ The first code is the one whose first row comes first in the file, whatever `sor
 says, which only orders the choices displayed (70). A name or a column that is not a
 quoted text can change during the interview: the whole search is then not checked and
 keeps the lines of Amendment 12 (71). The wording of the advice stays free (72).
+
+## Amendment 14: what does not follow a correction
+
+Two ways of writing a form leave the data wrong when the enumerator changes an
+earlier answer, without any message (`samples/essai_fidelite/FINDINGS.md`): a
+question filled in by a calculation that is not read only keeps its first value,
+and a repeat whose count goes down keeps its extra instances, which are still
+displayed and counted by `sum()` and `join()`. The report names every place of the
+form at risk, whether or not it happened in the run, with the protection to use.
+
+A new section comes right after `NOTES THAT BLOCK THE FORM`, or in its place
+without one. Rows, line breaks and the writing of expressions follow Amendments 1
+and 10. It is absent when nothing is at risk.
+
+```
+ANSWERS THAT DO NOT FOLLOW A CORRECTION: <F>
+  <question>, row <row>: filled in once from other answers, and can be changed
+    calculation: <calculation>
+    depends on: <name>, row <row>; <name>, row <row>; ...
+    protection, read only: yes
+    to correct: <advice>
+  <repeat>, row <row>: its extra instances stay when the count goes down
+    repeat count: <count>
+    depends on: <name>, row <row>; ...
+    protection, inside the repeat: a group around all its questions with relevance index() <= <count> (not yet tried on SurveyCTO)
+    to correct: <advice>
+```
+
+- **Questions**: those of spec 07, Amendment 25 (a calculation, and not always read
+  only), when `depends on` is not empty.
+- **Repeats**: those with a count, when `depends on` is not empty. Two kinds are left
+  out: a repeat whose count depends on a question inside it, and a repeat already
+  protected, that is, one where each question that is not read only has a relevance
+  that calls `index()` or `position()`, its own or that of a group around it inside
+  the repeat.
+- `depends on`: the questions that the enumerator can answer and that the expression
+  refers to, directly or through fields that follow their calculation (`calculate`,
+  `calculate_here`, read-only questions), in form order, each once. A question with
+  a calculation that can be changed is listed itself and not followed further.
+- `<F>` is the number of entries. Questions and repeats are together, in form order.
+- In the protection, `<count>` is in brackets unless it is one field or one number.
+- The wording of the advice is free (Amendment 10).
+
+The back-check's form has the same section, at the same place among its own. This
+section says what may happen, not a problem met in the run: it adds no line on `out`
+and does not count for the line `Back-check form:`.
