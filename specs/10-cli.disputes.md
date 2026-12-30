@@ -612,3 +612,16 @@ share, rounded, "and at least 1", and `basket-check.json` leaves the default
 number of enumerators, so each of the 5 interviews can be checked. The older
 `check.json` sets `"enumerators":1`. Requested: make the fixture or the expected
 number agree with spec 15.
+
+## Adjudication of Dispute 13
+
+Accept the fixture correction. Spec 15 applies the share to each
+enumerator's eligible interviews, rounding half up with a minimum of one
+for each nonempty group. With the default five enumerators, a share of
+0.4 does not guarantee two checks across five interviews.
+
+Set `enumerators` to 1 in `basket-check.json`. The five eligible interviews
+now form one group, so 0.4 × 5 gives two checks. Keep `mixedBasket(lines, 2)`
+in `CliOfferReportTest`. Spec 10 Amendment 10 requires the back-check's own
+submission numbers and denominator. Expecting 1 and 2 out of 2 for both
+Amendment 11 causes catches a report that uses the survey total of 5.
