@@ -242,7 +242,8 @@ final class FormProblems {
         boolean search = !shown.search().isEmpty();
         if (shown.choice().isEmpty() && !search) {
             return "the choice list of " + field + " has no choice " + value
-                    + ": add it, or correct the default or the calculation that gives this value";
+                    + ": add it, or correct the default or the calculation that gives this value"
+                    + (shown.cause() == LostAnswer.Cause.PREFILLED ? invented() : "");
         }
         String filled = blanks.isEmpty() ? "" : "; choice " + value + " has a blank cell in column "
                 + String.join(", ", blanks) + " of the choices sheet: fill it like the other rows if it was forgotten";
