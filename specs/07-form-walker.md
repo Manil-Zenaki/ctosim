@@ -1433,3 +1433,8 @@ the repair fails as in Amendment 21, and the note has its record.
 Nothing changes for a rule with `fix`, for the questions with `search()` answered again
 at a finalisation, for the `references` of a `BlockingNote`, nor for the blocked
 questions that are not notes.
+
+Clarification (Amendment 22): questions 127 and 128 were reviewed one by one and
+confirmed. A relevance `true()` is a relevance of its own that names nothing to correct,
+so nothing is changed (127). An answer that the note's own relevance names can be
+changed even when a group around uses it too: it is what the note is about (128).
