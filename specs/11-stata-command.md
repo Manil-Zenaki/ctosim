@@ -915,3 +915,7 @@ The report has a section `NOTES THAT BLOCK THE FORM` (spec 10, Amendment 13).
   the note is about, that for the other notes it changes the data only with the option
   that repairs blocked questions, and that otherwise the report says that the form could
   not be finalised.
+
+Clarification (Amendment 32): questions AF1 and AF2 were confirmed. The final message
+gives all its counts, zeros included, as in Amendment 30 (AF1); the wording and the
+grouping of the help are free (AF2).

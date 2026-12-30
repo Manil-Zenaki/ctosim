@@ -1409,3 +1409,11 @@ refers to, in order of appearance, then those of the groups and repeats around i
 the nearest to the outermost, with their values at that moment. The list is
 unmodifiable and may be empty; `Submission.of` gives none, and only the original of an
 interview sent twice has records.
+
+Clarification (Amendment 21): questions 124-126 were reviewed one by one. At the first
+finalisation the enumerator has reached the end of the form and is sent back to the
+note: this is another visit, even when the note was the last screen. In a reopened form
+they are still on the note that the correction made appear, so it is visited once (124).
+The protection of Amendment 14 without `fix` includes fixed and expression overrides:
+these answers stay and have their `RETURN` record (125). References follow Amendment 8:
+first occurrence, a blank as empty text, nothing from inside a quoted text (126).

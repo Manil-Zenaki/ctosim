@@ -710,3 +710,19 @@ check the applicable protections immediately after each entry's advice.
    choice cell, so its instruction to fill in `tag` for choice `b` comes
    first. The read-only path has no choice row for `obsolete`. Keep the
    distinct paths, submission counts and 20/21 truncation checks.
+
+# Dispute 16: constraints expected for a file whose codes have several values
+
+Amendment 13 replaces the lines `constraint` and `or a blocking note` when the rows of a
+code do not all have the same value in a column that the search compares. Three tests
+written for Amendment 12 still expect these two lines:
+
+- `CliOfferReportTest.preFillOutranksReturnAndOnlyReturnUsesTheCorrectedSearchValues` and
+  `CliOfferReportTest.listsOfTwentyAndTwentyOneAreTruncatedIndependentlyForEachCause`;
+- `CliSearchProtectionTest.keptListTriggersBothExpressionsEvenWhenPrefilledTakesPriorityForDetails`.
+
+In `corrections/markets.csv`, the code `p` has the `id` 1, 3 and 5, `q` has 2, 4 and 5 and
+`s` has 1 to 4, while each code has one `zone` only. `pulldata()` would read the first
+row only and refuse good answers.
+
+Requested: bring the expected lines in line with Amendment 13 for this file.

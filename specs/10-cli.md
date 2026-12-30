@@ -816,3 +816,9 @@ The lines of Amendment 12 stay when the file cannot be checked: it is one of the
 fictitious attachments, whose content is invented (the advice then says to check with the
 real file that each code has one value only), or its name or a column is not a quoted
 text in the call.
+
+Clarification (Amendment 13): questions 70-72 were reviewed one by one and confirmed.
+The first code is the one whose first row comes first in the file, whatever `sortby`
+says, which only orders the choices displayed (70). A name or a column that is not a
+quoted text can change during the interview: the whole search is then not checked and
+keeps the lines of Amendment 12 (71). The wording of the advice stays free (72).
