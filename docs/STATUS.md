@@ -497,10 +497,28 @@ alone does not help. A required question left with nothing to choose at finalisa
 is now in `QUESTIONS WITHOUT ANY CHOICE`: a phone does not finalise such a form.
 
 - Limits: no formula for `select_multiple`, nor for a `search()` other than
-  `matches`; `pulldata()` needs each code to go with one value only; ctosim does not
-  stop at a blocking note, so the question stays in the report.
+  `matches`. The two others are lifted below.
 
 Java 17121, Stata 308 and Python 1102 tests green (disputes 07 and 10/14-15 upheld).
+
+2026-12-30, **ctosim stops at the notes that block the form, and checks the codes of the
+attached files** (specs 07 Amendments 21-22, 10 Amendment 13, 11 Amendment 32).
+
+- A required note about an answer kept by `search()` sends ctosim back to this question,
+  as on the phone. Other blocking notes change the data only with a rule in `repairs`;
+  the answers changed are those that the note's own relevance is about, not a consent
+  that opens the group around it. Otherwise the section `NOTES THAT BLOCK THE FORM` and
+  `r(blockingnotes)` say that the form could not be finalised.
+- When a code of the attached file goes with several values, the report names it instead
+  of giving a `pulldata()` constraint.
+- The 48 private forms, 30 submissions each, before and after: data identical without
+  `repairs`; 12 forms have the new section. With the rule `*`, 11 of these 12 have
+  corrected answers. On the form tried on a phone, `produit_b` is answered again.
+- Limits: with `*`, one answer is changed at a time, so a check that needs several
+  changes stays in the report; a blocked question that is not a note can still be
+  repaired by a filter question such as the consent, unless `consent` names it.
+
+Java 17203, Stata 324 and Python 1102 tests green (dispute 10/16 upheld).
 
 ## Waiting on the project owner
 
