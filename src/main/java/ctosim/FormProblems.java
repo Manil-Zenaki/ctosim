@@ -25,7 +25,9 @@ final class FormProblems {
 
     private final FormExpressions expressions;
     private final int n;
-    private final boolean inventedFiles;
+    private final Set<String> inventedFiles;
+    private final Attachments attachments;
+    private final Map<String, List<BlockingNote>> blockingNotes;
     private final Map<String, Integer> rows = new HashMap<>();
     private final Map<String, Integer> rowsByName = new HashMap<>();
     private final Set<String> calculated = new HashSet<>();
@@ -35,8 +37,10 @@ final class FormProblems {
     private final Map<String, List<UnsatisfiedConstraint>> unsatisfied;
     private final Map<String, List<Repair>> repaired;
 
-    /** {@code n}: the submissions of the run; {@code inventedFiles}: whether it has fictitious attachments. */
-    FormProblems(LoadedForm form, FieldCatalog catalog, List<Submission> submissions, int n, boolean inventedFiles) {
+    /** {@code n}: the submissions of the run; {@code inventedFiles}: its fictitious attachments, without extension. */
+    FormProblems(LoadedForm form, FieldCatalog catalog, List<Submission> submissions, int n,
+                 Set<String> inventedFiles) {
+        this.attachments = form.attachments();
         this.expressions = form.expressions();
         this.n = n;
         this.inventedFiles = inventedFiles;
@@ -50,6 +54,7 @@ final class FormProblems {
         errors = byField(submissions, Submission::formErrors, FormError::path);
         empty = byField(submissions, Submission::emptyChoiceLists, EmptyChoiceList::path);
         lost = byField(submissions, Submission::lostAnswers, LostAnswer::path);
+        blockingNotes = byField(submissions, Submission::blockingNotes, BlockingNote::path);
         unsatisfied = byField(submissions, Submission::unsatisfiedConstraints, UnsatisfiedConstraint::path);
         repaired = byField(submissions, Submission::repairs, Repair::blockerPath);
     }
@@ -80,6 +85,10 @@ final class FormProblems {
         return lost.values().stream().map(r -> r.get(0).field()).toList();
     }
 
+    List<String> stopping() {
+        return blockingNotes.values().stream().map(r -> r.get(0).field()).toList();
+    }
+
     List<String> impossible() {
         return unsatisfied.values().stream().map(r -> r.get(0).field()).toList();
     }
@@ -89,7 +98,7 @@ final class FormProblems {
     /** Every section, each title after {@code prefix}. */
     List<String> all(String prefix) {
         List<String> all = new ArrayList<>();
-        for (List<String> section : List.of(blocking(), choices(), constraints(), repairs())) {
+        for (List<String> section : List.of(blocking(), choices(), notes(), constraints(), repairs())) {
             section.forEach(line -> all.add(line.startsWith(" ") ? line : prefix + line));
         }
         return all;
@@ -138,7 +147,7 @@ final class FormProblems {
                 String names = " for every value of " + String.join(", ", shown.references().keySet());
                 if (!shown.search().isEmpty()) {
                     String file = expressions.choices(path).searchArguments().get(0);
-                    section.add(PROTECTION + "attached file: at least one row of " + file.replaceAll("^(['\"])(.*)\\1$", "$2") + names);
+                    section.add(PROTECTION + "attached file: at least one row of " + unquoted(file) + names);
                 } else if (!shown.choiceFilter().isEmpty()) {
                     section.add(PROTECTION + "choices sheet: at least one choice" + names);
                 }
@@ -172,8 +181,13 @@ final class FormProblems {
                     .map(name -> name + row(rowsByName.get(name))).collect(Collectors.joining("; ")));
             Set<LostAnswer.Cause> causes = records.stream().map(LostAnswer::cause).collect(Collectors.toSet());
             String test = causes.contains(LostAnswer.Cause.RETURN) ? expressions.searchTest(path, ".") : "";
+            List<String> ambiguous = test.isEmpty() ? List.of() : ambiguous(path);
             section.add(advice(lostAdvice(shown, value) + (test.isEmpty() ? ""
-                    : "; making " + shown.field() + " required is not enough, because the old answer is still there")));
+                    : "; making " + shown.field() + " required is not enough, because the old answer is still there")
+                    + (!ambiguous.isEmpty() ? "; there is no constraint to copy, because pulldata() reads only the first row of "
+                    + "a code and would refuse good answers when a code has several values"
+                    : !test.isEmpty() && inventedFiles.contains(file(path)) ? "; before using the constraint, check in the real "
+                    + "file that each code has one value only" : "")));
             shown.choice().forEach((column, cell) -> {
                 if (cell.isEmpty()) {
                     section.add(PROTECTION + "choices sheet: fill in column " + column + " of choice " + value);
@@ -182,7 +196,8 @@ final class FormProblems {
             if (!causes.equals(Set.of(LostAnswer.Cause.ORDER)) && !expressions.alwaysRequired(path)) {
                 section.add(PROTECTION + "required: yes");
             }
-            if (!test.isEmpty()) {
+            section.addAll(ambiguous);
+            if (!test.isEmpty() && ambiguous.isEmpty()) {
                 String present = expressions.constraint(path).strip();
                 section.add(PROTECTION + "constraint: " + (present.isEmpty() ? test : "(" + present + ") and (" + test + ")"));
                 String answer = "${" + shown.field() + "}";
@@ -193,6 +208,72 @@ final class FormProblems {
             }
         });
         return lines(section);
+    }
+
+    /** The required notes still shown at the end (Amendment 13). */
+    List<String> notes() {
+        List<String> section = new ArrayList<>();
+        if (!blockingNotes.isEmpty()) {
+            section.add("NOTES THAT BLOCK THE FORM: " + blockingNotes.size());
+        }
+        blockingNotes.forEach((path, records) -> {
+            BlockingNote first = records.get(0);
+            section.add(title(first.field(), path) + ": required and still shown at the end, the form cannot be finalised");
+            section.add(INDENT + submissions(records.stream().map(BlockingNote::submission).toList()));
+            optional(section, "relevance: ", first.relevance());
+            optional(section, "in submission " + first.submission() + ": ", pairs(first.references()));
+            section.add(advice(first.relevance().isEmpty() && first.references().isEmpty()
+                    ? first.field() + " is always shown and required, so nobody can go past it: a note must not be required "
+                    + "unless a relevance shows it only when something is wrong"
+                    : "nothing if " + first.field() + " is a check that enumerators can meet by correcting earlier answers "
+                    + "(the \"repairs\" setting makes ctosim correct them too); otherwise correct its relevance, or do not "
+                    + "make it required, because the enumerator is stuck there"));
+        });
+        return lines(section);
+    }
+
+    /** For each column that decides the choices of a search(), what shows that a code goes with several values. */
+    private List<String> ambiguous(String path) {
+        List<String> args = expressions.choices(path).searchArguments();
+        List<String> columns = args.size() == 6 ? List.of(args.get(2), args.get(4)) : List.of(args.get(2));
+        List<String> lines = new ArrayList<>();
+        if (!literal(args.get(0)) || !columns.stream().allMatch(FormProblems::literal) || inventedFiles.contains(file(path))) {
+            return lines;
+        }
+        Attachments.Table table = attachments.table(file(path));
+        String key = expressions.searchKey(path);
+        for (String column : table == null ? List.<String>of() : columns) {
+            int from = table.header().indexOf(key);
+            int to = table.header().indexOf(unquoted(column));
+            if (from < 0 || to < 0) {
+                continue;
+            }
+            Map<String, Set<String>> values = new LinkedHashMap<>();
+            for (List<String> row : table.rows()) {
+                String code = from < row.size() ? row.get(from) : "";
+                if (!code.isEmpty()) {
+                    values.computeIfAbsent(code, k -> new java.util.LinkedHashSet<>()).add(to < row.size() ? row.get(to) : "");
+                }
+            }
+            values.entrySet().stream().filter(e -> e.getValue().size() > 1).findFirst().ifPresent(e ->
+                    lines.add(PROTECTION + "attached file: give each " + key + " one value of " + unquoted(column) + " only; "
+                            + e.getKey() + " has " + e.getValue().stream().limit(2).map(FormProblems::shown)
+                            .collect(Collectors.joining(", "))));
+        }
+        return lines;
+    }
+
+    /** The name of the file that the search() of a question reads, without its extension. */
+    private String file(String path) {
+        return unquoted(expressions.choices(path).searchArguments().get(0)).replaceAll("\\.csv$", "");
+    }
+
+    private static boolean literal(String argument) {
+        return argument.matches("(?s)'[^']*'|\"[^\"]*\"");
+    }
+
+    private static String unquoted(String argument) {
+        return literal(argument) ? argument.substring(1, argument.length() - 1) : argument;
     }
 
     private String emptyAdvice(EmptyChoiceList shown) {
@@ -217,7 +298,7 @@ final class FormProblems {
     }
 
     private String invented() {
-        return inventedFiles ? "; the invented content of the fictitious attached files may also be the cause, so check "
+        return !inventedFiles.isEmpty() ? "; the invented content of the fictitious attached files may also be the cause, so check "
                 + "with the real files first" : "";
     }
 
@@ -282,8 +363,7 @@ final class FormProblems {
         return switch (shown.cause()) {
             case RETURN -> "the answer to " + field + " no longer goes with the fields that its search() uses, and nobody "
                     + "is told: ask " + field + " after these fields, and add a check that blocks the end of the form when "
-                    + "they do not match (compare them with pulldata(), which needs each value of the file to go with one "
-                    + "of them only), or tell enumerators to go through the next questions again after a change" + invented();
+                    + "they do not match, or tell enumerators to go through the next questions again after a change" + invented();
             case PREFILLED -> "the default or the calculation of " + field + " gives a value that is not selected because "
                     + (search ? "its search() does not find it" : "its filter leaves it out") + ": correct this value or the "
                     + (search ? "search() call" + invented() : "filter" + filled);

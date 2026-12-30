@@ -398,7 +398,8 @@ public final class Cli {
             backCheck.files().forEach(name -> files.add(BACK_CHECK + "/" + name));
         }
         files.add(REPORT);
-        FormProblems found = new FormProblems(form, catalog, submissions, config.submissions(), !fakeNames.isEmpty());
+        FormProblems found = new FormProblems(form, catalog, submissions, config.submissions(),
+                fake == null ? java.util.Set.of() : fake.files().keySet());
         String report = report(o, form, config, files, warnings, fakeNames, found,
                 config.exportNotes() ? notesSection(submissions, catalog, config.submissions()) : List.of(), problems,
                 backCheck == null ? List.of() : backCheck.section());
@@ -435,6 +436,10 @@ public final class Cli {
         if (!found.erased().isEmpty()) {
             all.add("ANSWERS ERASED BY THE FORM: " + found.erased().size() + " questions lose their answers, or may: "
                     + String.join(", ", found.erased()) + "; see " + REPORT);
+        }
+        if (!found.stopping().isEmpty()) {
+            all.add("NOTES THAT BLOCK THE FORM: " + found.stopping().size() + " required notes are still shown at the end: "
+                    + String.join(", ", found.stopping()) + "; see " + REPORT);
         }
         if (!found.erroneous().isEmpty()) {
             all.add("FORM ERRORS: " + found.erroneous().size() + " fields of the form have errors that would block an "
@@ -603,7 +608,7 @@ public final class Cli {
                 + " from injected problems, " + blank + " blank on one side, " + unplanned + " other");
         section.replaceAll(line -> line.replaceAll("\\R", " "));
         List<String> problems = new FormProblems(second.form(), second.catalog(), result.submissions(), checked,
-                o.fakeAttachments()).all("Back-check form: ");
+                java.util.Set.copyOf(second.fakeNames())).all("Back-check form: ");
         section.addAll(problems);
         return new BackCheckOutput(files, section, "Back-check: " + checked + " interviews checked, "
                 + differences.size() + " differences; see " + BACK_CHECK + "/" + DIFFERENCES,
@@ -780,6 +785,9 @@ public final class Cli {
             line(r, text);
         }
         for (String text : found.choices()) {
+            line(r, text);
+        }
+        for (String text : found.notes()) {
             line(r, text);
         }
         if (!fakeNames.isEmpty()) {
