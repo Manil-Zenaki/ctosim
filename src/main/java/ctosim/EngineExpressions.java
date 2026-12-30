@@ -56,6 +56,8 @@ import org.w3c.dom.NodeList;
  *   wrapped in {@code ctosim-store(...)}, which stores a date or date-time result as its date
  *   only, as SurveyCTO does. On a field of type {@code today} it is {@code ctosim-store-today(...)}, which
  *   in a simulated session gives the date itself for a text that is not a date.</li>
+ *   <li><b>Questions with a calculation that can be changed.</b> Their calculation goes through
+ *   {@link Prefilled}, which stops it once the question has been reached.</li>
  * </ul>
  */
 final class EngineExpressions {
@@ -77,6 +79,8 @@ final class EngineExpressions {
             "count-if", 2, "sum-if", 2, "min-if", 2, "max-if", 2, "join-if", 3, "rank-index-if", 3);
     private static final Map<String, String> RENAMED = Map.of(
             "format-date-time", FORMAT_DATE_TIME, "decimal-time", DECIMAL_TIME);
+    /** The elements of the body that are questions. */
+    private static final List<String> CONTROLS = List.of("input", "select1", "select", "upload", "range", "trigger", "rank");
     private static final Set<String> OPERATORS = Set.of("and", "or", "div", "mod");
     private static final Pattern NUMERIC_REFERENCE = Pattern.compile("&#(\\d{5,7});");
 
@@ -114,6 +118,7 @@ final class EngineExpressions {
                 }
             }
         }
+        changed |= prefilledQuestions(doc, binds);
         changed |= dropCountedRepeatInstances(doc);
         if (!changed) {
             return original;
@@ -212,6 +217,25 @@ final class EngineExpressions {
             }
         }
         return changed;
+    }
+
+    /** Wraps the calculations of the questions that are not always read only; true when there is any. */
+    private static boolean prefilledQuestions(Document doc, List<Element> binds) {
+        Set<String> questions = new java.util.HashSet<>();
+        for (String control : CONTROLS) {
+            for (Element e : elements(doc, control)) {
+                questions.add(e.getAttribute("ref").strip());
+            }
+        }
+        int count = 0;
+        for (Element bind : binds) {
+            String calculation = bind.getAttribute("calculate");
+            if (!calculation.isBlank() && questions.contains(bind.getAttribute("nodeset").strip())
+                    && !bind.getAttribute("readonly").strip().equals("true()")) {
+                bind.setAttribute("calculate", Prefilled.NAME + "(" + ++count + ", " + calculation + ")");
+            }
+        }
+        return count > 0;
     }
 
     private static Element primaryInstance(Document doc) {

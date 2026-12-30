@@ -2581,6 +2581,7 @@ public final class FormWalker {
                 }
                 return;
             }
+            boolean again = Prefilled.reach(session.getModel().getForm(), ref);
             Consent consent = config.consent().orElse(null);
             if (consent != null && consent.fields().contains(name) && giveConsent(prompt, ref, name, path, consent)) {
                 return;
@@ -2617,7 +2618,7 @@ public final class FormWalker {
             if (history != null && history.uppers.containsKey(name) && steer(prompt, ref, name, path)) {
                 return;
             }
-            boolean overridden = config.field(name).isPresent();
+            boolean overridden = config.field(name).isPresent() && !again; // it keeps its answer (Amendment 25)
             if (!overridden && path.equals(emptied) && !prompt.isRequired()) {
                 handled(ref, minimumSeconds(prompt)); // nothing is selected, and the enumerator goes on
                 return;

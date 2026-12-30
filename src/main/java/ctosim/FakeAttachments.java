@@ -323,8 +323,10 @@ public final class FakeAttachments {
 
     /** The expression a calculate stores: the engine form wraps calculates in ctosim-store(). */
     private static XPathExpression unstored(XPathExpression e) {
-        return e instanceof XPathFuncExpr f && EngineExpressions.STORE.equals(f.id.toString()) && f.args.length == 1
-                ? f.args[0] : e;
+        XPathExpression inner = e instanceof XPathFuncExpr f && Prefilled.NAME.equals(f.id.toString()) && f.args.length == 2
+                ? f.args[1] : e;
+        return inner instanceof XPathFuncExpr f && EngineExpressions.STORE.equals(f.id.toString()) && f.args.length == 1
+                ? f.args[0] : inner;
     }
 
     /** Calls {@code visit} on every node of an expression. */
