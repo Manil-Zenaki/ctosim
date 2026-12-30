@@ -6,6 +6,7 @@ import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
+import static ctosim.CliProtectionSupport.CHOICES;
 import static ctosim.CliTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,7 +33,7 @@ class CliEmptyChoiceReportTest extends CliCorrectionSupport {
                 "    choice filter: num = ${serial} and area = 'absent'",
                 "    in submission " + (alpha + 1) + ": serial = " + ids.get(alpha));
         lines.advice("alpha");
-        lines.expect("  lookup, row 9: " + OPTIONAL);
+        lines.expect(CHOICES + "serial", "  lookup, row 9: " + OPTIONAL);
     }
 
     @Test

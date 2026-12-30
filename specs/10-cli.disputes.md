@@ -641,3 +641,32 @@ or section right after `to correct:`. Amendment 12 adds lines there.
 
 Requested: add the expected `protection` lines, or skip them where they are not the
 subject of the test.
+
+## Adjudication of Dispute 14
+
+Accept all three points. Amendment 12 places the applicable protections
+immediately after the advice. Keep the consecutive line comparisons and
+check the exact protections before the next entry or section.
+
+1. **`CliEmptyChoiceReportTest`**. In the first-required-occurrence test,
+   `alpha` is required and its only reference, `serial`, has a value.
+   Require the choices-sheet line for `serial`. Keep the immediate transition
+   from `zulu` to `alpha` because `vacant` is blank.
+2. **`CliLostAnswerReportTest`**. In both tests, `extra` is optional and
+   has a finalisation loss, so require `protection, required: yes`.
+   `pick` is already always required. Both use choice filters with populated
+   choice columns, so neither needs another protection.
+3. **`CliOfferReportTest`**. Expect one `protection, required: yes` line
+   for optional `pick` with finalisation or pre-fill losses, including reversed IDs.
+   Calculation order alone still gives no protection. Apply the same rule
+   to the pre-fill-only and mixed `basket` entries, including the 20 and 21
+   submission cases and the back-check. The repeated multiple selection
+   has no search constraint.
+
+   With an unchanged search, `backup` has only a pre-fill loss and gets
+   just the required line. In both moving-market cases, `market` and
+   `backup` also have kept answers, so require the constraint and blocking
+   note even though the example comes from a pre-fill. `route` is already
+   required and gets just those two lines. Check both lookup columns in
+   each search's order, the key `code`, and the quoted filter value `'1'`
+   for `route`. Keep the original cause, evidence, advice and list checks.

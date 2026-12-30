@@ -8,6 +8,8 @@ import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
+import static ctosim.CliProtectionSupport.CONSTRAINT;
+import static ctosim.CliProtectionSupport.MAKE_REQUIRED;
 import static ctosim.CliTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -67,7 +69,7 @@ class CliOfferReportTest extends CliCorrectionSupport {
                 "    in submission 1, answer fresh: phase = 5; pick = fresh; mirror = fresh; later = done",
                 "    choice fresh: name = fresh", "    choices read again by: caption, row 7");
         guidance(lines, "pick", AT_END);
-        lines.expect("Files:");
+        lines.expect(MAKE_REQUIRED, "Files:");
     }
 
     @Test
@@ -86,7 +88,7 @@ class CliOfferReportTest extends CliCorrectionSupport {
                         + "; pick = fresh; mirror = fresh; later = done",
                 "    choice fresh: name = fresh", "    choices read again by: caption, row 7");
         guidance(lines, "pick", AT_END);
-        lines.expect("Files:");
+        lines.expect(MAKE_REQUIRED, "Files:");
     }
 
     @Test
@@ -112,7 +114,7 @@ class CliOfferReportTest extends CliCorrectionSupport {
                         + "; pick = old; mirror = old; later = (blank)",
                 "    choice old: name = old", "    choices read again by: caption, row 7");
         guidance(lines, "pick", ON_ENTRY);
-        lines.expect("Files:");
+        lines.expect(MAKE_REQUIRED, "Files:");
     }
 
     @Test
@@ -154,7 +156,7 @@ class CliOfferReportTest extends CliCorrectionSupport {
                 all(PREFILLED, 1), BACKUP_SEARCH,
                 "    in submission 1, answer q: serial = 1; zone = Nord");
         guidance(lines, "backup", ON_ENTRY);
-        lines.expect("Files:");
+        lines.expect(MAKE_REQUIRED, "Files:");
         summary(run.out().get(run.out().size() - 1), LOST, "backup");
     }
 
@@ -182,16 +184,32 @@ class CliOfferReportTest extends CliCorrectionSupport {
                 list(PREFILLED, count, even), list(KEPT, count, odd), MARKET_SEARCH,
                 "    in submission " + even.get(0) + ", answer p: zone = Nord; serial = " + ids.get(even.get(0) - 1));
         guidance(lines, "market", ON_ENTRY);
+        lines.expect(MAKE_REQUIRED);
+        searchProtections(lines, "market", "pulldata('markets', 'zone', 'code', <x>) = ${zone}"
+                + " and pulldata('markets', 'id', 'code', <x>) = ${serial}");
         lines.expect("  backup, row 7: q is not always offered",
                 list(PREFILLED, count, odd), list(KEPT, count, even), BACKUP_SEARCH,
                 "    in submission " + odd.get(0) + ", answer q: serial = " + ids.get(odd.get(0) - 1) + "; zone = Nord");
         guidance(lines, "backup", ON_ENTRY);
+        lines.expect(MAKE_REQUIRED);
+        searchProtections(lines, "backup", "pulldata('markets', 'id', 'code', <x>) = ${serial}"
+                + " and pulldata('markets', 'zone', 'code', <x>) = ${zone}");
         lines.expect("  route, row 9: p is not always offered", all(KEPT, count),
                 "    search: search('markets', 'matches', 'zone', ${zone}, 'id', '1')",
                 "    in submission 1, answer p: zone = Été");
         guidance(lines, "route", COMING_BACK);
+        searchProtections(lines, "route", "pulldata('markets', 'zone', 'code', <x>) = ${zone}"
+                + " and pulldata('markets', 'id', 'code', <x>) = '1'");
         lines.expect("Files:");
         summary(run.out().get(run.out().size() - 1), LOST, "market", "backup", "route");
+    }
+
+    private static void searchProtections(Lines lines, String field, String test) {
+        String answer = "${" + field + "}";
+        lines.expect(CONSTRAINT + test.replace("<x>", "."),
+                "    protection, or a blocking note: calculate " + field + "_check with calculation if("
+                        + test.replace("<x>", answer) + ", 1, 0), then a note with required yes and relevance "
+                        + answer + " != '' and ${" + field + "_check} = 0");
     }
 
     @Test
@@ -203,7 +221,7 @@ class CliOfferReportTest extends CliCorrectionSupport {
                 "    in submission 1, answer keep b a: slot = 1; finish = (blank)",
                 "    choice a: kind = fruit");
         guidance(lines, "basket", ON_ENTRY);
-        lines.expect("Files:");
+        lines.expect(MAKE_REQUIRED, "Files:");
     }
 
     // Slots 1 and 2 lose a on entry. Slots 3 and 4 lose b and a on finalisation.
@@ -214,7 +232,7 @@ class CliOfferReportTest extends CliCorrectionSupport {
                 "    in submission 1, answer keep b a: slot = 3; finish = done",
                 "    choice b: kind = blé");
         guidance(lines, "basket", AT_END);
-        lines.expect("Files:");
+        lines.expect(MAKE_REQUIRED, "Files:");
     }
 
     @Test

@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
+import static ctosim.CliProtectionSupport.MAKE_REQUIRED;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CliLostAnswerReportTest extends CliCorrectionSupport {
@@ -56,7 +57,7 @@ class CliLostAnswerReportTest extends CliCorrectionSupport {
                 "    choice filter: name = 'green' or ${later} != 'done'",
                 "    in submission 1, answer blue: later = done", "    choice blue: name = blue");
         lines.advice("extra");
-        lines.expect("Files:");
+        lines.expect(MAKE_REQUIRED, "Files:");
         assertEquals(3, run.out().size(), run.out().toString());
         summary(run.out().get(2), LOST, "pick", "extra");
     }
