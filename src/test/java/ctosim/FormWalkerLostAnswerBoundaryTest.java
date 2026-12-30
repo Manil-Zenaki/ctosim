@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import static ctosim.FormWalkerLostAnswerSupport.*;
 import static ctosim.FormWalkerRepairSupport.*;
 import static ctosim.FormWalkerTestSupport.*;
-import static ctosim.LostAnswer.Cause.RETURN;
+import static ctosim.LostAnswer.Cause.ERASED;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FormWalkerLostAnswerBoundaryTest {
@@ -60,7 +60,7 @@ class FormWalkerLostAnswerBoundaryTest {
 
     @Test void submissionFactoryDoesNotRecreateDiagnosticsFromTheXml() throws Exception {
         Submission walked = interview(closingForm(), PICK_A, CLOSE);
-        only(walked, "pick", RETURN);
+        only(walked, "pick", ERASED);
         Submission imported = Submission.of(walked.number(), walked.instanceXml(), walked.start(), walked.end());
         assertEquals(List.of(), imported.lostAnswers());
         assertThrows(UnsupportedOperationException.class, () -> imported.lostAnswers().add(walked.lostAnswers().get(0)));
@@ -70,9 +70,9 @@ class FormWalkerLostAnswerBoundaryTest {
         SimulationConfig config = settings(fields(PICK_A, CLOSE));
         FormWalker walker = new FormWalker(closingForm(), config);
         Submission first = walker.walk(8);
-        LostAnswer loss = only(first, "pick", RETURN);
+        LostAnswer loss = only(first, "pick", ERASED);
         assertThrows(UnsupportedOperationException.class, () -> first.lostAnswers().remove(0));
-        assertEquals(3, only(walker.walk(3), "pick", RETURN).submission());
+        assertEquals(3, only(walker.walk(3), "pick", ERASED).submission());
         assertEquals(List.of(loss), first.lostAnswers());
         assertEquals(List.of(loss), walker.walk(8).lostAnswers());
         assertEquals(List.of(loss), new FormWalker(closingForm(), config).walk(8).lostAnswers());
@@ -83,7 +83,8 @@ class FormWalkerLostAnswerBoundaryTest {
                 bind("pick", "string", "") + bind("kept", "string", "") + bind("phase", "string", ""),
                 one("pick", PHASE) + one("kept", PHASE) + input("phase"));
         Submission s = interview(form, PICK_A, "\"kept\":{\"value\":\"b\"}", CLOSE);
-        only(s, "pick", RETURN);
+        only(s, "pick", ERASED);
+        assertEquals("", value(s, "pick"));
         assertEquals("b", value(s, "kept"));
         assertEquals(List.of(), s.warnings());
     }

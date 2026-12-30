@@ -7,26 +7,43 @@ import org.junit.jupiter.api.Test;
 import static ctosim.FormWalkerLostAnswerSupport.*;
 import static ctosim.FormWalkerRepairSupport.*;
 import static ctosim.FormWalkerTestSupport.*;
-import static ctosim.LostAnswer.Cause.*;
+import static ctosim.LostAnswer.Cause.ERASED;
+import static ctosim.LostAnswer.Cause.RETURN;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FormWalkerLostAnswerFieldworkTest {
-    @Test void correctingTheFilterSourceDoesNotRewriteTheOriginalReturnSnapshot() throws Exception {
+    @Test void correctingTheFilterSourcePreservesTheFirstFinalisationErasure() throws Exception {
         var pair = FieldworkAmendment8Support.oneRow(closingForm(), fields(PICK_A, CLOSE),
                 FieldworkAmendment8Support.change("phase", "open"));
         assertEquals("open", value(pair.result(), "phase"));
-        LostAnswer original = only(pair.original(), "pick", RETURN);
+        assertEquals("", value(pair.result(), "pick"));
+        LostAnswer original = only(pair.original(), "pick", ERASED);
         assertEquals(Map.of("phase", "close"), original.references());
         assertEquals(List.of(original), pair.result().lostAnswers());
     }
 
-    @Test void correctingTheLostAnswerItselfLeavesTheOriginalRecordIntact() throws Exception {
+    @Test void aFullyErasedAnswerIsIneligibleForCorrection() throws Exception {
         var pair = FieldworkAmendment8Support.oneRow(closingForm(), fields(PICK_A, CLOSE),
                 FieldworkAmendment8Support.change("pick", "b"));
-        assertEquals("b", value(pair.result(), "pick"));
-        LostAnswer loss = only(pair.result(), "pick", RETURN);
+        assertEquals("", value(pair.original(), "pick"));
+        assertEquals("", value(pair.result(), "pick"));
+        LostAnswer loss = only(pair.result(), "pick", ERASED);
         assertEquals("a", loss.answer());
         assertEquals(List.of("a"), loss.lost());
+    }
+
+    @Test void correctingTheSurvivingSelectionKeepsTheOriginalErasure() throws Exception {
+        LoadedForm form = survey(METADATA + "<pick/><phase/>",
+                METADATA_BINDS + bind("pick", "string", "") + bind("phase", "string", ""),
+                many("pick", PHASE) + input("phase"));
+        var pair = FieldworkAmendment8Support.oneRow(form, fields("\"pick\":{\"value\":\"a b\"}", CLOSE),
+                FieldworkAmendment8Support.change("pick", "d"));
+        assertEquals("b", value(pair.original(), "pick"));
+        assertEquals("d", value(pair.result(), "pick"));
+        LostAnswer loss = only(pair.original(), "pick", ERASED);
+        assertEquals("a b", loss.answer());
+        assertEquals(List.of("a"), loss.lost());
+        assertEquals(List.of(loss), pair.result().lostAnswers());
     }
 
     @Test void aResentCopyDoesNotDuplicateItsOriginalsRecord() throws Exception {
@@ -36,8 +53,9 @@ class FormWalkerLostAnswerFieldworkTest {
         List<Submission> visits = plan.walkAll();
         assertEquals(2, visits.size());
         assertTrue(plan.problems().stream().anyMatch(p -> p.submission() == 2 && p.problem().equals("resent")));
-        assertEquals(1, only(visits.get(0), "pick", RETURN).submission());
-        assertEquals("a", value(visits.get(1), "pick"));
+        assertEquals(1, only(visits.get(0), "pick", ERASED).submission());
+        assertEquals("", value(visits.get(0), "pick"));
+        assertEquals("", value(visits.get(1), "pick"));
         assertEquals(List.of(), visits.get(1).lostAnswers());
     }
 
@@ -56,24 +74,30 @@ class FormWalkerLostAnswerFieldworkTest {
                 fields(PICK_A, "\"erased\":{\"value\":\"a\"}", CLOSE));
     }
 
-    @Test void successfulRepairSuppressesReturnAcrossTheSubmissionButNotErasure() throws Exception {
+    @Test void successfulRepairSuppressesErasureRecordsButStillRemovesUnavailableValues() throws Exception {
         Submission s = withRule("/data/flag = 'bad'");
         change(s, "stopper", "flag", "bad", "good");
-        assertEquals("a", value(s, "pick"));
+        assertEquals("", value(s, "pick"));
         assertEquals("", value(s, "erased"));
-        only(s, "erased", ERASED);
+        assertTrue(s.lostAnswers().stream().noneMatch(r -> r.cause() == ERASED || r.cause() == RETURN),
+                () -> s.lostAnswers().toString());
     }
 
-    @Test void configuringARepairWithoutMakingOneDoesNotSuppressReturn() throws Exception {
+    private static void assertBothErasures(Submission s) {
+        assertEquals(List.of("pick", "erased"), s.lostAnswers().stream().map(LostAnswer::field).toList());
+        assertEquals(List.of(ERASED, ERASED), s.lostAnswers().stream().map(LostAnswer::cause).toList());
+    }
+
+    @Test void configuringARepairWithoutMakingOneDoesNotSuppressErasures() throws Exception {
         Submission s = withRule("/data/flag = 'good'");
         assertEquals(List.of(), s.repairs());
-        assertEquals(List.of(RETURN, ERASED), s.lostAnswers().stream().map(LostAnswer::cause).toList());
+        assertBothErasures(s);
     }
 
-    @Test void aFailedRepairDoesNotSuppressReturnEither() throws Exception {
+    @Test void aFailedRepairDoesNotSuppressErasuresEither() throws Exception {
         Submission s = withRule("true()");
         assertEquals(List.of(), s.repairs());
         assertWarning(s, "stopper", "could not be satisfied");
-        assertEquals(List.of(RETURN, ERASED), s.lostAnswers().stream().map(LostAnswer::cause).toList());
+        assertBothErasures(s);
     }
 }

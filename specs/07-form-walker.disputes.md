@@ -710,3 +710,81 @@ finalisation with an `ERASED` record whose values are those of that moment,
 
 Requested: bring them in line with Amendment 19, or remove those that its own
 tests already cover.
+
+## Adjudication of the Amendment 17 tests under Amendment 19
+
+Accepted all 22 challenges. Kept the tests and revised the superseded
+expectations. Under Amendment 19, `jr:choice-name` can read the label of
+a hidden choice without clearing it. Finalisation removes unavailable
+filtered values and records `ERASED` with the values at that moment.
+`RETURN` is reserved for `search()`. The decisions below use the original
+test names from the dispute.
+
+### FormWalkerLostReturnTest
+
+1. `aLaterAnswerCanHide...` — Closing the list removes `a` silently.
+   Both answers were accepted during the interview. The loss records
+   `phase=close` and an empty search expression.
+2. `partialLossUses...` — The default was offered when reached. The final
+   selection is `b d`. The record retains the full answer, lists `café`
+   and `a` in stored order and describes the first lost row.
+3. `aCalculatedValueAbsent...` — The calculation supplies `missing` after
+   the question was reached. Finalisation erases it, and no list row
+   exists to supply choice details.
+4. `selfExclusion...` — The question excludes its own held value even
+   without a choice reader. Check the blank final answer and the held
+   `a` in the record. An ordinary copy adds no reader.
+5. `filterKeepsLiteralPaths...` — Change the cause to `ERASED`. Amendment
+   17's filter text, reference order and choice column rules still apply.
+6. `filterWithNoItemColumn...` — The final phase excludes every item.
+   The record has the phase reference and no item columns.
+7. `formOrderIncludes...` — All five selections are unavailable at
+   finalisation. Keep the form order, indexed paths and local and
+   cross-repeat reference checks for the five erasures.
+
+### FormWalkerLostDuringInterviewTest
+
+1. `laterErasureUses...` — Both questions lose their answers at
+   finalisation in this fixture. The second record sees `phase=close`
+   and `after=yellow`. Keep form order and each question's readers.
+2. `firstPartialErasure...` — Both filter changes precede finalisation.
+   One record lists `a`, `b` and `café` in answer order. Only `d` remains.
+3. `partialErasureTakesPriority...` — Neither `a` nor `b` is still
+   offered. Both appear in one erasure and the optional answer is blank.
+4. `orderTakesPrecedence...` — Amendment 19 ranks `ERASED` above `ORDER`.
+   Closing the list suffices even without a later reader.
+5. `laterErasureReplacesOrder...` — The extra reader remains in the
+   record. The snapshot includes the closing phase and the held values
+   of `pick` and `allow` before clearing.
+6. `aReaderAlone...` — A final erasure would mask a spurious `ORDER`.
+   The revised fixture reads `Apple` while the choice is hidden and uses
+   that label to offer it again. The answer was offered when given and
+   at finalisation, so it survives with no record.
+
+### FormWalkerLostAnswerBoundaryTest
+
+1. `submissionFactory...` — The walked submission has an erasure.
+   Amendment 17 still gives `Submission.of` an empty, unmodifiable list.
+2. `lossListIsUnmodifiable...` — Expect `ERASED` across walks. The
+   immutability, submission number and reproducibility checks still apply.
+3. `finalCheckDoesNotRemove...` — Closing the list removes only `a`.
+   The offered `b` stays and produces no record or warning.
+
+### FormWalkerLostAnswerFieldworkTest
+
+1. `correctingTheFilterSource...` — Reopening the list does not refill
+   the blank. The first finalisation's erasure retains its original
+   `phase=close` snapshot after correction.
+2. `correctingTheLostAnswerItself...` — Spec 13 Amendment 8 requires a
+   held answer at first finalisation for correction. The fully erased
+   answer stays blank. Added a companion case where `b` survives a partial
+   erasure and can be corrected to `d`, preserving the loss of `a`.
+3. `aResentCopy...` — Both submissions carry the final blank. Amendment
+   17 still assigns the loss record only to the original.
+4. `successfulRepair...` — Finalisation still removes both unavailable
+   answers. Amendment 19 excludes both `ERASED` and `RETURN` records
+   throughout a submission with a repaired block.
+5. `configuringARepair...` — An unused rule repairs no block. Both
+   erasures are recorded in form order.
+6. `aFailedRepair...` — An unsuccessful attempt also leaves the block
+   unrepaired. Keep the blocker warning and require both erasures.

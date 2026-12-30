@@ -6,17 +6,18 @@ import org.junit.jupiter.api.Test;
 
 import static ctosim.FormWalkerLostAnswerSupport.*;
 import static ctosim.FormWalkerTestSupport.*;
-import static ctosim.LostAnswer.Cause.RETURN;
+import static ctosim.LostAnswer.Cause.ERASED;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FormWalkerLostReturnTest {
-    @Test void aLaterAnswerCanHideAChoiceWithoutErasingItOrAddingAWarning() throws Exception {
+    @Test void aChoiceHiddenByALaterAnswerIsErasedAtFinalisationWithoutWarning() throws Exception {
         Submission s = interview(closingForm(), PICK_A, CLOSE);
-        assertEquals("a", value(s, "pick"));
+        assertEquals("", value(s, "pick"));
         assertEquals(2, s.answered());
         assertEquals(List.of(), s.warnings());
 
-        LostAnswer loss = only(s, "pick", RETURN);
+        LostAnswer loss = only(s, "pick", ERASED);
+        assertEquals("", loss.search());
         assertEquals("a", loss.answer());
         assertEquals(List.of("a"), loss.lost());
         assertEquals("not(stop = ${phase})", loss.choiceFilter());
@@ -32,8 +33,8 @@ class FormWalkerLostReturnTest {
                 many("pick", filter) + input("phase"));
         Submission s = interview(form, CLOSE);
         assertEquals(1, s.answered(), "Kept instance default");
-        assertEquals("b café d a", value(s, "pick"));
-        LostAnswer loss = only(s, "pick", RETURN);
+        assertEquals("b d", value(s, "pick"));
+        LostAnswer loss = only(s, "pick", ERASED);
         assertEquals("b café d a", loss.answer());
         assertEquals(List.of("café", "a"), loss.lost());
         assertEquals(Map.of("stop", "close", "tag", "", "zone", "nord"), loss.choice());
@@ -45,8 +46,8 @@ class FormWalkerLostReturnTest {
                 calc("pick", "if(/data/phase = 'close', 'missing', '')") + bind("phase", "string", ""),
                 one("pick", "zone = 'nord'") + input("phase"));
         Submission s = interview(form, CLOSE);
-        assertEquals("missing", value(s, "pick"));
-        LostAnswer loss = only(s, "pick", RETURN);
+        assertEquals("", value(s, "pick"));
+        LostAnswer loss = only(s, "pick", ERASED);
         assertEquals("missing", loss.answer());
         assertEquals(List.of("missing"), loss.lost());
         assertEquals("zone = 'nord'", loss.choiceFilter());
@@ -54,13 +55,14 @@ class FormWalkerLostReturnTest {
         assertEquals(Map.of(), loss.references());
     }
 
-    @Test void selfExclusionWithoutAChoiceNameReaderIsReturnEvenWithAnOrdinaryCalculation() throws Exception {
+    @Test void selfExclusionErasesTheAnswerEvenWithoutAChoiceNameReader() throws Exception {
         LoadedForm form = survey("<pick/><copy/>",
                 bind("pick", "string", "") + calc("copy", "string(/data/pick)"),
                 one("pick", "not(name =  current()/../pick )"));
         Submission s = interview(form, PICK_A);
-        assertEquals("a", value(s, "copy"));
-        LostAnswer loss = only(s, "pick", RETURN);
+        assertEquals("", value(s, "pick"));
+        LostAnswer loss = only(s, "pick", ERASED);
+        assertEquals("a", loss.answer());
         assertEquals("not(name = ${pick})", loss.choiceFilter());
         assertEquals(Map.of("pick", "a"), loss.references());
         assertEquals(Map.of("name", "a"), loss.choice());
@@ -73,7 +75,7 @@ class FormWalkerLostReturnTest {
         LoadedForm form = survey("<area>nord</area><empty/><decoy>red</decoy><pick/><phase/>",
                 bind("pick", "string", "") + bind("phase", "string", ""),
                 one("pick", filter) + input("phase"));
-        LostAnswer loss = only(interview(form, PICK_A, CLOSE), "pick", RETURN);
+        LostAnswer loss = only(interview(form, PICK_A, CLOSE), "pick", ERASED);
         assertEquals("not(stop = ${phase}) and (zone = ${area} or tag = ${empty})"
                 + " and ${area} != '/data/decoy'", loss.choiceFilter());
         assertEquals(Map.of("phase", "close", "area", "nord", "empty", ""), loss.references());
@@ -86,7 +88,7 @@ class FormWalkerLostReturnTest {
         LoadedForm form = survey("<pick/><phase/>",
                 bind("pick", "string", "") + bind("phase", "string", ""),
                 one("pick", "string( /data/phase ) != 'close'") + input("phase"));
-        LostAnswer loss = only(interview(form, PICK_A, CLOSE), "pick", RETURN);
+        LostAnswer loss = only(interview(form, PICK_A, CLOSE), "pick", ERASED);
         assertEquals("string(${phase}) != 'close'", loss.choiceFilter());
         assertEquals(Map.of("phase", "close"), loss.references());
         assertEquals(Map.of(), loss.choice());
@@ -110,7 +112,7 @@ class FormWalkerLostReturnTest {
         assertEquals(List.of("a", "café", "b", "café", "a"),
                 losses.stream().map(LostAnswer::answer).toList());
         for (LostAnswer loss : losses) {
-            assertEquals(RETURN, loss.cause());
+            assertEquals(ERASED, loss.cause());
             assertEquals(s.number(), loss.submission());
             assertEquals(List.of(loss.answer()), loss.lost());
         }

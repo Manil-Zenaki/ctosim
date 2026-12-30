@@ -31,7 +31,7 @@ class FormWalkerLostDuringInterviewTest {
         assertEquals(List.of("caption"), loss.readers());
     }
 
-    @Test void laterErasureUsesPreTriggerValuesAndRecordsFollowFormOrder() throws Exception {
+    @Test void erasuresUseFinalisationValuesAndRecordsFollowFormOrder() throws Exception {
         LoadedForm form = survey("<earlier/><pick/><phase>open</phase><caption/><after/>",
                 bind("earlier", "string", "") + bind("pick", "string", "")
                 + bind("phase", "string", "")
@@ -41,20 +41,21 @@ class FormWalkerLostDuringInterviewTest {
                 + input("phase") + input("after"));
         Submission s = interview(form, "\"earlier\":{\"value\":\"café\"}", PICK_A, CLOSE,
                 "\"after\":{\"value\":\"yellow\"}");
-        assertEquals("café", value(s, "earlier"));
+        assertEquals("", value(s, "earlier"));
         assertEquals("", value(s, "pick"));
         assertEquals("close", value(s, "phase"));
         assertEquals(List.of(), s.warnings());
         assertEquals(List.of("earlier", "pick"), s.lostAnswers().stream().map(LostAnswer::field).toList());
         LostAnswer first = s.lostAnswers().get(0);
-        assertEquals(RETURN, first.cause());
+        assertEquals(ERASED, first.cause());
+        assertEquals("café", first.answer());
         assertEquals(Map.of("phase", "close"), first.references());
         assertEquals(List.of(), first.readers());
         LostAnswer loss = s.lostAnswers().get(1);
         assertEquals(ERASED, loss.cause());
         assertEquals("a", loss.answer());
         assertEquals(List.of("a"), loss.lost());
-        assertEquals(Map.of("phase", "open", "after", ""), loss.references());
+        assertEquals(Map.of("phase", "close", "after", "yellow"), loss.references());
         assertEquals(Map.of("stop", "close", "tag", "red"), loss.choice());
         assertEquals(List.of("caption"), loss.readers());
     }
@@ -69,25 +70,25 @@ class FormWalkerLostDuringInterviewTest {
                 "\"second\":{\"value\":\"later\"}");
     }
 
-    @Test void firstPartialErasureWinsOverASecondErasureOfTheSameMultiple() throws Exception {
+    @Test void twoFilterChangesProduceOnePartialErasureInStoredOrder() throws Exception {
         Submission s = twoClosures("a b café d", "/data/phase = 'close' or /data/second = 'later'");
         assertEquals("d", value(s, "pick"));
         assertEquals(List.of(), s.warnings());
         LostAnswer loss = only(s, "pick", ERASED);
         assertEquals("a b café d", loss.answer());
-        assertEquals(List.of("a", "café"), loss.lost());
-        assertEquals(Map.of("phase", "", "second", ""), loss.references());
+        assertEquals(List.of("a", "b", "café"), loss.lost());
+        assertEquals(Map.of("phase", "close", "second", "later"), loss.references());
         assertEquals(Map.of("stop", "close"), loss.choice());
         assertEquals(List.of("caption"), loss.readers());
     }
 
-    @Test void partialErasureTakesPriorityOverReturnOfTheSurvivingValue() throws Exception {
+    @Test void finalisationErasesAllSelectionsWhenNeitherIsStillOffered() throws Exception {
         Submission s = twoClosures("a b", "/data/phase = 'close'");
-        assertEquals("b", value(s, "pick"));
+        assertEquals("", value(s, "pick"));
         LostAnswer loss = only(s, "pick", ERASED);
         assertEquals("a b", loss.answer());
-        assertEquals(List.of("a"), loss.lost());
-        assertEquals(Map.of("phase", "", "second", ""), loss.references());
+        assertEquals(List.of("a", "b"), loss.lost());
+        assertEquals(Map.of("phase", "close", "second", "later"), loss.references());
     }
 
     // The reader depends on the updated allowance. At actual read time 'a' is
@@ -177,15 +178,22 @@ class FormWalkerLostDuringInterviewTest {
         assertEquals(Map.of("pick", "a", "allow", "before"), loss.references());
     }
 
-    @Test void orderTakesPrecedenceOverReturnWhenALaterAnswerHidesTheKeptValue() throws Exception {
-        assertOrder(luckyInterview(false, "", false, "close"));
+    @Test void erasureTakesPrecedenceOverOrderEvenWithoutALaterReader() throws Exception {
+        Submission s = luckyInterview(false, "", false, "close");
+        assertEquals("", value(s, "pick"));
+        assertEquals(List.of(), s.warnings());
+        LostAnswer loss = only(s, "pick", ERASED);
+        assertEquals("a", loss.answer());
+        assertEquals(List.of("a"), loss.lost());
+        assertEquals(Map.of("pick", "a", "allow", "a", "phase", "close"), loss.references());
+        assertEquals(List.of("zTitle", "aTitle"), loss.readers());
     }
 
     @Test void laterErasureReplacesOrderWithItsOwnSnapshot() throws Exception {
         Submission s = luckyInterview(false, "", true, "close");
         assertEquals("", value(s, "pick"));
         LostAnswer loss = only(s, "pick", ERASED);
-        assertEquals(Map.of("pick", "a", "allow", "a", "phase", ""), loss.references());
+        assertEquals(Map.of("pick", "a", "allow", "a", "phase", "close"), loss.references());
         assertEquals(List.of("zTitle", "aTitle", "late"), loss.readers());
     }
 
@@ -203,14 +211,15 @@ class FormWalkerLostDuringInterviewTest {
     }
 
     @Test void aReaderAloneDoesNotImplyOrderWhenTheHeldAnswerWasStillOffered() throws Exception {
-        LoadedForm form = survey("<pick/><caption/><phase/>",
-                bind("pick", "string", "") + calc("caption", READ) + bind("phase", "string", ""),
-                one("pick", PHASE) + input("phase"));
-        Submission s = interview(form, PICK_A, CLOSE);
+        // Read the label while hidden, then offer the choice again so ERASED cannot mask a false ORDER.
+        LoadedForm form = survey("<pick/><caption/><phase/><restore/>",
+                bind("pick", "string", "") + calc("caption", "if(/data/phase = 'close', " + READ + ", '')")
+                + bind("phase", "string", "") + bind("restore", "string", ""),
+                one("pick", PHASE + " or label = /data/restore") + input("phase") + input("restore"));
+        Submission s = interview(form, PICK_A, CLOSE, "\"restore\":{\"expr\":\"${caption}\"}");
+        assertEquals("Apple", value(s, "restore"));
         assertEquals("a", value(s, "pick"));
-        LostAnswer loss = only(s, "pick", RETURN);
-        assertEquals(List.of("caption"), loss.readers());
-        assertEquals(Map.of("phase", "close"), loss.references());
+        assertEquals(List.of(), s.lostAnswers());
     }
 
     @Test void computedAllowanceWithoutAReaderOfThisQuestionDoesNotCreateOrder() throws Exception {
