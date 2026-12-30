@@ -768,3 +768,51 @@ Clarification (Amendment 12): questions 67-69 were reviewed one by one and
 confirmed: blank cells in the order of the `choice` line (67); the rule on brackets
 applies to the value and to the filter value (68); the wording on required is free
 (69).
+
+## Amendment 13: blocking notes, and a check of the attached file
+
+### `NOTES THAT BLOCK THE FORM`
+
+The records of spec 07, Amendment 21 have a section right after `ANSWERS ERASED BY THE
+FORM`, or in its place without one. Grouping, rows, counts, `(blank)` and line breaks
+follow Amendments 1 and 10.
+
+```
+NOTES THAT BLOCK THE FORM: <F>
+  <note>, row <row>: required and still shown at the end, the form cannot be finalised
+    submissions (<k> of <N>): <s1>, <s2>, ...
+    relevance: <relevance>
+    in submission <s>: <name> = <value>; ...
+    to correct: <advice>
+```
+
+The details are those of the note's first record; `relevance` and `in submission` are
+left out when they would be empty. The wording of the advice is free (Amendment 10).
+
+- The back-check's form has the same section, at the same place among its own.
+- On `out`, one more line, like those of Amendment 10 for the two other sections, starts
+  with `NOTES THAT BLOCK THE FORM:`, gives `<F>`, names the notes and names
+  `run-report.txt`. It comes right after the line `ANSWERS ERASED BY THE FORM`, or in its
+  place. The section counts for the line `Back-check form:`.
+
+### Codes that go with several values
+
+`pulldata()` reads the first row that has a code. The test of Amendment 12 is right only
+when all the rows of the file that have the same `<key>` also have the same value in
+`<column>`, and in `<filter column>` when there is one. Rows with a blank `<key>` do not
+count. When this does not hold, the lines `constraint` and `or a blocking note` are
+replaced by one line for each of these columns that has several values, in this order:
+
+```
+    protection, attached file: give each <key> one value of <column> only; <code> has <value>, <value>
+```
+
+`<key>` and the column names have no quotes; `<code>` is the first one, in the order of
+the file, that has several values in this column, and the values are its first two
+different ones in the same order, a blank as `(blank)`. The advice then says why there is
+no constraint to copy, and still that being required is not enough.
+
+The lines of Amendment 12 stay when the file cannot be checked: it is one of the
+fictitious attachments, whose content is invented (the advice then says to check with the
+real file that each code has one value only), or its name or a column is not a quoted
+text in the call.

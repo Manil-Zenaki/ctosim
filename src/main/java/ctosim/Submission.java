@@ -137,4 +137,9 @@ public final class Submission {
     public List<UnsatisfiedConstraint> unsatisfiedConstraints() {
         return unsatisfiedConstraints;
     }
+
+    /** The required notes that prevent the form from being finalised (spec 07, Amendment 21). */
+    public java.util.List<BlockingNote> blockingNotes() {
+        throw new UnsupportedOperationException("spec 07, Amendment 21");
+    }
 }

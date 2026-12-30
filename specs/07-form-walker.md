@@ -1346,3 +1346,66 @@ finalisation, and the answers that a repair **tries** add none. Once a repair is
 made, the questions that the enumerator goes through again are reached as in
 Amendment 18: one that offers nothing then has its record, because the enumerator is
 blocked there.
+
+## Amendment 21: notes that block the form
+
+Many forms have a check written as a required note with a relevance: an enumerator
+cannot answer a note, so they are blocked until an earlier answer is changed
+(`samples/essai_terrain/FINDINGS_PROTECTIONS.md`). The walker went past them.
+
+A **blocking note** is a read-only question that rule 1 leaves unanswered, that is
+relevant and required at that moment and that holds no value. A `calculate_here`
+field is never one.
+
+### Answers kept by `search()`
+
+At a finalisation (the first and the one after corrections), the enumerator is on
+the blocking note and goes back to the questions at fault. For each blocking note, in
+form order, the walker takes the questions with `search()` that the note refers to,
+as Amendment 14 says without `fix` (its relevance and those of the groups and repeats
+around it, through calculations too, with the same rule on repeat instances), that are
+relevant and hold an answer that they do not offer (Amendment 19, `RETURN`). They lose
+this answer and are answered again as in an ordinary interview: from what they offer
+now, or blank when they may be. A question that is being corrected (spec 13, Amendment
+8) and a field that Amendment 14 never changes stay as they are.
+
+- This needs no rule in `config.repairs()`, and gives neither a warning nor a `Repair`.
+- What Amendments 5 and 19 guarantee at finalisation holds for the final instance.
+- A question answered again has no `RETURN` record. One that is required and offers
+  nothing has a record of Amendment 20.
+- With `textAudits`, the note is visited, then each question answered again.
+
+### Repairs
+
+A blocking note is also a blocked question of Amendment 14, when the walker reaches it
+and at a finalisation, there after the step above. A rule applies to it as to any
+other: the one with its name as `blocker`, otherwise `*`. It has no constraint, so the
+answers that can be changed come from its relevance; the note is unblocked when it is
+no longer relevant or no longer required. Each change has its `Repair`, with the note
+as `blocker`. `configWarnings()` has no warning for a `blocker` that names a read-only
+question whose `required` is not always false.
+
+Without a rule, or when the repair fails, the walk goes on as before: the same data, no
+warning, nothing in `unsatisfiedConstraints()`.
+
+### Records
+
+```java
+public record BlockingNote(
+        int submission,
+        String field,                      // the note's name
+        String path,                       // with repeat indices, as in a warning
+        String relevance,                  // its own relevance as in the XLSForm (Amendment 17); empty without one
+        Map<String, String> references) {} // the fields referred to, with their values
+
+public final class Submission {
+    public java.util.List<BlockingNote> blockingNotes();
+}
+```
+
+There is one record for each blocking note at the last finalisation, in form order: a
+phone would not finalise this form. `references` has the fields that its own relevance
+refers to, in order of appearance, then those of the groups and repeats around it, from
+the nearest to the outermost, with their values at that moment. The list is
+unmodifiable and may be empty; `Submission.of` gives none, and only the original of an
+interview sent twice has records.

@@ -900,3 +900,18 @@ Amendment 19. It says that:
 - a filter that uses `random()` is not checked, and a warning says so.
 
 The command and its results do not change.
+
+## Amendment 32: notes that block the form
+
+The report has a section `NOTES THAT BLOCK THE FORM` (spec 10, Amendment 13).
+
+- The command shows it in red with the other problems, every line included.
+- It saves `r(blockingnotes)`, the number of such notes in the survey, 0 without the
+  section. Those of the back-check's form count in `r(bcformproblems)`.
+- The final message in red is also shown when `r(blockingnotes)` is not 0, and gives its
+  number with the others.
+- The help file documents the result where the others are. It explains that a required
+  note blocks the enumerator, that `ctosim` goes back to the `search()` question that
+  the note is about, that for the other notes it changes the data only with the option
+  that repairs blocked questions, and that otherwise the report says that the form could
+  not be finalised.
