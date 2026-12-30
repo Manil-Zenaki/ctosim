@@ -410,7 +410,8 @@ final class FormProblems {
                         + first.submission() + ": " + shown(first.before()) + " -> " + shown(first.after()));
             }
             optional(section, "constraint: ", expressions.constraint(path).strip());
-            section.add(advice("nothing if the constraint of " + blocker + " is a check that enumerators can meet by "
+            section.add(advice("nothing if " + (expressions.constraint(path).isBlank() ? "" : "the constraint of ")
+                    + blocker + " is a check that enumerators can meet by "
                     + "correcting earlier answers; make sure that its message tells them which ones, or add constraints "
                     + "to these questions so that the error is seen at once"));
         });
