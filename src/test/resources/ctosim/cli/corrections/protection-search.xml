@@ -1,0 +1,95 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Outlet searches</h:title><model>
+    <instance><data id="outlets">
+      <region/><level/><district>Ouest</district><vacant/>
+      <simple>K1</simple><combined>K1</combined><complex>K1</complex>
+      <numbered>K1</numbered><quoted>K1</quoted><multiple>K1</multiple>
+      <portion>K1</portion><prefix>K1</prefix><suffix>K1</suffix><stale>K2</stale>
+      <absent/><mixed/><incomplete/><constant/><optional/><finish/><meta><instanceID/></meta>
+    </data></instance>
+    <instance id="columns"><root>
+      <item><name>shop_id</name><label>title</label><tag>ok</tag></item>
+    </root></instance>
+    <bind nodeset="/data/region" type="string" calculate="if(/data/finish = 'yes', 'Sud', 'Nord')"/>
+    <bind nodeset="/data/level" type="int" calculate="if(/data/finish = 'yes', 7, 6)"/>
+    <bind nodeset="/data/district" type="string"/>
+    <bind nodeset="/data/vacant" type="string"/>
+    <bind nodeset="/data/simple" type="select1"/>
+    <bind nodeset="/data/combined" type="select1" required="true()"
+          constraint=". != '0' or  /data/region  = 'Nord'"/>
+    <bind nodeset="/data/complex" type="select1" required="/data/level &gt; 0"/>
+    <bind nodeset="/data/numbered" type="select1"/>
+    <bind nodeset="/data/quoted" type="select1"/>
+    <bind nodeset="/data/multiple" type="select"/>
+    <bind nodeset="/data/portion" type="select1"/>
+    <bind nodeset="/data/prefix" type="select1" required="true()"/>
+    <bind nodeset="/data/suffix" type="select1"/>
+    <bind nodeset="/data/stale" type="select1"/>
+    <bind nodeset="/data/absent" type="select1" required="true()"/>
+    <bind nodeset="/data/mixed" type="select1" required="true()"/>
+    <bind nodeset="/data/incomplete" type="select1" required="true()"/>
+    <bind nodeset="/data/constant" type="select1" required="true()"/>
+    <bind nodeset="/data/optional" type="select1"/>
+    <bind nodeset="/data/finish" type="select1" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <!-- At the interview K1 is offered. Answering finish changes region and level. -->
+    <select1 ref="/data/simple" appearance="minimal search('outlets', 'matches', 'region',  /data/region )">
+      <label>Shop</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/combined" appearance="search('outlets', 'matches', 'region',  /data/region , 'sector', 'Côte Est')">
+      <label>Shop or alternative</label>
+      <item><label>Closed</label><value>9</value></item>
+      <item><label>title</label><value>shop_id</value></item>
+      <item><label>Refused</label><value>2</value></item>
+      <item><label>Other</label><value>10</value></item>
+    </select1>
+    <select1 ref="/data/complex" appearance="search('outlets', 'matches', 'combined', concat( /data/region , '-7'), 'rank',  /data/level  + 1)">
+      <label>Two expressions</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/numbered" appearance="search('outlets', 'matches', 'rank', 7, 'region',  /data/region )">
+      <label>Rank</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/quoted" appearance="search(&quot;outlets.csv&quot;, 'matches', &quot;sector&quot;, &quot;Côte Est&quot;, 'region',  /data/region )">
+      <label>Sector</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select ref="/data/multiple" appearance="search('outlets', 'matches', 'region',  /data/region )">
+      <label>Many shops</label><item><label>title</label><value>shop_id</value></item>
+    </select>
+    <select1 ref="/data/portion" appearance="search('outlets', 'contains', 'region',  /data/region )">
+      <label>Contains</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/prefix" appearance="search('outlets', 'startswith', 'region',  /data/region )">
+      <label>Starts with</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/suffix" appearance="search('outlets', 'endswith', 'region',  /data/region )">
+      <label>Ends with</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/stale" appearance="search('outlets', 'matches', 'region',  /data/region )">
+      <label>Unavailable on entry</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/absent" appearance="minimal search(&quot;outlets.csv&quot;, 'contains', 'region',  /data/district )">
+      <label>Absent district</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/mixed" appearance="search('outlets', 'matches', 'region',  /data/region , 'rank',  /data/level )">
+      <label>Filter and search</label>
+      <itemset nodeset="instance('columns')/root/item[tag !=  /data/district ]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/incomplete" appearance="search('outlets', 'matches', 'region',  /data/region , 'sector',  /data/vacant )">
+      <label>Missing sector</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/constant" appearance="search('outlets', 'matches', 'region', 'Est')">
+      <label>Constant</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/optional" appearance="search('outlets', 'matches', 'sector',  /data/district )">
+      <label>Optional</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/finish"><label>Finish</label>
+      <item><label>Yes</label><value>yes</value></item>
+    </select1>
+  </h:body>
+</h:html>

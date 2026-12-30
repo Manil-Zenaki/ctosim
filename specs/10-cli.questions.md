@@ -952,3 +952,9 @@ These are supplementary checks, not a successful Maven build. Logs:
 Answers to 64-66, reviewed one by one: confirmed. The advice addresses the cause
 that gives the details (64); a question with `search()` shows only the search
 (65); two instances of a question can put one submission in two lists (66).
+
+67. In what order should several blank cells be listed? `CliFilteredProtectionTest` assumes the order of the displayed choice columns, skipping populated cells and columns belonging only to another lost value.
+
+68. Does the grouping rule apply to both comparison values in a six-argument search? `nestedFunctionAndArithmeticFilterAreEachParenthesized` in `CliSearchProtectionTest` assumes both accept XPath expressions and each compound expression goes in round parentheses, including the filter value.
+
+69. How can a test recognise the free wording about required being insufficient? For each constraint in `CliSearchProtectionTest`, the advice check looks for a reference to requiring an answer and a common English indication of insufficiency, without prescribing a sentence. Unusual paraphrases may need review.

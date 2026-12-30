@@ -1,0 +1,80 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Filtered choices</h:title><model>
+    <instance><data id="filtered">
+      <district>Est</district><zone>Nord</zone><vacant/>
+      <basket>keep café other</basket><conditional>café</conditional>
+      <removed>other</removed><fixed>other</fixed><preset>café</preset>
+      <needed/><optional/><incomplete/><constant/><finish/><meta><instanceID/></meta>
+    </data></instance>
+    <instance id="goods"><root>
+      <item><name>keep</name><label>Keep</label><alpha>A</alpha><tag>ok</tag><zeta>Z</zeta><unused/></item>
+      <item><name>café</name><label>Coffee</label><alpha/><tag>ok</tag><zeta/><unused/></item>
+      <item><name>other</name><label>Other</label><alpha>A</alpha><tag/><zeta>Z</zeta><unused/></item>
+    </root></instance>
+    <bind nodeset="/data/district" type="string"/>
+    <bind nodeset="/data/zone" type="string"/>
+    <bind nodeset="/data/vacant" type="string"/>
+    <bind nodeset="/data/basket" type="select"/>
+    <bind nodeset="/data/conditional" type="select1" required="/data/zone = 'Nord'"/>
+    <bind nodeset="/data/removed" type="select1"/>
+    <bind nodeset="/data/fixed" type="select1" required="true()"/>
+    <bind nodeset="/data/preset" type="select1" required="true()"/>
+    <bind nodeset="/data/needed" type="select1" required="/data/district = 'Est'"/>
+    <bind nodeset="/data/optional" type="select1"/>
+    <bind nodeset="/data/incomplete" type="select1" required="true()"/>
+    <bind nodeset="/data/constant" type="select1" required="true()"/>
+    <bind nodeset="/data/finish" type="select1" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <select ref="/data/basket"><label>Basket</label>
+      <itemset nodeset="instance('goods')/root/item[zeta = 'Z' and tag = 'ok' and alpha = 'A']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+    <select1 ref="/data/conditional"><label>Conditional</label>
+      <itemset nodeset="instance('goods')/root/item[alpha = 'A']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/removed"><label>Optional before finish</label>
+      <itemset nodeset="instance('goods')/root/item[tag = 'ok' or  /data/finish  != 'yes']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/fixed"><label>Required before finish</label>
+      <itemset nodeset="instance('goods')/root/item[tag = 'ok' or  /data/finish  != 'yes']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/preset"><label>Required default</label>
+      <itemset nodeset="instance('goods')/root/item[alpha = 'A']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/needed"><label>Unavailable</label>
+      <itemset nodeset="instance('goods')/root/item[zeta =  current()/../zone  and alpha =  /data/district  and tag !=  /data/zone ]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/optional"><label>Optional</label>
+      <itemset nodeset="instance('goods')/root/item[zeta =  /data/zone ]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/incomplete"><label>Missing input</label>
+      <itemset nodeset="instance('goods')/root/item[zeta =  /data/zone  and tag =  /data/vacant  and alpha =  /data/district ]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/constant"><label>No inputs</label>
+      <itemset nodeset="instance('goods')/root/item[tag = 'missing']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/finish"><label>Finish</label>
+      <item><label>Yes</label><value>yes</value></item>
+    </select1>
+  </h:body>
+</h:html>

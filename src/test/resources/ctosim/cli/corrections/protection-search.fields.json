@@ -1,0 +1,22 @@
+{"form_id":"outlets","title":"Outlet searches","version":null,"fields":[
+  {"name":"region","type":"calculate","xpath":"/data/region","row":2},
+  {"name":"level","type":"calculate","xpath":"/data/level","row":3},
+  {"name":"district","type":"text","xpath":"/data/district","row":4},
+  {"name":"vacant","type":"text","xpath":"/data/vacant","row":5},
+  {"name":"simple","type":"select_one shops","xpath":"/data/simple","row":6},
+  {"name":"combined","type":"select_one alternatives","xpath":"/data/combined","row":7},
+  {"name":"complex","type":"select_one shops","xpath":"/data/complex","row":8},
+  {"name":"numbered","type":"select_one shops","xpath":"/data/numbered","row":9},
+  {"name":"quoted","type":"select_one shops","xpath":"/data/quoted","row":10},
+  {"name":"multiple","type":"select_multiple shops","xpath":"/data/multiple","row":11},
+  {"name":"portion","type":"select_one shops","xpath":"/data/portion","row":12},
+  {"name":"prefix","type":"select_one shops","xpath":"/data/prefix","row":13},
+  {"name":"suffix","type":"select_one shops","xpath":"/data/suffix","row":14},
+  {"name":"stale","type":"select_one shops","xpath":"/data/stale","row":15},
+  {"name":"absent","type":"select_one shops","xpath":"/data/absent","row":16},
+  {"name":"mixed","type":"select_one columns","xpath":"/data/mixed","row":17},
+  {"name":"incomplete","type":"select_one shops","xpath":"/data/incomplete","row":18},
+  {"name":"constant","type":"select_one shops","xpath":"/data/constant","row":19},
+  {"name":"optional","type":"select_one shops","xpath":"/data/optional","row":20},
+  {"name":"finish","type":"select_one finish","xpath":"/data/finish","row":21}
+]}
