@@ -1,0 +1,9 @@
+{"form_id":"phases","title":"Offer phases","version":null,"fields":[
+  {"name":"serial","type":"integer","xpath":"/data/serial","row":2},
+  {"name":"offset","type":"integer","xpath":"/data/offset","row":3},
+  {"name":"phase","type":"calculate","xpath":"/data/phase","row":4},
+  {"name":"pick","type":"select_one options","xpath":"/data/pick","row":5},
+  {"name":"mirror","type":"calculate","xpath":"/data/mirror","row":6},
+  {"name":"caption","type":"calculate","xpath":"/data/caption","row":7},
+  {"name":"later","type":"select_one finish","xpath":"/data/later","row":8}
+]}

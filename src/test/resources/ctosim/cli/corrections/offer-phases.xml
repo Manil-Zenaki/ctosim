@@ -1,0 +1,35 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Offer phases</h:title><model>
+    <instance><data id="phases">
+      <serial/><offset>0</offset><phase/><pick>old</pick><mirror/><caption/><later/>
+      <meta><instanceID/></meta>
+    </data></instance>
+    <instance id="options"><root>
+      <item><name>old</name><label>Previous</label></item>
+      <item><name>fresh</name><label>Replacement</label></item>
+    </root></instance>
+    <bind nodeset="/data/serial" type="int" required="true()"/>
+    <bind nodeset="/data/offset" type="int" required="true()"/>
+    <bind nodeset="/data/phase" type="int" calculate="if(/data/offset = 0, /data/serial, /data/offset - /data/serial)"/>
+    <bind nodeset="/data/pick" type="select1"/>
+    <bind nodeset="/data/mirror" type="string" calculate="if(/data/pick = 'fresh', 'fresh', 'old')"/>
+    <bind nodeset="/data/caption" type="string" calculate="jr:choice-name(/data/mirror, '/data/pick')"/>
+    <bind nodeset="/data/later" type="select1" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/serial"><label>Interview</label></input>
+    <input ref="/data/offset"><label>Phase order</label></input>
+    <!-- 1-2: fresh needs the updated mirror. 3-4: old is unavailable on entry.
+         5-6: fresh disappears only after later is answered. -->
+    <select1 ref="/data/pick"><label>Pick</label>
+      <itemset nodeset="instance('options')/root/item[(name = 'old' and ( /data/phase  &lt; 3 or  /data/phase  &gt; 4)) or (name = 'fresh' and ( /data/phase  &gt; 2 or name !=  /data/pick  or name =  /data/mirror ) and ( /data/phase  &lt; 5 or  /data/later  != 'done'))]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/later"><label>Finish</label>
+      <item><label>Done</label><value>done</value></item>
+    </select1>
+  </h:body>
+</h:html>

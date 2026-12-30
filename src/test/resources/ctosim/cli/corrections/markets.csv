@@ -1,0 +1,11 @@
+code,place,zone,id
+p,Paris,Nord,1
+q,Québec,Nord,2
+p,Paris,Nord,3
+q,Québec,Nord,4
+p,Paris,Nord,5
+q,Québec,Nord,5
+s,Sud,Été,1
+s,Sud,Été,2
+s,Sud,Été,3
+s,Sud,Été,4

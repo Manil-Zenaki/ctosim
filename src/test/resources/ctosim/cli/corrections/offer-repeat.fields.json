@@ -1,0 +1,7 @@
+{"form_id":"baskets","title":"Basket offers","version":null,"fields":[
+  {"name":"size","type":"integer","xpath":"/data/size","row":2},
+  {"name":"member","type":"begin repeat","xpath":"/data/member","row":3},
+  {"name":"slot","type":"calculate","xpath":"/data/member/slot","row":4},
+  {"name":"basket","type":"select_multiple goods","xpath":"/data/member/basket","row":5},
+  {"name":"finish","type":"select_one finish","xpath":"/data/finish","row":7}
+]}

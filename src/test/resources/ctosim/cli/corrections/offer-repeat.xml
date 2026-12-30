@@ -1,0 +1,33 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Basket offers</h:title><model>
+    <instance><data id="baskets">
+      <size>4</size>
+      <member jr:template=""><slot/><basket>keep b a</basket></member>
+      <finish/><meta><instanceID/></meta>
+    </data></instance>
+    <instance id="goods"><root>
+      <item><name>a</name><label>Apple</label><kind>fruit</kind></item>
+      <item><name>b</name><label>Bread</label><kind>blé</kind></item>
+      <item><name>keep</name><label>Water</label><kind>fixed</kind></item>
+    </root></instance>
+    <bind nodeset="/data/size" type="int" required="true()"/>
+    <bind nodeset="/data/member/slot" type="int" calculate="position(..)"/>
+    <bind nodeset="/data/member/basket" type="select"/>
+    <bind nodeset="/data/finish" type="select1" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/size"><label>Members</label></input>
+    <repeat nodeset="/data/member" jr:count="/data/size">
+      <select ref="/data/member/basket"><label>Basket</label>
+        <itemset nodeset="instance('goods')/root/item[kind = 'fixed' or ( current()/../slot  &lt; 3 and kind = 'blé') or ( current()/../slot  &gt; 2 and  /data/finish  != 'done')]">
+          <label ref="label"/><value ref="name"/>
+        </itemset>
+      </select>
+    </repeat>
+    <select1 ref="/data/finish"><label>Finish</label>
+      <item><label>Done</label><value>done</value></item>
+    </select1>
+  </h:body>
+</h:html>

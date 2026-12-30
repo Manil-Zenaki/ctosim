@@ -1,0 +1,7 @@
+{"form_id":"markets","title":"Market offers","version":null,"fields":[
+  {"name":"serial","type":"integer","xpath":"/data/serial","row":2},
+  {"name":"zone","type":"text","xpath":"/data/zone","row":3},
+  {"name":"market","type":"select_one markets","xpath":"/data/market","row":6},
+  {"name":"backup","type":"select_one columns","xpath":"/data/backup","row":7},
+  {"name":"route","type":"select_one markets","xpath":"/data/route","row":9}
+]}

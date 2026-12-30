@@ -1,0 +1,34 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Market offers</h:title><model>
+    <instance><data id="markets">
+      <serial/><zone>Nord</zone><market>p</market><backup>q</backup><route/>
+      <meta><instanceID/></meta>
+    </data></instance>
+    <instance id="columns"><root>
+      <item><name>code</name><label>place</label><show>yes</show></item>
+    </root></instance>
+    <bind nodeset="/data/serial" type="int" required="true()"/>
+    <bind nodeset="/data/zone" type="string" required="true()"/>
+    <bind nodeset="/data/market" type="select1"/>
+    <bind nodeset="/data/backup" type="select1"/>
+    <bind nodeset="/data/route" type="select1" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/serial"><label>Interview</label></input>
+    <input ref="/data/zone"><label>Region</label></input>
+    <select1 ref="/data/market" appearance="minimal search('markets', 'matches', 'zone',  /data/zone , 'id',  /data/serial )">
+      <label>Market</label><item><label>place</label><value>code</value></item>
+    </select1>
+    <select1 ref="/data/backup" appearance="search('markets', 'matches', 'id',  /data/serial , 'zone',  /data/zone )">
+      <label>Second market</label>
+      <itemset nodeset="instance('columns')/root/item[show = 'yes']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/route" appearance="search('markets', 'matches', 'zone',  /data/zone , 'id', '1')">
+      <label>Route</label><item><label>place</label><value>code</value></item>
+    </select1>
+  </h:body>
+</h:html>

@@ -1,0 +1,1 @@
+{"id":"serial","missingRate":0,"fields":{"serial":{"min":1,"max":4},"offset":{"value":5},"pick":{"value":"fresh"}}}

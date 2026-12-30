@@ -942,3 +942,9 @@ These are supplementary checks, not a successful Maven build. Logs:
 62. Which loss cause or field should be expected when engine evaluation order or navigation determines it? `CliLostAnswerReportTest` and `repeatNavigationErrorsShowExpressionsForTheFieldNamedByTheEngine` use the public fieldwork records for those decisions. They assume a repeat named in an error shows its direct `jr:count` reference as `${two}`.
 
 63. Can a repair have no constraint to display? Spec 07 Amendment 14 describes repairs only after constraint failures. `CliCorrectionSectionsTest` covers the constraint line when present and leaves the unreachable omission case open.
+
+64. Which cause should the advice address when several are listed? `CliOfferReportTest` assumes it covers at least the cause supplying the details. It looks for broad English cues about that cause or what to inspect, so equivalent wording may need more vocabulary.
+
+65. Can a loss show both expressions? Spec 07 Amendment 19 gives a `search()` loss an empty `choiceFilter`. `CliOfferReportTest` expects only the search even for `backup`, which also has an itemset filter, and only the filter for ordinary filtered questions. It leaves the relative order of two nonempty expressions untested.
+
+66. Can a submission appear in two lists for one question? The repeat tests in `CliOfferReportTest` assume distinct submission numbers are counted separately per cause when different instances lose answers for different reasons. The first instance of the highest-priority cause supplies the details.
