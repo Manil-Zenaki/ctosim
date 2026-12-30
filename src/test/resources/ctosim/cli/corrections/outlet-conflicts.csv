@@ -1,0 +1,12 @@
+title,shop_id,sector,rank,combined,region,sortby
+Boutique,K1,Côte Est,7,Nord-7,Nord,9
+Kiosque,K2,Côte Est,8,Sud-8,Sud,8
+Ignored,,alpha,0,zero,alpha,1
+Ignored,,beta,1,one,beta,2
+"Marché, central",Z9,Marché,0,x,"Île, Ouest",90
+Autre,A2,Zone,0,x,Est,4
+Copie,Z9,Marché,0,x,"Île, Ouest",80
+Deux,A2,,0,x,Est,5
+Trois,A2,Foire,0,x,est,6
+Suite,Z9,Marché,0,x,"Côte ""B""",70
+Fin,Z9,Marché,0,x,Troisième,60

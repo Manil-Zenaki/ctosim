@@ -1,0 +1,30 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Roster</h:title><model>
+    <instance><data id="roster">
+      <serial/><one/><two/><size>2</size>
+      <member jr:template=""><ordinal/><review/></member>
+      <household><review/></household><meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/serial" type="int" required="true()"/>
+    <bind nodeset="/data/one" type="string" readonly="true()" required="true()" relevant=" /data/serial  = 1"/>
+    <bind nodeset="/data/two" type="string" readonly="true()" required="true()" relevant=" /data/serial  = 2"/>
+    <bind nodeset="/data/size" type="int"/>
+    <bind nodeset="/data/member/ordinal" type="int" calculate="position(..)"/>
+    <bind nodeset="/data/member/review" type="string" readonly="true()" required="true()"
+          relevant=" ../ordinal  &gt; 0 and  /data/serial  &gt; 0"/>
+    <bind nodeset="/data/household/review" type="string" readonly="true()" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/serial"><label>Number</label></input>
+    <input ref="/data/one"><label>First number</label></input>
+    <input ref="/data/two"><label>Second number</label></input>
+    <repeat nodeset="/data/member" jr:count="/data/size">
+      <input ref="/data/member/review"><label>Review member</label></input>
+    </repeat>
+    <group ref="/data/household"><label>Household</label>
+      <input ref="/data/household/review"><label>Review household</label></input>
+    </group>
+  </h:body>
+</h:html>

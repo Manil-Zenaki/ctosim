@@ -1,0 +1,11 @@
+shop_id,title,region,sector,rank,combined
+K1,Boutique,Nord,Côte Est,7,Nord-7
+K2,Kiosque,Sud,Côte Est,8,Sud-8
+K1,Renamed,Nord,Côte Est,5,Nord-7
+k1,Different case,Ouest,Foire,4,x
+01,Leading zero,Ouest,Foire,4,x
+1,No zero,West,Other,4,x
+,Empty,Nord,Côte Est,7,Nord-7
+,Blank,West,Other,8,Sud-8
+X,Twice,Other,,9,a
+X,Again,Other,,9,a

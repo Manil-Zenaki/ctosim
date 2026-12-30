@@ -1,0 +1,11 @@
+{"form_id":"roster","title":"Roster","version":null,"fields":[
+  {"name":"serial","type":"integer","xpath":"/data/serial","row":2},
+  {"name":"one","type":"note","xpath":"/data/one","row":3},
+  {"name":"two","type":"note","xpath":"/data/two","row":4},
+  {"name":"size","type":"calculate","xpath":"/data/size","row":5},
+  {"name":"member","type":"begin repeat","xpath":"/data/member","row":6},
+  {"name":"ordinal","type":"calculate","xpath":"/data/member/ordinal","row":7},
+  {"name":"review","type":"note","xpath":"/data/member/review","row":8},
+  {"name":"household","type":"begin group","xpath":"/data/household","row":10},
+  {"name":"review","type":"note","xpath":"/data/household/review","row":11}
+]}

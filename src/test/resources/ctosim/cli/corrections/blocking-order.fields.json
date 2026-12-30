@@ -1,0 +1,10 @@
+{"form_id":"sections","title":"Section order","version":null,"fields":[
+  {"name":"mode","type":"text","xpath":"/data/mode","row":2},
+  {"name":"region","type":"calculate","xpath":"/data/region","row":3},
+  {"name":"bad_pattern","type":"text","xpath":"/data/bad_pattern","row":4},
+  {"name":"vacancy","type":"select_one outlets","xpath":"/data/vacancy","row":5},
+  {"name":"market","type":"select_one outlets","xpath":"/data/market","row":6},
+  {"name":"stop_here","type":"note","xpath":"/data/stop_here","row":7},
+  {"name":"finish","type":"select_one done","xpath":"/data/finish","row":8},
+  {"name":"impossible","type":"select_one options","xpath":"/data/impossible","row":9}
+]}

@@ -1,0 +1,37 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Note details</h:title><model>
+    <instance><data id="details">
+      <origin>Île&#13;de&#10;Ré</origin><district>Côte</district><empty/><open>yes</open>
+      <outer><inner><alert/><inherited/></inner></outer>
+      <constant/><unlisted/><temporary/><optional/><filled>done</filled><finish/>
+      <meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/outer" relevant=" /data/origin  != ''"/>
+    <bind nodeset="/data/outer/inner" relevant=" /data/open  = 'yes'"/>
+    <bind nodeset="/data/outer/inner/alert" type="string" readonly="true()" required="true()"
+          relevant=" /data/district  = 'Côte' and&#13;&#10; /data/empty  = '' and&#10; /data/finish  = 'yes'"/>
+    <bind nodeset="/data/outer/inner/inherited" type="string" readonly="true()" required="true()"/>
+    <bind nodeset="/data/constant" type="string" readonly="true()" required="true()" relevant="1 = 1"/>
+    <bind nodeset="/data/unlisted" type="string" readonly="true()" required="true()"/>
+    <bind nodeset="/data/temporary" type="string" readonly="true()" required="true()" relevant="/data/finish != 'yes'"/>
+    <bind nodeset="/data/optional" type="string" readonly="true()"/>
+    <bind nodeset="/data/filled" type="string" readonly="true()" required="true()"/>
+    <bind nodeset="/data/finish" type="select1" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <group ref="/data/outer"><label>Origin</label>
+      <group ref="/data/outer/inner"><label>Status</label>
+        <input ref="/data/outer/inner/alert"><label>Review district</label></input>
+        <input ref="/data/outer/inner/inherited"><label>Review status</label></input>
+      </group>
+    </group>
+    <input ref="/data/constant"><label>Constant</label></input>
+    <input ref="/data/unlisted"><label>Not in the catalog</label></input>
+    <input ref="/data/temporary"><label>Only until finish</label></input>
+    <input ref="/data/optional"><label>Information</label></input>
+    <input ref="/data/filled"><label>Already filled</label></input>
+    <select1 ref="/data/finish"><label>Finish</label><item><label>Yes</label><value>yes</value></item></select1>
+  </h:body>
+</h:html>

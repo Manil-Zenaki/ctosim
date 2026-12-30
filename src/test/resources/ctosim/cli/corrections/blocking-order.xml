@@ -1,0 +1,34 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Section order</h:title><model>
+    <instance><data id="sections">
+      <mode>move</mode><region/><bad_pattern/><vacancy/><market>K1</market>
+      <stop_here/><finish/><impossible/><meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/mode" type="string" required="true()"/>
+    <bind nodeset="/data/region" type="string"
+          calculate="if(/data/finish = 'yes' and /data/mode = 'move', 'Sud', 'Nord')"/>
+    <bind nodeset="/data/bad_pattern" type="string" relevant="/data/mode = 'move'"
+          required="true()" constraint="regex(., '[')"/>
+    <bind nodeset="/data/vacancy" type="select1" relevant="/data/mode != 'plain'"/>
+    <bind nodeset="/data/market" type="select1"/>
+    <bind nodeset="/data/stop_here" type="string" readonly="true()" required="/data/mode != 'skip'"/>
+    <bind nodeset="/data/finish" type="select1" required="true()"/>
+    <bind nodeset="/data/impossible" type="select1" required="true()" relevant="/data/mode = 'move'"
+          constraint=". = 'other'"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/mode"><label>Mode</label></input>
+    <input ref="/data/bad_pattern"><label>Pattern</label></input>
+    <select1 ref="/data/vacancy" appearance="search('outlets', 'matches', 'region', 'Absent')">
+      <label>No outlet</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/market" appearance="search('outlets', 'matches', 'region',  /data/region )">
+      <label>Market</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <input ref="/data/stop_here"><label>Check the interview</label></input>
+    <select1 ref="/data/finish"><label>Finish</label><item><label>Yes</label><value>yes</value></item></select1>
+    <select1 ref="/data/impossible"><label>Invalid</label><item><label>Only</label><value>only</value></item></select1>
+  </h:body>
+</h:html>

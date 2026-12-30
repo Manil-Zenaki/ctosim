@@ -1,0 +1,6 @@
+shop_id,title,region,sector,rank,combined
+K1,Boutique,Nord,Côte Est,7,Nord-7
+K2,Kiosque,Sud,Côte Est,8,Sud-8
+B5,One,Ouest
+B5,Two,Ouest,,2,y
+B5,Three,Ouest,Fête,3,z

@@ -1,0 +1,14 @@
+{"form_id":"unchecked","title":"Unchecked sources","version":null,"fields":[
+  {"name":"source","type":"calculate","xpath":"/data/source","row":2},
+  {"name":"match_col","type":"calculate","xpath":"/data/match_col","row":3},
+  {"name":"filter_col","type":"calculate","xpath":"/data/filter_col","row":4},
+  {"name":"zone","type":"calculate","xpath":"/data/zone","row":5},
+  {"name":"child_code","type":"calculate","xpath":"/data/child_code","row":6},
+  {"name":"by_file","type":"select_one shops","xpath":"/data/by_file","row":7},
+  {"name":"by_match","type":"select_one shops","xpath":"/data/by_match","row":8},
+  {"name":"by_filter","type":"select_one shops","xpath":"/data/by_filter","row":9},
+  {"name":"literal","type":"select_one shops","xpath":"/data/literal","row":10},
+  {"name":"parent","type":"select_one areas","xpath":"/data/parent","row":11},
+  {"name":"child","type":"select_one branches","xpath":"/data/child","row":12},
+  {"name":"finish","type":"select_one done","xpath":"/data/finish","row":13}
+]}

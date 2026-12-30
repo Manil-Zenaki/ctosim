@@ -958,3 +958,9 @@ that gives the details (64); a question with `search()` shows only the search
 68. Does the grouping rule apply to both comparison values in a six-argument search? `nestedFunctionAndArithmeticFilterAreEachParenthesized` in `CliSearchProtectionTest` assumes both accept XPath expressions and each compound expression goes in round parentheses, including the filter value.
 
 69. How can a test recognise the free wording about required being insufficient? For each constraint in `CliSearchProtectionTest`, the advice check looks for a reference to requiring an answer and a common English indication of insufficiency, without prescribing a sentence. Unusual paraphrases may need review.
+
+70. Which code comes first if a later code shows its second value sooner? The file-order tests in `CliAttachedFileProtectionTest` use the earliest first row among conflicting codes for each column, ignoring the choice list's `sortby` order.
+
+71. Does one unquoted column prevent checking the other column? The dynamic-column tests in `CliAttachedFileProtectionTest` assume the whole search keeps both Amendment 12 expressions, even when the quoted column alone would show a conflict.
+
+72. How can tests recognise the two new explanations in free prose? `conflictAdvice` and `realFileAdvice` in `CliAttachedFileProtectionTest` look for English terms conveying the ambiguity and insufficiency of required, or verification of one value per code in the real file. Unusual paraphrases may need review.

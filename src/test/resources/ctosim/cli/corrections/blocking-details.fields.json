@@ -1,0 +1,15 @@
+{"form_id":"details","title":"Note details","version":null,"fields":[
+  {"name":"origin","type":"calculate","xpath":"/data/origin","row":2},
+  {"name":"district","type":"calculate","xpath":"/data/district","row":3},
+  {"name":"empty","type":"calculate","xpath":"/data/empty","row":4},
+  {"name":"open","type":"calculate","xpath":"/data/open","row":5},
+  {"name":"outer","type":"begin group","xpath":"/data/outer","row":6},
+  {"name":"inner","type":"begin group","xpath":"/data/outer/inner","row":7},
+  {"name":"alert","type":"note","xpath":"/data/outer/inner/alert","row":8},
+  {"name":"inherited","type":"note","xpath":"/data/outer/inner/inherited","row":9},
+  {"name":"constant","type":"note","xpath":"/data/constant","row":12},
+  {"name":"temporary","type":"note","xpath":"/data/temporary","row":14},
+  {"name":"optional","type":"note","xpath":"/data/optional","row":15},
+  {"name":"filled","type":"text","xpath":"/data/filled","row":16},
+  {"name":"finish","type":"select_one done","xpath":"/data/finish","row":17}
+]}

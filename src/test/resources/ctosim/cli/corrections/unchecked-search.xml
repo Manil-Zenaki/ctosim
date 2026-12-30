@@ -1,0 +1,46 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Unchecked sources</h:title><model>
+    <instance><data id="unchecked">
+      <source>outlets</source><match_col>region</match_col><filter_col>sector</filter_col>
+      <zone/><child_code/><by_file>K1</by_file><by_match>K1</by_match><by_filter>K1</by_filter>
+      <literal>K1</literal><parent>1</parent><child>11</child><finish/><meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/source" type="string"/>
+    <bind nodeset="/data/match_col" type="string"/>
+    <bind nodeset="/data/filter_col" type="string"/>
+    <bind nodeset="/data/zone" type="string" calculate="if(/data/finish = 'yes', 'Sud', 'Nord')"/>
+    <bind nodeset="/data/child_code" type="string" calculate="if(/data/finish = 'yes', '21', '11')"/>
+    <bind nodeset="/data/by_file" type="select1" required="true()"/>
+    <bind nodeset="/data/by_match" type="select1" required="true()"/>
+    <bind nodeset="/data/by_filter" type="select1" required="true()"/>
+    <bind nodeset="/data/literal" type="select1" required="true()"/>
+    <bind nodeset="/data/parent" type="select1"/>
+    <bind nodeset="/data/child" type="select1" required="true()"/>
+    <bind nodeset="/data/finish" type="select1" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <select1 ref="/data/by_file" appearance="search( /data/source , 'matches', 'region',  /data/zone )">
+      <label>Source</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/by_match" appearance="search('outlets', 'matches',  /data/match_col ,  /data/zone , 'sector', 'Côte Est')">
+      <label>Match column</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/by_filter" appearance="search('outlets', 'matches', 'region',  /data/zone ,  /data/filter_col , 'Côte Est')">
+      <label>Filter column</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <select1 ref="/data/literal" appearance="search('outlets', 'matches', 'region',  /data/zone )">
+      <label>Real file</label><item><label>title</label><value>shop_id</value></item>
+    </select1>
+    <!-- Fictitious levels give parent 1 several children (11, 12, 13).
+         Both searches initially match child 11, then only 21. -->
+    <select1 ref="/data/parent" appearance="search('tree', 'matches', 'branch',  /data/child_code )">
+      <label>Parent</label><item><label>area_label</label><value>area</value></item>
+    </select1>
+    <select1 ref="/data/child" appearance="search('tree', 'matches', 'branch',  /data/child_code )">
+      <label>Child</label><item><label>branch_label</label><value>branch</value></item>
+    </select1>
+    <select1 ref="/data/finish"><label>Finish</label><item><label>Yes</label><value>yes</value></item></select1>
+  </h:body>
+</h:html>
