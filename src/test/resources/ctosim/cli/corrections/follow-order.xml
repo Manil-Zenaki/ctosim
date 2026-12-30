@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Follow order</h:title>
+    <model>
+      <instance>
+        <data id="follow_order" version="1">
+          <size>2</size>
+          <family>Smith</family>
+          <badge/>
+          <visits jr:template="">
+              <amount>4</amount>
+              <copy/>
+          </visits>
+          <costs_count/>
+          <costs jr:template="">
+              <item/>
+          </costs>
+          <tail/>
+        </data>
+      </instance>
+      <bind nodeset="/data/size" type="int"/>
+      <bind nodeset="/data/family" type="string"/>
+      <bind nodeset="/data/badge" type="string" calculate="concat( /data/family ,&#10;' – café ',&#13; /data/size )" readonly="false()"/>
+      <bind nodeset="/data/visits/amount" type="int"/>
+      <bind nodeset="/data/visits/copy" type="int" calculate="(../amount) +  /data/size "/>
+      <bind nodeset="/data/costs_count" type="int" calculate=" /data/size  +&#10;1"/>
+      <bind nodeset="/data/costs/item" type="string"/>
+      <bind nodeset="/data/tail" type="string" calculate="/data/badge"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/size"><label>size</label></input>
+    <input ref="/data/family"><label>family</label></input>
+    <input ref="/data/badge"><label>badge</label></input>
+    <group ref="/data/visits"><label>visits</label>
+      <repeat nodeset="/data/visits" jr:count="/data/size">
+        <input ref="/data/visits/amount"><label>amount</label></input>
+        <input ref="/data/visits/copy"><label>copy</label></input>
+      </repeat>
+    </group>
+    <group ref="/data/costs"><label>costs</label>
+      <repeat nodeset="/data/costs" jr:count="/data/costs_count">
+        <input ref="/data/costs/item"><label>item</label></input>
+      </repeat>
+    </group>
+    <input ref="/data/tail"><label>tail</label></input>
+  </h:body>
+</h:html>

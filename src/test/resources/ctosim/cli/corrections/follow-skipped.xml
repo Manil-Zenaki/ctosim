@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Follow skipped</h:title>
+    <model>
+      <instance>
+        <data id="follow_skipped" version="1">
+          <size>0</size>
+          <optional>
+            <unseen/>
+          </optional>
+          <people jr:template="">
+              <initial/>
+          </people>
+        </data>
+      </instance>
+      <bind nodeset="/data/size" type="int"/>
+      <bind nodeset="/data/optional" relevant="/data/size > 0"/>
+      <bind nodeset="/data/optional/unseen" type="string" calculate="concat('ID-', /data/size )"/>
+      <bind nodeset="/data/people/initial" type="int" calculate="/data/size"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/size"><label>size</label></input>
+    <group ref="/data/optional"><label>optional</label>
+      <input ref="/data/optional/unseen"><label>unseen</label></input>
+    </group>
+    <group ref="/data/people"><label>people</label>
+      <repeat nodeset="/data/people" jr:count="/data/size">
+        <input ref="/data/people/initial"><label>initial</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

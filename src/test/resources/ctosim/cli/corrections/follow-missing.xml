@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Follow missing</h:title>
+    <model>
+      <instance>
+        <data id="follow_missing" version="1">
+          <section>
+            <amount>1</amount>
+            <extra>2</extra>
+            <subtotal/>
+          </section>
+          <rows jr:template="">
+              <detail/>
+          </rows>
+          <grand/>
+        </data>
+      </instance>
+      <bind nodeset="/data/section/amount" type="int"/>
+      <bind nodeset="/data/section/extra" type="int"/>
+      <bind nodeset="/data/section/subtotal" type="int" calculate=" /data/section/extra  +  /data/section/amount "/>
+      <bind nodeset="/data/rows/detail" type="string"/>
+      <bind nodeset="/data/grand" type="int" calculate="/data/section/subtotal"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/section"><label>section</label>
+      <input ref="/data/section/amount"><label>amount</label></input>
+      <input ref="/data/section/extra"><label>extra</label></input>
+      <input ref="/data/section/subtotal"><label>subtotal</label></input>
+    </group>
+    <group ref="/data/rows"><label>rows</label>
+      <repeat nodeset="/data/rows" jr:count="/data/section/amount">
+        <input ref="/data/rows/detail"><label>detail</label></input>
+      </repeat>
+    </group>
+    <input ref="/data/grand"><label>grand</label></input>
+  </h:body>
+</h:html>

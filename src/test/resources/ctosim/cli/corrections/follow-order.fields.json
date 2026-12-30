@@ -1,0 +1,16 @@
+{
+  "form_id": "follow_order",
+  "title": "Follow order",
+  "version": "1",
+  "fields": [
+    {"name":"size","type":"integer","xpath":"/data/size","row":4},
+    {"name":"family","type":"text","xpath":"/data/family","row":7},
+    {"name":"badge","type":"text","xpath":"/data/badge","row":10},
+    {"name":"visits","type":"begin repeat","xpath":"/data/visits","row":15},
+    {"name":"amount","type":"integer","xpath":"/data/visits/amount","row":17},
+    {"name":"copy","type":"integer","xpath":"/data/visits/copy","row":22},
+    {"name":"costs","type":"begin repeat","xpath":"/data/costs","row":29},
+    {"name":"item","type":"text","xpath":"/data/costs/item","row":30},
+    {"name":"tail","type":"text","xpath":"/data/tail","row":34}
+  ]
+}

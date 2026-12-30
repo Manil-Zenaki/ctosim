@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Follow blocked</h:title>
+    <model>
+      <instance>
+        <data id="follow_blocked" version="1">
+          <size>2</size>
+          <stop_here/>
+          <estimate/>
+          <impossible/>
+        </data>
+      </instance>
+      <bind nodeset="/data/size" type="int"/>
+      <bind nodeset="/data/stop_here" type="string" readonly="true()" required="true()"/>
+      <bind nodeset="/data/estimate" type="int" calculate="/data/size"/>
+      <bind nodeset="/data/impossible" type="int" required="true()" constraint=". > 7 and . &lt; 3"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/size"><label>size</label></input>
+    <input ref="/data/stop_here"><label>stop_here</label></input>
+    <input ref="/data/estimate"><label>estimate</label></input>
+    <input ref="/data/impossible"><label>impossible</label></input>
+  </h:body>
+</h:html>

@@ -964,3 +964,13 @@ that gives the details (64); a question with `search()` shows only the search
 71. Does one unquoted column prevent checking the other column? The dynamic-column tests in `CliAttachedFileProtectionTest` assume the whole search keeps both Amendment 12 expressions, even when the quoted column alone would show a conflict.
 
 72. How can tests recognise the two new explanations in free prose? `conflictAdvice` and `realFileAdvice` in `CliAttachedFileProtectionTest` look for English terms conveying the ambiguity and insufficiency of required, or verification of one value per code in the real file. Unusual paraphrases may need review.
+
+73. Which brackets surround a compound count? The repeat assertions in `CliCorrectionRiskTest` assume XPath parentheses around the full expression in the protection only. A reference to a survey calculate stays a single field, unlike a converter-generated count node.
+
+74. How should conditional read-only status affect the report? `bothKindsFollowCalculationsThroughReadOnlyFieldsButStopAtEditablePrefills` treats a question that can be edited in another interview as editable for both inclusion and dependency traversal, even if locked throughout this run.
+
+75. Is a repeat containing only read-only questions protected? `protectionMustReachEveryEditableQuestionInsideTheRepeat` assumes yes because no editable question lacks a guard. It also takes any actual call in the specified relevance as sufficient, regardless of the comparison used.
+
+76. What identifies a distinct dependency when names coincide? `equalNamesInDifferentGroupsAreResolvedAndDeduplicatedByPath` uses full instance paths without indices, as in Amendment 1, so the same name can appear with two different rows.
+
+77. How should free advice be checked? `CliCorrectionRiskTest.advice` requires the field name and additional alphabetic text on the same line. Whether that text gives useful English guidance remains a matter for review.

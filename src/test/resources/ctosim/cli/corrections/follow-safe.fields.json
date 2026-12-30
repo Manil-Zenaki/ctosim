@@ -1,0 +1,21 @@
+{
+  "form_id": "follow_safe",
+  "title": "Follow safe",
+  "version": "1",
+  "fields": [
+    {"name":"size","type":"integer","xpath":"/data/size","row":3},
+    {"name":"display","type":"text","xpath":"/data/display","row":4},
+    {"name":"constant","type":"calculate","xpath":"/data/constant","row":5},
+    {"name":"fixed_here","type":"calculate_here","xpath":"/data/fixed_here","row":6},
+    {"name":"fixed_copy","type":"integer","xpath":"/data/fixed_copy","row":8},
+    {"name":"caption","type":"text","xpath":"/data/caption","row":9},
+    {"name":"derived","type":"integer","xpath":"/data/derived","row":10},
+    {"name":"ordinary","type":"integer","xpath":"/data/ordinary","row":11},
+    {"name":"free","type":"begin repeat","xpath":"/data/free","row":13},
+    {"name":"comment","type":"text","xpath":"/data/free/comment","row":14},
+    {"name":"fixed","type":"begin repeat","xpath":"/data/fixed","row":17},
+    {"name":"detail","type":"text","xpath":"/data/fixed/detail","row":18},
+    {"name":"indirect","type":"begin repeat","xpath":"/data/indirect","row":20},
+    {"name":"code","type":"integer","xpath":"/data/indirect/code","row":21}
+  ]
+}

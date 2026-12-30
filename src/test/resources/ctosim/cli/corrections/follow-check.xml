@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Follow check</h:title>
+    <model>
+      <instance>
+        <data id="follow_check" version="1">
+          <size>2</size>
+          <revision/>
+          <visitors>2</visitors>
+          <guests jr:template="">
+              <guest_name/>
+          </guests>
+        </data>
+      </instance>
+      <bind nodeset="/data/size" type="int"/>
+      <bind nodeset="/data/revision" type="int" calculate="/data/size"/>
+      <bind nodeset="/data/visitors" type="int"/>
+      <bind nodeset="/data/guests/guest_name" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/size"><label>size</label></input>
+    <input ref="/data/revision"><label>revision</label></input>
+    <input ref="/data/visitors"><label>visitors</label></input>
+    <group ref="/data/guests"><label>guests</label>
+      <repeat nodeset="/data/guests" jr:count="/data/visitors">
+        <input ref="/data/guests/guest_name"><label>guest_name</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

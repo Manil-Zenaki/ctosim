@@ -1,0 +1,15 @@
+{
+  "form_id": "follow_inside",
+  "title": "Follow inside",
+  "version": "1",
+  "fields": [
+    {"name":"size","type":"integer","xpath":"/data/size","row":3},
+    {"name":"roster","type":"begin repeat","xpath":"/data/roster","row":6},
+    {"name":"person","type":"text","xpath":"/data/roster/person","row":7},
+    {"name":"total","type":"calculate","xpath":"/data/total","row":10},
+    {"name":"jobs","type":"begin repeat","xpath":"/data/jobs","row":12},
+    {"name":"hours","type":"integer","xpath":"/data/jobs/hours","row":13},
+    {"name":"other","type":"begin repeat","xpath":"/data/other","row":16},
+    {"name":"label_text","type":"text","xpath":"/data/other/label_text","row":17}
+  ]
+}

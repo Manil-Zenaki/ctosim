@@ -1,0 +1,16 @@
+{
+  "form_id": "follow_paths",
+  "title": "Follow paths",
+  "version": "1",
+  "fields": [
+    {"name":"first","type":"begin group","xpath":"/data/first","row":3},
+    {"name":"units","type":"integer","xpath":"/data/first/units","row":6},
+    {"name":"quote","type":"integer","xpath":"/data/first/quote","row":9},
+    {"name":"second","type":"begin group","xpath":"/data/second","row":12},
+    {"name":"units","type":"integer","xpath":"/data/second/units","row":14},
+    {"name":"quote","type":"integer","xpath":"/data/second/quote","row":16},
+    {"name":"fees","type":"begin repeat","xpath":"/data/fees","row":19},
+    {"name":"fee_name","type":"text","xpath":"/data/fees/fee_name","row":20},
+    {"name":"description","type":"text","xpath":"/data/description","row":23}
+  ]
+}

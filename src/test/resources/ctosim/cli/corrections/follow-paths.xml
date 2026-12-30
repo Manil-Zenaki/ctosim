@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Follow paths</h:title>
+    <model>
+      <instance>
+        <data id="follow_paths" version="1">
+          <first>
+            <units>1</units>
+            <quote/>
+          </first>
+          <second>
+            <units/>
+            <quote/>
+          </second>
+          <fees_count/>
+          <fees jr:template="">
+              <fee_name/>
+          </fees>
+          <description/>
+        </data>
+      </instance>
+      <bind nodeset="/data/first/units" type="int"/>
+      <bind nodeset="/data/first/quote" type="int" calculate="../units"/>
+      <bind nodeset="/data/second/units" type="int" calculate="1"/>
+      <bind nodeset="/data/second/quote" type="int" calculate="../units"/>
+      <bind nodeset="/data/fees_count" type="int" calculate=" /data/second/units  +  /data/first/units  +  /data/second/units "/>
+      <bind nodeset="/data/fees/fee_name" type="string"/>
+      <bind nodeset="/data/description" type="string" calculate="concat('/data/first/units: ', /data/second/quote )"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/first"><label>first</label>
+      <input ref="/data/first/units"><label>units</label></input>
+      <input ref="/data/first/quote"><label>quote</label></input>
+    </group>
+    <group ref="/data/second"><label>second</label>
+      <input ref="/data/second/units"><label>units</label></input>
+      <input ref="/data/second/quote"><label>quote</label></input>
+    </group>
+    <group ref="/data/fees"><label>fees</label>
+      <repeat nodeset="/data/fees" jr:count="/data/fees_count">
+        <input ref="/data/fees/fee_name"><label>fee_name</label></input>
+      </repeat>
+    </group>
+    <input ref="/data/description"><label>description</label></input>
+  </h:body>
+</h:html>

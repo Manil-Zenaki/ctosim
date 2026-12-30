@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:ctosim="urn:ctosim:xforms">
+  <h:head>
+    <h:title>Follow chain</h:title>
+    <model>
+      <instance>
+        <data id="follow_chain" version="1">
+          <zulu>1</zulu>
+          <alpha>1</alpha>
+          <toggle>1</toggle>
+          <hidden/>
+          <onsite/>
+          <locked/>
+          <draft/>
+          <mirror/>
+          <next_answer/>
+          <plots_count/>
+          <plots jr:template="">
+              <crop/>
+          </plots>
+          <limit/>
+          <stock jr:template="">
+              <animal/>
+          </stock>
+        </data>
+      </instance>
+      <bind nodeset="/data/zulu" type="int"/>
+      <bind nodeset="/data/alpha" type="int"/>
+      <bind nodeset="/data/toggle" type="int"/>
+      <bind nodeset="/data/hidden" type="string" calculate="/data/alpha + /data/zulu"/>
+      <bind nodeset="/data/onsite" type="string" readonly="true()" ctosim:calculate-here="/data/hidden"/>
+      <bind nodeset="/data/locked" type="int" readonly="true()" calculate="number(/data/onsite)"/>
+      <bind nodeset="/data/draft" type="int" readonly="/data/toggle = 1" calculate=" /data/locked  +  /data/alpha "/>
+      <bind nodeset="/data/mirror" type="string" calculate="/data/draft"/>
+      <bind nodeset="/data/next_answer" type="int" calculate=" /data/mirror  +  /data/draft "/>
+      <bind nodeset="/data/plots_count" type="int" calculate="if( /data/mirror  > 0, 2, 1)"/>
+      <bind nodeset="/data/plots/crop" type="string"/>
+      <bind nodeset="/data/limit" type="int" calculate="if(/data/locked > 0, 2, 1)"/>
+      <bind nodeset="/data/stock/animal" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/zulu"><label>zulu</label></input>
+    <input ref="/data/alpha"><label>alpha</label></input>
+    <input ref="/data/toggle"><label>toggle</label></input>
+    <input ref="/data/onsite"><label>onsite</label></input>
+    <input ref="/data/locked"><label>locked</label></input>
+    <input ref="/data/draft"><label>draft</label></input>
+    <input ref="/data/next_answer"><label>next_answer</label></input>
+    <group ref="/data/plots"><label>plots</label>
+      <repeat nodeset="/data/plots" jr:count="/data/plots_count">
+        <input ref="/data/plots/crop"><label>crop</label></input>
+      </repeat>
+    </group>
+    <group ref="/data/stock"><label>stock</label>
+      <repeat nodeset="/data/stock" jr:count="/data/limit">
+        <input ref="/data/stock/animal"><label>animal</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

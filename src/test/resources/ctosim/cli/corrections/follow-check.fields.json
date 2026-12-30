@@ -1,0 +1,12 @@
+{
+  "form_id": "follow_check",
+  "title": "Follow check",
+  "version": "1",
+  "fields": [
+    {"name":"size","type":"integer","xpath":"/data/size","row":42},
+    {"name":"revision","type":"integer","xpath":"/data/revision","row":44},
+    {"name":"visitors","type":"integer","xpath":"/data/visitors","row":48},
+    {"name":"guests","type":"begin repeat","xpath":"/data/guests","row":49},
+    {"name":"guest_name","type":"text","xpath":"/data/guests/guest_name","row":50}
+  ]
+}

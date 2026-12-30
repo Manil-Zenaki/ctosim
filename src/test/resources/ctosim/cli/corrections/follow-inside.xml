@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Follow inside</h:title>
+    <model>
+      <instance>
+        <data id="follow_inside" version="1">
+          <size>2</size>
+          <roster_count/>
+          <roster jr:template="">
+              <person/>
+          </roster>
+          <total/>
+          <jobs_count/>
+          <jobs jr:template="">
+              <hours>1</hours>
+          </jobs>
+          <other_count/>
+          <other jr:template="">
+              <label_text/>
+          </other>
+        </data>
+      </instance>
+      <bind nodeset="/data/size" type="int"/>
+      <bind nodeset="/data/roster_count" type="int" calculate="if(count(/data/roster/person) > 0, 1, /data/size)"/>
+      <bind nodeset="/data/roster/person" type="string"/>
+      <bind nodeset="/data/total" type="string" calculate="sum(/data/jobs/hours)"/>
+      <bind nodeset="/data/jobs_count" type="int" calculate="if(/data/total > 0, 1, /data/size)"/>
+      <bind nodeset="/data/jobs/hours" type="int"/>
+      <bind nodeset="/data/other_count" type="int" calculate="if( /data/total  > 0, 1, 2)"/>
+      <bind nodeset="/data/other/label_text" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/size"><label>size</label></input>
+    <group ref="/data/roster"><label>roster</label>
+      <repeat nodeset="/data/roster" jr:count="/data/roster_count">
+        <input ref="/data/roster/person"><label>person</label></input>
+      </repeat>
+    </group>
+    <group ref="/data/jobs"><label>jobs</label>
+      <repeat nodeset="/data/jobs" jr:count="/data/jobs_count">
+        <input ref="/data/jobs/hours"><label>hours</label></input>
+      </repeat>
+    </group>
+    <group ref="/data/other"><label>other</label>
+      <repeat nodeset="/data/other" jr:count="/data/other_count">
+        <input ref="/data/other/label_text"><label>label_text</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

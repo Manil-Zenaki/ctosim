@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:ctosim="urn:ctosim:xforms">
+  <h:head>
+    <h:title>Follow safe</h:title>
+    <model>
+      <instance>
+        <data id="follow_safe" version="1">
+          <size>2</size>
+          <display>fixed</display>
+          <constant/>
+          <fixed_here/>
+          <fixed_copy/>
+          <caption/>
+          <derived/>
+          <ordinary>5</ordinary>
+          <free jr:template="">
+              <comment/>
+          </free>
+          <fixed_count/>
+          <fixed jr:template="">
+              <detail/>
+          </fixed>
+          <indirect jr:template="">
+              <code/>
+          </indirect>
+        </data>
+      </instance>
+      <bind nodeset="/data/size" type="int"/>
+      <bind nodeset="/data/display" type="string" readonly="true()"/>
+      <bind nodeset="/data/constant" type="int" calculate="2"/>
+      <bind nodeset="/data/fixed_here" type="string" readonly="true()" ctosim:calculate-here="/data/constant"/>
+      <bind nodeset="/data/fixed_copy" type="int" calculate="number(/data/fixed_here)" relevant="/data/size > 0" readonly="/data/size &lt; 0"/>
+      <bind nodeset="/data/caption" type="string" calculate="concat(/data/display, ' /data/size')" required="/data/size > 0"/>
+      <bind nodeset="/data/derived" type="int" readonly="true()" calculate="/data/size + 1"/>
+      <bind nodeset="/data/ordinary" type="int" constraint=". >= /data/size"/>
+      <bind nodeset="/data/free/comment" type="string"/>
+      <bind nodeset="/data/fixed_count" type="int" calculate="2"/>
+      <bind nodeset="/data/fixed/detail" type="string"/>
+      <bind nodeset="/data/indirect" relevant="/data/size > 0"/>
+      <bind nodeset="/data/indirect/code" type="int"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/size"><label>size</label></input>
+    <input ref="/data/display"><label>display</label></input>
+    <input ref="/data/fixed_here"><label>fixed_here</label></input>
+    <input ref="/data/fixed_copy"><label>fixed_copy</label></input>
+    <input ref="/data/caption"><label>caption</label></input>
+    <input ref="/data/derived"><label>derived</label></input>
+    <input ref="/data/ordinary"><label>ordinary</label></input>
+    <group ref="/data/free"><label>free</label>
+      <repeat nodeset="/data/free">
+        <input ref="/data/free/comment"><label>comment</label></input>
+      </repeat>
+    </group>
+    <group ref="/data/fixed"><label>fixed</label>
+      <repeat nodeset="/data/fixed" jr:count="/data/fixed_count">
+        <input ref="/data/fixed/detail"><label>detail</label></input>
+      </repeat>
+    </group>
+    <group ref="/data/indirect"><label>indirect</label>
+      <repeat nodeset="/data/indirect" jr:count="/data/constant">
+        <input ref="/data/indirect/code"><label>code</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

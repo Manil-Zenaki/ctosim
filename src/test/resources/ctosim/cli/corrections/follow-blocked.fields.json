@@ -1,0 +1,11 @@
+{
+  "form_id": "follow_blocked",
+  "title": "Follow blocked",
+  "version": "1",
+  "fields": [
+    {"name":"size","type":"integer","xpath":"/data/size","row":61},
+    {"name":"stop_here","type":"note","xpath":"/data/stop_here","row":63},
+    {"name":"estimate","type":"integer","xpath":"/data/estimate","row":65},
+    {"name":"impossible","type":"integer","xpath":"/data/impossible","row":68}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "form_id": "follow_chain",
+  "title": "Follow chain",
+  "version": "1",
+  "fields": [
+    {"name":"zulu","type":"integer","xpath":"/data/zulu","row":3},
+    {"name":"alpha","type":"integer","xpath":"/data/alpha","row":8},
+    {"name":"toggle","type":"integer","xpath":"/data/toggle","row":9},
+    {"name":"hidden","type":"calculate","xpath":"/data/hidden","row":10},
+    {"name":"onsite","type":"calculate_here","xpath":"/data/onsite","row":11},
+    {"name":"locked","type":"integer","xpath":"/data/locked","row":12},
+    {"name":"draft","type":"integer","xpath":"/data/draft","row":15},
+    {"name":"mirror","type":"calculate","xpath":"/data/mirror","row":16},
+    {"name":"next_answer","type":"integer","xpath":"/data/next_answer","row":18},
+    {"name":"plots","type":"begin repeat","xpath":"/data/plots","row":21},
+    {"name":"crop","type":"text","xpath":"/data/plots/crop","row":22},
+    {"name":"limit","type":"calculate","xpath":"/data/limit","row":24},
+    {"name":"stock","type":"begin repeat","xpath":"/data/stock","row":26},
+    {"name":"animal","type":"text","xpath":"/data/stock/animal","row":27}
+  ]
+}

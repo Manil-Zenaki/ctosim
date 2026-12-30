@@ -1,0 +1,8 @@
+{
+  "form_id": "follow_plain",
+  "title": "Follow plain",
+  "version": "1",
+  "fields": [
+    {"name":"size","type":"integer","xpath":"/data/size","row":3}
+  ]
+}

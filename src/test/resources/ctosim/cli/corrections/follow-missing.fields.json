@@ -1,0 +1,10 @@
+{
+  "form_id": "follow_missing",
+  "title": "Follow missing",
+  "version": "1",
+  "fields": [
+    {"name":"section","type":"begin group","xpath":"/data/section","row":2},
+    {"name":"extra","type":"integer","xpath":"/data/section/extra","row":8},
+    {"name":"grand","type":"integer","xpath":"/data/grand","row":31}
+  ]
+}

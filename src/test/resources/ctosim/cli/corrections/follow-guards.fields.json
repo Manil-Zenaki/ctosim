@@ -1,0 +1,32 @@
+{
+  "form_id": "follow_guards",
+  "title": "Follow guards",
+  "version": "1",
+  "fields": [
+    {"name":"size","type":"integer","xpath":"/data/size","row":3},
+    {"name":"covered","type":"begin repeat","xpath":"/data/covered","row":6},
+    {"name":"direct","type":"text","xpath":"/data/covered/direct","row":7},
+    {"name":"by_position","type":"text","xpath":"/data/covered/by_position","row":8},
+    {"name":"wrapper","type":"begin group","xpath":"/data/covered/wrapper","row":9},
+    {"name":"first","type":"text","xpath":"/data/covered/wrapper/first","row":10},
+    {"name":"nested","type":"begin group","xpath":"/data/covered/wrapper/nested","row":11},
+    {"name":"second","type":"integer","xpath":"/data/covered/wrapper/nested/second","row":12},
+    {"name":"view","type":"integer","xpath":"/data/covered/view","row":15},
+    {"name":"stamp","type":"calculate_here","xpath":"/data/covered/stamp","row":16},
+    {"name":"derived","type":"calculate","xpath":"/data/covered/derived","row":17},
+    {"name":"partial","type":"begin repeat","xpath":"/data/partial","row":20},
+    {"name":"guarded","type":"begin group","xpath":"/data/partial/guarded","row":21},
+    {"name":"inside","type":"integer","xpath":"/data/partial/guarded/inside","row":22},
+    {"name":"outside","type":"text","xpath":"/data/partial/outside","row":24},
+    {"name":"literal","type":"begin repeat","xpath":"/data/literal","row":28},
+    {"name":"number","type":"integer","xpath":"/data/literal/number","row":29},
+    {"name":"outer","type":"begin group","xpath":"/data/outer","row":32},
+    {"name":"exposed","type":"begin repeat","xpath":"/data/outer/exposed","row":33},
+    {"name":"plain","type":"text","xpath":"/data/outer/exposed/plain","row":34},
+    {"name":"guarded_copy","type":"begin repeat","xpath":"/data/guarded_copy","row":37},
+    {"name":"protected_group","type":"begin group","xpath":"/data/guarded_copy/protected_group","row":38},
+    {"name":"prefill","type":"integer","xpath":"/data/guarded_copy/protected_group/prefill","row":39},
+    {"name":"display_only","type":"begin repeat","xpath":"/data/display_only","row":42},
+    {"name":"notice","type":"note","xpath":"/data/display_only/notice","row":43}
+  ]
+}

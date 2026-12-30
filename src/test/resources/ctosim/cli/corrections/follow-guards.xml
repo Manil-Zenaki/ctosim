@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:ctosim="urn:ctosim:xforms">
+  <h:head>
+    <h:title>Follow guards</h:title>
+    <model>
+      <instance>
+        <data id="follow_guards" version="1">
+          <size>2</size>
+          <covered jr:template="">
+              <direct/>
+              <by_position/>
+              <wrapper>
+                <first/>
+                <nested>
+                  <second/>
+                </nested>
+              </wrapper>
+              <view/>
+              <stamp/>
+              <derived/>
+          </covered>
+          <partial jr:template="">
+              <guarded>
+                <inside/>
+              </guarded>
+              <outside/>
+          </partial>
+          <literal jr:template="">
+              <number/>
+          </literal>
+          <outer>
+            <exposed jr:template="">
+                <plain/>
+            </exposed>
+          </outer>
+          <guarded_copy jr:template="">
+              <protected_group>
+                <prefill/>
+              </protected_group>
+          </guarded_copy>
+          <display_only jr:template="">
+            <notice/>
+          </display_only>
+        </data>
+      </instance>
+      <bind nodeset="/data/size" type="int"/>
+      <bind nodeset="/data/covered/direct" type="string" relevant="index() &lt;= /data/size"/>
+      <bind nodeset="/data/covered/by_position" type="string" relevant="position() > 0"/>
+      <bind nodeset="/data/covered/wrapper" relevant="position() &lt;= /data/size"/>
+      <bind nodeset="/data/covered/wrapper/first" type="string"/>
+      <bind nodeset="/data/covered/wrapper/nested/second" type="int" relevant="/data/size > 0"/>
+      <bind nodeset="/data/covered/view" type="int" readonly="true()" calculate="/data/size"/>
+      <bind nodeset="/data/covered/stamp" type="string" readonly="true()" ctosim:calculate-here="/data/size"/>
+      <bind nodeset="/data/covered/derived" type="string" calculate="/data/size"/>
+      <bind nodeset="/data/partial/guarded" relevant="index() &lt;= /data/size"/>
+      <bind nodeset="/data/partial/guarded/inside" type="int"/>
+      <bind nodeset="/data/partial/outside" type="string" relevant="/data/size > 0" readonly="/data/size = 0"/>
+      <bind nodeset="/data/literal/number" type="int" relevant="'index()' != 'position()'" calculate="index()"/>
+      <bind nodeset="/data/outer" relevant="index() > 0"/>
+      <bind nodeset="/data/outer/exposed/plain" type="string"/>
+      <bind nodeset="/data/guarded_copy/protected_group" relevant="index() &lt;= /data/size"/>
+      <bind nodeset="/data/guarded_copy/protected_group/prefill" type="int" calculate="/data/size"/>
+      <bind nodeset="/data/display_only/notice" type="string" readonly="true()"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/size"><label>size</label></input>
+    <group ref="/data/covered"><label>covered</label>
+      <repeat nodeset="/data/covered" jr:count="/data/size">
+        <input ref="/data/covered/direct"><label>direct</label></input>
+        <input ref="/data/covered/by_position"><label>by_position</label></input>
+        <group ref="/data/covered/wrapper"><label>wrapper</label>
+          <input ref="/data/covered/wrapper/first"><label>first</label></input>
+          <group ref="/data/covered/wrapper/nested"><label>nested</label>
+            <input ref="/data/covered/wrapper/nested/second"><label>second</label></input>
+          </group>
+        </group>
+        <input ref="/data/covered/view"><label>view</label></input>
+        <input ref="/data/covered/stamp"><label>stamp</label></input>
+      </repeat>
+    </group>
+    <group ref="/data/partial"><label>partial</label>
+      <repeat nodeset="/data/partial" jr:count="/data/size">
+        <group ref="/data/partial/guarded"><label>guarded</label>
+          <input ref="/data/partial/guarded/inside"><label>inside</label></input>
+        </group>
+        <input ref="/data/partial/outside"><label>outside</label></input>
+      </repeat>
+    </group>
+    <group ref="/data/literal"><label>literal</label>
+      <repeat nodeset="/data/literal" jr:count="/data/size">
+        <input ref="/data/literal/number"><label>number</label></input>
+      </repeat>
+    </group>
+    <group ref="/data/outer"><label>outer</label>
+      <group ref="/data/outer/exposed"><label>exposed</label>
+        <repeat nodeset="/data/outer/exposed" jr:count="/data/size">
+          <input ref="/data/outer/exposed/plain"><label>plain</label></input>
+        </repeat>
+      </group>
+    </group>
+    <group ref="/data/guarded_copy"><label>guarded_copy</label>
+      <repeat nodeset="/data/guarded_copy" jr:count="/data/size">
+        <group ref="/data/guarded_copy/protected_group"><label>protected_group</label>
+          <input ref="/data/guarded_copy/protected_group/prefill"><label>prefill</label></input>
+        </group>
+      </repeat>
+    </group>
+    <group ref="/data/display_only"><label>display_only</label>
+      <repeat nodeset="/data/display_only" jr:count="/data/size">
+        <input ref="/data/display_only/notice"><label>notice</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

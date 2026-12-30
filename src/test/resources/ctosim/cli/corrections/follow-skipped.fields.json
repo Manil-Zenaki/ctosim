@@ -1,0 +1,12 @@
+{
+  "form_id": "follow_skipped",
+  "title": "Follow skipped",
+  "version": "1",
+  "fields": [
+    {"name":"size","type":"integer","xpath":"/data/size","row":5},
+    {"name":"optional","type":"begin group","xpath":"/data/optional","row":7},
+    {"name":"unseen","type":"text","xpath":"/data/optional/unseen","row":8},
+    {"name":"people","type":"begin repeat","xpath":"/data/people","row":11},
+    {"name":"initial","type":"integer","xpath":"/data/people/initial","row":14}
+  ]
+}
