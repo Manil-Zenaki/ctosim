@@ -270,6 +270,7 @@ area and local place names, with {it:realistic.json}:{p_end}
 {synopt:{cmd:r(formerrors)}}number of fields with form errors, which would block an enumerator (0 when none){p_end}
 {synopt:{cmd:r(emptychoices)}}number of select questions that had no choice to offer (0 when none){p_end}
 {synopt:{cmd:r(lostanswers)}}number of questions whose answers the form erases or may erase (0 when none){p_end}
+{synopt:{cmd:r(blockingnotes)}}number of blocking notes: required notes still shown at the end, so that the form cannot be finalised (0 when none){p_end}
 {synopt:{cmd:r(problems)}}with injected problems: number of submissions that carry one{p_end}
 {synopt:{cmd:r(backchecks)}}with {opt backcheck()}: number of interviews checked{p_end}
 {synopt:{cmd:r(bcdifferences)}}with {opt backcheck()}: number of differences in the compared questions{p_end}
@@ -289,6 +290,9 @@ area and local place names, with {it:realistic.json}:{p_end}
 {synopt:{cmd:r(bcdofile)}}with {opt backcheck()}: {cmd:ipabcstats.do} (absolute path), when it was written{p_end}
 {synopt:{cmd:r(mediadir)}}with {opt textaudits}: directory of the text audit files (absolute path), when there is at least one{p_end}
 
+
+{marker problemsfound}{...}
+{title:Form problems}
 
 {pstd}
 {bf:Unsatisfied constraints.} When no answer met a question's constraint,
@@ -354,6 +358,11 @@ The report lists these questions with the submissions concerned.
 {cmd:r(lostanswers)} gives the number of such questions.{p_end}
 
 {pstd}
+{bf:Notes that block the form.} {cmd:r(blockingnotes)} gives the number of blocking
+notes: required notes still shown at the end, so that the form cannot be
+finalised. See {help ctosim##blocking:Notes that block the form}.{p_end}
+
+{pstd}
 {bf:What to correct.} For each form error, each question without any choice and
 each question with erased answers, the run report {cmd:run-report.txt} gives the
 row in the XLSForm, the expression at fault (for example the choice filter), the
@@ -362,7 +371,43 @@ values with which the problem occurred and what to correct. With
 way, after {bf:Back-check form:}; {cmd:r(bcformproblems)} gives their total.{p_end}
 
 {pstd}
-{bf:Protections to copy.} For questions with erased answers or without any choice,
+{bf:Final message.} When the form has any of these problems, or the
+back-check's form has, {cmd:ctosim} ends with a message in red, shown last, after the
+data are loaded (and after the do-file of {opt dofile()} has run, or before
+its error when it fails): it gives the number of form errors (that would
+block an enumerator), of questions without any choice, of questions whose
+answers the form erases or may erase, of notes that block the form and of
+unsatisfied constraints, and the absolute path of the run report {cmd:run-report.txt}. Fix the form before using it in the
+field.{p_end}
+
+
+{marker blocking}{...}
+{title:Notes that block the form}
+
+{pstd}
+A required note blocks the enumerator as long as
+it is shown: nobody can answer a note. Many forms use this as a check, with a
+{it:relevance} that shows the note when earlier answers do not agree. In the
+field, the enumerator goes back and corrects an answer.{p_end}
+
+{phang2}- When the note is about an answer kept by {cmd:search()} that is no
+longer offered, {cmd:ctosim} goes back to the {cmd:search()} question and answers
+it again, as the enumerator would.{p_end}
+
+{phang2}- For the other notes, {cmd:ctosim} changes the data only with the
+{cmd:repairs} setting; see {help ctosim##repairs:Repaired blocks}.{p_end}
+
+{phang2}- Otherwise the data stay as they are, and the run report says that the
+form could not be finalised, under {bf:NOTES THAT BLOCK THE FORM}: the note, its
+row, its relevance and the values that show it. This is not always a mistake of
+the form: often the check works, and the simulated answers do not agree.{p_end}
+
+
+{marker protections}{...}
+{title:Protections to copy}
+
+{pstd}
+For questions with erased answers or without any choice,
 the {cmd:protection} lines say how to program the form so that the problem cannot
 happen. They were tried on a phone:{p_end}
 
@@ -372,27 +417,18 @@ enumerator back to the question instead of losing the answer.{p_end}
 {phang2}- {cmd:constraint:} the formula to copy for a question with
 {cmd:search()}; being required is not enough there. It compares the answer with
 the attached file through {cmd:pulldata()}, which reads the first row that has this
-code: do not use it when a code of the file goes with several values (for example
-the same village code in two regions). The phone may say that an answer is
-required rather than show the constraint message.{p_end}
+code. {cmd:ctosim} therefore checks the file first: when a code goes with several
+values (for example the same village code in two regions), the report names this
+code instead of giving a formula. A fictitious file cannot be checked: check the
+real one. The phone may say that an answer is required rather than show the
+constraint message.{p_end}
 
 {phang2}- {cmd:or a blocking note:} the other way, which can explain the problem to
-the enumerator. {cmd:ctosim} does not stop at such a note, so the question stays in
-the report.{p_end}
+the enumerator.{p_end}
 
 {phang2}- {cmd:choices sheet:} and {cmd:attached file:} the cell to fill in, or the
 rows to add so that there is always something to choose. When a required question
 offers nothing, the form cannot be finalised.{p_end}
-
-{pstd}
-{bf:Final message.} When the form has any of these problems, or the
-back-check's form has, {cmd:ctosim} ends with a message in red, shown last, after the
-data are loaded (and after the do-file of {opt dofile()} has run, or before
-its error when it fails): it gives the number of form errors (that would
-block an enumerator), of questions without any choice, of questions whose
-answers the form erases or may erase and of unsatisfied constraints, and the
-absolute path of the run report {cmd:run-report.txt}. Fix the form before using it in the
-field.{p_end}
 
 
 {marker rankings}{...}
@@ -766,6 +802,10 @@ the same. It is a list of rules, each with:{p_end}
 For example, {cmd:"repairs": [{"blocker": "check_total", "fix": ["n_total"]}, {"blocker": "*"}]}
 changes {cmd:n_total} when {cmd:check_total} blocks, and finds by itself what
 to change when any other question blocks.{p_end}
+
+{pstd}
+A required note that is shown blocks the enumerator too: a rule can name it as
+{cmd:blocker}, and {cmd:*} includes these notes.{p_end}
 
 {pstd}
 After the change, the form is gone through again: questions that are no longer
