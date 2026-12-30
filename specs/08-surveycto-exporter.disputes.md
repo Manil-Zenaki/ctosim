@@ -229,3 +229,43 @@ Amendment 5, "Count columns", replaces that rule: the cell is the value of the f
 `jr:count` refers to, when it is present and a whole number of at least 0. Real
 submissions show it (`samples/essai_fidelite/FINDINGS.md`: the count is 2 with three
 instances in the data). Rows, columns and `SET-OF` cells still follow the instances.
+
+## Adjudication of the Amendment 5 count dispute
+
+Upheld for all seven tests. Amendment 5 replaces the original count rule in
+both layouts. A valid submitted count can exceed the number of instances.
+The spec gives no upper bound tied to that number. Actual instances still
+determine the wide blocks, long rows and `SET-OF` links.
+
+### SurveyCtoExporterRepeatTest
+
+1. `emptyCountedRepeatDirectlyUnderRootHasZeroCountAndAnEmptyLongFile` —
+   changed both `r_count` cells to `9`. The root exists and its `limit` is
+   `9`. With no `r` elements, the link stays empty and the repeat file
+   still has only its header.
+2. `longMainReplacesTopLevelRepeatsWithCountsAndSetLinksAtTheirCatalogPositions` —
+   changed both `member_count` cells to `9`. Both submissions supply
+   `/data/limit` as `9` and both have members, so both links remain.
+3. `memberLongRowsHaveUnsuffixedFieldsNestedLinksAndExactParentKeys` —
+   changed all three `job_count` cells to `9`. Jobs use the same root
+   limit. The first member of A has a present `<info/>` container, so
+   its count is populated even though its job link is empty.
+4. `countsComeFromStoredInstancesNotTheCountExpressionOrWideMaximum` —
+   changed all five wide counts to `9`. Both repeats reference
+   `/data/limit`, including jobs nested inside members.
+
+### SurveyCtoExporterSecondRepeatRulesTest
+
+5. `longMemberCountPrecedesSetOfChildAndUsesEachParentsActualInstances` —
+   changed the three long counts to `9`. Each member supplies that value
+   through `../n_children`. Only the first and third members have children
+   and therefore links.
+6. `nestedCountIsAtTheRepeatPositionBeforeChildBlocksInEachOuterBlock` —
+   changed the first submission's three wide counts to `9` for the same
+   reason. Kept the second submission's fallback `0` for its member with
+   no count field or children, and empty cells for missing members.
+7. `zeroGlobalChildMaximumRetainsCountsButNoChildInstanceColumns` —
+   changed the count to the submitted `8`. With no children, there are
+   still no child instance columns or long data rows.
+
+Renamed the tests in points 1, 4 and 5 to reflect the amended rule.

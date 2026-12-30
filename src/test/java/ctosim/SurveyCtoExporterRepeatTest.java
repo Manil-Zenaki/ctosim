@@ -42,13 +42,13 @@ class SurveyCtoExporterRepeatTest {
         assertEquals("a", row(text, 2).get("after"));
     }
 
-    @Test void countsComeFromStoredInstancesNotTheCountExpressionOrWideMaximum() throws Exception {
+    @Test void memberAndJobCountsUseTheSubmittedRootLimitEvenWhenItExceedsTheWideMaximum() throws Exception {
         var text = repeats(temp).wide(repeatSubmissions());
-        assertEquals("1", row(text, 1).get("member_count"));
-        assertEquals("1", row(text, 1).get("job_count_1"));
-        assertEquals("2", row(text, 2).get("member_count"));
-        assertEquals("0", row(text, 2).get("job_count_1"));
-        assertEquals("2", row(text, 2).get("job_count_2"));
+        assertEquals("9", row(text, 1).get("member_count"));
+        assertEquals("9", row(text, 1).get("job_count_1"));
+        assertEquals("9", row(text, 2).get("member_count"));
+        assertEquals("9", row(text, 2).get("job_count_1"));
+        assertEquals("9", row(text, 2).get("job_count_2"));
     }
 
     @Test void absentContainingGroupAndPresentButEmptyGroupHaveDifferentCountCells() throws Exception {
@@ -132,17 +132,17 @@ class SurveyCtoExporterRepeatTest {
     @Test void longMainReplacesTopLevelRepeatsWithCountsAndSetLinksAtTheirCatalogPositions() throws Exception {
         String main = repeats(temp).longFiles(repeatSubmissions()).get("Repeats.csv");
         assertEquals(List.of("SubmissionDate", "before", "member_count", "SET-OF-member", "SET-OF-plot", "after", "instanceID", "formdef_version", "KEY"), csv(main).get(0));
-        assertEquals(List.of(DATE, "B", "1", "uuid:B/main-member", "uuid:B/main-plot", "b", "uuid:B", "v08", "uuid:B"), csv(main).get(1));
-        assertEquals(List.of(DATE, "A", "2", "uuid:A/main-member", "uuid:A/main-plot", "a", "uuid:A", "v08", "uuid:A"), csv(main).get(2));
+        assertEquals(List.of(DATE, "B", "9", "uuid:B/main-member", "uuid:B/main-plot", "b", "uuid:B", "v08", "uuid:B"), csv(main).get(1));
+        assertEquals(List.of(DATE, "A", "9", "uuid:A/main-member", "uuid:A/main-plot", "a", "uuid:A", "v08", "uuid:A"), csv(main).get(2));
     }
 
     @Test void memberLongRowsHaveUnsuffixedFieldsNestedLinksAndExactParentKeys() throws Exception {
         var rows = csv(repeats(temp).longFiles(repeatSubmissions()).get("Repeats-main-member.csv"));
         assertEquals(List.of(
                 List.of("member_name", "job_count", "SET-OF-job", "member_tail", "PARENT_KEY", "KEY", "SET-OF-member"),
-                List.of("Bee", "1", "uuid:B/main-member[1]/info-job", "end B", "uuid:B", "uuid:B/main-member[1]", "uuid:B/main-member"),
-                List.of("First", "0", "", "end first", "uuid:A", "uuid:A/main-member[1]", "uuid:A/main-member"),
-                List.of("Second", "2", "uuid:A/main-member[2]/info-job", "end second", "uuid:A", "uuid:A/main-member[2]", "uuid:A/main-member")), rows);
+                List.of("Bee", "9", "uuid:B/main-member[1]/info-job", "end B", "uuid:B", "uuid:B/main-member[1]", "uuid:B/main-member"),
+                List.of("First", "9", "", "end first", "uuid:A", "uuid:A/main-member[1]", "uuid:A/main-member"),
+                List.of("Second", "9", "uuid:A/main-member[2]/info-job", "end second", "uuid:A", "uuid:A/main-member[2]", "uuid:A/main-member")), rows);
     }
 
     @Test void jobLongRowsFollowSubmissionThenParentThenInstanceAndRetainExpandedValues() throws Exception {
@@ -182,7 +182,7 @@ class SurveyCtoExporterRepeatTest {
         assertEquals(List.of("", "uuid:x", "uuid:x/main-plot[1]", "uuid:x/main-plot"), csv(files.get("Repeats-main-plot.csv")).get(1));
     }
 
-    @Test void emptyCountedRepeatDirectlyUnderRootHasZeroCountAndAnEmptyLongFile() throws Exception {
+    @Test void rootRepeatWithoutInstancesKeepsTheSubmittedCountAndHasAHeaderOnlyLongFile() throws Exception {
         var form = form("<limit>9</limit><r jr:template=\"\"><value/></r>",
                 "<bind nodeset=\"/data/limit\" type=\"int\"/>",
                 "<repeat nodeset=\"/data/r\" jr:count=\"/data/limit\"><input ref=\"/data/r/value\"><label>Value</label></input></repeat>", "");
@@ -190,9 +190,9 @@ class SurveyCtoExporterRepeatTest {
                 field("r", "begin repeat", "r", 2), field("value", "text", "r/value", 3)), form, "example");
         var s = submission(1, "uuid:x", "<limit>9</limit>");
         assertEquals(List.of("SubmissionDate", "r_count", "instanceID", "formdef_version", "KEY"), csv(e.wide(List.of(s))).get(0));
-        assertEquals("0", row(e.wide(List.of(s)), 1).get("r_count"));
+        assertEquals("9", row(e.wide(List.of(s)), 1).get("r_count"));
         var files = e.longFiles(List.of(s));
-        assertEquals("0", row(files.get("Root.csv"), 1).get("r_count"));
+        assertEquals("9", row(files.get("Root.csv"), 1).get("r_count"));
         assertEquals("", row(files.get("Root.csv"), 1).get("SET-OF-r"));
         assertEquals("value,PARENT_KEY,KEY,SET-OF-r", files.get("Root-r.csv"));
     }

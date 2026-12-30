@@ -139,25 +139,25 @@ class SurveyCtoExporterSecondRepeatRulesTest {
                     "child_name_" + k + "_1", "child_name_" + k + "_2"), header.subList(position, position + 4));
         }
         var r = row(text, 1);
-        assertEquals("2", r.get("child_count_1"));
-        assertEquals("0", r.get("child_count_2"));
-        assertEquals("1", r.get("child_count_3"));
+        assertEquals("9", r.get("child_count_1"));
+        assertEquals("9", r.get("child_count_2"));
+        assertEquals("9", r.get("child_count_3"));
         assertEquals("0", row(text, 2).get("child_count_1"));
         assertEquals("", row(text, 2).get("child_count_2"));
         assertEquals("", row(text, 2).get("child_count_3"));
     }
 
-    @Test void longMemberCountPrecedesSetOfChildAndUsesEachParentsActualInstances() throws Exception {
+    @Test void longMemberCountUsesSubmittedNumberOfChildrenAndPrecedesTheInstanceBasedSetLink() throws Exception {
         String text = exporter().longFiles(children()).get(TITLE + "-main-member.csv");
         var header = csv(text).get(0);
         int position = header.indexOf("n_children");
         assertTrue(position >= 0);
         assertEquals(List.of("n_children", "child_count", "SET-OF-child", "SET-OF-job"), header.subList(position, position + 4));
-        assertEquals("2", row(text, 1).get("child_count"));
+        assertEquals("9", row(text, 1).get("child_count"));
         assertEquals("uuid:1/main-member[1]/child", row(text, 1).get("SET-OF-child"));
-        assertEquals("0", row(text, 2).get("child_count"));
+        assertEquals("9", row(text, 2).get("child_count"));
         assertEquals("", row(text, 2).get("SET-OF-child"));
-        assertEquals("1", row(text, 3).get("child_count"));
+        assertEquals("9", row(text, 3).get("child_count"));
         assertEquals("uuid:1/main-member[3]/child", row(text, 3).get("SET-OF-child"));
     }
 
@@ -165,7 +165,7 @@ class SurveyCtoExporterSecondRepeatRulesTest {
         var input = List.of(input(1, "<member><n_children>8</n_children></member>"));
         var e = exporter();
         String wide = e.wide(input);
-        assertEquals("0", row(wide, 1).get("child_count_1"));
+        assertEquals("8", row(wide, 1).get("child_count_1"));
         assertFalse(csv(wide).get(0).stream().anyMatch(h -> h.startsWith("child_name_")));
         assertEquals(List.of(List.of("child_name", "PARENT_KEY", "KEY", "SET-OF-child")),
                 csv(e.longFiles(input).get(TITLE + "-child.csv")));
