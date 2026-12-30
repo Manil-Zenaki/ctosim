@@ -1316,3 +1316,23 @@ its answers are not checked.
 Clarification (Amendment 19): a question that offers nothing when the enumerator is
 sent back to it at finalisation has no record of Amendment 18: its `ERASED` record
 already tells the loss.
+
+## Amendment 20: nothing left to choose at finalisation
+
+A trial on a phone (`samples/essai_terrain/FINDINGS_PROTECTIONS.md`): an
+enumerator sent back at finalisation to a required question that offers nothing
+cannot finalise the form. This amendment replaces the clarification of
+Amendment 19 on this point.
+
+`emptyChoiceLists()` (Amendment 18) also has a record when, at a finalisation, a
+question that is required then is left blank because it offers no choice, after
+it lost its answer:
+
+- a filtered question whose answer was erased (Amendment 19);
+- a question with `search()` whose answer no longer meets its constraint.
+
+`required` is true and `references` has the values of that moment. These records
+come after those of the interview, in form order; a question instance still has
+at most one record for each submission, the first. What the data hold, the
+warnings and `lostAnswers()` do not change. Attempts made during a repair
+(Amendment 14) add no record.

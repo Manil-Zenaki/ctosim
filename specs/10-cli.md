@@ -701,3 +701,65 @@ line is always there today (63).
 - The line `    search: <search>` comes after `choice filter`; either is left out
   when it would be empty.
 - The advice says what fits the cause and stays free (Amendment 10).
+
+## Amendment 12: the protection that suits each problem
+
+The report also says how to program the form so that the problem cannot happen,
+with text to copy into the XLSForm. A trial on a phone
+(`samples/essai_terrain/FINDINGS_PROTECTIONS.md`) showed which protections work.
+
+The entries below have, after `to correct:`, the lines that apply, in this order.
+Expressions are written as in Amendment 10; `<field>` is the question.
+
+```
+    protection, choices sheet: fill in column <column> of choice <value>
+    protection, required: yes
+    protection, constraint: <constraint>
+    protection, or a blocking note: calculate <field>_check with calculation <calculation>, then a note with required yes and relevance <relevance>
+    protection, choices sheet: at least one choice for every value of <name>, <name>, ...
+    protection, attached file: at least one row of <file> for every value of <name>, ...
+```
+
+### `ANSWERS ERASED BY THE FORM`
+
+- `fill in column`: one line for each column that the entry's `choice <value>`
+  line shows as `(blank)`.
+- `required`: the question has an `erased`, `pre-filled` or `kept` list and is not
+  always required (a `required` that is a condition, or none).
+- `constraint` and `blocking note`: the question has a `kept` list, is not a
+  `select_multiple`, and its `search()` has the form
+  `search(<file>, 'matches', <column>, <value>)`, or the same with
+  `, <filter column>, <filter value>` at the end.
+
+The test of a searched answer `<x>` is
+
+```
+pulldata(<file>, <column>, '<key>', <x>) = <value>
+```
+
+- `<file>`, `<column>` and `<value>` are the arguments as written in the
+  `search()` call; `<key>` is the column that the choices sheet gives as the
+  value of the searched list.
+- `<value>` is put in brackets unless it is one field, one number or one quoted
+  text.
+- With a filter column, ` and pulldata(<file>, <filter column>, '<key>', <x>) =
+  <filter value>` follows.
+- When the list also has ordinary choices, which `search()` always offers, ` or
+  <x> = '<choice>'` follows for each, in the order of the list.
+
+`<constraint>` is this test with `.` for `<x>`. When the question already has a
+constraint, it is `(<present constraint>) and (<test>)`.
+`<calculation>` is `if(<test>, 1, 0)` and `<relevance>` is
+`${<field>} != '' and ${<field>_check} = 0`, with `${<field>}` for `<x>`.
+
+### `QUESTIONS WITHOUT ANY CHOICE`
+
+An entry that is `required` and whose `in submission` line has at least one field
+and none that is `(blank)` has the line `at least one choice` when it has a choice
+filter without `search()`, or `at least one row` when it has a `search()`. The
+names are those of the `in submission` line, in its order; `<file>` is as in the
+call, without its quotes.
+
+The two sections of the back-check's form have the same lines. The advice after
+`to correct:` stays free; when there is a `constraint` line, it says that being
+required is not enough.
