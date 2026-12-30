@@ -1,0 +1,37 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:ctosim="urn:ctosim:xforms">
+  <h:head>
+    <h:title>Editable calculation visits</h:title>
+    <model>
+      <instance>
+        <data id="visits">
+          <seed>initial</seed><before/><answer/><phase>open</phase><after/>
+          <mirror/><combined/><live/><atVisit/><followup/>
+        </data>
+      </instance>
+      <bind nodeset="/data/seed" type="string"/>
+      <bind nodeset="/data/before" type="string"/>
+      <bind nodeset="/data/answer" type="string"
+            calculate="concat(/data/seed, '-', /data/phase)"/>
+      <bind nodeset="/data/phase" type="string"/>
+      <bind nodeset="/data/after" type="string"/>
+      <bind nodeset="/data/mirror" type="string" calculate="concat('[', /data/answer, ']')"/>
+      <bind nodeset="/data/combined" type="string" calculate="concat(/data/mirror, '/', /data/phase)"/>
+      <bind nodeset="/data/live" type="string" readonly="true()"
+            calculate="concat(/data/seed, '-', /data/phase)"/>
+      <bind nodeset="/data/atVisit" type="string" readonly="true()"
+            ctosim:calculate-here="concat(/data/seed, '-', /data/phase)"/>
+      <bind nodeset="/data/followup" type="string" relevant="/data/answer = 'new-open'"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/seed"><label>Seed</label></input>
+    <input ref="/data/before"><label>Before</label></input>
+    <input ref="/data/answer"><label>Answer</label></input>
+    <input ref="/data/live"><label>Read only</label></input>
+    <input ref="/data/atVisit"><label>At visit</label></input>
+    <input ref="/data/phase"><label>Phase</label></input>
+    <input ref="/data/after"><label>After</label></input>
+    <input ref="/data/followup"><label>Follow up</label></input>
+  </h:body>
+</h:html>

@@ -1868,3 +1868,9 @@ stays after a reopening (119).
 133. In what order are a note's two sources of repair targets tried? `aDirectConstraintFieldTakesPriorityOverADifferentRelevanceField`, `constraintReferencesAreTriedInTextOrderBeforeTheOwnRelevance` and `directRelevancePrecedesAnIndirectConstraintReference` assume Amendment 14's order, with direct constraint references first, then direct relevance references, then calculation inputs.
 
 134. Can a constraint reference that yields no usable repair reopen the search in enclosing groups? `aProtectedConstraintReferenceStillRulesOutGroupRepair` and `aFieldOnlyInRequiredIsNotARepairTargetAndTheGroupIsNotAFallback` assume no. The reference counts before checking eligibility, and requiredness determines whether a change succeeds without supplying extra targets.
+
+135. What happens if a read-only condition changes after the visit? `readOnlyIsDecidedAtTheVisitEvenWhenItChangesBeforeAndAfterIt` assumes that the status when reached governs until another visit. Becoming read-only does not restart a stopped calculation, and becoming editable alone does not stop a live one.
+
+136. Does the return of relevance during repair restore an earlier edit even when the override would now give another value? `anAnswerHiddenByOneRepairReturnsWithItsOriginalValueAfterTheNext` and `returningToAnEditedQuestionRestoresTheEditWithoutRunningItsOverrideAgain` assume Amendment 25 preserves the prior valid answer across the intervening loss of relevance, including when it came from an expression.
+
+137. Does a kept calculated answer qualify as an answer for correction and as a repair target without an explicit fix? `anEditableCalculationCanItselfBeCorrectedAndItsReadersFollow` and `ordinaryRepairDiscoveryCanTargetAnEditableCalculatedAnswer` assume yes. The exclusions for calculations in spec 13 Amendment 8 and spec 07 Amendment 14 leave these editable questions eligible even though keeping them did not increase `answered()`.
