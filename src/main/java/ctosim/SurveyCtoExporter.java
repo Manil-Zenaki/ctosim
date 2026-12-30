@@ -2,16 +2,19 @@ package ctosim;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.math.BigInteger;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -60,6 +63,7 @@ public final class SurveyCtoExporter {
     /** A field giving columns, or a repeat group, placed in its container's item list. */
     private interface Item { }
 
+    /** {@code choices}: the values of a select_multiple, or null when search() loads them (Amendment 5). */
     private record Column(String name, Kind kind, List<String> rel, List<String> choices, String xpath) implements Item { }
 
     private static final class Repeat implements Item {
@@ -67,18 +71,32 @@ public final class SurveyCtoExporter {
         final List<String> rel;
         final String path;
         final boolean counted;
+        final Count count;
         final List<Item> items = new ArrayList<>();
 
-        Repeat(String name, List<String> rel, boolean counted) {
+        Repeat(String name, List<String> rel, Count count) {
             this.name = name;
             this.rel = rel;
             this.path = String.join("-", rel);
-            this.counted = counted;
+            this.counted = count != null;
+            this.count = count;
         }
     }
 
-    /** {@code notes}: the notes' records by xpath followed by the suffix of their repeat instances. */
-    private record Parsed(Element root, String id, String instanceName, Map<String, NoteDisplay> notes, int number) { }
+    /**
+     * The field that holds the count of a repeat: {@code up} levels above the
+     * instance (or root) that the repeat is in, then the steps {@code down}, null when the field is
+     * inside a repeat that is not around it.
+     */
+    private record Count(int up, List<String> down) { }
+
+    /**
+     * {@code notes}: the notes' records by xpath followed by the suffix of their repeat instances.
+     * {@code open}: the seconds between start and end. {@code loaded}: for each select_multiple with
+     * search(), by xpath, the values it holds in the submissions exported together.
+     */
+    private record Parsed(Element root, String id, String instanceName, Map<String, NoteDisplay> notes, int number,
+                          long open, Map<String, List<String>> loaded) { }
 
     private final String formId;
     private final String title;
@@ -95,6 +113,7 @@ public final class SurveyCtoExporter {
     private final boolean notes;
     /** For each note by xpath, the positions of the repeats among its steps. */
     private final Map<String, List<Integer>> noteRepeats = new HashMap<>();
+    private final AudioAudits recordings;
 
     public SurveyCtoExporter(FieldCatalog catalog, LoadedForm form, String serverName) {
         this(catalog, form, serverName, false);
@@ -118,12 +137,13 @@ public final class SurveyCtoExporter {
         this.serverName = serverName;
         this.notes = notes;
         this.audit = null;
+        this.recordings = new AudioAudits(catalog.fields());
 
         FormDef def = form.newEntryController().getModel().getForm();
         this.rootName = def.getMainInstance().getRoot().getName();
         TreeElement meta = def.getMainInstance().getRoot().getChild("meta", 0);
         this.hasInstanceName = meta != null && meta.getChild("instanceName", 0) != null;
-        Set<String> counted = new HashSet<>();
+        Map<String, String> counted = new HashMap<>(); // the repeats with a count, and the field that holds it
         Map<String, List<String>> choices = new HashMap<>();
         scanForm(def, def.getChildren(), counted, choices);
         buildLayout(catalog.fields(), counted, choices);
@@ -146,6 +166,7 @@ public final class SurveyCtoExporter {
         this.repeats.addAll(other.repeats);
         this.noteRepeats.putAll(other.noteRepeats);
         this.audit = audit;
+        this.recordings = other.recordings;
     }
 
     public String wideFileName() {
@@ -155,7 +176,7 @@ public final class SurveyCtoExporter {
     public String wide(List<Submission> submissions) {
         List<Parsed> parsed = parseAll(submissions);
         Map<Repeat, Integer> maxima = maxima(parsed);
-        List<String> header = wideHeader(maxima);
+        List<String> header = wideHeader(maxima, loaded(parsed));
 
         List<List<String>> rows = new ArrayList<>();
         rows.add(header);
@@ -172,7 +193,8 @@ public final class SurveyCtoExporter {
 
     /** The columns of {@link #wide}. */
     List<String> wideHeader(List<Submission> submissions) {
-        return wideHeader(maxima(parseAll(submissions)));
+        List<Parsed> parsed = parseAll(submissions);
+        return wideHeader(maxima(parsed), loaded(parsed));
     }
 
     private Map<Repeat, Integer> maxima(List<Parsed> parsed) {
@@ -183,10 +205,15 @@ public final class SurveyCtoExporter {
         return maxima;
     }
 
-    private List<String> wideHeader(Map<Repeat, Integer> maxima) {
+    /** The values of the questions with search(), which the submissions exported together share. */
+    private static Map<String, List<String>> loaded(List<Parsed> parsed) {
+        return parsed.isEmpty() ? Map.of() : parsed.get(0).loaded();
+    }
+
+    private List<String> wideHeader(Map<Repeat, Integer> maxima, Map<String, List<String>> loaded) {
         List<String> header = new ArrayList<>();
         header.add("SubmissionDate");
-        wideHeader(rootItems, "", maxima, header);
+        wideHeader(rootItems, "", maxima, loaded, header);
         header.addAll(metadataHeader());
         return header;
     }
@@ -195,7 +222,7 @@ public final class SurveyCtoExporter {
         List<Parsed> parsed = parseAll(submissions);
         List<String> mainHeader = new ArrayList<>();
         mainHeader.add("SubmissionDate");
-        longHeader(rootItems, mainHeader);
+        longHeader(rootItems, loaded(parsed), mainHeader);
         mainHeader.addAll(metadataHeader());
         List<List<String>> mainRows = new ArrayList<>();
         mainRows.add(mainHeader);
@@ -203,7 +230,7 @@ public final class SurveyCtoExporter {
         Map<Repeat, List<List<String>>> repeatRows = new LinkedHashMap<>();
         for (Repeat r : repeats) {
             List<String> header = new ArrayList<>();
-            longHeader(r.items, header);
+            longHeader(r.items, loaded(parsed), header);
             header.addAll(List.of("PARENT_KEY", "KEY", "SET-OF-" + r.name));
             List<List<String>> rows = new ArrayList<>();
             rows.add(header);
@@ -241,7 +268,7 @@ public final class SurveyCtoExporter {
 
     // ---- form and catalog ----
 
-    private static void scanForm(FormDef def, List<IFormElement> elements, Set<String> counted,
+    private static void scanForm(FormDef def, List<IFormElement> elements, Map<String, String> counted,
                                  Map<String, List<String>> choices) {
         if (elements == null) {
             return;
@@ -249,15 +276,44 @@ public final class SurveyCtoExporter {
         for (IFormElement element : elements) {
             if (element instanceof GroupDef group) {
                 if (group.getRepeat() && group.getCountReference() != null && group.getBind() != null) {
-                    counted.add(path(group.getBind().getReference()));
+                    counted.put(path(group.getBind().getReference()), countPath(group));
                 }
                 scanForm(def, group.getChildren(), counted, choices);
             } else if (element instanceof QuestionDef question
                     && question.getControlType() == Constants.CONTROL_SELECT_MULTI
                     && question.getBind() != null) {
-                choices.put(path(question.getBind().getReference()), choiceValues(def, question));
+                String appearance = question.getAppearanceAttr();
+                choices.put(path(question.getBind().getReference()),
+                        appearance != null && SearchChoices.searchArguments(appearance) != null
+                                ? null : choiceValues(def, question));
             }
         }
+    }
+
+    /** The path of the field that holds the count of a repeat. */
+    private static String countPath(GroupDef group) {
+        TreeReference count = (TreeReference) group.getCountReference().getReference();
+        return path(count.isAbsolute() ? count : count.anchor((TreeReference) group.getBind().getReference()));
+    }
+
+    /** Where the count at {@code path} is, seen from an instance of {@code container}, or from the root when null. */
+    private Count count(String path, String container, Set<String> repeatXpaths) {
+        if (path == null) {
+            return null;
+        }
+        List<String> from = container == null ? List.of(rootName) : steps(container);
+        List<String> to = steps(path);
+        int common = 0;
+        while (common < from.size() && common < to.size() && from.get(common).equals(to.get(common))) {
+            common++;
+        }
+        StringBuilder at = new StringBuilder();
+        for (int i = 0; i < to.size(); i++) {
+            if (repeatXpaths.contains(at.append('/').append(to.get(i)).toString()) && i >= common) {
+                return new Count(0, null);
+            }
+        }
+        return new Count(from.size() - common, List.copyOf(to.subList(common, to.size())));
     }
 
     private static String path(Object reference) {
@@ -292,7 +348,7 @@ public final class SurveyCtoExporter {
         return List.copyOf(values);
     }
 
-    private void buildLayout(List<FieldInfo> fields, Set<String> counted, Map<String, List<String>> choices) {
+    private void buildLayout(List<FieldInfo> fields, Map<String, String> counted, Map<String, List<String>> choices) {
         Map<String, Repeat> repeatsByXpath = new LinkedHashMap<>();
         List<Map.Entry<String, Item>> placed = new ArrayList<>();
         for (FieldInfo field : fields) {
@@ -312,13 +368,14 @@ public final class SurveyCtoExporter {
             List<String> rel = relativeSteps(field.xpath(), container);
             Item item;
             if (kind == Kind.REPEAT) {
-                Repeat repeat = new Repeat(field.name(), rel, counted.contains(field.xpath()));
+                Repeat repeat = new Repeat(field.name(), rel,
+                        count(counted.get(field.xpath()), container, repeatsByXpath.keySet()));
                 repeatsByXpath.put(field.xpath(), repeat);
                 repeats.add(repeat);
                 item = repeat;
             } else {
                 List<String> values = kind == Kind.SELECT_MULTIPLE
-                        ? choices.getOrDefault(field.xpath(), List.of()) : List.of();
+                        ? choices.getOrDefault(field.xpath(), List.of()) : List.of(); // null: loaded by search()
                 item = new Column(field.name(), kind, rel, values, field.xpath());
             }
             placed.add(new java.util.AbstractMap.SimpleEntry<>(container, item));
@@ -428,14 +485,47 @@ public final class SurveyCtoExporter {
     private List<Parsed> parseAll(List<Submission> submissions) {
         Objects.requireNonNull(submissions, "submissions");
         List<Parsed> parsed = new ArrayList<>();
+        Map<String, List<String>> loaded = new HashMap<>();
         for (Submission submission : submissions) {
             Objects.requireNonNull(submission, "submission");
-            parsed.add(parse(submission));
+            parsed.add(parse(submission, loaded));
         }
+        Map<String, Set<String>> held = new HashMap<>();
+        for (Parsed p : parsed) {
+            findLoaded(rootItems, p.root(), held);
+        }
+        held.forEach((xpath, values) -> loaded.put(xpath, values.stream().sorted(VALUES).toList()));
         return parsed;
     }
 
-    private Parsed parse(Submission submission) {
+    /** Integers first, in ascending order, then the other values. */
+    private static final Comparator<String> VALUES = Comparator
+            .comparing((String value) -> !value.matches("-?\\d+"))
+            .thenComparing(value -> value.matches("-?\\d+") ? new BigInteger(value) : BigInteger.ZERO)
+            .thenComparing(Comparator.naturalOrder());
+
+    /** Adds the values that the select_multiple questions with search() hold. */
+    private static void findLoaded(List<Item> items, Element context, Map<String, Set<String>> held) {
+        for (Item item : items) {
+            if (item instanceof Column c && c.kind() == Kind.SELECT_MULTIPLE && c.choices() == null) {
+                Element element = resolve(context, c.rel());
+                if (element != null) {
+                    held.computeIfAbsent(c.xpath(), x -> new HashSet<>()).addAll(items(element.getTextContent()));
+                }
+            } else if (item instanceof Repeat r) {
+                List<Element> instances = instances(context, r);
+                if (instances != null) {
+                    instances.forEach(instance -> findLoaded(r.items, instance, held));
+                }
+            }
+        }
+    }
+
+    private static List<String> values(Column c, Map<String, List<String>> loaded) {
+        return c.choices() != null ? c.choices() : loaded.getOrDefault(c.xpath(), List.of());
+    }
+
+    private Parsed parse(Submission submission, Map<String, List<String>> loaded) {
         Element root = root(submission);
         if (!localName(root).equals(rootName)) {
             throw invalid(submission, "the root element is " + localName(root) + ", not " + rootName);
@@ -448,7 +538,7 @@ public final class SurveyCtoExporter {
         // SurveyCTO drops the trailing spaces of instance names.
         return new Parsed(root, instanceId(submission, root),
                 instanceName == null ? "" : instanceName.getTextContent().replaceAll(" +$", ""), notesOf(submission),
-                submission.number());
+                submission.number(), Duration.between(submission.start(), submission.end()).toSeconds(), loaded);
     }
 
     /** The root element of a submission's instance. */
@@ -535,10 +625,11 @@ public final class SurveyCtoExporter {
         }
     }
 
-    private static void wideHeader(List<Item> items, String suffix, Map<Repeat, Integer> maxima, List<String> out) {
+    private static void wideHeader(List<Item> items, String suffix, Map<Repeat, Integer> maxima,
+                                   Map<String, List<String>> loaded, List<String> out) {
         for (Item item : items) {
             if (item instanceof Column c) {
-                for (String name : columnNames(c)) {
+                for (String name : columnNames(c, loaded)) {
                     out.add(name + suffix);
                 }
             } else if (item instanceof Repeat r) {
@@ -546,7 +637,7 @@ public final class SurveyCtoExporter {
                     out.add(r.name + "_count" + suffix);
                 }
                 for (int k = 1; k <= maxima.getOrDefault(r, 0); k++) {
-                    wideHeader(r.items, suffix + "_" + k, maxima, out);
+                    wideHeader(r.items, suffix + "_" + k, maxima, loaded, out);
                 }
             }
         }
@@ -560,7 +651,7 @@ public final class SurveyCtoExporter {
             } else if (item instanceof Repeat r) {
                 List<Element> list = instances(context, r);
                 if (r.counted) {
-                    out.add(list == null ? "" : String.valueOf(list.size()));
+                    out.add(count(r, context, list));
                 }
                 for (int k = 1; k <= maxima.getOrDefault(r, 0); k++) {
                     Element instance = list != null && k <= list.size() ? list.get(k - 1) : null;
@@ -570,10 +661,10 @@ public final class SurveyCtoExporter {
         }
     }
 
-    private static void longHeader(List<Item> items, List<String> out) {
+    private static void longHeader(List<Item> items, Map<String, List<String>> loaded, List<String> out) {
         for (Item item : items) {
             if (item instanceof Column c) {
-                out.addAll(columnNames(c));
+                out.addAll(columnNames(c, loaded));
             } else if (item instanceof Repeat r) {
                 if (r.counted) {
                     out.add(r.name + "_count");
@@ -591,7 +682,7 @@ public final class SurveyCtoExporter {
             } else if (item instanceof Repeat r) {
                 List<Element> list = instances(context, r);
                 if (r.counted) {
-                    out.add(list == null ? "" : String.valueOf(list.size()));
+                    out.add(count(r, context, list));
                 }
                 out.add(list == null || list.isEmpty() ? "" : key + "/" + r.path);
             }
@@ -619,12 +710,12 @@ public final class SurveyCtoExporter {
         }
     }
 
-    private static List<String> columnNames(Column c) {
+    private static List<String> columnNames(Column c, Map<String, List<String>> loaded) {
         List<String> names = new ArrayList<>();
         switch (c.kind()) {
             case SELECT_MULTIPLE -> {
                 names.add(c.name());
-                for (String value : c.choices()) {
+                for (String value : values(c, loaded)) {
                     names.add(c.name() + "_" + value.replace('-', '_'));
                 }
             }
@@ -657,7 +748,7 @@ public final class SurveyCtoExporter {
                 cells.add(stored);
                 Set<String> selected = new HashSet<>(items(stored));
                 // A relevant question left blank keeps its element: its dummies are 0, not empty.
-                for (String value : c.choices()) {
+                for (String value : values(c, p.loaded())) {
                     cells.add(element == null ? "" : selected.contains(value) ? "1" : "0");
                 }
                 return cells;
@@ -690,12 +781,47 @@ public final class SurveyCtoExporter {
                 return List.of(element == null ? "" : attachmentUrl(p.id(), file));
             }
             case AUDIO_AUDIT -> {
-                return List.of(element == null ? "" : attachmentUrl(p.id(), "AA_" + uuid(p.id()) + "_AFTER_0S.m4a"));
+                String file = element == null ? null : recordings.file(c.xpath(), uuid(p.id()), p.open(),
+                        name -> hasField(p.root(), name));
+                return List.of(file == null ? "" : attachmentUrl(p.id(), file));
             }
             default -> {
                 return List.of(stored);
             }
         }
+    }
+
+    /** Whether an element of that name is below {@code parent}. */
+    private static boolean hasField(Element parent, String name) {
+        for (Node n = parent.getFirstChild(); n != null; n = n.getNextSibling()) {
+            if (n instanceof Element e && (localName(e).equals(name) || hasField(e, name))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean isAudioAudit(String type) {
+        return kind(type) == Kind.AUDIO_AUDIT;
+    }
+
+    /** The count of a repeat whose instances in {@code context} are {@code list} (Amendment 5). */
+    private static String count(Repeat r, Element context, List<Element> list) {
+        if (list == null) {
+            return "";
+        }
+        if (r.count.down() != null) {
+            Node from = context;
+            for (int i = 0; i < r.count.up() && from != null; i++) {
+                from = from.getParentNode();
+            }
+            Element field = from instanceof Element e ? resolve(e, r.count.down()) : null;
+            String text = field == null ? "" : field.getTextContent().strip();
+            if (text.matches("\\d+(\\.0*)?")) {
+                return new BigInteger(text.replaceAll("\\..*", "")).toString();
+            }
+        }
+        return String.valueOf(list.size());
     }
 
     /** An instance ID without its prefix. */
