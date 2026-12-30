@@ -11,3 +11,7 @@
 6. Where do media entries go when both forms are audited? TextAuditBackCheckTest follows spec 10's existing order and places the survey media line before the back-check files and the back-check media line immediately before run-report.txt.
 
 7. Does clarification 8 also cover a filter that changes when a later question is answered, before an ordinary go-back? TextAuditFilteredAnswerTest assumes it does and compares the answer and its calculation with the unaudited walk, without prescribing what happens to the old choice.
+
+8. Does a filter reevaluated at finalisation or after a correction count as a display if the enumerator never returns to the field? TextAuditLastDisplayTest assumes only a VISIT counts. The tests aChangedFilterWithoutAnotherVisitDoesNotRewriteTheLastDisplay and reopeningDoesNotReviseChoicesOfAQuestionThatWasNeverRedisplayed keep the choices last shown.
+
+9. When two search() queries return the same codes with different labels, which labels belong to the last display? TextAuditLastDisplayTest assumes the labels come from the matching rows of the last query, even when the codes stay in the same order. The search label, batch and resent-copy tests depend on this.

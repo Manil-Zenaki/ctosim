@@ -1,0 +1,35 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Last display</h:title>
+    <model>
+      <instance>
+        <data id="walker-contract">
+          <pick/><next><phase/><comment/></next><period/><log/><meta><instanceID/></meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+      <bind nodeset="/data/pick" type="string"/>
+      <bind nodeset="/data/next/phase" type="string"/>
+      <bind nodeset="/data/next/comment" type="string"/>
+      <bind nodeset="/data/period" type="string"
+            calculate="if(string-length(/data/next/phase) = 0, 'open', /data/next/phase)"/>
+      <bind nodeset="/data/log" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/pick" appearance="search('markets', 'matches', 'period', /data/period)">
+      <label>Market</label>
+      <item><label>market</label><value>code</value></item>
+    </select1>
+    <group ref="/data/next" appearance="field-list">
+      <label>Update</label>
+      <select1 ref="/data/next/phase">
+        <label>Period</label>
+        <item><label>New labels</label><value>close</value></item>
+        <item><label>New order</label><value>later</value></item>
+      </select1>
+      <input ref="/data/next/comment"><label>Comment</label></input>
+    </group>
+  </h:body>
+</h:html>

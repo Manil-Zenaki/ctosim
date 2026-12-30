@@ -1,0 +1,6 @@
+{
+  "form_id": "walker-contract", "title": "Last display", "version": "1",
+  "fields": [
+    {"name": "log", "type": "text audit", "xpath": "/data/log", "row": 4, "appearance": "choices"}
+  ]
+}

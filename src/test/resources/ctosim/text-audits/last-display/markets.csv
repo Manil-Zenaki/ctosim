@@ -1,0 +1,7 @@
+period,code,market
+open,M2,Original two
+open,M1,Original one
+close,M2,"Marché, Est"
+close,M1,"Rue ""Bleue"""
+later,M1,Original one
+later,M2,Original two
