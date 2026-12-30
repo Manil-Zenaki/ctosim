@@ -466,7 +466,17 @@ final class AuditTrail {
             log.add(AuditEvent.Type.EXIT);
             log.add(AuditEvent.Type.FINALIZE);
         }
-        return log.events;
+        return lastChoices(log.events);
+    }
+
+    /** As in real files, every visit of a field has the choices of its last display (spec 16, Amendment 1). */
+    private static List<AuditEvent> lastChoices(List<AuditEvent> events) {
+        Map<String, AuditEvent> last = new HashMap<>();
+        events.stream().filter(e -> e.type() == AuditEvent.Type.VISIT).forEach(e -> last.put(e.field(), e));
+        List<AuditEvent> result = new ArrayList<>(events);
+        result.replaceAll(e -> e.type() != AuditEvent.Type.VISIT ? e : new AuditEvent(e.type(), e.at(), e.formTime(),
+                e.field(), e.duration(), last.get(e.field()).choiceValues(), last.get(e.field()).choiceLabels()));
+        return result;
     }
 
     /** Visits a screen, and maybe earlier ones before leaving it. */
