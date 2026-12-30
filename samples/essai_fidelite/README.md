@@ -1,6 +1,6 @@
 # Essai de fidélité : ce que nous n'avons jamais vérifié
 
-Trois formulaires fictifs, à remplir par vous-même. **Comptez 60 à 80 minutes**, en
+Trois formulaires fictifs, à remplir par vous-même. **Comptez 75 à 90 minutes**, en
 plusieurs fois si vous voulez.
 
 | Formulaire | Contenu | Remplissages |
@@ -95,32 +95,40 @@ Restez au moins une minute dans le formulaire, pour le capteur.
 
 ## 4. Troisième formulaire : le GPS
 
-**Protégez votre adresse.** Les questions 2 et 3 se remplissent sur une carte : dessinez un
-lieu public loin de chez vous, par exemple un **terrain de football** (ses dimensions sont
-connues, environ 100 m sur 65 m). Les questions 4 et 5 enregistrent votre **vraie position** :
-faites-les dans un lieu public (parc, place, parking), pas chez vous. Il faut Internet pour la carte.
+Vous mesurez **le même terrain** de quatre façons : deux en marchant, deux sur la carte.
 
-### Passage 1 (téléphone, dehors)
+**Le lieu.** Ce formulaire enregistre votre vraie position. Choisissez un lieu public loin de chez
+vous, où vous pouvez faire le tour à pied : terrain de sport, place, parc. Prenez-le **grand
+(au moins 50 m de côté)**, dégagé, avec quatre coins visibles aussi sur la carte : le GPS se trompe
+de quelques mètres, ce qui fausserait beaucoup un petit terrain. Il faut Internet pour la carte.
 
-| Question | À faire |
-|---|---|
-| 2 | quatre coins du terrain de football, dans l'ordre, en faisant le tour ; puis refusez le cinquième |
-| 3 | **Start GeoShape**, puis un **appui long** sur chacun des quatre coins ; enregistrez (disquette) |
-| 4 | **Start GeoTrace**, mode manuel : un point, marchez une vingtaine de mètres, un autre point, tournez, etc. (4 points) ; enregistrez comme **polyline** |
-| 5 | la même chose, enregistrée comme **polygon** |
+### Passage 1 (téléphone, sur place)
 
-Faites une capture du dernier écran, puis finalisez.
+Prenez toujours les coins **dans le même ordre**, en partant du même coin.
+
+| Question | Méthode | À faire |
+|---|---|---|
+| 2 | en marchant | allez à chaque coin, attendez une précision de 5 m ou mieux, enregistrez ; refusez le cinquième |
+| 3 | en marchant | **Start GeoTrace**, mode manuel : un point à chaque coin ; enregistrez comme **polygon** |
+| 4 | sur la carte | placez l'épingle sur chacun des quatre coins ; refusez le cinquième |
+| 5 | sur la carte | **Start GeoShape**, puis un **appui long** sur chaque coin ; enregistrez (disquette) |
+| 6 | en marchant | **Start GeoTrace** : quatre points, sans forcément refaire le tour ; enregistrez comme **polyline** |
+
+Faites une capture du dernier écran, qui affiche les aires et les périmètres, puis finalisez. Si
+vous connaissez les vraies dimensions du terrain, notez-les.
 
 ### Passage 2 (téléphone, n'importe où)
 
-Seulement **deux coins** à la question 2 ; laissez les questions 3, 4 et 5 vides. Faites une
-capture du dernier écran, puis finalisez. Si un message d'erreur bloque, faites une capture
-et dites-le-moi ; ne cherchez pas à le contourner.
+Seulement **deux coins** à la question 4, sur la carte et loin de chez vous. À la question 2,
+refusez dès le premier coin ; laissez les questions 3, 5 et 6 vides. Faites une capture du dernier
+écran, puis finalisez. Si un message d'erreur bloque, faites une capture et dites-le-moi ; ne
+cherchez pas à le contourner.
 
-### Passage 3 (web)
+### Passage 3 (web, chez vous)
 
-Comme le passage 1. Le web ne sait pas faire les questions 3 à 5 : il propose un seul point.
-Refusez la localisation ou laissez vide si vous êtes chez vous, et notez ce qui s'affiche.
+**N'autorisez pas la localisation** dans le navigateur. À la question 2, refusez dès le premier coin.
+À la question 4, placez quatre coins sur la carte, loin de chez vous. Laissez les questions 3, 5 et 6
+vides : le web ne propose pour elles qu'un seul point. Notez ce qui s'affiche.
 
 ## 5. M'envoyer
 
@@ -152,8 +160,13 @@ Premier formulaire :
 | 24 | l'ordre des calculs efface-t-il une réponse ? |
 | sans écran | noms des colonnes à trois et quatre niveaux de rosters ; modèle du téléphone (`device-info()`) ; audit de texte sans `eventlog` après des retours en arrière |
 
-Formulaire GPS : le format d'un GeoShape et d'un GeoTrace fermé (le premier point est-il répété à
-la fin ?), l'aire donnée par `area()` selon les trois méthodes, sa valeur avec deux coins ou rien,
-les distances de `distance-between()`, et ce que `geo-scatter()` modifie. SurveyCTO n'a pas de
-fonction pour le **périmètre** : le formulaire additionne la longueur des côtés, ce que vos équipes
-peuvent reprendre si l'essai le confirme.
+Formulaire GPS :
+
+- les mesures en marchant et sur la carte donnent-elles la même chose ? Elles seront **proches, pas
+  identiques** : quelques mètres d'erreur à chaque coin suffisent à changer l'aire de plusieurs pour cent ;
+- le format des réponses est-il le même (altitude, précision, premier point répété à la fin) ?
+- que donne `area()` avec deux coins, ou sans réponse ?
+- `distance-between()` calcule-t-elle comme ctosim, et que modifie `geo-scatter()` ?
+
+SurveyCTO n'a pas de fonction documentée pour le **périmètre** : le formulaire additionne la longueur
+des côtés, ce que vos équipes peuvent reprendre si l'essai le confirme.
