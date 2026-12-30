@@ -1,9 +1,10 @@
-"""Builds the three trial forms for the unverified features of docs/FIDELITY.md.
+"""Builds the four trial forms for the unverified features of docs/FIDELITY.md.
 
 `ctosim_essai_fidelite.xlsx` is the main one. `ctosim_essai_douteux.xlsx` has the
 settings that SurveyCTO's documentation does not mention, so that a refusal by the
 server does not stop the main trial. `ctosim_essai_gps.xlsx` measures the same plot
-on foot (corners in a repeat, geotrace) and on the map (corners, geoshape). Fill them in as README.md says. All values are
+on foot (corners in a repeat, geotrace) and on the map (corners, geoshape). `ctosim_essai_reprise.xlsx` is a short one for the
+points that the first trial left open (README_REPRISE.md). Fill them in as README.md says. All values are
 fictitious.
 
 Run:  .venv/Scripts/python samples/essai_fidelite/build_essai_fidelite.py
@@ -231,6 +232,45 @@ GPS = [
 ]
 
 
+def roster(name, number, question, age):
+    """A roster of three people whose size changes on the last screen."""
+    return [
+        dict(type="integer", name=f"n_{name}", label=f"{number}. Roster {name.upper()} : nombre de personnes. Tapez 3.",
+             required="yes", constraint=". >= 0 and . <= 4"),
+        begin(f"roster_{name}", repeat_count=f"${{n_{name}}}"),
+        calc(f"{name}_index", "index()"),
+        dict(type="integer", name=f"{name}_age", label=f"{question}. Roster {name.upper()}, personne "
+             f"${{{name}_index}} : âge. Tapez {age}1, puis {age}2, puis {age}3."),
+        end(f"roster_{name}"),
+        calc(f"{name}_ages", f"join(' ', ${{{name}_age}})"),
+    ]
+
+
+REPRISE = [
+    dict(type="start", name="starttime"),
+    dict(type="end", name="endtime"),
+    dict(type="deviceid", name="deviceid"),
+    # The log of the visits tells what was done, and in what order.
+    dict(type="text audit", name="text_aud", appearance="p=100;eventlog;choices"),
+    dict(type="select_one passage", name="passage", label="1. Numéro du passage (voir le mode d'emploi)",
+         required="yes"),
+    dict(type="integer", name="base", label="2. Nombre de base. Tapez 10.", required="yes"),
+    dict(type="text", name="t_accepte", label="3. N'Y TOUCHEZ PAS : avancez.", calculation="concat('base ', ${base})"),
+    dict(type="text", name="t_modifie", label="4. Effacez ce texte et tapez MODIF.",
+         calculation="concat('base ', ${base})"),
+    dict(type="select_multiple abc", name="m_modifie", label="5. Décochez A et cochez B. Il doit rester B et C.",
+         calculation="if(${base} = 10, '1 3', '1')"),
+    *roster("a", 6, 7, 1),
+    *roster("b", 8, 9, 2),
+    dict(type="integer", name="plafond", label="10. Plafond. Tapez 100.", required="yes"),
+    dict(type="integer", name="montant", label="11. Montant (au plus le plafond). Tapez 80.", required="yes",
+         constraint=". <= ${plafond}", **{"constraint message": "CONTRAINTE : le montant dépasse le plafond."}),
+    dict(type="note", name="n_fin", label="12. DERNIER ÉCRAN<br>Base : [${base}] Accepté : [${t_accepte}] "
+         "Modifié : [${t_modifie}] Choix : [${m_modifie}]<br>Roster A : [${n_a}] âges [${a_ages}]<br>"
+         "Roster B : [${n_b}] âges [${b_ages}]<br>Plafond : [${plafond}] Montant : [${montant}]"),
+]
+
+
 def write(name, title, version, survey_rows, choice_rows):
     wb = Workbook()
     survey = wb.active
@@ -253,6 +293,8 @@ def main() -> None:
     write("ctosim_essai_fidelite", "ctosim essai fidelite", "2612300001", FIDELITE, FIDELITE_CHOICES)
     write("ctosim_essai_douteux", "ctosim essai douteux", "2612300001", DOUTEUX, DOUTEUX_CHOICES)
     write("ctosim_essai_gps", "ctosim essai gps", "2612300003", GPS, FIDELITE_CHOICES[:3])
+    write("ctosim_essai_reprise", "ctosim essai reprise", "2612300001", REPRISE,
+          FIDELITE_CHOICES[:3] + FIDELITE_CHOICES[4:7])
 
 
 if __name__ == "__main__":

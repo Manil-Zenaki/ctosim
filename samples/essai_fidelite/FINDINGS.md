@@ -60,11 +60,15 @@ against several, or two versions of SurveyCTO?
 ### Finalising
 
 On the web, the constraint broken by the lower ceiling (question 23) blocked the
-finalisation with its message. On the phone the answer was corrected before trying.
+finalisation with its message. On the phone, in passes 2 and 3, the owner was not
+blocked and the export has 40: the answer was corrected before finalising.
 
 ### Still to know
 
-- Questions 8 and 11: `MODIF` and the choices B and C are in no submission. Not typed, or
-  replaced by the calculation?
-- `n_pers` is 2 in pass 2, where the instructions end with 3: the return to 3 was only
-  seen on the web (the age 33 was there).
+Asked again with `ctosim_essai_reprise.xlsx` (`README_REPRISE.md`):
+
+- whether an answer typed over a calculation stays when the base changes: questions 8 and
+  11 were left as they were in the four submissions;
+- whether a person removed by the count, then added again, comes back on the phone:
+  `n_pers` is 2 in pass 2, where the instructions end with 3 (on the web the age was there);
+- whether the phone blocks on the broken constraint.
