@@ -1,0 +1,5 @@
+phase,code,label
+old,a,Apple
+new,b,Banana
+both,a,Apple
+both,b,Banana

@@ -1,0 +1,29 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Nested checks</h:title><model>
+    <instance><data id="checks">
+      <outside>été</outside><size>2</size><ready>yes</ready><blank/><tail/>
+      <panel><row jr:template=""><ordinal/><inside><second/><first/></inside></row></panel>
+    </data></instance>
+    <bind nodeset="/data/size" type="int"/>
+    <bind nodeset="/data/panel" relevant="/data/outside = 'été'"/>
+    <bind nodeset="/data/panel/row" relevant="/data/size = 2"/>
+    <bind nodeset="/data/panel/row/ordinal" type="int" calculate="position(..)"/>
+    <bind nodeset="/data/panel/row/inside" relevant="/data/ready = 'yes'"/>
+    <bind nodeset="/data/panel/row/inside/first" type="string" readonly="true()" required="true()"
+          relevant="( ../../ordinal  &gt; 0) and string( /data/blank ) = '' and ( ../../ordinal  &lt; 3)"/>
+    <bind nodeset="/data/panel/row/inside/second" type="string" readonly="true()" required="true()"/>
+    <bind nodeset="/data/tail" type="string" readonly="true()" required="true()"/>
+  </model></h:head>
+  <h:body>
+    <group ref="/data/panel">
+      <repeat nodeset="/data/panel/row" jr:count="/data/size">
+        <group ref="/data/panel/row/inside">
+          <input ref="/data/panel/row/inside/first"><label>First</label></input>
+          <input ref="/data/panel/row/inside/second"><label>Second</label></input>
+        </group>
+      </repeat>
+    </group>
+    <input ref="/data/tail"><label>Last</label></input>
+  </h:body>
+</h:html>

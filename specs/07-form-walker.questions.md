@@ -1846,3 +1846,9 @@ stays after a reopening (119).
 122. Does a repair exclude later finalisation records for the entire submission? `replayDuringRepairAddsNeitherFilteredNorSearchRecords` and `aCompletedRepairDoesNotHideANewLossAtFinalisation` assume only attempts during repair are excluded, even though Amendment 19 suppresses ERASED for the entire submission.
 
 123. When a selection hides itself, when is the list checked? `repeatedErasureIsNotAnEmptyListWhenClearingTheAnswerRestoresTheChoice` assumes the choices available when trying to answer again determine whether the list is empty.
+
+124. Does the finalisation visit count separately if the note was the last screen of the interview? `onlyStaleSearchesInRelevanceAreReanswered` and `referenceOutsideARepeatReachesItsInstancesInOrder` assume a separate visit immediately before returning to the search, even in this case.
+
+125. Does “as Amendment 14 says without `fix`” include its protection of fixed and expression overrides? `fixedAndExpressionOverridesKeepTheirUnavailableAnswers` assumes both keep their answers and have `RETURN` records.
+
+126. Do blocking-note references follow Amendment 8 for repeated mentions, blank values and paths in string literals? `ownRelevanceIsRestoredAndReferencesIncludeAncestorsFromInsideOut` and `recordNamesTheCalculationItselfAndIgnoresPathTextInsideALiteral` assume first occurrence, empty text for a blank, and no substitution or reference for a quoted path.
