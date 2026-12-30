@@ -4,9 +4,11 @@ Three submissions of `ctosim_essai_terrain.xlsx` (version 2612290001), filled in
 on an Android phone with SurveyCTO Collect on 2026-12-30, one per pass of
 `README.md`. Passes 2 and 3 change `region` from Sud to Nord on the last screen;
 pass 2 then goes to the end without showing `ville` or `produit` again, pass 3
-goes through every screen. The files stay private; this is what they hold.
+goes through every screen. The files stay private; this is what they hold. The
+last column is what ctosim did until then. It now follows the phone (specs 06
+Amendment 8, 07 Amendment 19, 16 Amendment 1).
 
-| | Pass 1 | Pass 2 | Pass 3 | ctosim today |
+| | Pass 1 | Pass 2 | Pass 3 | ctosim before |
 |---|---|---|---|---|
 | `today` with `format-date-time(today(), '%Y-%b-%e')` | the date | the date | the date | **blank** |
 | `ville` (choice filter), given 21 | 21 | blank | blank | blank |

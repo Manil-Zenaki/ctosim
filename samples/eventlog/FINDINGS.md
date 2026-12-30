@@ -49,6 +49,8 @@ files themselves are in `samples/private/eventlog/` (not versioned).
 - Values and labels joined with `]|[`, in the order **displayed**: a randomised
   list keeps its order through one submission and differs between submissions; a
   filtered list has only the choices shown. Empty for other kinds of field.
+- When a filtered list changes, every line of the question has the choices of its
+  **last** display (`samples/essai_terrain/FINDINGS.md`).
 - **Not explained**: one of the two phone submissions has no choices at all, on
   every row. The other phone submission, a few minutes later, has them.
 

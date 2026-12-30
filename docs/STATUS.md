@@ -464,11 +464,30 @@ depending on the order of its calculations.
   (one submission), LLRP MSE and the three SARGIL e-commerce forms, only in the
   fields above. The `today` fields changed after this comparison. Up to 20 %
   slower on DRC.
-- Not watched for erased answers: questions with `search()`, filters with
-  `random()`. A default that is no longer offered when its question is reached
-  is replaced without a record.
+- Not watched then: questions with `search()`, filters with `random()`, defaults
+  no longer offered (see the next paragraph).
 
 Java 16970, Stata 303 and Python 1102 tests green (disputes 06/3-4, 07/9, 10/10-11
+upheld).
+
+2026-12-30, **answers that are no longer offered, as on a real phone** (specs 06
+Amendment 8, 07 Amendment 19, 10 Amendment 11, 11 Amendment 31, 13 Amendment 10,
+16 Amendment 1). The owner filled in a small form three times on a phone
+(`samples/essai_terrain/FINDINGS.md`).
+
+- Choice filter: erased at finalisation, asked again when required. `search()`:
+  kept, unless its own constraint fails. Pre-filled and not offered: not
+  selected. `jr:choice-name()` no longer erases (it kept the answer in the three
+  submissions). `today` with a calculation that is not a date: the date. Text
+  audits: the choices of the last display. The report names each cause.
+- 48 private forms, 30 submissions each, before and after: 44 with the same
+  sections. DRC endline and its back-check: `relation_new` is a risk, no longer a
+  loss. Mauritania (2 forms): pre-filled values that are not offered.
+- Not known: what a phone does with a required question whose list is empty at
+  finalisation (here: blank, with the loss in the report), and whether the order
+  of the calculations matters on a phone (3 submissions kept the answer).
+
+Java 17072, Stata 308 and Python 1102 tests green (disputes 07, 10/12-13, 13 and 16
 upheld).
 
 ## Waiting on the project owner

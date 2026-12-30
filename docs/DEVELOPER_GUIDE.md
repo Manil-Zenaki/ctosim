@@ -127,7 +127,7 @@ and the same for the back-check's form (`Back-check form: ...`):
 |---|---|
 | `FORM ERRORS` | an expression that the engine cannot evaluate |
 | `QUESTIONS WITHOUT ANY CHOICE` | a select question whose filter or `search()` leaves nothing |
-| `ANSWERS ERASED BY THE FORM` | an answer that its own choice filter no longer offers: erased, at risk because of the order of the calculations, or erased if the enumerator came back |
+| `ANSWERS ERASED BY THE FORM` | an answer that its question no longer offers: erased when the form is finalised (choice filter), kept but inconsistent (`search()`), pre-filled but not selected, or at risk because of the order of the calculations |
 | `Unsatisfied constraints` | a constraint that no answer met |
 | `Repaired blocks` | a constraint met by changing earlier answers |
 
@@ -135,9 +135,10 @@ Each entry has the row in the XLSForm, the submissions, the expressions as
 written in the XLSForm, the values that show the problem and a `to correct:`
 line. When a field is blank because of another problem of the report, that line
 says which one to correct first. `ChoiceWatch` finds the two problems on
-choices during the walk (questions with `search()`, or a `random()` in their
-filter, are not watched for erased answers); `FormExpressions` gives back the
-expressions of the XLSForm.
+choices during the walk and `FormWalker` does what a phone does with them
+(spec 07, Amendment 19; `samples/essai_terrain/FINDINGS.md`). A filter that uses
+`random()` is not checked: a warning names the question. `FormExpressions` gives
+back the expressions of the XLSForm.
 
 Exit status: 0 on success (even with warnings), 1 for a problem with an
 input or output file, 2 for a wrong command line. The same inputs always
