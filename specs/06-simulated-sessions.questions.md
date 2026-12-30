@@ -359,3 +359,7 @@ the unchanged clock/random/session rules it explicitly incorporates, and spec
 33. Which other `date` parameters should be preserved? `otherDateParametersKeepTheirOrdinaryBehavior` assumes forms with `tomorrow` and `today-extra` can open and uses ordinary sessions as the reference, allowing either an unset field or the native calendar date.
 
 34. How should a `today` field be observed? The date assertions in `SimulatedSessionTodayFieldTest` assume a bind of type `date` exposes a JavaRosa date value even when calculated. They compare the local calendar date and leave the underlying time of day open.
+
+35. What counts as blank in Amendment 8? In `SimulatedSessionTodayCalculationTest`, the initialization and clearing tests use empty text and leave whitespace-only results open. All `assertBlank` checks accept either an unset value or an empty string.
+
+36. What should unchanged fields and ordinary sessions store for unreadable date text? In `SimulatedSessionTodayCalculationTest`, the plain date and ordinary session tests assume the previous blank result applies both at opening and on recalculation. The calculate and text controls assume a hidden calculated string and a visible text input both retain the formatted text.

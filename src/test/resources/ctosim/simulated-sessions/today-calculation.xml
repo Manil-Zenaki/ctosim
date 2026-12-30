@@ -1,0 +1,25 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Formatted opening date</h:title>
+    <model>
+      <instance>
+        <data id="today-calculation">
+          <info><opened/></info>
+          <today/>
+          <computed/>
+          <description/>
+        </data>
+      </instance>
+      <bind nodeset="/data/info/opened" type="date" jr:preload="date" jr:preloadParams="today"
+            calculate="format-date-time(today(), '%Y-%b-%e')"/>
+      <bind nodeset="/data/today" type="date" calculate="format-date-time(today(), '%Y-%b-%e')"/>
+      <bind nodeset="/data/computed" type="string" calculate="format-date-time(today(), '%Y-%b-%e')"/>
+      <bind nodeset="/data/description" type="string" calculate="format-date-time(today(), '%Y-%b-%e')"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/today"><label>Plain date</label></input>
+    <input ref="/data/description"><label>Text</label></input>
+  </h:body>
+</h:html>

@@ -1,0 +1,23 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Recalculate opening date</h:title>
+    <model>
+      <instance>
+        <data id="today-recalculation">
+          <answer>2000-02-29</answer>
+          <opened/>
+          <observed/>
+        </data>
+      </instance>
+      <bind nodeset="/data/answer" type="string"/>
+      <bind nodeset="/data/opened" type="date" jr:preload="date" jr:preloadParams="today"
+            calculate="if(/data/answer = 'clear', '', string(/data/answer))"/>
+      <bind nodeset="/data/observed" type="string"
+            calculate="if(string(/data/opened) = '', '', format-date-time(/data/opened, '%Y-%m-%d'))"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/answer"><label>Date text or clear</label></input>
+  </h:body>
+</h:html>
