@@ -29,6 +29,8 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 | `device-info()` | 11 | `brand\|model\|Android version\|SurveyCTO Collect version (build)` (documented) | `ctosim` |
 | `sensor_stream` | 4 | a CSV file per submission, Android only (documented) | blank |
 | `phone-call-log()`, `phone-call-duration()` | 1 | the calls made during the interview (documented) | blank, `0` |
+| Plug-in `custom-table-grid` | 1 | the cells row by row, each followed by `\|` (README) | an ordinary text |
+| Plug-in `custom-specify-other` | 1 | the text typed is in the plug-in's metadata (README) | no metadata |
 | Encrypted forms (`public_key`) | 4 | only fields with `publishable` are readable without the private key (documented) | the decrypted export |
 | Web submissions | – | `deviceid` is `(web)`, no audio audit (verified) | always a phone |
 | Comments | 17 | the address of a CSV file when a comment was made (verified) | always blank |
@@ -42,7 +44,8 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 | Visible question with a calculation, or read only | 12 | when it is calculated again; the value stored when it is read only. Seen: an enumerator's change to a calculated integer is kept |
 | `select_multiple` with a calculation, or read only | 3 | the value and its 0/1 columns |
 | `search()` on a `select_multiple` | 6 | the 0/1 columns; whether an answer no longer offered is kept, as for `select_one` |
-| Plug-ins `custom-table-grid`, `custom-specify-other` | 1 | the format of the answer (`custom-rankingchoices`, in none of the 48 forms, follows the plug-in's source) |
+| `text audit` without `eventlog`, after going back or removing an instance | 6 | the totals and the order of the lines |
+| `text audit` with `p=` below 100 | 0 | the cell of a submission without a file |
 | Repeats in repeats, three and four levels | 3 | column names |
 | `position(..)` | 10 | the values after an instance is removed |
 | Reference to one instance (`${q}[n]`) | 2 | whether SurveyCTO accepts it |
@@ -67,10 +70,10 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
   attachment addresses, `instanceName`, form versions.
 - Choice filters, `search()` on `select_one`, pre-filled answers that are not offered,
   blocking notes, required questions at finalisation (Android).
-- Text audits `eventlog;choices`, corrections after finalisation (Android).
+- Text audits, with `eventlog;choices` and without any appearance but `p=100`; corrections after finalisation (Android).
 
 ## Next
 
 1. Correct the documented gaps that touch the data: audio audits, `device-info()`.
-2. A test form for the unverified features, filled in on a phone and on the web.
+2. The trial forms of `samples/essai_fidelite`, filled in on a phone and on the web.
 3. Compare the same answers in SurveyCTO and in ctosim, question by question.

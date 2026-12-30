@@ -1,0 +1,208 @@
+"""Builds the two trial forms for the unverified features of docs/FIDELITY.md.
+
+`ctosim_essai_fidelite.xlsx` is the main one. `ctosim_essai_douteux.xlsx` has the
+settings that SurveyCTO's documentation does not mention, so that a refusal by the
+server does not stop the main trial. Fill them in as README.md says. All values are
+fictitious.
+
+Run:  .venv/Scripts/python samples/essai_fidelite/build_essai_fidelite.py
+"""
+
+from pathlib import Path
+
+from openpyxl import Workbook
+
+HERE = Path(__file__).parent
+HEADER = ["type", "name", "label", "appearance", "constraint", "constraint message", "relevance",
+          "required", "read only", "calculation", "repeat_count", "choice_filter"]
+SEARCH = "search('produits_fidelite', 'matches', 'region', ${region})"
+
+
+def calc(name, expression):
+    return dict(type="calculate", name=name, calculation=expression)
+
+
+def audio(name, appearance, **more):
+    return dict(type="audio audit", name=name, appearance=appearance, **more)
+
+
+def begin(name, **more):
+    return dict(type="begin repeat", name=name, label=name, **more)
+
+
+def end(name):
+    return dict(type="end repeat", name=name)
+
+
+FIDELITE = [
+    dict(type="start", name="starttime"),
+    dict(type="end", name="endtime"),
+    dict(type="deviceid", name="deviceid"),
+    # No appearance: one line per question, the format of the forms without eventlog.
+    dict(type="text audit", name="text_aud"),
+    # Audio audits by time exclude each other; those on questions do not (documentation).
+    audio("aud_temps", "p=100;s=5;d=15"),
+    audio("aud_temps_2", "p=100;s=30-60;d=5"),
+    audio("aud_a1", "p=100;s=a1;d=a1"),
+    audio("aud_a2_a3", "p=100;s=a2;d=a3"),
+    audio("aud_sans_p", "s=a3;d=a3"),
+    audio("aud_p0", "p=0;s=a1;d=a1"),
+    audio("aud_jamais", "p=100;s=a_jamais;d=a3"),
+    audio("aud_cache", "p=100;s=a1;d=a1", relevance="1 = 2"),
+    calc("appareil", "device-info()"),
+    calc("jour", "format-date(today(), '%Y-%m-%d')"),
+    calc("duree", "duration()"),
+    dict(type="select_one passage", name="passage", label="1. Numéro du passage (voir le mode d'emploi)",
+         required="yes"),
+    dict(type="integer", name="a1", label="2. Comptez à voix haute jusqu'à 5, puis tapez 1."),
+    dict(type="integer", name="a_jamais", label="Cette question ne doit jamais s'afficher.", relevance="1 = 2"),
+    dict(type="integer", name="a2", label="3. Comptez à voix haute jusqu'à 5, puis tapez 2."),
+    dict(type="integer", name="a3", label="4. Comptez à voix haute jusqu'à 5, puis tapez 3."),
+    # Visible questions with a calculation, read only or not.
+    dict(type="integer", name="base", label="5. Nombre de base. Tapez 10.", required="yes"),
+    dict(type="integer", name="v_int_lecture", label="6. Lecture seule : base x 2. Avancez.",
+         calculation="${base} * 2", **{"read only": "yes"}),
+    dict(type="text", name="v_txt_lecture", label="7. Lecture seule : texte. Avancez.",
+         calculation="concat('base ', ${base})", **{"read only": "yes"}),
+    dict(type="text", name="v_txt_libre", label="8. Texte modifiable (voir le mode d'emploi).",
+         calculation="concat('base ', ${base})"),
+    dict(type="select_one abc", name="v_un_lecture", label="9. Lecture seule : un choix. Avancez.",
+         calculation="'2'", **{"read only": "yes"}),
+    dict(type="select_multiple abc", name="v_multi_lecture", label="10. Lecture seule : plusieurs choix. Avancez.",
+         calculation="'1 3'", **{"read only": "yes"}),
+    dict(type="select_multiple abc", name="v_multi_libre", label="11. Plusieurs choix (voir le mode d'emploi).",
+         calculation="'1 3'"),
+    # Several choices, from a file and from a filter.
+    dict(type="select_one region", name="region", label="12. Région. Choisissez Sud.", required="yes"),
+    dict(type="select_multiple produit", name="multi_search", label="13. Cochez Riz du Sud et Sel du Sud.",
+         appearance=SEARCH),
+    dict(type="select_multiple ville", name="multi_filtre", label="14. Cochez Sud-A et Sud-B.",
+         choice_filter="region = ${region}"),
+    dict(type="datetime", name="dt_mois", label="15. Mois et heure. Mettez mars 2025, 14 h 30.",
+         appearance="month-year"),
+    dict(type="datetime", name="dt_sans_cal", label="16. Date et heure. Mettez le 5 mars 2025, 14 h 30.",
+         appearance="no-calendar"),
+    # A roster whose size changes.
+    dict(type="integer", name="n_pers", label="17. Nombre de personnes. Tapez 3.", required="yes",
+         constraint=". >= 0 and . <= 4"),
+    begin("personne", repeat_count="${n_pers}"),
+    calc("p_index", "index()"),
+    calc("p_position", "position(..)"),
+    dict(type="integer", name="p_age", label="18. Âge de la personne ${p_index}. "
+         "Tapez 11 pour la première, 22 pour la deuxième, 33 pour la troisième."),
+    end("personne"),
+    calc("ages", "join(' ', ${p_age})"),
+    calc("ages_somme", "sum(${p_age})"),
+    # A roster that the enumerator extends and shortens.
+    begin("achat"),
+    calc("ac_index", "index()"),
+    calc("ac_position", "position(..)"),
+    dict(type="integer", name="ac_prix", label="19. Prix de l'achat. "
+         "Tapez 100 pour le premier, 200 pour le deuxième, 300 pour le troisième."),
+    end("achat"),
+    calc("prix", "join(' ', ${ac_prix})"),
+    # An answer hidden, then shown again.
+    dict(type="select_one ouinon", name="voir", label="20. Montrer la question suivante ? Choisissez Oui.",
+         required="yes"),
+    dict(type="text", name="cachee", label="21. Tapez abc.", relevance="${voir} = 1"),
+    # A constraint that an earlier answer breaks afterwards.
+    dict(type="integer", name="plafond", label="22. Plafond. Tapez 100.", required="yes"),
+    dict(type="integer", name="montant", label="23. Montant (au plus le plafond). Tapez 80.", required="yes",
+         constraint=". <= ${plafond}", **{"constraint message": "CONTRAINTE : le montant dépasse le plafond."}),
+    # The order of the calculations: the blank filter cell of the first trial.
+    begin("membre", repeat_count="2"),
+    calc("m_pos", "index()"),
+    dict(type="select_one lien", name="lien", required="yes",
+         label="24. Membre ${m_pos} : lien. Membre 1 : Chef. Membre 2 : Adulte non apparenté.",
+         choice_filter="${lien} = filter or not(selected(${liens}, filter))"),
+    calc("lien_lab", "jr:choice-name(selected-at(${lien}, 0), '${lien}')"),
+    end("membre"),
+    calc("liens", "join(' ', ${lien})"),
+    # Four levels of repeats, computed without any screen.
+    begin("niv1", repeat_count="2"), calc("n1", "position(..)"),
+    begin("niv2", repeat_count="2"), calc("n2", "position(..)"),
+    begin("niv3", repeat_count="2"), calc("n3", "position(..)"),
+    calc("code3", "concat(${n1}, '-', ${n2}, '-', ${n3})"),
+    begin("niv4", repeat_count="2"), calc("n4", "position(..)"),
+    calc("code4", "concat(${n1}, '-', ${n2}, '-', ${n3}, '-', ${n4})"),
+    end("niv4"), end("niv3"), end("niv2"), end("niv1"),
+    dict(type="note", name="n_fin",
+         label="25. DERNIER ÉCRAN<br>Base : [${base}] x2 : [${v_int_lecture}] Texte lu : [${v_txt_lecture}] "
+               "Texte modifiable : [${v_txt_libre}]<br>Choix lu : [${v_un_lecture}] Choix lus : [${v_multi_lecture}] "
+               "Choix modifiables : [${v_multi_libre}]<br>Région : [${region}] Produits : [${multi_search}] "
+               "Villes : [${multi_filtre}]<br>Personnes : [${n_pers}] Âges : [${ages}] Somme : [${ages_somme}]<br>"
+               "Prix : [${prix}]<br>Cachée : [${cachee}] Plafond : [${plafond}] Montant : [${montant}] "
+               "Liens : [${liens}]"),
+]
+
+FIDELITE_CHOICES = [
+    ("passage", "1", "Passage 1", None, None), ("passage", "2", "Passage 2", None, None),
+    ("passage", "3", "Passage 3", None, None), ("passage", "4", "Passage 4", None, None),
+    ("abc", "1", "A", None, None), ("abc", "2", "B", None, None), ("abc", "3", "C", None, None),
+    ("ouinon", "1", "Oui", None, None), ("ouinon", "0", "Non", None, None),
+    ("region", "1", "Nord", None, None), ("region", "2", "Sud", None, None),
+    ("produit", "code", "nom", None, None),
+    ("ville", "11", "Nord-A", "1", None), ("ville", "12", "Nord-B", "1", None),
+    ("ville", "21", "Sud-A", "2", None), ("ville", "22", "Sud-B", "2", None),
+    ("lien", "0", "Chef", None, "0"), ("lien", "8", "Enfant", None, "99"),
+    ("lien", "14", "Adulte non apparenté", None, None),
+]
+
+DOUTEUX = [
+    dict(type="start", name="starttime"),
+    dict(type="end", name="endtime"),
+    dict(type="deviceid", name="deviceid"),
+    dict(type="text audit", name="text_aud", appearance="p=100;eventlog;choices"),
+    dict(type="sensor_stream conversation", name="capteur", appearance="period=#"),
+    calc("appel_journal", "phone-call-log()"),
+    calc("appel_duree", "phone-call-duration()"),
+    calc("point", "'13.5 2.1 0 0'"),
+    calc("aire_point", "area(${point})"),
+    dict(type="date", name="date_fond", label="1. Date (background). Si elle s'affiche, mettez le 5 mars 2025.",
+         appearance="background"),
+    dict(type="time", name="heure_fond", label="2. Heure (background). Si elle s'affiche, mettez 14 h 30.",
+         appearance="background"),
+    dict(type="acknowledge", name="accord", label="3. Accusé de réception. Cochez ou validez ce qui est proposé."),
+    dict(type="select_one soutien or_other", name="soutien", label="4. Choisissez Autre, puis tapez xyz."),
+    dict(type="select_multiple soutien or_other", name="soutiens",
+         label="5. Cochez Famille et Autre, puis tapez xyz."),
+    dict(type="integer", name="entier_long", label="6. Essayez de taper 1234567890 (dix chiffres), puis avancez."),
+    begin("ligne", repeat_count="3"),
+    dict(type="integer", name="valeur", label="7. Tapez 10, puis 20, puis 30."),
+    end("ligne"),
+    calc("deuxieme", "${valeur}[2]"),
+    dict(type="note", name="n_fin", label="8. DERNIER ÉCRAN<br>Date : [${date_fond}] Heure : [${heure_fond}] "
+         "Accusé : [${accord}]<br>Soutien : [${soutien}] Soutiens : [${soutiens}]<br>"
+         "Entier : [${entier_long}] Deuxième valeur : [${deuxieme}] Aire : [${aire_point}]"),
+]
+
+DOUTEUX_CHOICES = [
+    ("soutien", "1", "Famille", None, None), ("soutien", "2", "Voisins", None, None),
+]
+
+
+def write(name, title, version, survey_rows, choice_rows):
+    wb = Workbook()
+    survey = wb.active
+    survey.title = "survey"
+    survey.append(HEADER)
+    for row in survey_rows:
+        assert set(row) <= set(HEADER), row
+        survey.append([row.get(column) for column in HEADER])
+    choices = wb.create_sheet("choices")
+    choices.append(["list_name", "value", "label", "region", "filter"])
+    for row in choice_rows:
+        choices.append(row)
+    settings = wb.create_sheet("settings")
+    settings.append(["form_title", "form_id", "version", "default_language"])
+    settings.append([title, name, version, "french"])
+    wb.save(HERE / f"{name}.xlsx")
+
+
+def main() -> None:
+    write("ctosim_essai_fidelite", "ctosim essai fidelite", "2612300001", FIDELITE, FIDELITE_CHOICES)
+    write("ctosim_essai_douteux", "ctosim essai douteux", "2612300001", DOUTEUX, DOUTEUX_CHOICES)
+
+
+if __name__ == "__main__":
+    main()
