@@ -1474,3 +1474,9 @@ what the note is about as its own relevance does: without `fix`, the answers tha
 changed come from both, and the relevances of the groups and repeats around it do not
 count, even when the note has no relevance of its own. The rest of Amendments 21 and 22
 is unchanged.
+
+Clarification (Amendment 24): questions 132-134 were reviewed one by one and confirmed.
+A constant constraint such as `1 = 1` says nothing about the note, so Amendment 22
+applies (132). The order is that of Amendment 14 (133). A reference counts even when it
+leads to no answer that can be changed, as in Amendment 23, and `required` gives no
+answer to change (134).
