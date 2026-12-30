@@ -868,3 +868,11 @@ ANSWERS THAT DO NOT FOLLOW A CORRECTION: <F>
 The back-check's form has the same section, at the same place among its own. This
 section says what may happen, not a problem met in the run: it adds no line on `out`
 and does not count for the line `Back-check form:`.
+
+Clarification (Amendment 14): questions 73-77 were reviewed one by one and confirmed:
+the brackets are ordinary ones around the whole count, in the protection line only, and
+a field of the survey that holds the count is one field (73); a question that is read
+only under a condition can be changed (74); a repeat without any question to answer is
+left out, and any call of `index()` or `position()` in these relevances is enough (75);
+questions are told apart by their paths, so a name can appear twice with two rows (76);
+the wording of the advice is free (77).

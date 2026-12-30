@@ -748,3 +748,23 @@ example answer is `q`.
    and 13. Expect the required line followed by the same conflict for
    `backup`. Keep the advice check that making the question required alone
    is insufficient.
+
+## Dispute: tests around Amendment 14
+
+1. **Fixtures without an instance ID.** Fifteen tests of `CliCorrectionRiskTest` stop with
+   "submission 1: the instance has no meta/instanceID element". The eleven forms
+   `src/test/resources/ctosim/cli/corrections/follow-*.xml` have no `meta/instanceID`, which
+   spec 08 ("Inputs read from each submission") requires for an export; the other fixtures
+   of the CLI have `<meta><instanceID/></meta>` and its bind with `jr:preload="uid"`.
+2. **Earlier reports without the new section.** The forms of these tests have a counted
+   repeat, or a calculation on a question, that depends on answers, so that their reports
+   now have `ANSWERS THAT DO NOT FOLLOW A CORRECTION` where they expect the next section:
+   - `CliOfferReportTest`: `twoPreFilledRepeatsCountOnceAndUseTheFirstPartialLoss`,
+     `twentyDistinctSubmissionsInBothListsHaveNoEllipsis`,
+     `twentyFirstDistinctSubmissionCountsButIsNotPrintedInEitherList`,
+     `backCheckUsesItsOwnRowsSubmissionNumbersAndDenominatorForBothCauses` expect `Files:`
+     right after `ANSWERS ERASED BY THE FORM`;
+   - `CliAmendment2ReportTest`: `fictitiousNamesUseFilesMapOrderImmediatelyAfterEnumerators`
+     and the test on the order of the disclosure of fictitious attachments (line 63) expect
+     `Fictitious attachments:` right after `Enumerators:`. The new section comes right after
+     `NOTES THAT BLOCK THE FORM`, "or in its place without one", which is before that line.

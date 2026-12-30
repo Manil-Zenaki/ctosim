@@ -919,3 +919,20 @@ The report has a section `NOTES THAT BLOCK THE FORM` (spec 10, Amendment 13).
 Clarification (Amendment 32): questions AF1 and AF2 were confirmed. The final message
 gives all its counts, zeros included, as in Amendment 30 (AF1); the wording and the
 grouping of the help are free (AF2).
+
+## Amendment 33: what does not follow a correction
+
+The report has a section `ANSWERS THAT DO NOT FOLLOW A CORRECTION` (spec 10, Amendment
+14): places of the form at risk, not problems met in the run.
+
+- When the section exists, the command displays one line, not as an error, that starts
+  with `ctosim: `, gives the number of its entries, says `do not follow a correction` and
+  gives the absolute path of the run report. The section itself is not displayed.
+- It saves `r(notfollowing)`, that number for the survey's form, 0 without the section.
+- The section of the back-check's form (`Back-check form: ANSWERS THAT ...`) is not
+  displayed and does not count in `r(bcformproblems)`.
+- These entries do not make the final message in red appear, nor change it.
+- The help file documents `r(notfollowing)`. It explains both cases, a question filled in
+  by a calculation that is not read only and a repeat whose count goes down, with the
+  protections: `read only`, and a group inside the repeat with a relevance on `index()`,
+  which has not yet been tried on SurveyCTO.
