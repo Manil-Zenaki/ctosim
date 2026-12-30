@@ -1,6 +1,7 @@
 package ctosim;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -57,6 +58,8 @@ final class ChoiceWatch {
     private int paused;
     private boolean repaired;
     private boolean trying;
+    private final Set<String> held = new HashSet<>();
+    private boolean finalising;
     private boolean stopped;
 
     ChoiceWatch(int number, FormExpressions expressions, FormDef def,
@@ -112,8 +115,49 @@ final class ChoiceWatch {
     }
 
     void empty(TreeReference ref, boolean required) {
+        if (!stopped && !trying && !finalising) {
+            recordEmpty(ref, required);
+        }
+    }
+
+    /** The form is being finalised, or no longer: what is still blank in the end is recorded by blocked(). */
+    void finalising(boolean on) {
+        finalising = on;
+    }
+
+    /** Notes the questions that hold an answer, before a finalisation or the changes that lead to it. */
+    void hold() {
+        each(def, new EvaluationContext(def.getMainInstance()), null, ref -> {
+            if (checked(ref) != null && relevant(ref)
+                    && def.getMainInstance().resolveReference(ref).getValue() != null) {
+                held.add(ref.toString(true));
+            }
+        });
+    }
+
+    /**
+     * Records the required questions that lost the answer they held and offer nothing in its place: the
+     * enumerator cannot finalise the form (Amendment 20).
+     */
+    void blocked() {
+        each(def, new EvaluationContext(def.getMainInstance()), null, ref -> {
+            if (!held.contains(ref.toString(true)) || !relevant(ref)) {
+                return;
+            }
+            TreeElement node = def.getMainInstance().resolveReference(ref);
+            if (node.getValue() == null && node.isRequired() && node.isEnabled()) {
+                Collection<String> offered = offered(ref);
+                if (offered != null && offered.isEmpty()) {
+                    recordEmpty(ref, true);
+                }
+            }
+        });
+        held.clear();
+    }
+
+    private void recordEmpty(TreeReference ref, boolean required) {
         FormExpressions.Choices choices = expressions.choices(generic(ref));
-        if (stopped || trying || choices == null || empty.containsKey(ref.toString(true))) {
+        if (choices == null || empty.containsKey(ref.toString(true))) {
             return;
         }
         Map<String, String> values = new LinkedHashMap<>();
@@ -277,19 +321,25 @@ final class ChoiceWatch {
         if (text.isEmpty()) {
             return List.of();
         }
+        Collection<String> offered = offered(ref);
+        if (offered == null) {
+            return List.of();
+        }
         QuestionDef question = FormDef.findQuestionByRef(ref, def);
         List<String> refused = new ArrayList<>(several(question) ? List.of(text.trim().split("\\s+")) : List.of(text));
+        refused.removeAll(offered);
+        return refused;
+    }
+
+    /** What the question at {@code ref} offers now, or null when that cannot be known. */
+    private Collection<String> offered(TreeReference ref) {
+        QuestionDef question = FormDef.findQuestionByRef(ref, def);
         if (!expressions.choices(generic(ref)).search().isEmpty()) {
-            List<String> values = loaded.apply(question, ref);
-            if (values == null) {
-                return List.of();
-            }
-            refused.removeAll(values);
-            return refused;
+            return loaded.apply(question, ref);
         }
         ItemsetBinding itemset = question.getDynamicChoices();
         if (itemset == null) {
-            return List.of();
+            return null;
         }
         Set<String> offered = new HashSet<>();
         try {
@@ -299,10 +349,9 @@ final class ChoiceWatch {
                 offered.add(value(itemset, item));
             }
         } catch (RuntimeException e) {
-            return List.of(); // the engine reports the error where it matters
+            return null; // the engine reports the error where it matters
         }
-        refused.removeAll(offered);
-        return refused;
+        return offered;
     }
 
     private String value(ItemsetBinding itemset, TreeReference item) {

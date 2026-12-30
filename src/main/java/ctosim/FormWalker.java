@@ -1186,8 +1186,12 @@ public final class FormWalker {
 
         /** Checks the constraints and writes the instance, as when the enumerator finalises the form. */
         private Submission finalise() {
+            choices.hold();
+            choices.finalising(true);
             settle();
+            choices.finalising(false);
             choices.finalised();
+            choices.blocked();
             FormDef def = session.getModel().getForm();
             reportSpeedViolations(def, def.getMainInstance().getRoot());
             refreshDurations(def, def.getMainInstance().getRoot());
@@ -1259,7 +1263,7 @@ public final class FormWalker {
         private void sendBack(List<TreeReference> asked) {
             Filled before = filled;
             filled = new Filled();
-            choices.trying(true); // a list that is empty now is part of the answer's loss, already recorded
+            choices.trying(true); // what is still blank in the end is recorded then
             try {
                 pass((prompt, ref) -> {
                     filled.add(prompt, ref);
@@ -1584,6 +1588,7 @@ public final class FormWalker {
             if (trail != null) {
                 trail.reopen(reopening.delay(), reopening.seconds());
             }
+            choices.hold();
             corrected = Set.copyOf(due.keySet());
             filled = known;
             // An answer can change questions before it: the form is gone over until nothing is left to do.
