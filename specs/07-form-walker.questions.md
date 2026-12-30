@@ -1852,3 +1852,7 @@ stays after a reopening (119).
 125. Does “as Amendment 14 says without `fix`” include its protection of fixed and expression overrides? `fixedAndExpressionOverridesKeepTheirUnavailableAnswers` assumes both keep their answers and have `RETURN` records.
 
 126. Do blocking-note references follow Amendment 8 for repeated mentions, blank values and paths in string literals? `ownRelevanceIsRestoredAndReferencesIncludeAncestorsFromInsideOut` and `recordNamesTheCalculationItselfAndIgnoresPathTextInsideALiteral` assume first occurrence, empty text for a blank, and no substitution or reference for a quoted path.
+
+127. Does an explicit `relevant="true()"` count as a note's own relevance even though it names no fields? `aConstantOwnRelevanceIsDifferentFromNoRelevance` assumes it does, so there are no repair candidates. `withoutOwnRelevanceTheGroupStillSuppliesTheAnswer` uses an omitted attribute for the fallback.
+
+128. Can a repair change an answer mentioned in both the note's own relevance and its group's relevance? `aReferenceSharedWithTheGroupIsEligibleInItsOwnRight` assumes the note's reference makes the answer eligible even if changing it also hides the group.

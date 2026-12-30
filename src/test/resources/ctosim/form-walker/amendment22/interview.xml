@@ -1,0 +1,42 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head>
+    <h:title>Check the reported total</h:title>
+    <model>
+      <instance>
+        <data id="interview">
+          <consent>1</consent>
+          <interview>
+            <total>6</total><a>2</a><b>3</b>
+            <reported/><wrong/><stop/>
+          </interview>
+          <phase/>
+        </data>
+      </instance>
+      <bind nodeset="/data/consent" type="string" required="true()"/>
+      <bind nodeset="/data/interview" relevant="/data/consent = '1'"/>
+      <bind nodeset="/data/interview/total" type="int" constraint=". &gt;= 1 and . &lt;= 10"/>
+      <bind nodeset="/data/interview/a" type="int"/>
+      <bind nodeset="/data/interview/b" type="int"/>
+      <bind nodeset="/data/interview/reported" type="int" calculate="/data/interview/total"/>
+      <bind nodeset="/data/interview/wrong" type="string"
+            calculate="if(/data/interview/reported != 5, 'yes', 'no')"/>
+      __STOP_BIND__
+      <bind nodeset="/data/phase" type="string" required="true()"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/consent">
+      <label>Continue?</label>
+      <item><label>Yes</label><value>1</value></item>
+      <item><label>No</label><value>2</value></item>
+    </select1>
+    <group ref="/data/interview">
+      <label>Interview</label>
+      <input ref="/data/interview/total"><label>Total</label></input>
+      <input ref="/data/interview/a"><label>First part</label></input>
+      <input ref="/data/interview/b"><label>Second part</label></input>
+      __STOP_CONTROL__
+    </group>
+    <input ref="/data/phase"><label>Phase</label></input>
+  </h:body>
+</h:html>

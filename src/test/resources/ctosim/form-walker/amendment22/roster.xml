@@ -1,0 +1,45 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Roster checks</h:title>
+    <model>
+      <instance>
+        <data id="roster">
+          <enabled>yes</enabled><visible/><include>yes</include><size>2</size>
+          <section><row jr:template=""><code>a</code><stop/></row></section>
+        </data>
+      </instance>
+      <bind nodeset="/data/enabled" type="string" required="true()"/>
+      <bind nodeset="/data/visible" type="string" calculate="/data/enabled"/>
+      <bind nodeset="/data/include" type="string" required="true()"/>
+      <bind nodeset="/data/size" type="int"/>
+      <bind nodeset="/data/section" relevant="/data/visible = 'yes'"/>
+      <bind nodeset="/data/section/row" relevant="/data/include = 'yes'"/>
+      <bind nodeset="/data/section/row/code" type="string" required="true()"/>
+      __NOTE_BIND__
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/enabled">
+      <label>Use section?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+    <select1 ref="/data/include">
+      <label>Include rows?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+    <group ref="/data/section">
+      <label>Section</label>
+      <repeat nodeset="/data/section/row" jr:count="/data/size">
+        <select1 ref="/data/section/row/code">
+          <label>Code</label>
+          <item><label>First</label><value>a</value></item>
+          <item><label>Second</label><value>b</value></item>
+        </select1>
+        <input ref="/data/section/row/stop"><label>Check row</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>
