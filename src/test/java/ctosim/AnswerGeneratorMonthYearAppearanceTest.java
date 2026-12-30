@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static ctosim.AnswerGeneratorTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Spec 05, Amendment 1: sample a day, then store the first of its month. */
+/** Spec 05, Amendments 1 and 6: month-year appearances on DATE and DATETIME. */
 class AnswerGeneratorMonthYearAppearanceTest {
     private static Question date(String appearance) {
         return new Question("answer", QuestionKind.DATE, List.of(), appearance, true);
@@ -81,13 +81,15 @@ class AnswerGeneratorMonthYearAppearanceTest {
                 TODAY.minusDays(364), TODAY);
     }
 
-    @Test
-    void monthYearDoesNotNormalizeDatetimeQuestions() throws Exception {
+    @ParameterizedTest
+    @CsvSource({"2025-03-17,2025-03-30", "2025-02-17,2025-02-28", "2024-02-17,2024-02-29"})
+    void monthYearDatetimeUsesInterviewDayOrLastDayOfDrawnMonth(String day, String expected) throws Exception {
+        LocalDate today = LocalDate.of(2026, 4, 30);
         Question question = new Question("answer", QuestionKind.DATETIME, List.of(), "month-year", true);
-        for (String answer : draws(override("\"min\":\"2025-03-17\",\"max\":\"2025-03-17\""),
-                question, 100)) {
+        AnswerGenerator generator = override("\"min\":\"" + day + "\",\"max\":\"" + day + "\"");
+        for (String answer : draws(generator, question, today, new Random(SEED), 100)) {
             assertNotNull(answer);
-            assertTrue(answer.matches("2025-03-17T[0-9]{2}:[0-9]{2}:00"), answer);
+            assertTrue(answer.matches(expected + "T[0-9]{2}:[0-9]{2}:00"), answer);
         }
     }
 

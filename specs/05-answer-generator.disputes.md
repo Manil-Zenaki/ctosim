@@ -54,3 +54,17 @@ in the questions file. No production source was read or modified.
 expects the appearance to have no effect on a `DATETIME` question (`2025-03-17T..`).
 Amendment 6 gives it one: the day is that of `today`, or the last of a shorter month,
 even outside the range. Its clarification says that it replaces the earlier behaviour.
+
+## Adjudication (2026-12-31)
+
+**Upheld the `month-year` dispute.** Amendment 6 supersedes the expectation
+in `monthYearDoesNotNormalizeDatetimeQuestions`. The draw supplies the year
+and month. The interview supplies the day, capped at the last day of the
+drawn month, even when that puts the answer outside the drawing range.
+
+Renamed the test to `monthYearDatetimeUsesInterviewDayOrLastDayOfDrawnMonth`.
+With an interview on 2026-04-30 and each range limited to the 17th, the
+expected dates are 2025-03-30, 2025-02-28 and 2024-02-29. These cases
+distinguish the interview day from both the sampled day and the first day
+required for `DATE`, and cover both February lengths. The time format
+check is unchanged.
