@@ -286,3 +286,8 @@ SurveyCTO Collect gives a text such as
   sessions with the same one have the same text, whatever their clock and seed.
   Different devices may have different texts, or the same.
 - In an ordinary session, or without that property, it is always the same text.
+
+Clarification (Amendment 9): questions 37 and 38 were reviewed one by one and
+confirmed: ordinary sessions and simulated ones without `deviceid` share one text
+(37); whole numbers are written with digits alone, and the brand and the model are
+free apart from `|` (38).

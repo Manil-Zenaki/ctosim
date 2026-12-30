@@ -210,3 +210,22 @@ This verifies compilation and execution of the affected tests, not a
 successful full Maven suite run. No production source was read or
 modified; no build configuration, dependencies or fixtures changed.
 No commit was made.
+
+## Dispute: count columns that ignore the count field (Amendment 5)
+
+These tests store in the count field a number that differs from the number of instances
+(9 or 8) and expect the number of instances in the count column:
+
+- `SurveyCtoExporterRepeatTest`: `emptyCountedRepeatDirectlyUnderRootHasZeroCountAndAnEmptyLongFile`,
+  `longMainReplacesTopLevelRepeatsWithCountsAndSetLinksAtTheirCatalogPositions` (name as in
+  the file), `memberLongRowsHaveUnsuffixedFieldsNestedLinksAndExactParentKeys`,
+  `countsComeFromStoredInstancesNotTheCountExpressionOrWideMaximum`;
+- `SurveyCtoExporterSecondRepeatRulesTest`:
+  `longMemberCountPrecedesSetOfChildAndUsesEachParentsActualInstances`,
+  `nestedCountIsAtTheRepeatPositionBeforeChildBlocksInEachOuterBlock`,
+  `zeroGlobalChildMaximumRetainsCountsButNoChildInstanceColumns`.
+
+Amendment 5, "Count columns", replaces that rule: the cell is the value of the field that
+`jr:count` refers to, when it is present and a whole number of at least 0. Real
+submissions show it (`samples/essai_fidelite/FINDINGS.md`: the count is 2 with three
+instances in the data). Rows, columns and `SET-OF` cells still follow the instances.

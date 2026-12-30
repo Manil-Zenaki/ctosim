@@ -536,3 +536,10 @@ still empty when the element that should contain the instances is absent.
 
 Instances are still exported whatever the count: rows, columns and `SET-OF`
 cells do not change.
+
+Clarification (Amendment 5): questions 22-25 were reviewed one by one. A value of `s`
+that could be the name of a field is a field, even when the form has none of that
+name (22, confirmed). The parts of the draw come from the catalog alone, before
+relevance and times are looked at (23, confirmed; not observed). Both ends of a range
+are included, and the start does not depend on the draw of `p` (24, confirmed). A
+count is written without leading zeros (25, confirmed).

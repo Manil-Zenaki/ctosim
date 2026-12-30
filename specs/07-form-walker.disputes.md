@@ -847,3 +847,19 @@ walker reaches this required question, so rule 6 and Amendments 8 and 14
 require the constraint and required warnings and one unsatisfied constraint
 record with `atEndOfForm` false. The editable question produces no blocking
 note.
+
+## Dispute: calculated questions recalculated after they are reached (Amendment 25)
+
+Two tests put a calculation on a select question that is not read only, reach it while
+the calculation is blank, then change `/data/phase` and expect the question to take the
+new result of its calculation:
+
+- `FormWalkerLostAnswerBoundaryTest.aBareItemsetHasNoChoiceFilterEvenWhenTheCalculationHasNoMatchingRow`
+  (`unlisted`);
+- `FormWalkerLostReturnTest.aCalculatedValueAbsentFromTheEntireListHasNoChoiceRow`
+  (`missing`, then erased).
+
+Under Amendment 25, "From then on, its calculation changes it no more, whether it was
+kept, answered or left blank". Without a value when it is reached, the question is
+answered as usual and keeps that answer. What these tests want to show (a held value
+that no row of the list has) needs another way to get such a value into the question.

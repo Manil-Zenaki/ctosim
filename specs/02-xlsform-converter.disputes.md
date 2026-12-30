@@ -430,3 +430,10 @@ collection errors. Traceback source display was suppressed, and temporary
 artifacts were directed under `.codex-runs/`. `git diff --check` passed.
 Only the six affected test files and this dispute record were changed.
 No implementation source was read or changed, and no commit was made.
+
+## Dispute: audio audits in the test of Amendment 9 (Amendment 10)
+
+`test_converter_text_audit_appearance.py::test_other_types_never_gain_catalog_appearance`
+expects no `appearance` key on an `audio audit` row. Amendment 10 gives these rows the
+key, and its clarification says that the four-key rule of Amendment 9 no longer covers
+them. The other types stay as the test says.

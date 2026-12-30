@@ -422,3 +422,8 @@ shorter: with `today` on the 30th, `2026-03-30`, `2026-02-28`. The time is drawn
 as before. The day obtained may be outside the range of dates, as for `DATE`
 (Amendment 1). The blank rule and a fixed `value` come first, as there. `DATE`
 questions keep the first day of the month.
+
+Clarification (Amendment 6): question 47 was reviewed and confirmed: the amendment
+covers both forms of `generate`; the dates that `searchValues` lists are not
+prescribed for these questions. The amendment replaces the earlier behaviour of
+`month-year` on `DATETIME` questions, which it left without effect.

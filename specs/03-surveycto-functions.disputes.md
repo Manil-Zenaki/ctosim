@@ -430,3 +430,10 @@ an oracle. No production source was read or changed.
   and execution; it is not a successful full Maven build or full-suite run.
 - `git diff --check` passes. No implementation source or build settings
   were modified, and no commit was created.
+
+## Dispute: the value of `device-info()` (spec 06, Amendment 9)
+
+`SurveyCtoScalarFunctionsTest.scalarFunctionsHaveSpecifiedValuesInEverySession` expects
+`device-info()` to be `ctosim`. Spec 06, Amendment 9 replaces that value of spec 03 "in
+every session, simulated or ordinary" by a text of four parts. The other rows of the
+test are unaffected.

@@ -1508,3 +1508,10 @@ a `calculate`.
 Read-only questions with a calculation, `calculate` fields and `calculate_here`
 fields follow their calculation as before. Sessions opened without the walker are
 unchanged.
+
+Clarification (Amendment 25): questions 135-137 were reviewed one by one. What
+counts is whether the question is read only when it is reached (135, confirmed; not
+observed on SurveyCTO). A question that becomes relevant again keeps its answer
+without its override being applied again (136, confirmed; seen on a phone and on the
+web for ordinary questions). A calculated answer that was kept can be corrected and
+repaired like a typed one (137, confirmed).

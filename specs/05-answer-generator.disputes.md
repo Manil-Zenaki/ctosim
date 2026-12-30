@@ -47,3 +47,10 @@ diagnostic run. Both stopped in `testCompile`; the diagnostic identifies
 Compilation and runtime results remain unverified. Logs are under
 `.codex-runs/answer-generator-dispute/`; the build limitation is also recorded
 in the questions file. No production source was read or modified.
+
+## Dispute: `month-year` on `DATETIME` (Amendment 6)
+
+`AnswerGeneratorMonthYearAppearanceTest.monthYearDoesNotNormalizeDatetimeQuestions`
+expects the appearance to have no effect on a `DATETIME` question (`2025-03-17T..`).
+Amendment 6 gives it one: the day is that of `today`, or the last of a shorter month,
+even outside the range. Its clarification says that it replaces the earlier behaviour.
