@@ -1820,3 +1820,13 @@ No production source was opened, searched, or changed.
 113. What path format is required? `onlyEmpty` and the path checks in `FormWalkerEmptyChoiceVisitTest` follow point 108, allowing a root prefix and optional question index of one while requiring each one-based repeat index.
 
 114. When a repair first reveals an earlier question, where does its record go? `repairRevisitDoesNotDuplicateAndNewlyReachedQuestionsFollowEarlierEncounters` uses the order of first empty encounters across passes. It does not choose between differing snapshots of the same question.
+
+115. How many retries constitute “a few times”? `repeatedSelfExclusionStopsWithARequiredWarningAndOnlyTheFirstLoss` requires a revisit and eventual termination with one required warning. It leaves the retry count open.
+
+116. Does a required question that loses its last answer and has no choices left get a warning? `anEmptyFinalOfferCannotLeaveTheOldValueEvenWhenRequired` assumes the empty list is not a constraint failure, as in Amendment 18, and leaves the warning open.
+
+117. Does a configuration override suppress the prefill record? `aFixedOverrideAppliesAfterAllPreselectedValuesDisappearWhetherRequiredOrNot`, `anOverrideStillReplacesTheSurvivorsOfAPartialPrefill` and the search override cases assume unavailable values are recorded before applying the override, even when it replaces every value.
+
+118. How does the random-filter exclusion apply to prefilled values and quoted text? `aRandomFilterDoesNotCreateAPrefillRecordOrRemoveADefault` treats the exclusion as applying at the interview too. `randomTextInAStringLiteralDoesNotExemptARealFilter` counts only function calls. `configWarningsComeLastInBodyOrderOncePerQuestionEvenIfNeverVisited` looks for the field, `random()` and language indicating answers go unchecked without requiring a fixed sentence.
+
+119. Does reopening retain an `ERASED` record from the first finalisation alone? The correction tests combine interview records with the second finalisation and leave that case open. `onlyTheLastFinalisationDeterminesReturnEvenWhenAFirstFinalisationHadALoss` assumes only the last finalisation counts for `RETURN`.

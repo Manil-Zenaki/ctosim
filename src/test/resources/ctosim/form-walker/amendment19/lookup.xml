@@ -1,0 +1,6 @@
+<instance id="lookup">
+  <root>
+    <item><name>code</name><label>name</label></item>
+    <item><name>7</name><label>Other</label></item>
+  </root>
+</instance>

@@ -1,0 +1,24 @@
+{
+  "seed": 731991,
+  "submissions": 160,
+  "enumerators": 2,
+  "missingRate": 0,
+  "specialRate": 0,
+  "dontKnowCodes": ["a"],
+  "fields": {
+    "pick": {"value": "b"},
+    "control": {"value": "b"}
+  },
+  "problems": {
+    "faults": ["dontKnow"],
+    "resent": 0,
+    "reinterview": 0,
+    "shortDuration": 0,
+    "longDuration": 0,
+    "offHours": 0,
+    "overlap": 0,
+    "travel": 0,
+    "leftOpen": 0,
+    "outliers": 0
+  }
+}
