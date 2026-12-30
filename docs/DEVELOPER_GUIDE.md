@@ -133,7 +133,8 @@ and the same for the back-check's form (`Back-check form: ...`):
 
 Each entry has the row in the XLSForm, the submissions, the expressions as
 written in the XLSForm, the values that show the problem and a `to correct:`
-line. When a field is blank because of another problem of the report, that line
+line, then `protection` lines with text to copy (spec 10, Amendment 12; tried on a
+phone: `samples/essai_terrain/FINDINGS_PROTECTIONS.md`). When a field is blank because of another problem of the report, that line
 says which one to correct first. `ChoiceWatch` finds the two problems on
 choices during the walk and `FormWalker` does what a phone does with them
 (spec 07, Amendment 19; `samples/essai_terrain/FINDINGS.md`). A filter that uses

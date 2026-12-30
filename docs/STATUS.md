@@ -483,12 +483,24 @@ Amendment 8, 07 Amendment 19, 10 Amendment 11, 11 Amendment 31, 13 Amendment 10,
 - 48 private forms, 30 submissions each, before and after: 44 with the same
   sections. DRC endline and its back-check: `relation_new` is a risk, no longer a
   loss. Mauritania (2 forms): pre-filled values that are not offered.
-- Not known: what a phone does with a required question whose list is empty at
-  finalisation (here: blank, with the loss in the report), and whether the order
-  of the calculations matters on a phone (3 submissions kept the answer).
+- Not known: whether the order of the calculations matters on a phone (3
+  submissions kept the answer).
 
 Java 17072, Stata 308 and Python 1102 tests green (disputes 07, 10/12-13, 13 and 16
 upheld).
+
+2026-12-30, **the report suggests the protection that suits each problem** (specs
+10 Amendment 12, 07 Amendment 20). A second form filled in on a phone showed which
+ones work (`samples/essai_terrain/FINDINGS_PROTECTIONS.md`): required for a choice
+filter; a `pulldata()` constraint or a blocking note for `search()`, where required
+alone does not help. A required question left with nothing to choose at finalisation
+is now in `QUESTIONS WITHOUT ANY CHOICE`: a phone does not finalise such a form.
+
+- Limits: no formula for `select_multiple`, nor for a `search()` other than
+  `matches`; `pulldata()` needs each code to go with one value only; ctosim does not
+  stop at a blocking note, so the question stays in the report.
+
+Java 17121, Stata 308 and Python 1102 tests green (disputes 07 and 10/14-15 upheld).
 
 ## Waiting on the project owner
 
