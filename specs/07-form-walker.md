@@ -1417,3 +1417,19 @@ they are still on the note that the correction made appear, so it is visited onc
 The protection of Amendment 14 without `fix` includes fixed and expression overrides:
 these answers stay and have their `RETURN` record (125). References follow Amendment 8:
 first occurrence, a blank as empty text, nothing from inside a quoted text (126).
+
+## Amendment 22: a note is repaired by the answers it is about
+
+With the rule `*`, a note such as `${total} != ${a} + ${b}` inside a group shown when
+`${consent} = 1` could be repaired by changing `consent`: the note disappears, and with
+it the interview. An enumerator corrects what the note is about.
+
+Without `fix`, when a blocking note (Amendment 21) has a relevance of its own, the
+answers that can be changed to repair it come from this relevance only, through
+calculations too. The relevances of the groups and repeats around it count only for a
+note without a relevance of its own. When no change of these answers unblocks the note,
+the repair fails as in Amendment 21, and the note has its record.
+
+Nothing changes for a rule with `fix`, for the questions with `search()` answered again
+at a finalisation, for the `references` of a `BlockingNote`, nor for the blocked
+questions that are not notes.
