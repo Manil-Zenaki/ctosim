@@ -132,6 +132,18 @@ final class FormExpressions {
                 .matches("true(\\(\\))?");
     }
 
+    /** Whether the control at {@code path} can be a note that is required: the form cannot go past it. */
+    boolean mayBlock(String path) {
+        Map<String, String> bind = binds.getOrDefault(path, Map.of());
+        return !bind.getOrDefault("readonly", "").replaceAll("\\s", "").matches("|false(\\(\\))?")
+                && !bind.getOrDefault("required", "").replaceAll("\\s", "").matches("|false(\\(\\))?");
+    }
+
+    /** The column of the attached file that holds the values of a question's search(). */
+    String searchKey(String path) {
+        return SearchChoices.valueColumn(choices.get(path).listed());
+    }
+
     /**
      * The condition that an answer {@code x} to a question comes from a row that its {@code search()}
      * finds, in the words of the XLSForm; empty when it cannot be written so (spec 10, Amendment 12).

@@ -21,17 +21,19 @@ public final class Submission {
     private final List<AuditEvent> audit;
     private final List<LostAnswer> lostAnswers;
     private final List<EmptyChoiceList> emptyChoiceLists;
+    private final List<BlockingNote> blockingNotes;
 
     Submission(int number, String instanceXml, LocalDateTime start, LocalDateTime end, LocalDateTime submitted,
                int answered, List<String> warnings) {
         this(number, instanceXml, start, end, submitted, answered, warnings, List.of(), List.of(), List.of(), List.of(),
-                List.of(), List.of(), List.of());
+                List.of(), List.of(), List.of(), List.of());
     }
 
     Submission(int number, String instanceXml, LocalDateTime start, LocalDateTime end, LocalDateTime submitted,
                int answered, List<String> warnings, List<UnsatisfiedConstraint> unsatisfiedConstraints,
                List<FormError> formErrors, List<Repair> repairs, List<NoteDisplay> notes, List<AuditEvent> audit,
-               List<LostAnswer> lostAnswers, List<EmptyChoiceList> emptyChoiceLists) {
+               List<LostAnswer> lostAnswers, List<EmptyChoiceList> emptyChoiceLists, List<BlockingNote> blockingNotes) {
+        this.blockingNotes = List.copyOf(blockingNotes);
         this.lostAnswers = List.copyOf(lostAnswers);
         this.emptyChoiceLists = List.copyOf(emptyChoiceLists);
         this.audit = List.copyOf(audit);
@@ -139,7 +141,7 @@ public final class Submission {
     }
 
     /** The required notes that prevent the form from being finalised (spec 07, Amendment 21). */
-    public java.util.List<BlockingNote> blockingNotes() {
-        throw new UnsupportedOperationException("spec 07, Amendment 21");
+    public List<BlockingNote> blockingNotes() {
+        return blockingNotes;
     }
 }

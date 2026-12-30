@@ -42,9 +42,12 @@ final class AuditTrail {
     record Field(FormIndex index, TreeReference ref, String path, FormEntryPrompt prompt, List<String> values,
                  List<String> labels) { }
 
-    private sealed interface Item permits Step, Pause, Reopening { }
+    private sealed interface Item permits Step, End, Pause, Reopening { }
 
     private record Pause(long millis) implements Item { }
+
+    /** The end of the form is reached: coming back to the last screen is another visit of it. */
+    private record End() implements Item { }
 
     private record Reopening(long closed, long opening) implements Item { }
 
@@ -140,6 +143,16 @@ final class AuditTrail {
 
     void pause(Duration length) {
         items.add(new Pause(length.toMillis()));
+    }
+
+    /**
+     * The enumerator reached the end of the form, and is sent back. In a reopened form they are still
+     * on the note that the correction made appear.
+     */
+    void end() {
+        if (!reopened) {
+            items.add(new End());
+        }
     }
 
     /** The finalised form is opened again after {@code closed}; finding the question takes {@code seconds}. */
@@ -265,6 +278,8 @@ final class AuditTrail {
             if (item instanceof Reopening reopening) {
                 session = new Session(reopening.closed(), reopening.opening());
                 sessions.add(session);
+                at = null;
+            } else if (item instanceof End) {
                 at = null;
             } else if (item instanceof Pause pause) {
                 at.pauses.add(pause.millis()); // it comes after the last field of the screen

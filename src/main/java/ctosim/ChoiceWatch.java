@@ -203,6 +203,11 @@ final class ChoiceWatch {
         return checked(ref) == null ? List.of() : refused(ref);
     }
 
+    /** Whether the question at {@code ref} holds an answer that its {@code search()} no longer finds. */
+    boolean stale(TreeReference ref) {
+        return checked(ref) != null && filtered(ref) == null && relevant(ref) && !refused(ref).isEmpty();
+    }
+
     /** The question at {@code ref}, reached with a value, does not offer {@code gone}. */
     void prefilled(TreeReference ref, List<String> gone) {
         if (!stopped) {

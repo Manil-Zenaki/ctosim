@@ -164,6 +164,7 @@ public final class FormWalker {
             TreeReference ref = ((TreeReference) q.getBind().getReference()).genericize();
             questionPaths.add(ref.toString(false));
             questionNames.add(ref.getNameLast());
+            mayBlock |= form.expressions().mayBlock(ref.toString(false));
         }
         enumeratorLists(ordered);
         for (RepairRule rule : config.repairs()) { // spec 07, Amendment 14
@@ -200,6 +201,9 @@ public final class FormWalker {
         }
         this.configWarnings = List.copyOf(warnings);
     }
+
+    /** Whether the form has a note that can be required (spec 07, Amendment 21). */
+    private boolean mayBlock;
 
     /** Names of the select questions that filter the list of enumerators (spec 07, Amendment 16). */
     private final Set<String> enumeratorLists = new HashSet<>();
@@ -1192,6 +1196,7 @@ public final class FormWalker {
             choices.finalising(false);
             choices.finalised();
             choices.blocked();
+            List<BlockingNote> blocking = blockingNotes();
             FormDef def = session.getModel().getForm();
             reportSpeedViolations(def, def.getMainInstance().getRoot());
             refreshDurations(def, def.getMainInstance().getRoot());
@@ -1206,7 +1211,7 @@ public final class FormWalker {
             LocalDateTime submitted = end.plusMinutes(1 + new SplittableRandom(seed(config.seed(), number, 7)).nextInt(240));
             return new Submission(number, xml, start, end, submitted, answered, warnings, unsatisfied, errors, repairs, notes(def),
                     trail == null ? List.of() : trail.events(start, seed(config.seed(), number, AUDIT_STREAM + 1)),
-                    choices.lost(), choices.empty());
+                    choices.lost(), choices.empty(), blocking);
         }
 
         // --- Answers that are no longer offered (Amendment 19) -------------------------------
@@ -1220,9 +1225,10 @@ public final class FormWalker {
             for (int round = 1; round <= MAX_CONSTRAINT_PASSES; round++) {
                 List<TreeReference> asked = eraseNotOffered();
                 if (asked == null) {
-                    return;
-                }
-                if (!asked.isEmpty()) {
+                    if (!unblockNotes()) {
+                        return;
+                    }
+                } else if (!asked.isEmpty()) {
                     sendBack(asked);
                 }
                 enforceConstraints();
@@ -1624,7 +1630,7 @@ public final class FormWalker {
         private Submission kept(Submission first) {
             return new Submission(number, first.instanceXml(), first.start(), first.end(), first.submitted(),
                     first.answered(), warnings, first.unsatisfiedConstraints(), first.formErrors(), first.repairs(), first.notes(),
-                    first.audit(), first.lostAnswers(), first.emptyChoiceLists());
+                    first.audit(), first.lostAnswers(), first.emptyChoiceLists(), first.blockingNotes());
         }
 
         /** Whether the current answer is the instance a correction names, if any, and meets its condition, if any. */
@@ -1717,6 +1723,131 @@ public final class FormWalker {
             return true;
         }
 
+        // --- Notes that block the form (Amendment 21) ---------------------------------------
+
+        /** Whether the current question is a required note: the enumerator cannot go on. */
+        private boolean blocks(FormEntryPrompt prompt, TreeReference ref) {
+            return mayBlock && prompt.isReadOnly() && TreeElement.getAttribute(prompt.getBindAttributes(),
+                    FormLoader.CTOSIM_NS, FormLoader.CALCULATE_HERE) == null && blocks(ref);
+        }
+
+        /** The same for a read-only question at {@code ref}, as the form stands. */
+        private boolean blocks(TreeReference ref) {
+            TreeElement node = session.getModel().getForm().getMainInstance().resolveReference(ref);
+            return node != null && node.isRelevant() && !node.isEnabled() && node.isRequired() && node.getValue() == null;
+        }
+
+        /** The notes that block the form as it stands, in form order. */
+        private List<Target> blocking() {
+            List<Target> notes = new ArrayList<>();
+            if (mayBlock) {
+                pass((prompt, ref) -> {
+                    if (blocks(prompt, ref)) {
+                        notes.add(new Target(session.getModel().getFormIndex(), ref));
+                    }
+                    return false;
+                }, null);
+            }
+            return notes;
+        }
+
+        /**
+         * At a finalisation, goes back from each blocking note to the answers that search() no longer finds,
+         * then repairs what still blocks when a rule says so; false when nothing was changed.
+         */
+        private boolean unblockNotes() {
+            boolean changed = false;
+            for (Target note : blocking()) {
+                if (!blocks(note.ref())) {
+                    continue; // an earlier note led to the same answers
+                }
+                List<Target> stale = stale(note.ref());
+                if (!stale.isEmpty()) {
+                    session.jumpToIndex(note.index());
+                    if (trail != null) {
+                        trail.end();
+                    }
+                    visiting(session.getModel().getQuestionPrompt(), note.ref(), true);
+                    for (Target question : stale) {
+                        if (choices.stale(question.ref())) {
+                            clear(question.ref());
+                            session.jumpToIndex(question.index());
+                            question(session.getModel().getQuestionPrompt());
+                        }
+                    }
+                    sendBack(List.of());
+                    changed = true;
+                }
+                if (blocks(note.ref())) {
+                    session.jumpToIndex(note.index());
+                    changed |= repair(note.ref(), true);
+                }
+            }
+            return changed;
+        }
+
+        /** The questions that a note refers to and whose answers search() no longer finds, direct ones first. */
+        private List<Target> stale(TreeReference note) {
+            Cited cites = cited(note);
+            Map<String, List<Target>> found = new HashMap<>();
+            if (cites.questions().stream().anyMatch(path -> {
+                FormExpressions.Choices question = form.expressions().choices(path);
+                return question != null && !question.search().isEmpty();
+            })) {
+                pass((prompt, ref) -> {
+                    String path = ref.genericize().toString(false);
+                    if (cites.questions().contains(path) && sameInstances(ref, note) && changeable(prompt, ref, true)
+                            && choices.stale(ref)) {
+                        found.computeIfAbsent(path, k -> new ArrayList<>())
+                                .add(new Target(session.getModel().getFormIndex(), ref));
+                    }
+                    return false;
+                }, null);
+            }
+            return cites.questions().stream().flatMap(path -> found.getOrDefault(path, List.of()).stream()).toList();
+        }
+
+        /** The records of the notes that still block the form. */
+        private List<BlockingNote> blockingNotes() {
+            List<BlockingNote> records = new ArrayList<>();
+            for (Target note : blocking()) {
+                TreeReference ref = note.ref();
+                Map<String, String> values = new LinkedHashMap<>();
+                for (TreeReference at = ref.genericize(); at != null && at.size() > 0; at = at.getParentRef()) {
+                    String relevance = form.relevances().get(at.toString(false));
+                    for (TreeReference field : relevance == null ? List.<TreeReference>of() : fieldsOf(relevance, at)) {
+                        if (!values.containsKey(field.getNameLast())) {
+                            List<String> held = held(field, ref);
+                            if (held != null) {
+                                values.put(field.getNameLast(), String.join(" ", held));
+                            }
+                        }
+                    }
+                }
+                records.add(new BlockingNote(number, ref.getNameLast(), ref.toString(true),
+                        form.expressions().of(ref.genericize().toString(false)).getOrDefault("relevance", ""),
+                        Collections.unmodifiableMap(values)));
+            }
+            return records;
+        }
+
+        /** The values of {@code field}, seen from {@code ref}; null when the engine cannot place it. */
+        private List<String> held(TreeReference field, TreeReference ref) {
+            FormDef def = session.getModel().getForm();
+            List<TreeReference> nodes = new EvaluationContext(def.getMainInstance())
+                    .expandReference(field.contextualize(ref));
+            if (nodes == null) {
+                return null;
+            }
+            List<String> values = new ArrayList<>();
+            for (TreeReference node : nodes) {
+                TreeElement element = def.getMainInstance().resolveReference(node);
+                IAnswerData value = element == null ? null : element.getValue();
+                values.add(value == null ? "" : value.uncast().getString());
+            }
+            return values;
+        }
+
         // --- Blocked questions (Amendment 14) ----------------------------------------------
 
         /** A question a repair can change, with where it stands in the form. */
@@ -1787,6 +1918,7 @@ public final class FormWalker {
                     choices.trying(false);
                 }
                 if (!changed) {
+                    repairRounds--; // the limit is on repairs that are made
                     session.jumpToIndex(at);
                     if (atEndOfForm) {
                         unvisited(mark);
@@ -2015,6 +2147,9 @@ public final class FormWalker {
             TreeElement node = def.getMainInstance().resolveReference(blocked);
             if (node == null || !node.isRelevant()) {
                 return true;
+            }
+            if (!node.isEnabled()) {
+                return !blocks(blocked); // a note
             }
             if (!cites.self()) {
                 return def.evaluateConstraint(blocked, new StringData("x"));
@@ -2429,6 +2564,9 @@ public final class FormWalker {
                 return;
             }
             if (prompt.isReadOnly()) {
+                if (blocks(prompt, ref)) {
+                    repair(ref, false);
+                }
                 return;
             }
             Consent consent = config.consent().orElse(null);
@@ -4166,15 +4304,9 @@ public final class FormWalker {
                         || references.containsKey(absolute.getNameLast())) {
                     continue; // a secondary instance, the question itself, or a field already listed
                 }
-                List<TreeReference> nodes = new EvaluationContext(def.getMainInstance()).expandReference(absolute.contextualize(ref));
-                if (nodes == null) {
+                List<String> values = held(absolute, ref);
+                if (values == null) {
                     continue;
-                }
-                List<String> values = new ArrayList<>();
-                for (TreeReference r : nodes) {
-                    TreeElement e = def.getMainInstance().resolveReference(r);
-                    IAnswerData v = e == null ? null : e.getValue();
-                    values.add(v == null ? "" : v.uncast().getString());
                 }
                 references.put(absolute.getNameLast(), String.join(" ", values));
             }
