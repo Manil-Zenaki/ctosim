@@ -273,7 +273,10 @@ public final class FormWalker {
         return cited(blocked, false);
     }
 
-    /** {@code subject}: only what the question's own relevance is about, when it has one (Amendment 22). */
+    /**
+     * {@code subject}: without the groups around the question when it says by itself what it is about: a
+     * note by its own relevance (Amendment 22), another question by its constraint too (Amendment 23).
+     */
     private Cited cited(TreeReference blocked, boolean subject) {
         TreeReference generic = blocked.genericize();
         String own = generic.toString(false);
@@ -285,9 +288,10 @@ public final class FormWalker {
                 String relevance = relevances.get(at.toString(false));
                 if (relevance != null) {
                     direct.addAll(fieldsOf(relevance, at));
-                    if (subject && at == generic) {
-                        break;
-                    }
+                }
+                if (subject && at == generic && (relevance != null && !form.constraints().containsKey(own)
+                        || !direct.isEmpty())) {
+                    break;
                 }
             }
             Set<String> questions = new java.util.LinkedHashSet<>();
@@ -1875,7 +1879,7 @@ public final class FormWalker {
             FormIndex at = session.getModel().getFormIndex();
             FormIndex until = atEndOfForm ? null : at;
             boolean outermost = filled == null;
-            Cited cites = cited(blocked, blocks(blocked));
+            Cited cites = cited(blocked, rule.fix().isEmpty());
             Set<String> wanted = new java.util.LinkedHashSet<>();
             if (rule.fix().isEmpty()) {
                 wanted.addAll(cites.questions());
