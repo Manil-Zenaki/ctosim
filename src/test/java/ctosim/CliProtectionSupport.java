@@ -6,12 +6,14 @@ import java.util.regex.Pattern;
 import static ctosim.CliTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Amendment 12. Check each question in its own section, including empty tails. */
+/** Amendments 12 and 13. Check each question in its own section, including empty tails. */
 abstract class CliProtectionSupport extends CliCorrectionSupport {
     static final String MAKE_REQUIRED = "    protection, required: yes";
     static final String FILL = "    protection, choices sheet: fill in column ";
     static final String CHOICES = "    protection, choices sheet: at least one choice for every value of ";
     static final String ROW = "    protection, attached file: at least one row of ";
+    private static final String GIVE_EACH = "    protection, attached file: give each ";
+    static final String MARKET_ID_CONFLICT = GIVE_EACH + "code one value of id only; p has 1, 3";
     static final String CONSTRAINT = "    protection, constraint: ";
     private static final String ADVICE = "    to correct: ";
 
@@ -36,7 +38,9 @@ abstract class CliProtectionSupport extends CliCorrectionSupport {
 
         void protections(String... expected) {
             assertEquals(List.of(expected), tail, heading);
-            if (tail.stream().anyMatch(line -> line.startsWith(CONSTRAINT))) warnsRequiredIsInsufficient();
+            if (tail.stream().anyMatch(line -> line.startsWith(CONSTRAINT) || line.startsWith(GIVE_EACH))) {
+                warnsRequiredIsInsufficient();
+            }
         }
 
         private void warnsRequiredIsInsufficient() {

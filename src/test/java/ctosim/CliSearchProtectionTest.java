@@ -64,17 +64,11 @@ class CliSearchProtectionTest extends CliProtectionSupport {
     }
 
     @Test
-    void keptListTriggersBothExpressionsEvenWhenPrefilledTakesPriorityForDetails() throws Exception {
+    void keptListTriggersFileConflictEvenWhenPrefilledTakesPriorityForDetails() throws Exception {
         attach("markets.csv");
         Entry backup = loss(simulateForm("offer-search", 4, "market-move"), "backup", PREFILLED);
         backup.detail(RETURN);
-        backup.protections(MAKE_REQUIRED,
-                CONSTRAINT + "pulldata('markets', 'id', 'code', .) = ${serial}"
-                + " and pulldata('markets', 'zone', 'code', .) = ${zone}",
-                "    protection, or a blocking note: calculate backup_check with calculation "
-                + "if(pulldata('markets', 'id', 'code', ${backup}) = ${serial}"
-                + " and pulldata('markets', 'zone', 'code', ${backup}) = ${zone}, 1, 0), "
-                + "then a note with required yes and relevance ${backup} != '' and ${backup_check} = 0");
+        backup.protections(MAKE_REQUIRED, MARKET_ID_CONFLICT);
     }
 
     @Test

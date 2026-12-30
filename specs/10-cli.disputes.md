@@ -726,3 +726,25 @@ In `corrections/markets.csv`, the code `p` has the `id` 1, 3 and 5, `q` has 2, 4
 row only and refuse good answers.
 
 Requested: bring the expected lines in line with Amendment 13 for this file.
+
+## Adjudication of Dispute 16
+
+Accept both points. Amendment 13 supersedes the moving-market part of
+Dispute 14. All three searches use the real `markets.csv` and quoted file
+and column names. Each code has one `zone`, but the first conflicting code
+in file order is `p`, whose first two distinct `id` values are `1` and `3`.
+Only `id` warrants a line, even when it is the filter column or the
+example answer is `q`.
+
+1. **`CliOfferReportTest`**. In both the 4- and 41-submission cases,
+   expect `protection, attached file: give each code one value of id only; p has 1, 3`
+   in place of the constraint and blocking note for `market`, `backup` and
+   `route`. Keep `protection, required: yes` before it for the two optional
+   questions. `route` is already required. Cause priority and list truncation
+   are unchanged.
+2. **`CliSearchProtectionTest`**. Rename the disputed test to describe the
+   file conflict. Pre-fill takes priority for the details under Amendment 11,
+   but the kept list still triggers the search check under Amendments 12
+   and 13. Expect the required line followed by the same conflict for
+   `backup`. Keep the advice check that making the question required alone
+   is insufficient.
