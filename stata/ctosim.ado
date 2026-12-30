@@ -211,6 +211,7 @@ program define ctosim, rclass
     local formerrors 0
     local emptychoices 0
     local lostanswers 0
+    local blockingnotes 0
     local bcproblems 0
     local fakefiles ""
     local injected ""
@@ -259,6 +260,11 @@ program define ctosim, rclass
             local section lostanswers
             mata: _ctosim_line("err", st_local("line"))
         }
+        else if ustrregexm(`"`macval(line)'"', "^NOTES THAT BLOCK THE FORM: ([0-9]+)$") {
+            local blockingnotes = ustrregexs(1)
+            local section blockingnotes
+            mata: _ctosim_line("err", st_local("line"))
+        }
         else if ustrregexm(`"`macval(line)'"', "^Back-check form: (.+): ([0-9]+)$") {
             * the same sections for the back-check's form (spec 11, Amendment 30)
             local section ""
@@ -288,7 +294,7 @@ program define ctosim, rclass
                 local bcdifferences = ustrregexs(1)
             }
             if "`section'" == "warnings" mata: _ctosim_line("txt", st_local("line"))
-            if inlist("`section'", "unsatisfied", "formerrors", "emptychoices", "lostanswers", "bcproblems") mata: _ctosim_line("err", st_local("line"))
+            if inlist("`section'", "unsatisfied", "formerrors", "emptychoices", "lostanswers", "blockingnotes", "bcproblems") mata: _ctosim_line("err", st_local("line"))
         }
         else local section "" // another section, which is not displayed (spec 11, Amendment 25)
         file read `fh' line
@@ -318,7 +324,7 @@ program define ctosim, rclass
         }
     }
 
-    local found `formerrors' `emptychoices' `lostanswers' `unsatisfied'
+    local found `formerrors' `emptychoices' `lostanswers' `blockingnotes' `unsatisfied'
     if "`bcchecked'" != "" local found `found' `bcproblems'
 
     * ---- load the data ----
@@ -356,6 +362,7 @@ program define ctosim, rclass
     return scalar formerrors = real("`formerrors'")
     return scalar emptychoices = real("`emptychoices'")
     return scalar lostanswers = real("`lostanswers'")
+    return scalar blockingnotes = real("`blockingnotes'")
     return local fakepreload `"`fakefiles'"'
     return scalar seed = real("`runseed'")
     return local form_id `"`form_id'"'
@@ -380,11 +387,11 @@ program define ctosim, rclass
     }
 end
 
-* The final message, in red, when the form has problems (spec 11, Amendments 6 and 30).
+* The final message, in red, when the form has problems (spec 11, Amendments 6, 30 and 32).
 program define _ctosim_problems
-    args report formerrors emptychoices lostanswers unsatisfied backcheck
-    if `formerrors' + `emptychoices' + `lostanswers' + `unsatisfied' + 0`backcheck' == 0 exit
-    local line `"ctosim: this form has problems: `formerrors' form errors (that would block an enumerator), `emptychoices' questions without any choice, `lostanswers' questions whose answers the form erases or may erase, and `unsatisfied' unsatisfied constraints"'
+    args report formerrors emptychoices lostanswers blockingnotes unsatisfied backcheck
+    if `formerrors' + `emptychoices' + `lostanswers' + `blockingnotes' + `unsatisfied' + 0`backcheck' == 0 exit
+    local line `"ctosim: this form has problems: `formerrors' form errors (that would block an enumerator), `emptychoices' questions without any choice, `lostanswers' questions whose answers the form erases or may erase, `blockingnotes' notes that block the form, and `unsatisfied' unsatisfied constraints"'
     if "`backcheck'" != "" local line `"`line'; back-check form: `backcheck' problems"'
     local line `"`line'; see `report'"'
     mata: _ctosim_line("err", st_local("line"))
