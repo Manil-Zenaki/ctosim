@@ -1,0 +1,52 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head>
+    <h:title>Repair inside a conditional section</h:title>
+    <model>
+      <instance>
+        <data id="repair-scope">
+          <consent>1</consent>
+          <part>1</part>
+          <total>1</total>
+          <subtotal/><derived/><target/>
+          <section><marker/><block/></section>
+          <phase/>
+        </data>
+      </instance>
+      <bind nodeset="/data/consent" type="string"/>
+      <bind nodeset="/data/part" type="string"/>
+      <bind nodeset="/data/total" type="int"/>
+      <bind nodeset="/data/subtotal" type="int" calculate="number(/data/part) + 1"/>
+      <bind nodeset="/data/derived" type="int" calculate="/data/subtotal + 1"/>
+      <bind nodeset="/data/target" type="int" calculate="50001"/>
+      <bind nodeset="/data/section" relevant="__GROUP__"/>
+      <bind nodeset="/data/section/marker" type="string" required="true()"/>
+      __BLOCK_BIND__
+      <bind nodeset="/data/phase" type="string" required="true()"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/consent">
+      <label>Consent</label>
+      <item><label>Yes</label><value>1</value></item>
+      <item><label>No</label><value>0</value></item>
+    </select1>
+    <select1 ref="/data/part">
+      <label>Part</label>
+      <item><label>One</label><value>1</value></item>
+      <item><label>Zero</label><value>0</value></item>
+    </select1>
+    <input ref="/data/total"><label>Total</label></input>
+    <group ref="/data/section">
+      <label>Interview</label>
+      <select1 ref="/data/section/marker">
+        <label>Earlier answer</label>
+        <item><label>Present</label><value>kept</value></item>
+      </select1>
+      __BLOCK_CONTROL__
+    </group>
+    <select1 ref="/data/phase">
+      <label>Finish</label>
+      <item><label>Close</label><value>close</value></item>
+    </select1>
+  </h:body>
+</h:html>

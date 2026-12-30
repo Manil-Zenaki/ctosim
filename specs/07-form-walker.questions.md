@@ -1856,3 +1856,9 @@ stays after a reopening (119).
 127. Does an explicit `relevant="true()"` count as a note's own relevance even though it names no fields? `aConstantOwnRelevanceIsDifferentFromNoRelevance` assumes it does, so there are no repair candidates. `withoutOwnRelevanceTheGroupStillSuppliesTheAnswer` uses an omitted attribute for the fallback.
 
 128. Can a repair change an answer mentioned in both the note's own relevance and its group's relevance? `aReferenceSharedWithTheGroupIsEligibleInItsOwnRight` assumes the note's reference makes the answer eligible even if changing it also hides the group.
+
+129. Does a non-note with an explicit constant relevance qualify for group repair when the constraint is also constant? `noReferencesInEitherExpressionPermitsTheGroupRepair` and `decimalPointsAndQuotedPathsInTheConstraintAreNotReferences` assume yes, counting neither decimal points nor quoted paths or dots as references.
+
+130. Does a field reference still prevent fallback when it yields no changeable answer? `aCalculationWithoutAnyMutableInputsStillCountsAsAField` and `aProtectedReferenceInOwnRelevanceDoesNotEnableGroupFallback` assume the reference itself counts, before expanding calculations or excluding protected answers.
+
+131. May a constraint name an answer that also controls the enclosing group? `aFieldMentionedByBothConstraintAndGroupRemainsEligible` assumes that answer remains eligible even when changing it hides the group, as in Amendment 22 for notes.
