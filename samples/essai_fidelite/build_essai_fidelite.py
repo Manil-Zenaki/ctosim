@@ -1,8 +1,9 @@
-"""Builds the two trial forms for the unverified features of docs/FIDELITY.md.
+"""Builds the three trial forms for the unverified features of docs/FIDELITY.md.
 
 `ctosim_essai_fidelite.xlsx` is the main one. `ctosim_essai_douteux.xlsx` has the
 settings that SurveyCTO's documentation does not mention, so that a refusal by the
-server does not stop the main trial. Fill them in as README.md says. All values are
+server does not stop the main trial. `ctosim_essai_gps.xlsx` measures a plot in the three
+ways SurveyCTO offers: corners in a repeat, geotrace, geoshape. Fill them in as README.md says. All values are
 fictitious.
 
 Run:  .venv/Scripts/python samples/essai_fidelite/build_essai_fidelite.py
@@ -180,6 +181,42 @@ DOUTEUX_CHOICES = [
     ("soutien", "1", "Famille", None, None), ("soutien", "2", "Voisins", None, None),
 ]
 
+GPS = [
+    dict(type="start", name="starttime"),
+    dict(type="end", name="endtime"),
+    dict(type="deviceid", name="deviceid"),
+    dict(type="select_one passage", name="passage", label="1. Numéro du passage (voir le mode d'emploi)",
+         required="yes"),
+    # A plot measured corner by corner. SurveyCTO has no perimeter function: the sides are added up.
+    begin("coin"),
+    calc("c_index", "index()"),
+    dict(type="geopoint", name="coin_gps", label="2. Coin ${c_index} : placez l'épingle sur la carte.",
+         appearance="placement-map", required="yes"),
+    dict(type="calculate", name="cote", relevance="${c_index} > 1",
+         calculation="distance-between(${coin_gps}, indexed-repeat(${coin_gps}, ${coin}, ${c_index} - 1))"),
+    end("coin"),
+    calc("coins", "count(${coin})"),
+    calc("aire_coins", "area(${coin_gps})"),
+    dict(type="calculate", name="cote_fin", relevance="${coins} > 2",
+         calculation="distance-between(indexed-repeat(${coin_gps}, ${coin}, ${coins}), "
+                     "indexed-repeat(${coin_gps}, ${coin}, 1))"),
+    calc("perimetre", "sum(${cote}) + coalesce(${cote_fin}, 0)"),
+    dict(type="calculate", name="coin1", relevance="${coins} > 0",
+         calculation="indexed-repeat(${coin_gps}, ${coin}, 1)"),
+    dict(type="calculate", name="coin1_court", relevance="${coins} > 0", calculation="short-geopoint(${coin1})"),
+    dict(type="calculate", name="coin1_brouille", relevance="${coins} > 0",
+         calculation="once(geo-scatter(${coin1}, 20))"),
+    dict(type="geoshape", name="forme", label="3. Dessinez le même terrain (GeoShape)."),
+    calc("aire_forme", "area(${forme})"),
+    dict(type="geotrace", name="trace_ligne", label="4. Tracé en marchant, enregistré comme une ligne (polyline)."),
+    calc("aire_ligne", "area(${trace_ligne})"),
+    dict(type="geotrace", name="trace_polygone", label="5. Tracé en marchant, enregistré comme un polygone."),
+    calc("aire_polygone", "area(${trace_polygone})"),
+    dict(type="note", name="n_fin", label="6. DERNIER ÉCRAN<br>Coins : [${coins}] Aire : [${aire_coins}] m2 "
+         "Périmètre : [${perimetre}] m<br>Aire de la forme : [${aire_forme}]<br>Aire de la ligne : [${aire_ligne}] "
+         "Aire du polygone : [${aire_polygone}]"),
+]
+
 
 def write(name, title, version, survey_rows, choice_rows):
     wb = Workbook()
@@ -202,6 +239,7 @@ def write(name, title, version, survey_rows, choice_rows):
 def main() -> None:
     write("ctosim_essai_fidelite", "ctosim essai fidelite", "2612300001", FIDELITE, FIDELITE_CHOICES)
     write("ctosim_essai_douteux", "ctosim essai douteux", "2612300001", DOUTEUX, DOUTEUX_CHOICES)
+    write("ctosim_essai_gps", "ctosim essai gps", "2612300001", GPS, FIDELITE_CHOICES[:3])
 
 
 if __name__ == "__main__":

@@ -32,6 +32,8 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 | Plug-in `custom-table-grid` | 1 | the cells row by row, each followed by `\|` (README) | an ordinary text |
 | Plug-in `custom-specify-other` | 1 | the text typed is in the plug-in's metadata (README) | no metadata |
 | Encrypted forms (`public_key`) | 4 | only fields with `publishable` are readable without the private key (documented) | the decrypted export |
+| `geo-scatter()` | 0 | moves the point at random (documented) | the point unchanged |
+| Corners of a plot | 1 | – | often fewer than three, and sides that cross: implausible areas |
 | Web submissions | – | `deviceid` is `(web)`, no audio audit (verified) | always a phone |
 | Comments | 17 | the address of a CSV file when a comment was made (verified) | always blank |
 
@@ -52,7 +54,10 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 | `month-year` on a `datetime` | 2 | the day and the time stored |
 | `or_other` | 1 | names and columns of the extra question |
 | `acknowledge` (not in the documentation) | 2 | the stored value |
-| `format-date()`, `area()` of a point | 3, 1 | the value |
+| `format-date()` | 3 | the value |
+| `area()` of a geopoint repeated for each corner of a plot | 1 | the value, also with fewer than three corners |
+| `geoshape`, closed `geotrace` | 0 | whether the first point is repeated at the end; `area()` of both (an open `geotrace` is verified) |
+| `distance-between()`, `short-geopoint()` | 0 | the values |
 | Order of the calculations | 48 | whether an answer can be erased by it on a phone |
 | Enumerator's moves: going back, changing `repeat_count`, removing an instance | 30 | what happens to the answers already given |
 | iPhone | – | everything |

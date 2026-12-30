@@ -1,12 +1,13 @@
 # Essai de fidélité : ce que nous n'avons jamais vérifié
 
-Deux formulaires fictifs, à remplir par vous-même. **Comptez 45 à 60 minutes**, en
+Trois formulaires fictifs, à remplir par vous-même. **Comptez 60 à 80 minutes**, en
 plusieurs fois si vous voulez.
 
 | Formulaire | Contenu | Remplissages |
 |---|---|---|
 | `ctosim_essai_fidelite.xlsx` | audios, questions calculées, listes, rosters, retours en arrière | 3 sur téléphone, 1 sur le web |
 | `ctosim_essai_douteux.xlsx` | réglages absents de la documentation de SurveyCTO | 1 sur téléphone, 1 sur le web |
+| `ctosim_essai_gps.xlsx` | aire et périmètre d'un terrain, distances | 2 sur téléphone, 1 sur le web |
 
 **Le micro s'active** pendant le premier formulaire, et peut-être pendant le second.
 Installez-vous seul(e) au calme et ne dites rien de personnel. Je n'ai pas besoin
@@ -15,11 +16,12 @@ d'écouter les enregistrements : ne me les envoyez pas.
 ## 1. Préparer
 
 1. Importez `ctosim_essai_fidelite.xlsx` avec `produits_fidelite.csv` en pièce jointe,
-   puis `ctosim_essai_douteux.xlsx` (sans pièce jointe). Déployez les deux.
-2. Autorisez la saisie sur le web pour les deux.
-3. Sur le téléphone (Android), téléchargez-les et autorisez le micro.
+   puis `ctosim_essai_douteux.xlsx` et `ctosim_essai_gps.xlsx` (sans pièce jointe).
+   Déployez les trois.
+2. Autorisez la saisie sur le web pour les trois.
+3. Sur le téléphone (Android), téléchargez-les ; autorisez le micro et la position.
 
-Si le serveur refuse un formulaire, copiez-moi son message et continuez avec l'autre.
+Si le serveur refuse un formulaire, copiez-moi son message et continuez avec les autres.
 
 ## 2. Premier formulaire
 
@@ -91,18 +93,51 @@ Une fois sur téléphone, une fois sur le web. Répondez comme chaque question l
 
 Restez au moins une minute dans le formulaire, pour le capteur.
 
-## 4. M'envoyer
+## 4. Troisième formulaire : le GPS
 
-1. L'export **WIDE** et l'export **LONG** (un fichier par roster) des deux formulaires,
+**Protégez votre adresse.** Les questions 2 et 3 se remplissent sur une carte : dessinez un
+lieu public loin de chez vous, par exemple un **terrain de football** (ses dimensions sont
+connues, environ 100 m sur 65 m). Les questions 4 et 5 enregistrent votre **vraie position** :
+faites-les dans un lieu public (parc, place, parking), pas chez vous. Il faut Internet pour la carte.
+
+### Passage 1 (téléphone, dehors)
+
+| Question | À faire |
+|---|---|
+| 2 | quatre coins du terrain de football, dans l'ordre, en faisant le tour ; puis refusez le cinquième |
+| 3 | **Start GeoShape**, puis un **appui long** sur chacun des quatre coins ; enregistrez (disquette) |
+| 4 | **Start GeoTrace**, mode manuel : un point, marchez une vingtaine de mètres, un autre point, tournez, etc. (4 points) ; enregistrez comme **polyline** |
+| 5 | la même chose, enregistrée comme **polygon** |
+
+Faites une capture du dernier écran, puis finalisez.
+
+### Passage 2 (téléphone, n'importe où)
+
+Seulement **deux coins** à la question 2 ; laissez les questions 3, 4 et 5 vides. Faites une
+capture du dernier écran, puis finalisez. Si un message d'erreur bloque, faites une capture
+et dites-le-moi ; ne cherchez pas à le contourner.
+
+### Passage 3 (web)
+
+Comme le passage 1. Le web ne sait pas faire les questions 3 à 5 : il propose un seul point.
+Refusez la localisation ou laissez vide si vous êtes chez vous, et notez ce qui s'affiche.
+
+## 5. M'envoyer
+
+1. L'export **WIDE** et l'export **LONG** (un fichier par roster) des trois formulaires,
    avec les do-files.
 2. Les pièces jointes **CSV** : `TA_….csv` et le fichier du capteur, s'il existe. Pas les audios.
 3. Les captures et vos notes.
+
+Pour cacher les vraies positions, ne modifiez pas les fichiers : choisissez plutôt un lieu public.
 
 **N'ouvrez pas les CSV dans Excel** : il modifie les dates et les codes.
 
 Tout reste dans `samples/private/essai_fidelite/`, qui n'est jamais publié.
 
-## 5. Ce que chaque question doit nous apprendre
+## 6. Ce que nous cherchons
+
+Premier formulaire :
 
 | Questions | Ce que nous cherchons |
 |---|---|
@@ -116,3 +151,9 @@ Tout reste dans `samples/private/essai_fidelite/`, qui n'est jamais publié.
 | 22 et 23 | une contrainte devenue fausse bloque-t-elle à la fin ? |
 | 24 | l'ordre des calculs efface-t-il une réponse ? |
 | sans écran | noms des colonnes à trois et quatre niveaux de rosters ; modèle du téléphone (`device-info()`) ; audit de texte sans `eventlog` après des retours en arrière |
+
+Formulaire GPS : le format d'un GeoShape et d'un GeoTrace fermé (le premier point est-il répété à
+la fin ?), l'aire donnée par `area()` selon les trois méthodes, sa valeur avec deux coins ou rien,
+les distances de `distance-between()`, et ce que `geo-scatter()` modifie. SurveyCTO n'a pas de
+fonction pour le **périmètre** : le formulaire additionne la longueur des côtés, ce que vos équipes
+peuvent reprendre si l'essai le confirme.
