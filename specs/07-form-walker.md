@@ -1464,3 +1464,13 @@ question is about, so the groups count when its constraint is constant too (129)
 reference counts as written, even when it leads to no answer that can be changed: the
 question then stays blocked and in the report (130). An answer that the constraint names
 can be changed even when a group uses it too (131).
+
+## Amendment 24: notes that have a constraint
+
+A read-only question shown with a calculated value can have a constraint, such as
+`. >= 1 and . <= 50`, and block the form when this value is missing. When a blocking
+note has a constraint that refers to its own answer or to a field, the constraint says
+what the note is about as its own relevance does: without `fix`, the answers that can be
+changed come from both, and the relevances of the groups and repeats around it do not
+count, even when the note has no relevance of its own. The rest of Amendments 21 and 22
+is unchanged.
