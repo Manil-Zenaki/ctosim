@@ -25,7 +25,7 @@ final class FormExpressions {
 
     /** What decides the choices of a select question; an empty text for what it has not. */
     record Choices(String filter, String filterXPath, String search, List<String> searchArguments,
-                   List<String> readers) {
+                   List<String> readers, boolean several, List<String> listed) {
 
         /** Whether the filter calls random(): what it offers cannot be known without another draw. */
         boolean random() {
@@ -36,6 +36,8 @@ final class FormExpressions {
     private static final Pattern FIELD = Pattern.compile(
             "(?:current\\(\\)/)?(?:\\.\\./)+(?:[\\p{L}\\p{N}_.\\-]+/)*([\\p{L}_][\\p{L}\\p{N}_.\\-]*)");
     private static final Pattern RANDOM = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:])random\\s*\\(");
+    private static final Pattern INSTANCE = Pattern.compile("^\\s*instance\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)");
+    private static final Pattern SINGLE = Pattern.compile("\\$\\{[^{}]+}|-?\\d+(\\.\\d+)?|'[^']*'|\"[^\"]*\"");
     private static final Pattern CHOICE_NAME = Pattern.compile("jr:choice-name\\s*\\(");
 
     private final String root;
@@ -93,7 +95,8 @@ final class FormExpressions {
                 names.replaceAll(p -> p.substring(p.lastIndexOf('/') + 1));
                 choices.put(path, new Choices(sheet(filter), filter,
                         arguments == null ? "" : sheet(call(appearance, "search")),
-                        arguments == null ? List.of() : arguments, List.copyOf(names)));
+                        arguments == null ? List.of() : arguments, List.copyOf(names), control.equals("select"),
+                        arguments == null ? List.of() : listed(select, model)));
             }
         }
     }
@@ -101,6 +104,62 @@ final class FormExpressions {
     /** What decides the choices of the select question at {@code path} (without indices), or null. */
     Choices choices(String path) {
         return choices.get(path);
+    }
+
+    /** The values that the choices sheet has for a question, in order. */
+    private static List<String> listed(Element select, Element model) {
+        List<String> values = new ArrayList<>();
+        for (Element item : FormLoader.descendants(select, XFORMS_NS, "item")) {
+            values.add(FormLoader.descendants(item, XFORMS_NS, "value").get(0).getTextContent().strip());
+        }
+        for (Element itemset : FormLoader.descendants(select, XFORMS_NS, "itemset")) {
+            Matcher list = INSTANCE.matcher(itemset.getAttribute("nodeset"));
+            String column = FormLoader.descendants(itemset, XFORMS_NS, "value").get(0).getAttribute("ref").strip();
+            for (Element instance : list.find() ? FormLoader.descendants(model, XFORMS_NS, "instance") : List.<Element>of()) {
+                if (instance.getAttribute("id").equals(list.group(1))) {
+                    for (Element cell : FormLoader.descendants(instance, XFORMS_NS, column)) {
+                        values.add(cell.getTextContent().strip());
+                    }
+                }
+            }
+        }
+        return List.copyOf(values);
+    }
+
+    /** Whether the field at {@code path} is required whatever the answers are. */
+    boolean alwaysRequired(String path) {
+        return binds.getOrDefault(path, Map.of()).getOrDefault("required", "").replaceAll("\\s", "")
+                .matches("true(\\(\\))?");
+    }
+
+    /**
+     * The condition that an answer {@code x} to a question comes from a row that its {@code search()}
+     * finds, in the words of the XLSForm; empty when it cannot be written so (spec 10, Amendment 12).
+     */
+    String searchTest(String path, String x) {
+        Choices question = choices.get(path);
+        List<String> args = question == null ? List.of() : question.searchArguments();
+        String key = question == null ? null : SearchChoices.valueColumn(question.listed());
+        if (key == null || question.several() || args.size() != 4 && args.size() != 6
+                || !args.get(1).matches("(['\"])matches\\1") || args.get(2).contains(",")) {
+            return "";
+        }
+        String test = pulled(args.get(0), args.get(2), key, x, args.get(3));
+        if (args.size() == 6) {
+            test += " and " + pulled(args.get(0), args.get(4), key, x, args.get(5));
+        }
+        List<String> others = new ArrayList<>(question.listed());
+        others.remove(key);
+        for (String other : others) {
+            test += " or " + x + " = '" + other + "'";
+        }
+        return test;
+    }
+
+    private String pulled(String file, String column, String key, String x, String value) {
+        String text = sheet(" " + value + " ").strip(); // with the spaces that the converter puts around a field
+        return "pulldata(" + sheet(file) + ", " + sheet(column) + ", '" + key + "', " + x + ") = "
+                + (SINGLE.matcher(text).matches() ? text : "(" + text + ")");
     }
 
     /** The constraint of the field at {@code path}, or an empty text. */

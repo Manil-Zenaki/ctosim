@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 final class FormProblems {
 
     private static final String INDENT = "    ";
+    private static final String PROTECTION = INDENT + "protection, ";
 
     private final FormExpressions expressions;
     private final int n;
@@ -133,6 +134,15 @@ final class FormProblems {
             optional(section, "search: ", shown.search());
             optional(section, "in submission " + shown.submission() + ": ", pairs(shown.references()));
             section.add(advice(emptyAdvice(shown)));
+            if (shown.required() && !shown.references().isEmpty() && !shown.references().containsValue("")) {
+                String names = " for every value of " + String.join(", ", shown.references().keySet());
+                if (!shown.search().isEmpty()) {
+                    String file = expressions.choices(path).searchArguments().get(0);
+                    section.add(PROTECTION + "attached file: at least one row of " + file.replaceAll("^(['\"])(.*)\\1$", "$2") + names);
+                } else if (!shown.choiceFilter().isEmpty()) {
+                    section.add(PROTECTION + "choices sheet: at least one choice" + names);
+                }
+            }
         });
         if (!lost.isEmpty()) {
             section.add("ANSWERS ERASED BY THE FORM: " + lost.size());
@@ -160,7 +170,27 @@ final class FormProblems {
             optional(section, "choice " + value + ": ", pairs(shown.choice()));
             optional(section, "choices read again by: ", shown.readers().stream()
                     .map(name -> name + row(rowsByName.get(name))).collect(Collectors.joining("; ")));
-            section.add(advice(lostAdvice(shown, value)));
+            Set<LostAnswer.Cause> causes = records.stream().map(LostAnswer::cause).collect(Collectors.toSet());
+            String test = causes.contains(LostAnswer.Cause.RETURN) ? expressions.searchTest(path, ".") : "";
+            section.add(advice(lostAdvice(shown, value) + (test.isEmpty() ? ""
+                    : "; making " + shown.field() + " required is not enough, because the old answer is still there")));
+            shown.choice().forEach((column, cell) -> {
+                if (cell.isEmpty()) {
+                    section.add(PROTECTION + "choices sheet: fill in column " + column + " of choice " + value);
+                }
+            });
+            if (!causes.equals(Set.of(LostAnswer.Cause.ORDER)) && !expressions.alwaysRequired(path)) {
+                section.add(PROTECTION + "required: yes");
+            }
+            if (!test.isEmpty()) {
+                String present = expressions.constraint(path).strip();
+                section.add(PROTECTION + "constraint: " + (present.isEmpty() ? test : "(" + present + ") and (" + test + ")"));
+                String answer = "${" + shown.field() + "}";
+                String check = shown.field() + "_check";
+                section.add(PROTECTION + "or a blocking note: calculate " + check + " with calculation if("
+                        + expressions.searchTest(path, answer) + ", 1, 0), then a note with required yes and relevance "
+                        + answer + " != '' and ${" + check + "} = 0");
+            }
         });
         return lines(section);
     }
@@ -174,7 +204,8 @@ final class FormProblems {
                 + filled(shown.references()) + ", or skip " + shown.field() + " when there is no value (relevance)"
                 : shown.references().isEmpty()
                 ? "nothing is ever left to choose in " + shown.field() + "; correct this condition or its choice list"
-                : "no row of the choices of " + shown.field() + " goes with these values; add the missing rows, correct the "
+                : "no row of the choices of " + shown.field() + " goes with these values" + (shown.required()
+                ? ", so the form cannot be finalised with them" : "") + "; add the missing rows, correct the "
                 + "condition, or skip the question for these values (relevance)";
         return cause + invented();
     }
@@ -237,6 +268,7 @@ final class FormProblems {
 
     private String lostAdvice(LostAnswer shown, String value) {
         String field = shown.field();
+        boolean required = expressions.alwaysRequired(shown.path().replaceAll("\\[\\d+]", ""));
         List<String> blanks = shown.choice().entrySet().stream().filter(e -> e.getValue().isEmpty())
                 .map(Map.Entry::getKey).toList();
         boolean search = !shown.search().isEmpty();
@@ -250,17 +282,18 @@ final class FormProblems {
         return switch (shown.cause()) {
             case RETURN -> "the answer to " + field + " no longer goes with the fields that its search() uses, and nobody "
                     + "is told: ask " + field + " after these fields, and add a check that blocks the end of the form when "
-                    + "they do not match (compare them with pulldata()), or tell enumerators to go through the next "
-                    + "questions again after a change" + invented();
+                    + "they do not match (compare them with pulldata(), which needs each value of the file to go with one "
+                    + "of them only), or tell enumerators to go through the next questions again after a change" + invented();
             case PREFILLED -> "the default or the calculation of " + field + " gives a value that is not selected because "
                     + (search ? "its search() does not find it" : "its filter leaves it out") + ": correct this value or the "
                     + (search ? "search() call" + invented() : "filter" + filled);
             case ORDER -> "the filter of " + field + " must keep a choice once it is the answer" + filled
                     + "; otherwise change the filter so that it does not depend on this answer or on fields computed from it";
             case ERASED -> "the filter of " + field + " leaves out this answer at the end of the form" + filled
-                    + (blanks.isEmpty() ? ": ask " : "; otherwise ask ") + field + " after the fields that its filter uses, and make it required so that the "
-                    + "enumerator is sent back to it instead of losing the answer (they are blocked there when the filter then "
-                    + "leaves nothing to choose)";
+                    + (blanks.isEmpty() ? ": ask " : "; otherwise ask ") + field + " after the fields that its filter uses"
+                    + (required ? "; it is required, so the enumerator is sent back to it and nothing is lost in silence"
+                    : ", and make it required so that the enumerator is sent back to it instead of losing the answer")
+                    + " (they cannot finalise the form when the filter then leaves nothing to choose)";
         };
     }
 
