@@ -884,3 +884,19 @@ back-check's form (spec 10, Amendment 10).
 Clarification (Amendment 30): questions AD1-AD5 were reviewed one by one and
 confirmed. In particular, the final message gives every count, zeros included
 (AD3), and one description of the report's details is enough in the help (AD4).
+
+## Amendment 31: the help on answers that are no longer offered
+
+The help file's explanation of "Answers erased by the form" follows spec 07,
+Amendment 19. It says that:
+
+- with a choice filter, an answer that is no longer offered is erased when the
+  form is finalised, and that a required question is then asked again;
+- with `search()`, the answer is kept, so the data can be inconsistent (for
+  example a village of another region), and that it is erased only if the
+  enumerator comes back to the question;
+- a pre-filled answer that is not offered is not selected;
+- some answers may be erased depending on the order of the calculations;
+- a filter that uses `random()` is not checked, and a warning says so.
+
+The command and its results do not change.

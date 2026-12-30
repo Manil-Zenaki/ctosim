@@ -918,3 +918,10 @@ answer meets leaves the others' draws and times as they were (68). A
 condition that cannot be evaluated is one that parses, since the others are
 refused when the configuration is read (spec 04, Amendment 18): an unknown
 field or function, or an evaluation error.
+
+## Amendment 10: corrected answers and the choices of other questions
+
+In "The rest of the form" (Amendment 8), an answer that its question no longer
+offers follows spec 07, Amendment 19 ("Finalisation erases", "`search()` keeps")
+instead of always being given again. An answer whose constraint no longer holds
+is still given again.

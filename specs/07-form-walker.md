@@ -1227,3 +1227,88 @@ there is no record. A filter that the engine cannot evaluate is a form error,
 not an empty list.
 The repeat group that `indexed-repeat()` names is not a field: `references` leaves
 it out.
+
+## Amendment 19: answers that are no longer offered, as on a real phone
+
+A trial on a phone (`samples/essai_terrain/FINDINGS.md`) showed what SurveyCTO
+Collect does with an answer that is not among the choices of its question. This
+amendment follows it, and replaces what Amendment 17 and spec 13, Amendment 8
+("The rest of the form") say otherwise. "Filtered" means: a select question with
+a choice filter, without `search()`, whose filter does not use `random()`.
+Rankings (Amendment 13) are not concerned and stay as they were.
+
+### Calculations do not erase
+
+An accepted answer is not removed because a computed field reads the choices of
+its question with `jr:choice-name`. That field has the label of the choice held,
+whether it is offered at that moment or not.
+
+### Finalisation erases
+
+When the form is finalised, the first time and again after corrections, each
+relevant filtered question loses the values it holds that are not offered then;
+the values of a `select_multiple` that are still offered stay. A question left
+without an answer:
+
+- stays blank when it is not required, without a warning;
+- is answered again as in an ordinary interview when it is required and the
+  enumerator can answer it. With `textAudits`, it is visited again.
+
+This is repeated until every answer held is offered. A required question whose
+new answers are erased each time is, after a few times, left blank with the usual
+warning on required questions. The guarantee of Amendment 5 holds for the final
+instance, and an answer key (spec 14) has no record of a value that was erased.
+
+### `search()` keeps
+
+An answer to a question with `search()` that a correction (spec 13, Amendment 8)
+makes unavailable stays as it is, unless it is itself corrected or its constraint
+no longer holds. During a repair (Amendment 14) it is given again, as before.
+
+### Pre-filled answers
+
+When the interview reaches a select question, filtered or with `search()`, that
+holds values (from a default, a calculation or an action) which it does not
+offer, nothing is selected for these values: they are removed. If values remain,
+they are kept as before. If none remains, a question that is not required stays
+blank, without a warning, and a required one is answered as in an ordinary
+interview; an override of the configuration applies in both cases. A pre-filled
+answer whose values are all offered is kept as before, also with `search()`.
+
+### Records
+
+```java
+public record LostAnswer(
+        /* the ten components of Amendment 17, then: */
+        String search) {                   // the call to search(), as in Amendment 18; empty without one
+    public enum Cause { ERASED, PREFILLED, ORDER, RETURN }
+    // the constructor with the ten others remains and gives ""
+}
+```
+
+- `ERASED`: a filtered question lost values at a finalisation. The values of
+  `references` are those of that moment, with the question's own as it was held.
+- `PREFILLED`: values were removed from a pre-filled answer, in the interview
+  before any correction. `answer` is the pre-filled one; the values of
+  `references` are those of the moment when the question is reached.
+- `ORDER`: as in Amendment 17.
+- `RETURN`: only for questions with `search()`. At the last finalisation, a
+  relevant one holds an answer that it does not offer: the data are
+  inconsistent, and the answer would be lost if the enumerator came back to the
+  question.
+
+A question instance has at most one record for each submission: the first of the
+causes above, in this order, that it has, and the first record of that cause. A
+submission with a repaired block has no `ERASED` or `RETURN` record. The records
+of a submission that was reopened are those of the interview and those of the
+second finalisation together. For a question with `search()`, `choiceFilter` is
+empty, `references` has the fields that `search()` refers to, and `choice` and
+`readers` are empty.
+
+### Filters with `random()`
+
+What a filter that uses `random()` offers cannot be known without another draw.
+Its question is not checked: it loses nothing at finalisation and has no record.
+`configWarnings()` has, after the others and in form order, one warning for each
+such question without `search()`, that names it, names `random()` and says that
+its answers are not checked.

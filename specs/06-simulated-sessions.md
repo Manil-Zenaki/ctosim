@@ -256,3 +256,17 @@ the `date` preload, and ordinary sessions, do not change.
 Clarification (Amendment 7): question 34 is confirmed: the value is a date, its
 time of day is free. Question 33 is not: the engine refuses to open a form whose
 `date` preload is `tomorrow` or `today-extra`, before any session exists.
+
+## Amendment 8: a `today` field with a calculation
+
+On a real phone (`samples/essai_terrain/FINDINGS.md`), a field of type `today`
+whose calculation is `format-date-time(today(), '%Y-%b-%e')` has the date in the
+data, although the engine cannot read `2026-Dec-30` as a date. Here it was
+blank.
+
+In a simulated session, when the calculation of a field of type `today`
+(Amendment 7) gives a text that is not blank and that the engine cannot read as
+a date, the field has the date of Amendment 7: the clock's date when the session
+is opened. Any other result replaces the date as before: a date, a text that is
+a date, a blank. Fields of type `date`, `calculate` and all others do not
+change, and neither do ordinary sessions.

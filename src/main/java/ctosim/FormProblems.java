@@ -146,6 +146,7 @@ final class FormProblems {
                 if (!numbers.isEmpty()) {
                     section.add(INDENT + switch (cause) {
                         case ERASED -> "erased in ";
+                        case PREFILLED -> throw new UnsupportedOperationException("spec 10, Amendment 11");
                         case ORDER -> "may be erased, depending on the order of calculations, in ";
                         case RETURN -> "would be erased if the enumerator came back, in ";
                     } + submissions(numbers));

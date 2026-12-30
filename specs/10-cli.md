@@ -682,3 +682,22 @@ choice columns are in the order of the filter, blanks as `(blank)` (61); the
 cause is that of the recorded losses, and a repeat count that refers to a field
 is shown as `${field}` (62); a repair always comes from a constraint, so its
 line is always there today (63).
+
+## Amendment 11: answers that are no longer offered
+
+`ANSWERS ERASED BY THE FORM` (Amendment 10) follows spec 07, Amendment 19.
+
+- The lists of submissions are, in this order and only when they have one:
+
+```
+    erased when the form is finalised, in submissions (<k> of <N>): <s1>, ...
+    pre-filled but not offered, in submissions (<k> of <N>): <s1>, ...
+    may be erased, depending on the order of calculations, in submissions (<k> of <N>): <s1>, ...
+    kept although no longer offered (erased if the enumerator comes back), in submissions (<k> of <N>): <s1>, ...
+```
+
+- The details are those of the question's first record of the first of these
+  causes that it has.
+- The line `    search: <search>` comes after `choice filter`; either is left out
+  when it would be empty.
+- The advice says what fits the cause and stays free (Amendment 10).

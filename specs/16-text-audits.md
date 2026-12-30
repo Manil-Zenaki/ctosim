@@ -284,3 +284,15 @@ Answers to the questions of `specs/16-text-audits.questions.md`:
 9. Yes (question 7): going back to a select whose filter now leaves other
    choices shows these choices and changes neither its answer nor anything
    computed from it.
+
+## Amendment 1: the choices of the last display
+
+In real files (`samples/essai_terrain/FINDINGS.md`), every line of a question has
+the choices of its last display. So all the `VISIT` events of a field (the same
+path, with its positions) have the values and labels of its last visit in the
+submission, in the order displayed then: visits made when going back, during a
+repair and during a reopening count. Without `eventlog`, a line that stands for
+several visits has them too. This replaces "offered at that moment" and "the
+choices of the first" above, and clarification 9 as far as the lines of the
+earlier visits are concerned. The two submissions of an interview sent twice
+still have the same events.
