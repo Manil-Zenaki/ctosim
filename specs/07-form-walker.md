@@ -1457,3 +1457,10 @@ is left blank or cleared, with its warnings and its record.
 This replaces "the relevance of the groups and repeats around it included" of Amendment
 14. Nothing changes for a rule with `fix`, including the values tried for the questions
 it names, nor for notes (Amendment 22).
+
+Clarification (Amendment 23): questions 129-131 were reviewed one by one and confirmed.
+Unlike a note's (127), a constant relevance such as `true()` does not say what a blocked
+question is about, so the groups count when its constraint is constant too (129). A
+reference counts as written, even when it leads to no answer that can be changed: the
+question then stays blocked and in the report (130). An answer that the constraint names
+can be changed even when a group uses it too (131).

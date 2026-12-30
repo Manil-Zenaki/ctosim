@@ -819,3 +819,12 @@ test names from the dispute.
    and checked both required questions' references at the revisit. Kept the
    blank answers and empty `lostAnswers()` checks because Amendment 19 excludes
    `ERASED` and `RETURN` for a submission with a repaired block.
+
+# Dispute: a test of Amendment 22 that Amendment 23 replaces
+
+`FormWalkerAmendment22Test.aBlockedEditableQuestionCanStillUseTheGroupDespiteItsOwnRelevance`
+expects the rule `*` to change `consent` for a question that is not a note, whose own
+relevance refers to `total`. This was Amendment 14. Amendment 23 now excludes the
+relevance of the group there: its own relevance refers to a field.
+
+Requested: bring the test in line with Amendment 23.
