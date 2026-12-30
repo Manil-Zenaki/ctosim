@@ -325,16 +325,33 @@ questions. With {opt fakepreload}, check first with the real attached files:
 the invented ones may be the cause.{p_end}
 
 {pstd}
-{bf:Answers erased by the form.} SurveyCTO reads the choices of a question again
-when the enumerator comes back to it, or when a calculation uses
-{cmd:jr:choice-name()}. When the choice given as an answer no longer meets the
-filter, the answer is erased and nobody is told: the enumerator selected an
-answer, but it is missing in the data. {cmd:ctosim} lists the questions whose
-answers were erased, those whose answers may be erased depending on the order in
-which the form's calculations are made, and those whose answers would be erased
-if the enumerator came back to the question. {cmd:r(lostanswers)} gives the
-number of such questions. A frequent cause is a blank cell in a column of the
-{it:choices} sheet that the filter uses.{p_end}
+{bf:Answers erased by the form.} An answer can stop being among the choices of
+its question, for example a town after the region was changed. The enumerator
+selected an answer, but nobody is told what becomes of it. {cmd:ctosim} does what
+SurveyCTO does:{p_end}
+
+{phang2}- With a {it:choice_filter}, an answer that is no longer offered is erased
+when the form is finalised. If the question is required, it is then asked again;
+otherwise it is blank in the data.{p_end}
+
+{phang2}- With {cmd:search()}, the answer is kept although it is no longer
+offered, so the data can be inconsistent (for example a village of another
+region). It is erased only if the enumerator comes back to the question.{p_end}
+
+{phang2}- A pre-filled answer (a default or a calculation) that is not offered is
+not selected: the question is blank when the enumerator reaches it.{p_end}
+
+{phang2}- Some answers may be erased depending on the order in which the form's
+calculations are made, when one of them uses {cmd:jr:choice-name()}.
+{cmd:ctosim} keeps these answers and reports the risk. A frequent cause is a blank
+cell in a column of the {it:choices} sheet that the filter uses.{p_end}
+
+{phang2}- A filter that uses {cmd:random()} is not checked: a warning names the
+question.{p_end}
+
+{pstd}
+The report lists these questions with the submissions concerned.
+{cmd:r(lostanswers)} gives the number of such questions.{p_end}
 
 {pstd}
 {bf:What to correct.} For each form error, each question without any choice and
