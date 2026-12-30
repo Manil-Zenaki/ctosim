@@ -90,7 +90,7 @@ final class SurveyCtoFunctionLibrary {
                 fn("geo-scatter", 2, 2, (a, ec) -> str(a[0])),
                 fn("enumerator-name", 0, 0, (a, ec) -> "simulated"),
                 fn("enumerator-id", 0, 0, (a, ec) -> "simulated"),
-                fn("device-info", 0, 0, (a, ec) -> "ctosim"),
+                fn("device-info", 0, 0, (a, ec) -> DeviceInfo.of(null)),
                 fn("collect-is-phone-app", 0, 0, (a, ec) -> Boolean.FALSE));
     }
 

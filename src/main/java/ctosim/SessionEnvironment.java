@@ -79,6 +79,7 @@ final class SessionEnvironment {
         }));
         ec.addFunctionHandler(new ChoiceNames(form));
 
+        ec.addFunctionHandler(function("device-info", () -> DeviceInfo.of(properties.get("deviceid"))));
         ec.addFunctionHandler(function("username", () -> properties.getOrDefault("username", "")));
 
         form.getPreloader().addPreloadHandler(new TimestampPreload(clock));
