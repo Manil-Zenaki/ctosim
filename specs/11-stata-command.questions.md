@@ -927,3 +927,7 @@ Separate definitions identifying `dontKnowCodes` as the team's don't-know codes 
 **AE2. Must the help give the village example?** `test_erase31_search` treats it as illustrative. A statement that the data can be inconsistent suffices. The test also expects the text to make clear that erasure requires a return to the question.
 
 Answers to AE1 and AE2: confirmed; the example is only one way to say it.
+
+**AF1. Which labels identify the new count in the final message?** `test_notes32_final*` and `test_notes32_template*` accept a count next to a label such as “blocking notes”, “notes that block the form” or “notes”, in either order. They apply Amendment 30’s zero-count rule to survey notes even when only the back-check has problems.
+
+**AF2. How should the help group and word these explanations?** `test_notes32_help_result` expects a description of the count in the same help section as another form-problem result. The other `test_notes32_help_*` tests look for related terms together in a short passage, allowing paraphrases, SMCL formatting and either spelling of “finalised”.
