@@ -270,3 +270,19 @@ a date, the field has the date of Amendment 7: the clock's date when the session
 is opened. Any other result replaces the date as before: a date, a text that is
 a date, a blank. Fields of type `date`, `calculate` and all others do not
 change, and neither do ordinary sessions.
+
+## Amendment 9: `device-info()`
+
+SurveyCTO Collect gives a text such as
+`google|Pixel 7|17|SurveyCTO Collect 2.86.0 (55cec09)`
+(`samples/essai_fidelite/FINDINGS.md`). This replaces the value `ctosim` of spec
+03, in every session, simulated or ordinary:
+
+- `device-info()` is a text of four parts, none of them empty, separated by `|`:
+  the brand, the model, the version of Android (a whole number) and
+  `SurveyCTO Collect <a>.<b>.<c> (<h>)`, where `a`, `b` and `c` are whole numbers
+  and `h` is seven lower-case hexadecimal digits.
+- In a simulated session, it depends only on the property `deviceid`: two
+  sessions with the same one have the same text, whatever their clock and seed.
+  Different devices may have different texts, or the same.
+- In an ordinary session, or without that property, it is always the same text.

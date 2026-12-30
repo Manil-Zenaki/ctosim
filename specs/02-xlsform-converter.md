@@ -473,3 +473,10 @@ not change.
 Clarification (Amendment 9): question 49 was reviewed and confirmed: the
 converter does not interpret the settings; it trims the ends and keeps the rest
 of the text as written, unknown options included.
+
+## Amendment 10: the appearance of audio audits in the catalog
+
+The rule of Amendment 9 also applies to the enabled rows of type `audio audit`:
+when the `appearance` cell is not empty after trimming, their entry has the fifth
+key `"appearance"`, and `FieldInfo.appearance` holds the same text. The converter
+does not interpret it. Everything else is unchanged, the XForm included.

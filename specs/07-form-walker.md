@@ -1480,3 +1480,31 @@ A constant constraint such as `1 = 1` says nothing about the note, so Amendment 
 applies (132). The order is that of Amendment 14 (133). A reference counts even when it
 leads to no answer that can be changed, as in Amendment 23, and `required` gives no
 answer to change (134).
+
+## Amendment 25: questions with a calculation that can be changed
+
+In SurveyCTO, a question that has a `calculation` and is not read only is
+pre-filled once. When the fields of the calculation change later, neither the
+answer left as it was nor the one typed over it follows, even when the question
+is displayed again (`samples/essai_fidelite/FINDINGS.md`). Such a question is one
+that the enumerator can answer, not read only when it is reached, whose bind has
+a `calculate`.
+
+- Until the walker reaches it, its value is that of its calculation, as before.
+- When the walker reaches it, the rules of "Questions" apply as before: a value
+  is kept, unless the configuration has an override for it; without a value, it
+  is answered as usual.
+- From then on, its calculation changes it no more, whether it was kept,
+  answered or left blank: neither in the rest of the interview, nor during
+  repairs and corrections, nor at the end of the form, `duration()` included.
+  The fields calculated from it use the value it holds.
+- Its answer can still be changed by the rules for the answers of other
+  questions: a correction, a repair, a constraint that no longer holds, a choice
+  no longer offered.
+- When it stops being relevant and becomes relevant again, it has the same
+  answer.
+- Each instance of a repeat is a question of its own.
+
+Read-only questions with a calculation, `calculate` fields and `calculate_here`
+fields follow their calculation as before. Sessions opened without the walker are
+unchanged.

@@ -408,3 +408,17 @@ reviewed one by one: a value offered twice stands at its first position
 (44, confirmed); the 20 000 orders kept are the first ones (45, confirmed);
 `searchValues` for a ranking without choices, or with `label`, is not
 prescribed, since such a question is never answered (46, confirmed).
+
+## Amendment 6: `month-year` on a date and time
+
+On a phone, a `datetime` question with the appearance `month-year` lets the
+enumerator choose a month and a year; the day stored is that of the interview
+(`samples/essai_fidelite/FINDINGS.md`).
+
+The answer of a `DATETIME` question whose appearance contains the word
+`month-year` has the month and the year of a date drawn as for `DATETIME`, and
+the day of the month of `today`, or the last day of that month when it is
+shorter: with `today` on the 30th, `2026-03-30`, `2026-02-28`. The time is drawn
+as before. The day obtained may be outside the range of dates, as for `DATE`
+(Amendment 1). The blank rule and a fixed `value` come first, as there. `DATE`
+questions keep the first day of the month.

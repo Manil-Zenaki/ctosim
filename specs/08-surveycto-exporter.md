@@ -463,3 +463,76 @@ Clarification (Amendment 4): questions 20 and 21 were reviewed one by one and
 confirmed: the whole path must match, so a note that was under another group in
 an earlier form gives empty cells (20); the walker is the source of the records
 (21).
+
+## Amendment 5: audio audits, loaded choices, repeat counts
+
+From trial forms filled in on phones and on the web
+(`samples/essai_fidelite/FINDINGS.md`) and SurveyCTO's documentation. The wide and
+long layouts are both concerned. Everything not mentioned here is unchanged.
+
+### Audio audits
+
+This replaces the rule on `audio audit` fields of Amendment 1. The `appearance`
+of the field (`FieldInfo.appearance()`) is a list of settings separated by `;`,
+in any order, blanks around names, `=` and values ignored:
+
+- `p=<number>`, from 0 to 100: the percentage of submissions recorded; 100
+  without it;
+- `s=<n>`, `s=<a>-<b>` (whole numbers of seconds, `a` at most `b`) or
+  `s=<field>`: the recording starts `n` seconds after the form is opened, at a
+  second drawn uniformly from `a` to `b`, or when the enumerator reaches that
+  field; `s=0` without it;
+- `d=<n>` or `d=<field>`: when the recording stops.
+
+A setting that cannot be read, or unknown, is ignored. An audit whose `s` or `d`
+is a field is **by question**; the others are **by time**.
+
+The cell is the attachment URL of the recording, or empty when there is none. A
+submission has a recording for the field when all of these hold:
+
+- the field's element is present in the XML;
+- the submission is drawn. Each audit by question is drawn on its own, with the
+  probability `p`. The audits by time share one draw, so that a submission has at
+  most one of them: in catalog order, each has the part of 0 to 100 that follows
+  the parts of those before it, as wide as its `p`, and what exceeds 100 is lost.
+  After one with `p=100`, no other is ever recorded;
+- the recording starts: with a start in seconds, it is not later than the time
+  between `start()` and `end()`; with a field, an element of that name (compared
+  with its case) is present in the XML, that is, relevant.
+
+With `u` as for text audits, the file is
+
+- `AA_<u>-<name>_AFTER_<n>S.m4a` with a start in seconds, `n` being the second at
+  which it starts, without leading zeros;
+- `AA_<u>-<name>_<field>.m4a` when it starts at a field,
+
+where `<name>` is the name of the audit's own field. When the catalog has a
+single `audio audit` field, `-<name>` is left out (`AA_<u>_AFTER_0S.m4a`).
+
+The draws depend only on the catalog and the submission's instance ID: exporting
+again, alone or with other submissions, gives the same cells. The draws of
+different submissions are independent of each other.
+
+### `select_multiple` with `search()`
+
+The choices sheet of such a question holds the names of columns of the attached
+file, not values. The dummy columns of a `select_multiple` question whose
+appearance calls `search()` are those of the values it holds in the exported
+submissions, all instances of the repeats together, instead of those of its
+choice list: one for each distinct value, integers first in ascending order, then
+the others in the order of their characters. Names and cells are as for other
+questions. Without any value, the question has only its own column.
+
+### Count columns
+
+The column `<r>_count` holds the count that the form gives to the repeat at the
+end of the interview, which may be lower than the number of instances: when the
+enumerator lowers the count, the extra instances stay in the data. The cell is
+the value of the field that the form's `jr:count` refers to, seen from the
+instance's parent, written as a whole number. It is the number of instances, as
+before, when that field is absent from the XML, empty, or not a whole number of
+at least 0, or when it is inside a repeat that is not around `r`. The cell is
+still empty when the element that should contain the instances is absent.
+
+Instances are still exported whatever the count: rows, columns and `SET-OF`
+cells do not change.
