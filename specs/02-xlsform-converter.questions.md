@@ -747,3 +747,5 @@ public stub bodies were read while updating the tests.
   and `test_errors_in_enabled_children_are_not_suppressed_by_disabled_parent`.
 
 49. Does spec 16's handling of unfamiliar tokens, case and blanks affect conversion? I assume only the audit reader interprets the settings. The converter trims the ends and preserves all interior text, including unknown options and repeated separators, for every enabled text audit. `test_only_outer_whitespace_is_removed`, `test_header_and_type_normalization_do_not_collapse_setting_spaces` and `test_each_audit_keeps_its_own_settings_across_disabled_rows` depend on this.
+
+50. Does an unchanged XForm require identical XML text when only an audio audit's appearance changes? I assume so for the same input path and otherwise identical workbook, since conversion is deterministic and the setting belongs only in the catalog. `test_audio_settings_leave_the_hidden_calculate_and_xform_unchanged` depends on this.
