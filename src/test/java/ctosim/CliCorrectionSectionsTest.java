@@ -66,7 +66,7 @@ class CliCorrectionSectionsTest extends CliCorrectionSupport {
         var out = simulateForm("problems", 20, "problems").out();
         assertEquals(6, out.size(), out.toString());
         assertTrue(out.get(2).contains("wrong"), out.toString());
-        summary(out.get(3), EMPTY, "desert");
+        summary(out.get(3), EMPTY, "desert", "fruit");
         summary(out.get(4), LOST, "fruit");
         summary(out.get(5), "FORM ERRORS", "bad_code");
     }
@@ -83,6 +83,7 @@ class CliCorrectionSectionsTest extends CliCorrectionSupport {
                 "    choice filter: name != ${gate}",
                 "    in submission 1, answer red: gate = red", "    choice red: name = red");
         survey.advice("fruit");
+        survey.expect("    protection, required: yes");
         survey.starting("Back-check: 20 of 50 interviews checked, ");
         verifySections(run.after("  differences: "), CHECK, output().resolve("backcheck"));
 
@@ -114,7 +115,7 @@ class CliCorrectionSectionsTest extends CliCorrectionSupport {
         var out = run.out();
         assertEquals(8, out.size(), out.toString());
         checkNotice(out.subList(2, 5).stream().filter(line -> line.startsWith(CHECK)).findFirst().orElseThrow());
-        summary(out.get(5), EMPTY, "desert");
+        summary(out.get(5), EMPTY, "desert", "fruit");
         summary(out.get(6), LOST, "fruit");
         summary(out.get(7), "FORM ERRORS", "bad_code");
     }
@@ -149,9 +150,15 @@ class CliCorrectionSectionsTest extends CliCorrectionSupport {
         assertFalse(lines.starting("  bad_code, row 13: ").isBlank());
         lines.expect(all, "    constraint: regex(., '[')");
         lines.advice("bad_code");
-        lines.expect(prefix + EMPTY + ": 1", "  desert, row 14: " + REQUIRED, all,
+        lines.expect(prefix + EMPTY + ": 2", "  desert, row 14: " + REQUIRED, all,
                 "    choice filter: area = ${target}", "    in submission 1: target = 7");
         lines.advice("desert");
+        lines.expect("    protection, choices sheet: at least one choice for every value of target");
+        // A repaired interview still records the empty list at finalisation (spec 07, Amendment 20).
+        lines.expect("  fruit, row 15: " + REQUIRED, all,
+                "    choice filter: name != ${finish}", "    in submission 1: finish = apple");
+        lines.advice("fruit");
+        lines.expect("    protection, choices sheet: at least one choice for every value of finish");
         lines.expect(prefix + LOST + ": 1", "  fruit, row 15: apple is not always offered", ERASED + list(erased),
                 "    choice filter: name != ${finish}",
                 "    in submission " + erased.get(0) + ", answer apple: finish = apple",

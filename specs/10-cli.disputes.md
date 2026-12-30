@@ -686,3 +686,27 @@ Amendment 20 adds a record.
   lines of Amendment 12 that apply to them, such as the blank cell `tag` of choice `b`.
 
 Requested: bring the expected reports in line with the two amendments.
+
+## Adjudication of Dispute 15
+
+Accept both corrections. Keep the consecutive report comparisons and
+check the applicable protections immediately after each entry's advice.
+
+1. **`CliCorrectionSectionsTest`**. In `problems`, `finish = apple` removes
+   the only choice for required `fruit`. Spec 07 Amendment 20 records the
+   empty list at finalisation even after a repair. In both the survey and
+   back-check reports, expect `fruit` after `desert` in all 20 submissions,
+   with `finish = apple` as evidence. Keep the separate erasure list limited
+   to unrepaired submissions under spec 07 Amendment 19. The survey console
+   notice for `problems` must name both questions in that order. Under
+   spec 10 Amendment 12, both required questions have nonblank filter
+   references, so check choices-sheet protections for `target` and `finish`
+   respectively. In `survey`, `fruit` is optional and `gold` remains available
+   after `red` is erased. Only `desert` has an empty list. Require
+   `protection, required: yes` after the advice for the lost `fruit` answer.
+2. **`CliRepeatedChoiceReportTest`**. Both paths named `basket` have
+   erasures and neither is always required. Amendment 12 therefore adds
+   `protection, required: yes` to both. Only the repeated path shows a blank
+   choice cell, so its instruction to fill in `tag` for choice `b` comes
+   first. The read-only path has no choice row for `obsolete`. Keep the
+   distinct paths, submission counts and 20/21 truncation checks.

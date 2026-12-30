@@ -30,11 +30,14 @@ class CliRepeatedChoiceReportTest extends CliCorrectionSupport {
                 "    in submission 1, answer keep b a: stop = yes",
                 "    choice b: area = Côte Sud; tag = (blank)");
         lines.advice("basket");
+        lines.expect("    protection, choices sheet: fill in column tag of choice b",
+                "    protection, required: yes");
         // Another path with the same name has neither a catalog row nor a matching choice.
         lines.expect("  basket: obsolete is not always offered", ERASED + list,
                 "    choice filter: name != ${stop}",
                 "    in submission 1, answer obsolete: stop = yes");
         lines.advice("basket");
+        lines.expect("    protection, required: yes");
         lines.expect("Files:");
     }
 }
