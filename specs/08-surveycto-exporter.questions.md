@@ -442,3 +442,13 @@ end of `08-surveycto-exporter.disputes.md`; no new spec assumption was needed.
 20. Does a matching field name suffice if an earlier form put the note under a different group? I assume the whole path must match after normalizing optional non-repeat indices. `recordsForRetiredNotesAndSameNamedNotesUnderAnotherGroupAreIgnored` expects blank pairs for the moved notes.
 
 21. How can tests supply both spellings of a non-repeat step? I assume the public walker is the source of populated records since `Submission.of` has none and no factory accepts a note list. The grouped and nested tests compare the walker's spelling with unindexed catalog paths. They do not manufacture a second spelling through private APIs.
+
+## Amendment 5
+
+22. What distinguishes a field name from an unreadable time setting? I assume a syntactically valid name such as `visit` is a field reference even if only `Visit` exists. Malformed numbers and ranges cannot be element names and are ignored. This affects `fieldStartNeedsAnExactCaseMatchAnywhereInTheXmlAndBothElementsMustExist`, `unreadableSettingsLeaveDefaultsInForce` and `badSettingsAreIgnoredIndividuallyAndAnInvalidStopDoesNotCreateAQuestionAudit`.
+
+23. Does an absent or late time audit release its share? I assume the catalog fixes the intervals before relevance and timing are checked. `anAbsentOrTooLateTimeAuditStillOwnsItsCatalogInterval` expects the next audit to stay empty.
+
+24. Are the endpoints included and the start second uniform among recorded submissions when p is below 100? I assume every second from a through b is equally likely given selection, before applying the duration cutoff. `rangeIsUniformOnBothEndpointsAndUnallocatedTimeDrawsStayEmpty`, `equalRangeEndpointsGiveThatSecondWithoutLeadingZeros` and `shorteningAnInterviewSuppressesLateStartsWithoutClippingOrRedrawingThem` use this interpretation.
+
+25. How are whole counts with leading zeros written? I assume `0004` becomes `4` in `positiveCountsWithoutInstancesCreateNeitherBlocksNorLinksAndRequireTheContainer`. The tests leave decimal spellings of integral values and exponent notation open.

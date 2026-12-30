@@ -1,0 +1,37 @@
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Choices</h:title><model>
+    <instance><data id="export_test">
+      <places/><codes/><plain/>
+      <area jr:template=""><visit_count/><visit jr:template=""><picks/></visit></area>
+      <meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/places" type="string"/>
+    <bind nodeset="/data/codes" type="string"/>
+    <bind nodeset="/data/plain" type="string"/>
+    <bind nodeset="/data/area/visit_count" type="int" calculate="1"/>
+    <bind nodeset="/data/area/visit/picks" type="string"/>
+  </model></h:head>
+  <h:body>
+    <select ref="/data/places" appearance="minimal search('locations')"><label>Places</label>
+      <item><label>description</label><value>code</value></item>
+      <item><label>Other</label><value>99</value></item>
+    </select>
+    <select ref="/data/codes" appearance="search('locations')"><label>Codes</label>
+      <item><label>description</label><value>code</value></item>
+      <item><label>Other</label><value>99</value></item>
+    </select>
+    <select ref="/data/plain" appearance="minimal"><label>Fixed choices</label>
+      <item><label>Second</label><value>2</value></item>
+      <item><label>First</label><value>1</value></item>
+    </select>
+    <repeat nodeset="/data/area">
+      <repeat nodeset="/data/area/visit" jr:count="/data/area/visit_count">
+        <select ref="/data/area/visit/picks" appearance="search('items', 'matches', 'kind', 'food')">
+          <label>Items</label>
+          <item><label>item_name</label><value>item_id</value></item>
+        </select>
+      </repeat>
+    </repeat>
+  </h:body>
+</h:html>

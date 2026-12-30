@@ -1,0 +1,37 @@
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Counts</h:title><model>
+    <instance><data id="export_test">
+      <house jr:template="">
+        <details><slots/></details>
+        <section><person jr:template=""><name/><target/><task jr:template=""><work/></task></person></section>
+        <animal jr:template=""><species/></animal>
+      </house>
+      <meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/house/details/slots" type="int"/>
+    <bind nodeset="/data/house/section/person/name" type="string"/>
+    <bind nodeset="/data/house/section/person/target" type="int"/>
+    <bind nodeset="/data/house/section/person/task/work" type="string"/>
+    <bind nodeset="/data/house/animal/species" type="string"/>
+  </model></h:head>
+  <h:body>
+    <repeat nodeset="/data/house">
+      <group ref="/data/house/details"><label>Details</label>
+        <input ref="/data/house/details/slots"><label>Slots</label></input>
+      </group>
+      <group ref="/data/house/section"><label>Section</label>
+        <repeat nodeset="/data/house/section/person" jr:count="/data/house/details/slots">
+          <input ref="/data/house/section/person/name"><label>Name</label></input>
+          <input ref="/data/house/section/person/target"><label>Target</label></input>
+          <repeat nodeset="/data/house/section/person/task" jr:count="/data/house/details/slots">
+            <input ref="/data/house/section/person/task/work"><label>Work</label></input>
+          </repeat>
+        </repeat>
+      </group>
+      <repeat nodeset="/data/house/animal" jr:count="/data/house/section/person/target">
+        <input ref="/data/house/animal/species"><label>Species</label></input>
+      </repeat>
+    </repeat>
+  </h:body>
+</h:html>
