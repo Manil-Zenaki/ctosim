@@ -98,10 +98,46 @@ final class FormProblems {
     /** Every section, each title after {@code prefix}. */
     List<String> all(String prefix) {
         List<String> all = new ArrayList<>();
-        for (List<String> section : List.of(blocking(), choices(), notes(), constraints(), repairs())) {
+        for (List<String> section : List.of(blocking(), choices(), notes(), risks(), constraints(), repairs())) {
             section.forEach(line -> all.add(line.startsWith(" ") ? line : prefix + line));
         }
         return all;
+    }
+
+    /** Whether the run met a problem; what is only at risk does not count (Amendment 14). */
+    boolean any() {
+        return !(errors.isEmpty() && empty.isEmpty() && lost.isEmpty() && blockingNotes.isEmpty()
+                && unsatisfied.isEmpty() && repaired.isEmpty());
+    }
+
+    /** The questions and repeats that would not follow a correction (Amendment 14). */
+    List<String> risks() {
+        List<String> section = new ArrayList<>();
+        List<FormExpressions.Risk> risks = expressions.risks();
+        if (!risks.isEmpty()) {
+            section.add("ANSWERS THAT DO NOT FOLLOW A CORRECTION: " + risks.size());
+        }
+        for (FormExpressions.Risk risk : risks) {
+            String name = risk.path().substring(risk.path().lastIndexOf('/') + 1);
+            section.add(title(name, risk.path()) + (risk.repeat() ? ": its extra instances stay when the count goes down"
+                    : ": filled in once from other answers, and can be changed"));
+            section.add(INDENT + (risk.repeat() ? "repeat count: " : "calculation: ") + risk.expression());
+            section.add(INDENT + "depends on: " + risk.dependsOn().stream()
+                    .map(q -> q.substring(q.lastIndexOf('/') + 1) + row(rows.get(q))).collect(Collectors.joining("; ")));
+            if (risk.repeat()) {
+                section.add(PROTECTION + "inside the repeat: a group around all its questions with relevance index() <= "
+                        + risk.term() + " (not yet tried on SurveyCTO)");
+                section.add(advice("when an enumerator lowers the count, the extra instances of " + name + " are still "
+                        + "displayed, stay in the data and are counted by sum() and join(); hide their questions as "
+                        + "above, and in the analysis drop the instances beyond " + name + "_count"));
+            } else {
+                section.add(PROTECTION + "read only: yes");
+                section.add(advice("if " + name + " must always agree with these answers, make it read only; if the "
+                        + "enumerator must be able to change it, keep it and add a read-only question or a calculate with "
+                        + "the same calculation, so that a difference can be seen"));
+            }
+        }
+        return lines(section);
     }
 
     List<String> blocking() {

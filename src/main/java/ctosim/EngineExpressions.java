@@ -80,7 +80,7 @@ final class EngineExpressions {
     private static final Map<String, String> RENAMED = Map.of(
             "format-date-time", FORMAT_DATE_TIME, "decimal-time", DECIMAL_TIME);
     /** The elements of the body that are questions. */
-    private static final List<String> CONTROLS = List.of("input", "select1", "select", "upload", "range", "trigger", "rank");
+    static final List<String> CONTROLS = List.of("input", "select1", "select", "upload", "range", "trigger", "rank");
     private static final Set<String> OPERATORS = Set.of("and", "or", "div", "mod");
     private static final Pattern NUMERIC_REFERENCE = Pattern.compile("&#(\\d{5,7});");
 

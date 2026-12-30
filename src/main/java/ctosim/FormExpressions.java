@@ -2,9 +2,13 @@ package ctosim;
 
 import static ctosim.FormLoader.XFORMS_NS;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -12,6 +16,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.javarosa.core.model.instance.TreeReference;
+import org.javarosa.xpath.XPathParseTool;
+import org.javarosa.xpath.parser.XPathSyntaxException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -38,12 +45,30 @@ final class FormExpressions {
     private static final Pattern RANDOM = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:])random\\s*\\(");
     private static final Pattern INSTANCE = Pattern.compile("^\\s*instance\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)");
     private static final Pattern SINGLE = Pattern.compile("\\$\\{[^{}]+}|-?\\d+(\\.\\d+)?|'[^']*'|\"[^\"]*\"");
+    private static final Pattern POSITION = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:])(index|position)\\s*\\(");
     private static final Pattern CHOICE_NAME = Pattern.compile("jr:choice-name\\s*\\(");
 
     private final String root;
     private final Map<String, Map<String, String>> binds = new HashMap<>();
     private final Map<String, String> repeatCounts = new HashMap<>();
     private final Map<String, Choices> choices = new LinkedHashMap<>();
+
+    /** The place of each element of the form, by path. */
+    private final Map<String, Integer> places = new HashMap<>();
+    /** The questions that are not always read only. */
+    private final Set<String> answerable = new HashSet<>();
+
+    /**
+     * A question filled in once by a calculation, or a repeat whose count can go down: neither follows
+     * when the enumerator changes {@code dependsOn} (spec 10, Amendment 14).
+     */
+    record Risk(String path, boolean repeat, String expression, List<String> dependsOn) {
+
+        /** The expression, ready to be compared with something. */
+        String term() {
+            return SINGLE.matcher(expression).matches() ? expression : "(" + expression + ")";
+        }
+    }
 
     FormExpressions(Document doc) {
         Element model = FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, "model").get(0);
@@ -53,7 +78,6 @@ final class FormExpressions {
             break;
         }
         root = data.getLocalName();
-        Map<String, Integer> places = new HashMap<>();
         number(data, "/" + root, places);
 
         Map<String, Set<String>> readers = new HashMap<>(); // question -> the paths of the fields that read its choices
@@ -69,6 +93,10 @@ final class FormExpressions {
                     }
                 }
             }
+            String here = bind.getAttributeNS(FormLoader.CTOSIM_NS, FormLoader.CALCULATE_HERE);
+            if (!here.isBlank()) {
+                expressions.put(FormLoader.CALCULATE_HERE, here);
+            }
             binds.put(path, expressions);
         }
         for (Element repeat : FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, "repeat")) {
@@ -79,6 +107,14 @@ final class FormExpressions {
                 Map<String, String> generated = binds.getOrDefault(count, Map.of());
                 repeatCounts.put(path, count.equals(path + "_count") && generated.containsKey("calculate")
                         ? generated.get("calculate") : count);
+            }
+        }
+        for (String control : EngineExpressions.CONTROLS) {
+            for (Element question : FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, control)) {
+                String path = question.getAttribute("ref").strip();
+                if (!binds.getOrDefault(path, Map.of()).getOrDefault("readonly", "").strip().equals("true()")) {
+                    answerable.add(path);
+                }
             }
         }
         for (String control : List.of("select1", "select")) {
@@ -99,6 +135,83 @@ final class FormExpressions {
                         arguments == null ? List.of() : listed(select, model)));
             }
         }
+    }
+
+    /** The questions and repeats that do not follow a correction, in form order. */
+    List<Risk> risks() {
+        List<Risk> risks = new ArrayList<>();
+        for (String path : answerable) {
+            String calculation = binds.getOrDefault(path, Map.of()).get("calculate");
+            List<String> questions = calculation == null ? List.of() : questions(calculation, path);
+            if (!questions.isEmpty()) {
+                risks.add(new Risk(path, false, sheet(calculation).strip(), questions));
+            }
+        }
+        repeatCounts.forEach((path, count) -> {
+            List<String> questions = questions(count, path);
+            if (!questions.isEmpty() && questions.stream().noneMatch(q -> q.startsWith(path + "/")) && !limited(path)) {
+                risks.add(new Risk(path, true, sheet(count).strip(), questions));
+            }
+        });
+        risks.sort(Comparator.comparingInt(r -> places.getOrDefault(r.path(), Integer.MAX_VALUE)));
+        return risks;
+    }
+
+    /** Whether the position of the instance decides the relevance of every question of a repeat. */
+    private boolean limited(String repeat) {
+        return answerable.stream().filter(q -> q.startsWith(repeat + "/")).allMatch(question -> {
+            for (String at = question; !at.equals(repeat); at = at.substring(0, at.lastIndexOf('/'))) {
+                if (POSITION.matcher(maskLiterals(binds.getOrDefault(at, Map.of()).getOrDefault("relevant", ""))).find()) {
+                    return true;
+                }
+            }
+            return false;
+        });
+    }
+
+    /** The questions that {@code expression}, at {@code path}, refers to, also through other calculations. */
+    private List<String> questions(String expression, String path) {
+        Set<String> found = new HashSet<>();
+        Set<String> seen = new HashSet<>();
+        Deque<String> pending = new ArrayDeque<>(references(expression, path));
+        while (!pending.isEmpty()) {
+            String at = pending.pop();
+            if (!seen.add(at)) {
+                continue;
+            }
+            if (answerable.contains(at)) {
+                if (!at.equals(path)) {
+                    found.add(at);
+                }
+                continue;
+            }
+            Map<String, String> bind = binds.getOrDefault(at, Map.of());
+            for (String name : List.of("calculate", FormLoader.CALCULATE_HERE)) {
+                if (bind.containsKey(name)) {
+                    pending.addAll(references(bind.get(name), at));
+                }
+            }
+        }
+        return found.stream().sorted(Comparator.comparingInt(q -> places.getOrDefault(q, Integer.MAX_VALUE))).toList();
+    }
+
+    /** The paths that {@code expression}, at {@code path}, refers to, those read with jr:choice-name included. */
+    private static List<String> references(String expression, String path) {
+        List<String> paths = new ArrayList<>(read(expression, path));
+        List<TreeReference> references = new ArrayList<>();
+        try {
+            FormWalker.collectReferences(XPathParseTool.parseXPath(expression), references, false);
+        } catch (XPathSyntaxException e) {
+            return paths; // reported by the engine when it parses the form
+        }
+        for (TreeReference reference : references) {
+            if (reference.getInstanceName() != null) {
+                continue;
+            }
+            String steps = reference.genericize().toString(false);
+            paths.add(reference.isAbsolute() ? steps : absolute(steps.startsWith("./") ? steps.substring(2) : steps, path));
+        }
+        return paths;
     }
 
     /** What decides the choices of the select question at {@code path} (without indices), or null. */

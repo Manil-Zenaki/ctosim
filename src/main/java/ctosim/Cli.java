@@ -607,12 +607,12 @@ public final class Cli {
         section.add("  differences: " + drawn + " drawn, " + (differences.size() - drawn - blank - unplanned)
                 + " from injected problems, " + blank + " blank on one side, " + unplanned + " other");
         section.replaceAll(line -> line.replaceAll("\\R", " "));
-        List<String> problems = new FormProblems(second.form(), second.catalog(), result.submissions(), checked,
-                java.util.Set.copyOf(second.fakeNames())).all("Back-check form: ");
-        section.addAll(problems);
+        FormProblems found = new FormProblems(second.form(), second.catalog(), result.submissions(), checked,
+                java.util.Set.copyOf(second.fakeNames()));
+        section.addAll(found.all("Back-check form: "));
         return new BackCheckOutput(files, section, "Back-check: " + checked + " interviews checked, "
                 + differences.size() + " differences; see " + BACK_CHECK + "/" + DIFFERENCES,
-                !problems.isEmpty());
+                found.any());
     }
 
     private static String names(String label, List<String> questions) {
@@ -788,6 +788,9 @@ public final class Cli {
             line(r, text);
         }
         for (String text : found.notes()) {
+            line(r, text);
+        }
+        for (String text : found.risks()) {
             line(r, text);
         }
         if (!fakeNames.isEmpty()) {

@@ -904,7 +904,7 @@ public final class FormWalker {
      * The node references written in an expression, in the order they appear. Inside predicates only
      * absolute references are kept: relative ones there designate nodes of the filtered set.
      */
-    private static void collectReferences(XPathExpression expression, List<TreeReference> out, boolean inPredicate) {
+    static void collectReferences(XPathExpression expression, List<TreeReference> out, boolean inPredicate) {
         if (expression instanceof XPathBinaryOpExpr op) {
             collectReferences(op.a, out, inPredicate);
             collectReferences(op.b, out, inPredicate);
