@@ -27,7 +27,7 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 | `audio audit`: names | 12 | `AA_<uuid>-<field>_AFTER_<s>S.m4a` or `-<field>_<start question>.m4a` (verified with several audits) | the same name, `AFTER_0S`, for all |
 | `audio audit`: `p=` below 100, audits by time that exclude each other, start never reached | 12 | blank cell (verified) | always recorded |
 | `device-info()` | 11 | `brand\|model\|Android version\|SurveyCTO Collect version (build)` (verified) | `ctosim` |
-| Question with a calculation, not read only | 8 | calculated once, not again when its base changes (verified) | calculated again |
+| Question with a calculation, not read only | 8 | calculated once; neither the answer left as it was nor the one typed over it changes with its base (verified) | calculated again |
 | 0/1 columns of a `select_multiple` with `search()` | 6 | one for each value present in the export (verified) | one for the row of the choices sheet |
 | `<repeat>_count` after the count went down | 30 | the new count, the extra instances staying in the data (verified) | the old count |
 | `month-year` on a `datetime` | 2 | the day of the interview (verified) | a day at random |
@@ -47,7 +47,6 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 |---|---|---|
 | File name when the form has a single audio audit that does not start at 0 | 7 | with the name of the field or not |
 | `background` on `date` and `time` | 4 | documented for `geopoint` only; ctosim draws a value at random. Shown as an ordinary question, hidden, or filled in with the current time? |
-| A calculated answer that the enumerator changed, when its base changes afterwards | 8 | whether the change stays |
 | `text audit` with `p=` below 100 | 0 | the cell of a submission without a file |
 | `index()`, `position(..)` after an instance is removed | 30 | seen twice: 1 and 3 for the two that remain. Not simulated: ctosim removes no instance |
 | Reference to one instance (`${q}[n]`) | 2 | whether SurveyCTO accepts it |
@@ -73,7 +72,8 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
 - Wide and long exports: columns, order, names in up to four levels of repeats, 0/1 columns,
   attachment addresses, `instanceName`, form versions.
 - Choice filters, `search()` on `select_one`, pre-filled answers that are not offered,
-  blocking notes, required questions at finalisation (Android).
+  blocking notes, required questions at finalisation (Android); constraints checked again at
+  finalisation (Android and web).
 - Text audits, with `eventlog;choices` and without any appearance but `p=100`; corrections after finalisation (Android).
 
 ## Next

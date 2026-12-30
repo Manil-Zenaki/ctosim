@@ -57,18 +57,23 @@ against several, or two versions of SurveyCTO?
 - An answer hidden, then shown again, comes back (`cachee` = `abc`, passes 2 and 4).
 - Web: seconds in typed times, `device-info()` is the browser's.
 
-### Finalising
+## `ctosim_essai_reprise.xlsx`
 
-On the web, the constraint broken by the lower ceiling (question 23) blocked the
-finalisation with its message. On the phone, in passes 2 and 3, the owner was not
-blocked and the export has 40: the answer was corrected before finalising.
+Three submissions of version 2612300001, the same evening: passes 1 and 2 on the phone,
+pass 3 on the web. In pass 1 the base stayed at 10, so that it says nothing about the
+calculations.
 
-### Still to know
-
-Asked again with `ctosim_essai_reprise.xlsx` (`README_REPRISE.md`):
-
-- whether an answer typed over a calculation stays when the base changes: questions 8 and
-  11 were left as they were in the four submissions;
-- whether a person removed by the count, then added again, comes back on the phone:
-  `n_pers` is 2 in pass 2, where the instructions end with 3 (on the web the age was there);
-- whether the phone blocks on the broken constraint.
+- **Calculated question, not read only.** With the base changed to 20, the answer left as it was
+  stays `base 10`, even when its screen is displayed again (pass 2). `MODIF`, and B and C
+  instead of A and C, stay too, with the right 0/1 columns.
+- **Roster A, from 3 to 2** (three passes): `roster_a_count` is 2, and the third person stays in
+  the data with the age 13, which `join()` includes. Going through every screen on the phone, **the
+  third person's question is still displayed**: the log has a visit to `roster_a[3]/a_age`.
+- **Roster B, from 3 to 2 and back to 3** (three passes): the third person has kept the age 23.
+- **Constraint broken by a later change** (80 with a ceiling of 50): blocked in the three
+  passes. When finalising, on the phone and on the web, when the question was not displayed again;
+  when leaving the question, on the phone, when it was. ctosim gives such an answer
+  again at the end of the form, too.
+- **Text audits.** A blocked finalisation has no event of its own: the log shows a visit to the
+  question. Jumping with the list of questions leaves gaps of 4 to 20 seconds that belong to
+  no field.
