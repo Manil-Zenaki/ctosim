@@ -925,3 +925,5 @@ Separate definitions identifying `dontKnowCodes` as the team's don't-know codes 
 **AE1. How closely must the help follow the wording?** The `test_erase31_*` files assume each rule is explained in a short passage under form errors or answers erased by the form. They allow paraphrases and SMCL formatting and require the related claims to appear together.
 
 **AE2. Must the help give the village example?** `test_erase31_search` treats it as illustrative. A statement that the data can be inconsistent suffices. The test also expects the text to make clear that erasure requires a return to the question.
+
+Answers to AE1 and AE2: confirmed; the example is only one way to say it.

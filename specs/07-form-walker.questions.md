@@ -1830,3 +1830,11 @@ No production source was opened, searched, or changed.
 118. How does the random-filter exclusion apply to prefilled values and quoted text? `aRandomFilterDoesNotCreateAPrefillRecordOrRemoveADefault` treats the exclusion as applying at the interview too. `randomTextInAStringLiteralDoesNotExemptARealFilter` counts only function calls. `configWarningsComeLastInBodyOrderOncePerQuestionEvenIfNeverVisited` looks for the field, `random()` and language indicating answers go unchecked without requiring a fixed sentence.
 
 119. Does reopening retain an `ERASED` record from the first finalisation alone? The correction tests combine interview records with the second finalisation and leave that case open. `onlyTheLastFinalisationDeterminesReturnEvenWhenAFirstFinalisationHadALoss` assumes only the last finalisation counts for `RETURN`.
+
+Answers to 115-119, reviewed one by one. Confirmed: the number of retries is free
+(115); the warning is open when nothing is left to choose (116); values that are
+not offered are recorded before an override applies (117); a question whose filter
+calls `random()` keeps its pre-filled answer, and only a call counts, not a text
+(118); `RETURN` looks at the last finalisation only (119). Completed: a value
+erased at the first finalisation is missing from the final data, so its record
+stays after a reopening (119).

@@ -15,3 +15,6 @@
 8. Does a filter reevaluated at finalisation or after a correction count as a display if the enumerator never returns to the field? TextAuditLastDisplayTest assumes only a VISIT counts. The tests aChangedFilterWithoutAnotherVisitDoesNotRewriteTheLastDisplay and reopeningDoesNotReviseChoicesOfAQuestionThatWasNeverRedisplayed keep the choices last shown.
 
 9. When two search() queries return the same codes with different labels, which labels belong to the last display? TextAuditLastDisplayTest assumes the labels come from the matching rows of the last query, even when the codes stay in the same order. The search label, batch and resent-copy tests depend on this.
+
+Answers to 8 and 9: confirmed. Only a visit displays a question (8), and the labels
+are those of the rows of the last query (9).
