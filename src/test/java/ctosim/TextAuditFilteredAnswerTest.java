@@ -2,6 +2,7 @@ package ctosim;
 
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.params.ParameterizedTest;
@@ -86,9 +87,13 @@ class TextAuditFilteredAnswerTest {
 
     private static void assertParity(Submission plain, Submission audited) throws Exception {
         assertTrue(plain.audit().isEmpty());
-        assertTrue(visits(audited).stream().anyMatch(e ->
-                e.field().equals("pick") && e.choiceValues().contains("old")),
-                "The audit must have seen the original choice list");
+        var picks = visits(audited).stream().filter(e -> e.field().equals("pick")).toList();
+        assertFalse(picks.isEmpty(), "Expected a visit to pick");
+        var last = picks.get(picks.size() - 1);
+        for (var visit : picks) {
+            assertEquals(last.choiceValues(), visit.choiceValues(), "last displayed values");
+            assertEquals(last.choiceLabels(), visit.choiceLabels(), "last displayed labels");
+        }
         assertAll(
                 () -> assertEquals(value(plain, "pick"), value(audited, "pick"), "filtered answer"),
                 () -> assertEquals(value(plain, "summary"), value(audited, "summary"), "calculation"),
@@ -150,8 +155,11 @@ class TextAuditFilteredAnswerTest {
         assertEquals("east", value(plain, "details/region"));
         var audited = new FormWalker(laterFilter(control), config.withTextAudits(true)).walk(17);
         assertParity(plain, audited);
-        assertTrue(visits(audited).stream().anyMatch(e -> e.field().equals("pick")
-                && e.choiceValues().contains("new") && !e.choiceValues().contains("old")),
-                "Expected a return to pick after old disappeared");
+        var picks = visits(audited).stream().filter(e -> e.field().equals("pick")).toList();
+        assertTrue(picks.size() >= 2, "Expected a return to pick after old disappeared");
+        var last = picks.get(picks.size() - 1);
+        assertEquals(Set.of("new", "other"), Set.copyOf(last.choiceValues()));
+        assertEquals(last.choiceValues().stream().map(code -> code.equals("new") ? "New" : "Other").toList(),
+                last.choiceLabels());
     }
 }

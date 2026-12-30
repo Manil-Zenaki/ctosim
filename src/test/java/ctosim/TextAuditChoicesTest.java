@@ -68,7 +68,7 @@ class TextAuditChoicesTest {
         assertEquals(s.audit(), new FormWalker(FormLoader.load(path,dir),enabled(0)).walk(8).audit());
     }
 
-    @Test void correctionRefreshesTheFilterButSummaryRetainsTheFirstOffer() throws Exception {
+    @Test void correctionOfRegionGivesEveryCityVisitAndSummaryTheLastOffer() throws Exception {
         var form = form(METADATA + "<region/><city/><log/>", METADATA_BINDS
                 + bind("region","string","") + bind("city","string","required=\"true()\"")
                 + bind("log","string","readonly=\"true()\""),
@@ -88,18 +88,18 @@ class TextAuditChoicesTest {
                 FieldworkAmendment8Support.change("region","south"));
         var s = new Fieldwork(form,cfg).walkAll().get(0);
         assertEquals(List.of("region","city","region","city"), fields(s));
-        var first = visits(s).get(1);
-        var last = visits(s).get(3);
-        assertEquals(List.of("z","a"), first.choiceValues());
-        assertEquals(List.of("Zulu","Alpha"), first.choiceLabels());
-        assertEquals(List.of("b"), last.choiceValues());
-        assertEquals(List.of("Beta"), last.choiceLabels());
+        for (var visit : visits(s)) {
+            if (!visit.field().equals("city")) continue;
+            assertEquals(List.of("b"), visit.choiceValues());
+            assertEquals(List.of("Beta"), visit.choiceLabels());
+        }
         var summary = audit(dir,cfg,"choices").csv(s);
-        assertTrue(summary.endsWith(",\"z]|[a\",\"Zulu]|[Alpha\"\n"), summary);
-        assertFalse(summary.contains("Beta"));
+        assertTrue(summary.endsWith(",\"b\",\"Beta\"\n"), summary);
+        assertFalse(summary.contains("Zulu"));
         var detail = audit(dir,cfg,"choices;eventlog").csv(s);
-        assertTrue(detail.contains(",\"z]|[a\",\"Zulu]|[Alpha\"\n"));
-        assertTrue(detail.contains(",\"b\",\"Beta\"\n"));
+        var cityRows = detail.lines().filter(line -> line.contains(",\"city\",\"Visit field\",")).toList();
+        assertEquals(2, cityRows.size(), detail);
+        for (var row : cityRows) assertTrue(row.endsWith(",\"b\",\"Beta\""), row);
     }
 
     private static final List<String> CODES = List.of("x","z","a","c","b","y");
