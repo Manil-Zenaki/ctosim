@@ -948,3 +948,7 @@ These are supplementary checks, not a successful Maven build. Logs:
 65. Can a loss show both expressions? Spec 07 Amendment 19 gives a `search()` loss an empty `choiceFilter`. `CliOfferReportTest` expects only the search even for `backup`, which also has an itemset filter, and only the filter for ordinary filtered questions. It leaves the relative order of two nonempty expressions untested.
 
 66. Can a submission appear in two lists for one question? The repeat tests in `CliOfferReportTest` assume distinct submission numbers are counted separately per cause when different instances lose answers for different reasons. The first instance of the highest-priority cause supplies the details.
+
+Answers to 64-66, reviewed one by one: confirmed. The advice addresses the cause
+that gives the details (64); a question with `search()` shows only the search
+(65); two instances of a question can put one submission in two lists (66).

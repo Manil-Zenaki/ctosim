@@ -564,3 +564,18 @@ existing advice check from clarification 59 once at the end of each entry.
   constraint `1=0`. Require it after all changes for that blocker and
   before its advice. Keep the exact checks on counts, examples, blank
   values, line breaks and the absence of a section without repairs.
+
+# Dispute 12: the report of lost answers after Amendment 11
+
+`CliLostAnswerReportTest` was written for Amendment 10. Amendment 11 and spec 07,
+Amendment 19 replace part of what it checks, and it no longer compiles: its
+`switch` on `LostAnswer.Cause` does not cover `PREFILLED`, and spec 07 gives the
+order `ERASED, PREFILLED, ORDER, RETURN`.
+
+Also superseded, wherever this class or `CliCorrectionSupport` rely on them: the
+wording of the `ERASED` and `RETURN` lists; and `RETURN` for a question with a
+choice filter, such as `extra`, whose answer is now erased when the form is
+finalised.
+
+Requested: bring this class, and the shared constants, in line with the two
+amendments.
