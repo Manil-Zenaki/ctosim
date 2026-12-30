@@ -275,7 +275,8 @@ public final class FormWalker {
 
     /**
      * {@code subject}: without the groups around the question when it says by itself what it is about: a
-     * note by its own relevance (Amendment 22), another question by its constraint too (Amendment 23).
+     * note by its own relevance or its constraint (Amendments 22 and 24), another question by a field or an
+     * answer that they refer to (Amendment 23).
      */
     private Cited cited(TreeReference blocked, boolean subject, boolean note) {
         TreeReference generic = blocked.genericize();
@@ -289,7 +290,7 @@ public final class FormWalker {
                 if (relevance != null) {
                     direct.addAll(fieldsOf(relevance, at));
                 }
-                if (subject && at == generic && (note ? relevance != null : !direct.isEmpty())) {
+                if (subject && at == generic && (note && relevance != null || !direct.isEmpty())) {
                     break;
                 }
             }
