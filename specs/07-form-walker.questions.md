@@ -1838,3 +1838,11 @@ calls `random()` keeps its pre-filled answer, and only a call counts, not a text
 (118); `RETURN` looks at the last finalisation only (119). Completed: a value
 erased at the first finalisation is missing from the final data, so its record
 stays after a reopening (119).
+
+120. Which warnings remain when a search constraint fails at the end and there are no matches? `failedFinalConstraintWithNoMatchRecordsSearchInputsAndKeepsConstraintWarnings` and `anOptionalSearchClearedForTheSameReasonDoesNotBlockFinalisation` assume Amendment 5 still gives the constraint warning and, only when required, the required warning. The filtered case remains open as in 116.
+
+121. Does the first finalisation's empty list survive a reopening? `reopeningPreservesEarlierSnapshotsAndAddsTheNewlyBlockedQuestionOnce` assumes the first record and its original values survive, as for the erasure in 119. The two finalisations follow form order in this example, so it leaves their relative ordering in other cases open.
+
+122. Does a repair exclude later finalisation records for the entire submission? `replayDuringRepairAddsNeitherFilteredNorSearchRecords` and `aCompletedRepairDoesNotHideANewLossAtFinalisation` assume only attempts during repair are excluded, even though Amendment 19 suppresses ERASED for the entire submission.
+
+123. When a selection hides itself, when is the list checked? `repeatedErasureIsNotAnEmptyListWhenClearingTheAnswerRestoresTheChoice` assumes the choices available when trying to answer again determine whether the list is empty.
