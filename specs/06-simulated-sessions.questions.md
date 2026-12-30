@@ -366,3 +366,7 @@ the unchanged clock/random/session rules it explicitly incorporates, and spec
 
 Answers to 35 and 36: confirmed. A result of spaces only is left open (35), and
 everything outside a `today` field stays as it was (36).
+
+37. Do ordinary sessions and simulations missing `deviceid` share one default? In `SimulatedSessionDeviceInfoTest`, the omitted-ID and interleaved-session tests read “always the same text” as one shared default. The empty-ID test checks format and stability only, leaving equality with the default open.
+
+38. How should whole numbers and nonempty parts be recognized? The format checks in `SimulatedSessionDeviceInfoTest` accept one or more unsigned decimal digits (including zero and leading zeros) for each number and any nonempty brand and model without a pipe.

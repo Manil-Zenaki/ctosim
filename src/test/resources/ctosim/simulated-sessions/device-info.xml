@@ -1,0 +1,25 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head>
+    <h:title>Device information</h:title>
+    <model>
+      <instance>
+        <data id="device-info-test">
+          <tick>0</tick>
+          <opening/>
+          <recalculated/>
+          <changed/>
+        </data>
+      </instance>
+      <bind nodeset="/data/tick" type="int"/>
+      <bind nodeset="/data/opening" type="string" calculate="device-info()"/>
+      <bind nodeset="/data/recalculated" type="string" calculate="concat(/data/tick, ':', device-info())"/>
+      <bind nodeset="/data/changed" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/tick">
+      <label>Read device information again</label>
+      <setvalue event="xforms-value-changed" ref="/data/changed" value="concat(/data/tick, ':', device-info())"/>
+    </input>
+  </h:body>
+</h:html>
