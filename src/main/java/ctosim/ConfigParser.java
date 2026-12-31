@@ -49,7 +49,7 @@ final class ConfigParser {
             "enumerators", "speedViolationRate", "profiles", "area", "textPools", "id", "interviewsPerDay", "problems", "consent",
             "villages", "dontKnowCodes", "refuseCodes", "otherCodes", "otherRate", "formUpdate", "visits",
             "corrections", "repairs", "exportNotes", "backcheck", "enumeratorQuestion",
-            "textAudits", "goBackRate");
+            "textAudits", "goBackRate", "language");
     private static final Set<String> MIN_MAX = Set.of("min", "max");
     private static final Set<String> OVERRIDE_KEYS = Set.of("value", "min", "max", "weights", "texts", "missingRate",
             "distribution", "expr", "area", "when");
@@ -122,7 +122,7 @@ final class ConfigParser {
         Map<String, Double> profiles = root.has("profiles") ? profiles(root.get("profiles")) : Map.of();
         Area area = root.has("area") ? area(root.get("area"), "area") : null;
         Map<String, List<String>> pools = root.has("textPools") ? textPools(root.get("textPools")) : Map.of();
-        String id = root.has("id") ? surveyId(root.get("id")) : null;
+        String id = root.has("id") ? name(root.get("id"), "id") : null;
         int interviewsPerDay = root.has("interviewsPerDay")
                 ? boundedInt(root.get("interviewsPerDay"), "interviewsPerDay", 1, SimulationConfig.MAX_INTERVIEWS_PER_DAY)
                 : d.interviewsPerDay();
@@ -166,7 +166,8 @@ final class ConfigParser {
                 root.has("exportNotes") && flag(root.get("exportNotes"), "exportNotes"),
                 root.has("backcheck") ? backCheck(root.get("backcheck")) : null, enumeratorQuestion,
                 root.has("textAudits") && flag(root.get("textAudits"), "textAudits"),
-                root.has("goBackRate") ? rate(root.get("goBackRate"), "goBackRate") : d.goBackRate());
+                root.has("goBackRate") ? rate(root.get("goBackRate"), "goBackRate") : d.goBackRate(),
+                root.has("language") ? name(root.get("language"), "language") : null);
     }
 
     private boolean flag(JsonNode node, String path) throws ConfigException {
@@ -550,19 +551,19 @@ final class ConfigParser {
 
     // --- Sections -------------------------------------------------------------------
 
-    /** The survey id question (spec 04, Amendment 4): a name without white space at its edges. */
-    private String surveyId(JsonNode node) throws ConfigException {
-        String name = string(node, "id");
+    /** The survey id question or the language (spec 04, A4 and A23): a name without white space at its edges. */
+    private String name(JsonNode node, String path) throws ConfigException {
+        String name = string(node, path);
         if (name.isEmpty()) {
-            throw error("id", "must not be empty");
+            throw error(path, "must not be empty");
         }
         if (EDGE_SPACE.matcher(name).find()) {
-            throw error("id", "must not start or end with white space: \"" + name + "\"");
+            throw error(path, "must not start or end with white space: \"" + name + "\"");
         }
         return name;
     }
 
-    private static final java.util.regex.Pattern EDGE_SPACE = java.util.regex.Pattern.compile("^[ \t\r\n\f]|[ \t\r\n\f]$");
+    static final java.util.regex.Pattern EDGE_SPACE = java.util.regex.Pattern.compile("^[ \t\r\n\f]|[ \t\r\n\f]$");
 
     private ZoneId zone(JsonNode node) throws ConfigException {
         String id = string(node, "timeZone");

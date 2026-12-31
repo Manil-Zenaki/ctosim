@@ -68,6 +68,7 @@ public final class SimulationConfig {
     private final BackCheckPlan backCheck;
     private final boolean textAudits;
     private final double goBackRate;
+    private final String language;
 
     SimulationConfig(long seed, int submissions, LocalDateTime start, int fieldworkDays, double missingRate,
                      double specialRate, List<String> specialValues, int repeatMin, int repeatMax,
@@ -180,7 +181,7 @@ public final class SimulationConfig {
         this(seed, submissions, start, fieldworkDays, missingRate, specialRate, specialValues, repeatMin, repeatMax,
                 integerRange, decimalRange, fields, timeZone, enumerators, speedViolationRate, profiles, area, textPools,
                 id, interviewsPerDay, problems, consent, villages, dontKnowCodes, refuseCodes, otherCodes, otherRate,
-                formUpdate, visits, List.of(), List.of(), false, null, null, false, DEFAULT_GO_BACK_RATE);
+                formUpdate, visits, List.of(), List.of(), false, null, null, false, DEFAULT_GO_BACK_RATE, null);
     }
 
     SimulationConfig(long seed, int submissions, LocalDateTime start, int fieldworkDays, double missingRate,
@@ -192,7 +193,8 @@ public final class SimulationConfig {
                      List<String> dontKnowCodes, List<String> refuseCodes, List<String> otherCodes, double otherRate,
                      FormUpdate formUpdate, VisitPlan visits, List<Correction> corrections, List<RepairRule> repairs,
                      boolean exportNotes, BackCheckPlan backCheck, String enumeratorQuestion, boolean textAudits,
-                     double goBackRate) {
+                     double goBackRate, String language) {
+        this.language = language;
         this.textAudits = textAudits;
         this.goBackRate = goBackRate;
         this.backCheck = backCheck;
@@ -360,7 +362,7 @@ public final class SimulationConfig {
                 timeZone, backcheckers, speedViolationRate, profiles, area, textPools, null, interviewsPerDay, null,
                 consent == null ? null : new Consent(consent.fields(), 1, consent.yes(), consent.no()), villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, null, visits, List.of(), repairs, exportNotes, null, null,
-                textAudits, goBackRate);
+                textAudits, goBackRate, language);
     }
 
     SimulationConfig withId(String id) {
@@ -368,7 +370,7 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
-                enumeratorQuestion, textAudits, goBackRate);
+                enumeratorQuestion, textAudits, goBackRate, language);
     }
 
     /** The form's consent questions; empty when the configuration names none. See Amendment 8. */
@@ -442,17 +444,25 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
-                enumeratorQuestion, textAudits, goBackRate);
+                enumeratorQuestion, textAudits, goBackRate, language);
     }
 
     /** The language of the interviews; empty for the form's default. See specs/04-simulation-config.md, Amendment 23. */
     public java.util.Optional<String> language() {
-        throw new UnsupportedOperationException("not implemented yet");
+        return java.util.Optional.ofNullable(language);
     }
 
     /** This configuration with another {@link #language()}. */
     public SimulationConfig withLanguage(String language) {
-        throw new UnsupportedOperationException("not implemented yet");
+        if (language.isEmpty() || ConfigParser.EDGE_SPACE.matcher(language).find()) {
+            throw new IllegalArgumentException("a language must not be empty, nor start or end with white space: \""
+                    + language + "\"");
+        }
+        return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
+                specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
+                timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
+                dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
+                enumeratorQuestion, textAudits, goBackRate, language);
     }
 
     /** This configuration with another value of {@link #exportNotes()}. */
@@ -461,7 +471,7 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
-                enumeratorQuestion, textAudits, goBackRate);
+                enumeratorQuestion, textAudits, goBackRate, language);
     }
 
     /** What to change when a question is blocked, in file order. See Amendment 19. */
@@ -485,7 +495,7 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
-                enumeratorQuestion, textAudits, goBackRate);
+                enumeratorQuestion, textAudits, goBackRate, language);
     }
 
     /** Text pools in file order; empty when not set. */
@@ -508,7 +518,7 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, more,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
-                enumeratorQuestion, textAudits, goBackRate);
+                enumeratorQuestion, textAudits, goBackRate, language);
     }
 
     public SimulationConfig withSeed(long seed) {
@@ -516,7 +526,7 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
-                enumeratorQuestion, textAudits, goBackRate);
+                enumeratorQuestion, textAudits, goBackRate, language);
     }
 
     public SimulationConfig withSubmissions(int submissions) {
@@ -527,6 +537,6 @@ public final class SimulationConfig {
                 specialValues, repeatMin, repeatMax, integerRange, decimalRange, fields,
                 timeZone, enumerators, speedViolationRate, profiles, area, textPools, id, interviewsPerDay, problems, consent, villages,
                 dontKnowCodes, refuseCodes, otherCodes, otherRate, formUpdate, visits, corrections, repairs, exportNotes, backCheck,
-                enumeratorQuestion, textAudits, goBackRate);
+                enumeratorQuestion, textAudits, goBackRate, language);
     }
 }
