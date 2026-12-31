@@ -134,3 +134,17 @@ satisfies, for example `. >= 100 and . <= 104 and . * 2 = 207`.
 between 4000000000 and 4000000009, and between -4000000000 and -3999999991. Spec 05,
 Amendment 7, supersedes this: nothing of these intervals can be typed, so the hints are
 ignored. Its first case, from 900000000, is not concerned.
+
+## Adjudication of Dispute 3 (integers beyond nine digits)
+
+1. **Upheld for both ten-digit intervals.** Spec 05 Amendment 7 first
+   intersects the integer hint interval H with [-999999999, 999999999].
+   Neither [4000000000, 4000000009] nor [-4000000000, -3999999991]
+   contains an allowed integer. Spec 09's integer rule 4 therefore ignores
+   H and uses R. Under clarification 10 the draws must follow the same
+   random stream as unhinted draws. The replacement parameterized test
+   compares each case with `ConstraintHints.none()` using the same seed.
+2. **Retained the nine-digit phone case.** The entire interval
+   [900000000, 900000009] survives the intersection and lies above the
+   default range. Spec 09's integer rule 2 uses H in full, so the separate
+   phone test still checks uniform draws over all ten values.

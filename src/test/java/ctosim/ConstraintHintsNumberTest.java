@@ -9,6 +9,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import static ctosim.ConstraintHintsTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -117,15 +118,22 @@ class ConstraintHintsNumberTest {
         assertEquals("-20", generator.generate(question(kind, numeric(null, true, -20d, true)), TODAY, new Random(SEED)));
     }
 
-    @Test void phoneAndBeyondInt32BoundsAreNotTruncated() throws Exception {
+    @Test void nineDigitPhoneHintsGiveUniformDrawsAcrossTheFullInterval() throws Exception {
         var generator = generator("");
-        var random = new Random(SEED);
-        for (double base : new double[]{900000000d, 4000000000d, -4000000000d}) {
-            var q = question(QuestionKind.INTEGER, numeric(base, true, base + 9, true));
-            var values = AnswerGeneratorTestSupport.draws(generator, q, TODAY, random, 12000);
-            AnswerGeneratorTestSupport.assertUniform(values,
-                    LongStream.rangeClosed((long) base, (long) base + 9).mapToObj(Long::toString).toList());
-        }
+        var q = question(QuestionKind.INTEGER, numeric(900_000_000d, true, 900_000_009d, true));
+        var values = AnswerGeneratorTestSupport.draws(generator, q, TODAY, new Random(SEED), 12000);
+        AnswerGeneratorTestSupport.assertUniform(values,
+                LongStream.rangeClosed(900_000_000, 900_000_009).mapToObj(Long::toString).toList());
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {4_000_000_000d, -4_000_000_000d})
+    void integerHintsEntirelyOutsideNineDigitsAreIgnored(double base) throws Exception {
+        var generator = generator("");
+        var plain = question(QuestionKind.INTEGER, ConstraintHints.none());
+        var hinted = question(QuestionKind.INTEGER, numeric(base, true, base + 9, true));
+        assertEquals(AnswerGeneratorTestSupport.draws(generator, plain, TODAY, new Random(SEED), 100),
+                AnswerGeneratorTestSupport.draws(generator, hinted, TODAY, new Random(SEED), 100));
     }
 
     @Test void decimalSingletonUsesOriginalHalfUpFormatting() throws Exception {
