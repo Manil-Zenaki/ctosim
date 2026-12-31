@@ -8,6 +8,7 @@
           <day/><clock/><started/><location/><memo/><derivedDay/><derivedTime/>
           <people jr:template=""><details><age/></details></people>
           <age/><skip/>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <bind nodeset="/data/day" type="date"/>
@@ -26,6 +27,7 @@
               or /data/people/details/age[1.5] = 3 or /data/people/details/age[../age] = 4
               or /data/people/details/age['slot'] = 5 or /data/people/details/age[position()] = 6
               or /data/people/details/age = /data/age[slot]"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

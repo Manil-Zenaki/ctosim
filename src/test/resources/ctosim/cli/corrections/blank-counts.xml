@@ -7,13 +7,15 @@
         <data id="blank_counts" version="1">
           <people jr:template=""><age/></people>
           <visits_count/><visits jr:template=""><name/></visits>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <bind nodeset="/data/people/age" type="int"/>
       <bind nodeset="/data/visits_count" type="int" readonly="true()"
             calculate="if( /data/people/age [2] = 1, 2, 0)"/>
-      <bind nodeset="/data/visits" relevant="/data/people/age [person] &gt; 0"/>
+      <bind nodeset="/data/visits" relevant=" /data/people/age [person] &gt; 0"/>
       <bind nodeset="/data/visits/name" type="string"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

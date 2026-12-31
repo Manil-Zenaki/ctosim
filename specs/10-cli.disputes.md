@@ -835,3 +835,18 @@ one space after the comma in the report, the XForm needs two there.
    `relevant=" /data/members/info/age [2] &gt; 0"`. Only this pair of spaces is removed
    (spec 07, Amendments 7 and 17, and the earlier decision above): without the first one, the
    expression is reported as `${age} [2] > 0`. These attributes need the leading space.
+
+## Adjudication of the Amendment 16 fixture dispute
+
+1. **Accept the metadata fix.** Spec 10 requires `writeAll` before the report.
+   Spec 08 requires each submission to have `meta/instanceID` under the root.
+   All seven `blank-*.xml` forms lacked it. Added the element and a `uid`
+   preload bind (spec 06) so the survey and back-check can both be exported.
+2. **Accept the spacing fix and keep the exact assertions.** Amendment 16
+   ignores blanks when identifying brackets, but Amendment 10 governs how
+   expressions are printed. Spec 07 Amendments 7 and 17 and clarification 112
+   remove only the converter's space on each side of a reference. Added the
+   leading space to `pick`'s read only, required and relevance expressions and
+   to `section`'s relevance in `blank-columns.xml`, and to `visits`' relevance
+   in `blank-counts.xml`. The two spaces after the path for `section` preserve
+   the one intentional space in `${age} [ member_2 ]`.

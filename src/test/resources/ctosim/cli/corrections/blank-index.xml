@@ -7,11 +7,13 @@
         <data id="blank_index" version="1">
           <people jr:template=""><age/></people>
           <unseen/>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <bind nodeset="/data/people/age" type="int"/>
       <bind nodeset="/data/unseen" type="string" relevant="false()"
             constraint=". =  /data/people/age [position]"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

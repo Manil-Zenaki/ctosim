@@ -6,10 +6,12 @@
       <instance>
         <data id="blank_note" version="1">
           <notice/><day/>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <bind nodeset="/data/notice" type="string" required="true()" readonly="true()"/>
       <bind nodeset="/data/day" type="date"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

@@ -6,6 +6,7 @@
       <instance>
         <data id="blank_limits" version="1">
           <source/><copy/><stamp/><code/><small/>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <bind nodeset="/data/source" type="string" required="true()"/>
@@ -13,6 +14,7 @@
       <bind nodeset="/data/stamp" type="date"/>
       <bind nodeset="/data/code" type="int" required="true()" constraint=". &gt;= 1000000000"/>
       <bind nodeset="/data/small" type="int" required="true()" constraint=". = 1 and . = 2"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>
