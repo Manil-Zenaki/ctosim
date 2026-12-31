@@ -1837,3 +1837,9 @@ It reported `sources=6 compiled=true`. No runtime tests were run.
 108. **Which edge whitespace is covered?** Following the clarification of `id`, `emptyNamesAndWhitespaceAtEitherEdgeAreRejectedWithoutTrimming` checks space, tab, CR, LF and form feed. It leaves other Unicode whitespace open.
 
 109. **How should a diagnostic distinguish the path from its explanation?** I assume no fixed wording or punctuation. Tests using `assertRuleError` require the source, the complete path and additional explanatory text. For a collision they do not require a particular order for the two key names.
+
+110. **Does setting the same language require a distinct copy?** I assume yes, following the clarifications for `withSeed` and `withExportNotes`. `settingTheCurrentLanguageStillReturnsACopy` checks object identity.
+
+111. **Which whitespace is allowed inside a language name?** I assume consecutive ordinary spaces are preserved exactly. `parsingAndCopyingKeepNamesExactlyWithoutALanguageRegistry` and `loadReadsUtf8WithABomAndKeepsInteriorSpaces` check this. I leave internal control characters and non-ASCII whitespace unspecified.
+
+112. **Can a language name coincide with a question name?** I assume the distinctness rule for `id` and `enumeratorQuestion` does not extend to `language`. `aLanguageMayMatchAQuestionNameWithoutResolvingItAgainstAForm` checks both cases.
