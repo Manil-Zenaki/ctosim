@@ -111,7 +111,8 @@ abstract class CliCorrectionSupport {
     }
 
     static void containsWord(String text, String word) {
-        assertTrue(Pattern.compile("\\b" + Pattern.quote(word) + "\\b").matcher(text).find(), text);
+        assertTrue(Pattern.compile("\\b" + Pattern.quote(word) + "\\b", Pattern.UNICODE_CHARACTER_CLASS)
+                .matcher(text).find(), text);
     }
 
     static void summary(String line, String title, String... fields) {

@@ -952,3 +952,16 @@ imported has no choice café: add it, ...". The helper searches `\bcafé\b`. Sin
 ASCII-only by default, so there is no boundary between `é` and `:`, neither of which is an ASCII
 word character. The pattern needs `Pattern.UNICODE_CHARACTER_CLASS` (or another way to delimit
 the word). The expectation itself is not disputed.
+
+## Adjudication of the Amendment 20 dispute
+
+**Accept the matcher correction and keep the expectation.** Amendment 20
+checks values on the question's own list. For `imported`, the `imports`
+list has the label `café` with value `caféine`. The value `café` belongs
+to `goods`. The advice must therefore identify `café` as missing and
+recommend adding it. Its punctuation is free.
+
+Enabled Unicode word boundaries in `CliCorrectionSupport.containsWord`
+and in `CliChoiceMembershipTest.matches` for the corresponding check
+against adding an existing value. Both checks can now recognize `café`
+before punctuation without matching the prefix of `caféine`.

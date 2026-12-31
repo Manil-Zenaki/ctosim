@@ -164,7 +164,8 @@ class CliChoiceMembershipTest extends CliProtectionSupport {
     }
 
     private static boolean matches(Entry e, String pattern) {
-        return Pattern.compile(pattern, Pattern.CASE_INSENSITIVE).matcher(e.advice()).find();
+        return Pattern.compile(pattern, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS)
+                .matcher(e.advice()).find();
     }
 
     private static void mentions(Entry e, String pattern) {
