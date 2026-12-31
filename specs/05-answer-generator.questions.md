@@ -824,3 +824,9 @@ and `emptyAndLabelSelectsStayBlankEvenWhenRequiredAndFixedToOther` (both select 
 46. What should `searchValues` return for a ranking with no choices or with `label`? I treated the blank rule as a requirement on `generate` and left those search results open. Only `AnswerGeneratorRankingBlankTest` covers these cases.
 
 47. Does Amendment 6 also change the dates offered by `searchValues`? I took “a date drawn” to refer to both overloads of `generate`. `AnswerGeneratorDateTimeMonthYearTest` covers those draws and leaves the search levels open.
+
+48. How does clipping affect a one-sided hint when it misses R? I assumed the original hint still determines the direction of translation, the width comes from R after applying Amendment 7, and only the legal part of H can intersect a preserved outside R. Both parameterized tests in `AnswerGeneratorNineDigitRangeTest` use this interpretation.
+
+49. Does a two-sided alternative that becomes a singleton only after clipping count as special? I assumed spec 09 classifies the surviving interval after clipping. `AnswerGeneratorNineDigitAlternativesTest.specialRateAppliesToSingletonsCreatedByClippingAndIgnoresImpossibleBranches` depends on this.
+
+50. Is a distribution with zero standard deviation an answer given by the configuration? I treated it as a draw subject to the effective range under Amendment 3. The normal and lognormal tests in `AnswerGeneratorNineDigitScopeTest` use this assumption.
