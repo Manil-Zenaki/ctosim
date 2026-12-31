@@ -885,3 +885,14 @@ The new parameterized test
 the original order for both itemsets. Under Amendment 25, the initially
 blank `pick` takes an ordinary offered answer. Closing `phase` later cannot
 overwrite it, and neither list changes its offers, so there is no loss.
+
+## Dispute: the outlier interval in Amendment 26
+
+`FormWalkerAmendment26IntegerChangesTest.theLastNineDigitIntegerCanStillBeInjectedWhenItIsTheOnlyLegalOutlier`
+draws from 999999749 to 999999849 and says that "a width of 100 puts the upper fence exactly
+200 above the midpoint". By spec 14 ("Outliers"), for a uniform range of width w,
+`Q3 + 1.5 (Q3 - Q1)` is w/4 + 0.75 w = w above the midpoint, and `mean + 3 sd` is 0.87 w above:
+the fence is 100 above the midpoint, 999999899. Every integer from 999999899 to 999999999 is
+then legal, and the walker gave 999999998. The fixture does not isolate the last integer. The
+comment of `anOutlierCannotCrossEitherLimitEvenWhenTheEngineWouldAcceptIt` in the same file
+(180 for a width of 90) has the same slip, without effect on its result.

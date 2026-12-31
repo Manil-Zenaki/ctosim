@@ -127,3 +127,10 @@ satisfies, for example `. >= 100 and . <= 104 and . * 2 = 207`.
 - Logs: `.codex-runs/09-dispute2-maven-test.log`,
   `.codex-runs/09-dispute2-maven-detail.log`, `.codex-runs/09-dispute2-compile.log`,
   and `.codex-runs/09-dispute2-junit.log`.
+
+## Dispute: integers beyond nine digits (spec 05, Amendment 7)
+
+`ConstraintHintsNumberTest.phoneAndBeyondInt32BoundsAreNotTruncated` expects `INTEGER` answers
+between 4000000000 and 4000000009, and between -4000000000 and -3999999991. Spec 05,
+Amendment 7, supersedes this: nothing of these intervals can be typed, so the hints are
+ignored. Its first case, from 900000000, is not concerned.

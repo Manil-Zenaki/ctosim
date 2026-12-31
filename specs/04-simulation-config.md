@@ -1142,3 +1142,25 @@ the form here.
 Clarification (Amendment 22): questions 107–109 were reviewed one by one and
 confirmed: names are the same when they are equal as decoded strings (107);
 whitespace is that of `id` (108); no wording of the messages is fixed (109).
+
+## Amendment 23: the language of the interview
+
+One top-level key names the language in which the form is filled in (used by spec 07,
+Amendment 27); everything else is unchanged.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `language` | string | none | A language of the form, as in its columns `label:French`. Without it, the form's default language. |
+
+Its value follows the name rule of `id`, except that it may contain spaces inside, and the
+rules of "Strictness" and "Errors" apply at the path `language`.
+
+```java
+// added to SimulationConfig:
+public java.util.Optional<String> language();            // empty when the key is absent
+public SimulationConfig withLanguage(String language);   // a copy; the original is unchanged
+```
+
+`withLanguage` applies the same rule to its argument (`IllegalArgumentException`,
+`NullPointerException` for null). Every other copy keeps the setting, and this copy keeps
+every other setting. The name is not checked against the form here.

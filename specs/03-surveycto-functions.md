@@ -423,3 +423,12 @@ the same expressions as the first-argument rule (38); matching stays
 exact and token-based, so `3` does not match `03` or `13` (39); the case
 where both the list and the second argument are empty keeps the engine's
 behaviour (40).
+
+## Amendment 6: `coalesce()` with more than two arguments
+
+SurveyCTO's documentation gives `coalesce()` any number of arguments; the engine refuses
+more than two. In any expression of the form, `coalesce(a, b, c, ...)` with two arguments
+or more gives the value of the first argument, from the left, that is not blank, and a blank
+when all are. With two arguments, nothing changes. Calls can be nested in each other and in
+other functions, and texts between quotes that look like calls are left alone. The report
+shows such an expression as the form has it.

@@ -492,3 +492,6 @@ The rule of Amendment 10 also applies to the enabled rows whose type has
 trimming, their entry has the fifth key `"appearance"`, and `FieldInfo.appearance`
 holds the same text. The converter does not interpret it. Everything else is
 unchanged, the XForm included.
+
+Clarification (Amendment 11): question 51 is confirmed: types that the converter does
+not know are not concerned.

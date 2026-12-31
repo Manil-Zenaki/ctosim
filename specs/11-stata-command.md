@@ -942,11 +942,39 @@ one line, only when the survey's form has entries, with the same words for a sin
 (AG1); the final message is unchanged apart from paths and line breaks (AG2); the wording
 and the grouping of the help are free (AG3).
 
-## Amendment 34: the protection of a repeat works on SurveyCTO
+## Amendment 34: a relevance on the repeat itself protects it
 
-**On hold: not to be tested or written yet** (spec 10, Amendment 15).
+The help file recommends, for a repeat whose count goes down, the relevance
+`index() <= ${persons}` on the `begin repeat` row itself (spec 10, Amendment 15), instead
+of a group inside the repeat, and no longer says that the protection has not been tried on
+SurveyCTO. It says that, with a group inside the repeat instead, `count()` of the repeat
+still counts the extra instances. The rest of Amendment 33 is unchanged.
 
-The help file no longer says that the group inside the repeat, with a relevance on
-`index()`, has not been tried on SurveyCTO (Amendment 33). It says that, even with this
-group, `count()` of the repeat itself still counts the extra instances, and that the
-question that gives the count is to be used instead. The rest of Amendment 33 is unchanged.
+## Amendment 35: what always stays blank
+
+The report has a section `WHAT ALWAYS STAYS BLANK` (spec 10, Amendment 16): settings of the
+form that always give a blank, not problems met in the run. It is treated as the section of
+Amendment 33:
+
+- when it exists, the command displays one line, not as an error, that starts with
+  `ctosim: `, gives the number of its entries, says `always blank` and gives the absolute
+  path of the run report. The section itself is not displayed;
+- it saves `r(alwaysblank)`, that number for the survey's form, 0 without the section;
+- the section of the back-check's form (`Back-check form: WHAT ALWAYS STAYS BLANK: ...`) is
+  not displayed and does not count in `r(bcformproblems)`;
+- these entries do not make the final message in red appear, nor change it;
+- the help file documents `r(alwaysblank)` and explains both cases: a `date` or `time`
+  question with the appearance `background`, which is never displayed, and a reference to
+  one instance with brackets, such as `${age}[2]`, to replace with `indexed-repeat()`.
+
+## Amendment 36: the language, and filters on an unknown column
+
+- `ctosim using ..., language(name)` runs the simulator with `--language name` (spec 10,
+  Amendment 17); the name may contain spaces and accents. Without the option, the
+  configuration decides. The help file documents it.
+- The section `CHOICE FILTERS ON AN UNKNOWN COLUMN` (spec 10, Amendment 17) is treated as
+  the one of Amendment 35: one line that starts with `ctosim: `, gives the number of its
+  entries, says `unknown column` and gives the path of the run report; `r(unknowncolumns)`,
+  0 without the section; nothing for the back-check's form; no change to the final message
+  in red. The help file documents `r(unknowncolumns)` and explains the case, with the
+  protection: copy the values into another column of `choices`, and filter on it.

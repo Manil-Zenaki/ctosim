@@ -444,3 +444,9 @@ integers from −999,999,999 to 999,999,999:
 `searchValues` follows the same drawing ranges. Other kinds, `DECIMAL` and `TEXT`
 included, a fixed `value` and the other answers given by the configuration do not
 change.
+
+Clarification (Amendment 7): questions 48-50 were reviewed one by one and confirmed. A
+bound alone gives an interval as wide as the reduced R, on the side that spec 09 says,
+then reduced to L; with a hint, a range kept outside L is only met by what H has left in
+L (48). Whether an alternative is a single value is decided after the reduction (49). A
+distribution without spread is a draw, not a fixed value (50).

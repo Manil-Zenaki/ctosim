@@ -877,28 +877,28 @@ left out, and any call of `index()` or `position()` in these relevances is enoug
 questions are told apart by their paths, so a name can appear twice with two rows (76);
 the wording of the advice is free (77).
 
-## Amendment 15: the protection of a repeat works on SurveyCTO
+## Amendment 15: a relevance on the repeat itself protects it
 
-**On hold: not to be tested or written yet.** Another protection is being tried.
-Until then Amendment 14 applies.
+Two protections were tried on SurveyCTO, on a phone and on the web
+(`samples/essai_fidelite/FINDINGS.md`). With the group of Amendment 14 inside the repeat,
+the extra instance is no longer displayed and its answers are blank, but `count()` of the
+repeat still counts it. With the same condition in the relevance of the repeat itself, the
+extra instance is no longer displayed, exported nor counted, and its answers come back if
+the count goes up again. The report now recommends the second one.
 
-The protection of Amendment 14 was tried on SurveyCTO, on a phone and on the web
-(`samples/essai_fidelite/FINDINGS.md`): the extra instance is no longer displayed, its
-answers are blank in the export, and functions of its questions leave it out. But
-`count()` of the repeat itself still counts it.
-
-For a repeat, the two last lines of the entry become three:
+For a repeat, the line of the protection becomes:
 
 ```
-    protection, inside the repeat: a group around all its questions with relevance index() <= <count>
-    still counted: count(${<repeat>}) counts the extra instances even so; use <count> instead
-    to correct: <advice>
+    protection, relevance of the repeat: index() <= <count>
 ```
 
-- `<count>` is the same text in both lines, written as in Amendment 14; `<repeat>` is the
-  name of the repeat.
-- The words `(not yet tried on SurveyCTO)` are no longer anywhere in the report.
-- The new line is in every entry of a repeat, whether or not the form calls `count()`.
+- `<count>` is written as in Amendment 14. The words `(not yet tried on SurveyCTO)` are no
+  longer anywhere in the report.
+- A repeat whose own relevance calls `index()` or `position()` is protected too, and left
+  out. Those that Amendment 14 leaves out still are; the relevance of a group around the
+  repeat protects nothing.
+- When the repeat already has a relevance, the advice says to add the condition to it with
+  `and`.
 - Nothing else of Amendment 14 changes, the back-check's form included.
 
 ## Amendment 16: what always stays blank
@@ -940,3 +940,76 @@ Amendment 14, the section adds no line on `out` and does not count for the line
 In the section `Unsatisfied constraints`, the advice for an `integer` question also says
 that at most 9 digits can be typed in such a question, and names the type `text` for
 longer numbers.
+
+Clarification (Amendment 16): questions 78-80 were reviewed one by one and confirmed: `0`
+and `member_2` count (78); the expression of a count belongs to the repeat only (79); the
+advice of the new section need not repeat the name (80).
+
+## Amendment 17: the language, and filters on an unknown column
+
+### `--language NAME`
+
+`--language NAME` sets `language` (spec 04, Amendment 23), and replaces that of the
+configuration file. An invalid name, a missing one or the option given twice is a usage
+error. The usage text names it. It applies to the back-check's form too, each form being
+compared with its own languages. When the language is set, the run report has a line
+`Language: <name>` right after the line `Seed:`.
+
+### Choice filters on a column that does not exist
+
+SurveyCTO accepts a `choice_filter` that names a column absent from the `choices` sheet,
+`value` included, which cannot be used in a filter (tried on SurveyCTO). Such a column is
+always blank: `value != ${crop}` keeps every choice, `value = ${crop}` keeps none. A new
+section names every such filter of the form, whether or not it was met in the run. It comes
+right after `WHAT ALWAYS STAYS BLANK`, or in its place without one, and is absent when there
+is nothing to say.
+
+```
+CHOICE FILTERS ON AN UNKNOWN COLUMN: <F>
+  <question>, row <row>: <column>, <column> cannot be used in a filter and is always blank
+    choice filter: <expression>
+    to correct: <advice>
+```
+
+- A column is a name that the filter uses as such: not a `${field}`, a function, an
+  operator or a text between quotes. It is unknown when no row of the question's list has
+  it in the converted form. Columns are listed once each, in the order of the filter.
+- `<F>` is the number of questions, in form order. Rows, line breaks and the writing of
+  expressions follow Amendments 1 and 10.
+- The advice for `value` says to copy the values into another column and to filter on that
+  one. Its wording is otherwise free.
+- The back-check's form has the same section, at the same place among its own. As in
+  Amendment 14, the section adds no line on `out` and does not count for the line
+  `Back-check form:`.
+
+## Amendment 18: repeat instances that change subject
+
+In a form filled in on SurveyCTO, a repeat asks questions about each product ticked in an
+earlier question, found with `selected-at(${products}, index() - 1)`. When a product is
+unticked, the next one takes its instance and the answers already given there. ctosim does
+the same; the report now says it.
+
+The section `ANSWERS THAT DO NOT FOLLOW A CORRECTION` (Amendment 14) has one more kind of
+entry:
+
+```
+  <repeat>, row <row>: its answers move to another choice when a choice is unticked
+    <column> of <field>, row <row>: <expression>
+    depends on: <name>, row <row>; ...
+    protection, one instance for each choice of the list: relevance selected(${<name>}, <code of the instance>) (not yet tried on SurveyCTO)
+    to correct: <advice>
+```
+
+- It concerns a repeat with at least one question that the enumerator can answer, and at
+  least one expression of the repeat, or of a field or group inside it, where
+  `selected-at()` has a `select_multiple` question outside the repeat as its first argument,
+  and a call of `index()` or `position()` in its second one.
+- There is one line `<column> of <field>` for each such expression, in form order, with the
+  names of Amendment 10. An expression of an inner repeat belongs to that repeat only.
+- `depends on` names these `select_multiple` questions, in form order, each once. The
+  protection line uses the first one, and `<code of the instance>` is written as it stands.
+- A repeat can also have the entry of Amendment 14, which then comes first. `<F>` counts
+  both.
+- The advice says to repeat over all the choices of the list, with an instance code that
+  depends on `index()` only. Its wording is otherwise free.
+- The back-check's form is treated as in Amendment 14.

@@ -1555,3 +1555,38 @@ end of the interview, a field that calls it has two lines, separated by one line
 where `<s>` is `duration()` at that moment, as a whole number. A field calculated from
 it is computed from this text. Its value during the interview is not prescribed.
 `phone-call-duration()` stays 0.
+
+Clarification (Amendment 26): questions 138-142 were reviewed one by one. The constraint
+of a question that is never displayed is never checked (138, confirmed; not observed on
+SurveyCTO), and its calculation is never stopped (139, confirmed). The `value` of a
+correction is given by the configuration (140, confirmed). An outlier is looked for among
+the numbers that can be typed, with the usual fallback when there is none (141,
+confirmed). After a reopening, the log keeps its two lines with the total screen time (142,
+confirmed as a simplification: SurveyCTO's documentation has other events, for a form left
+and resumed, that are not simulated).
+
+## Amendment 27: the version and the language
+
+Both come from forms filled in on a phone.
+
+### `version()`
+
+`version()` gives the version of the form with which the submission is filled in: the text
+that the exports have in `formdef_version` for that submission, also when the form is
+updated during the fieldwork (spec 04). It is blank when the form has no version.
+
+### The language of the interview
+
+With `language` (spec 04, Amendment 23), every interview is held in that language:
+`choice-label()` and `jr:choice-name()` give the labels of that language, in the fields
+that use them and in whatever is calculated from these. A label that the form does not
+translate is the one that the engine gives for that language, the default one when there is
+none.
+
+- The name is compared with the languages of the form without regard to case.
+- When the form has no such language, the interviews are held in its default language and
+  `configWarnings()` has one warning, that starts with `configuration: language`, and names
+  the language asked for and those of the form.
+- The answers do not change: the values drawn and stored are the same as in the default
+  language, unless the form itself makes them depend on a label.
+- Without `language`, nothing changes.

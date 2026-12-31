@@ -559,3 +559,7 @@ with `period=#`. The cell is empty when the field's element is absent from the X
 The words of the type can be separated by several blanks. The other streams
 (`light_level`, `movement`, `sound_level`, `sound_pitch`), whose file names have not
 been seen, and `sensor_statistic` fields stay as before.
+
+Clarification (Amendment 6): questions 26 and 27 were reviewed and confirmed: 0 is a
+period (one line per observation, in the documentation) and there is no upper limit (26);
+both words of the type are compared without regard to case (27).

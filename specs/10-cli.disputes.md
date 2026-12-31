@@ -822,3 +822,16 @@ one space after the comma in the report, the XForm needs two there.
    The equal-names test still expects `concat('/data/first/units: ', ${quote})`.
    The quoted text, including its trailing space, stays literal. Only the
    second argument refers to a field.
+
+## Dispute: fixtures of Amendment 16
+
+1. The fixtures `blank-*.xml` have no `meta/instanceID`, so every test of `CliAlwaysBlankTest`
+   stops with "the instance has no meta/instanceID element" (spec 08). They need the element
+   and its bind, as the other fixtures of the CLI have.
+2. In `blank-counts.xml` and `blank-columns.xml`, several attributes start directly with a
+   path followed by one space: `relevant="/data/members/info/age [2] &gt; 0"`, and likewise
+   `required`, `readonly` and `relevant` of `/data/section` and `/data/visits`. The converter
+   puts a space on each side of a path, so `${age}[2] > 0` is converted to
+   `relevant=" /data/members/info/age [2] &gt; 0"`. Only this pair of spaces is removed
+   (spec 07, Amendments 7 and 17, and the earlier decision above): without the first one, the
+   expression is reported as `${age} [2] > 0`. These attributes need the leading space.

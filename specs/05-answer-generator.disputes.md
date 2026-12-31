@@ -68,3 +68,12 @@ expected dates are 2025-03-30, 2025-02-28 and 2024-02-29. These cases
 distinguish the interview day from both the sampled day and the first day
 required for `DATE`, and cover both February lengths. The time format
 check is unchanged.
+
+## Dispute: integers beyond nine digits (Amendment 7)
+
+1. `AnswerGeneratorNineDigitRangeTest` does not compile: line 149 calls `override(...)`,
+   which is not imported (it is a static method of `AnswerGeneratorTestSupport`).
+2. `AnswerGeneratorRealisticDistributionTest.normalMeansHandleNegativeHalfTiesZeroAndIntegersBeyond32Bits`
+   expects an `INTEGER` answer of 2147483649 from a distribution without spread, with the range
+   -3000000000 to 3000000000. Amendment 7 reduces that range to nine digits, and its
+   clarification (50) says that a distribution without spread is a draw: 999999999.
