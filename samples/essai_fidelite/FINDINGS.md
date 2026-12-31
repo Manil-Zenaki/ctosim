@@ -183,7 +183,7 @@ One pass on the phone, one on the web, 2026-12-31.
 
 ## A first product left unticked (`ctosim_essai_suivi2.xlsx`)
 
-One pass on the phone, one on the web, screens of 2026-12-31 (the export is awaited). Both give the same.
+One pass on the phone, one on the web, 2026-12-31. Both give the same.
 
 | Ticked | Relevance on the repeat | Relevance on a group inside |
 |---|---|---|
@@ -196,3 +196,8 @@ One pass on the phone, one on the web, screens of 2026-12-31 (the export is awai
 - **The list of a filter is made again on a return,** on the phone as on the web: `now()` offered minute 0,
   then minute 2 (web: 6, then 9), not ticked; the last screen shows the answer blank. `random()` offered other numbers,
   and the answer, still offered, was kept.
+- **At finalisation, a filter with `random()` is evaluated again too** (phone): the last screen had
+  "1", and `l_hasard` is blank in the export. The three other finalisations kept the answer, as a draw
+  that offers it again would. ctosim does not check these filters and always keeps the answer.
+- **Export:** with products 1 and 3, `suivi_p_count` is 3 but only the columns `p_..._1` exist; the group
+  version has the three instances, `g_kg_2` blank.
