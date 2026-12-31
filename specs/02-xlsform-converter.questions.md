@@ -751,3 +751,7 @@ public stub bodies were read while updating the tests.
 50. Does an unchanged XForm require identical XML text when only an audio audit's appearance changes? I assume so for the same input path and otherwise identical workbook, since conversion is deterministic and the setting belongs only in the catalog. `test_audio_settings_leave_the_hidden_calculate_and_xform_unchanged` depends on this.
 
 51. How should the first-word boundary be tested when a lookalike such as `sensor_streaming` has no specified conversion? I assume no particular outcome for unsupported types. `test_only_the_first_type_word_selects_a_stream_among_other_catalog_rows` uses a supported `sensor_statistic` row with `sensor_stream` as its second word and expects no appearance on that row.
+
+52. How should tests identify a translated file in the XML? Following Amendment 1, I assume pyxform uses the label’s itext entry, with a value whose form is the media kind. Tests using `_file` in `test_translated_media.py` follow the control or itemset reference and compare the entire filename after any `jr://…/` prefix.
+
+53. What happens when a language has media but no translated label, or lacks a file for one media kind? I assume no particular fallback for missing cells. The multilingual and `or_other` cases in `test_translated_media.py` check supplied values and the two generated labels only.
