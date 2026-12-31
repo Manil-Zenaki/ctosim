@@ -78,7 +78,7 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
 1. Corrected on 2026-12-31: audio audits, calculated questions, `search()` columns, count columns,
    `month-year`, `device-info()`.
 2. The two other trial forms of `samples/essai_fidelite` (doubtful settings, GPS).
-3. Try on SurveyCTO the protection that the report suggests for a repeat whose count goes down: its
+3. Try on SurveyCTO (`ctosim_essai_roster.xlsx`, `README_ROSTER.md`) the protection that the report suggests for a repeat whose count goes down: its
    questions in a group with relevance `index() <= ${count}`. It must hide the extra person, and
    `sum()` and `join()` must leave them out; also with the count raised again.
 4. Compare the same answers in SurveyCTO and in ctosim, question by question.

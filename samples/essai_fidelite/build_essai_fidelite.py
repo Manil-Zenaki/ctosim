@@ -1,10 +1,11 @@
-"""Builds the four trial forms for the unverified features of docs/FIDELITY.md.
+"""Builds the five trial forms for the unverified features of docs/FIDELITY.md.
 
 `ctosim_essai_fidelite.xlsx` is the main one. `ctosim_essai_douteux.xlsx` has the
 settings that SurveyCTO's documentation does not mention, so that a refusal by the
 server does not stop the main trial. `ctosim_essai_gps.xlsx` measures the same plot
 on foot (corners in a repeat, geotrace) and on the map (corners, geoshape). `ctosim_essai_reprise.xlsx` is a short one for the
-points that the first trial left open (README_REPRISE.md). Fill them in as README.md says. All values are
+points that the first trial left open (README_REPRISE.md). `ctosim_essai_roster.xlsx` tries the protection
+that the report suggests for a roster whose size goes down (README_ROSTER.md). Fill them in as README.md says. All values are
 fictitious.
 
 Run:  .venv/Scripts/python samples/essai_fidelite/build_essai_fidelite.py
@@ -271,6 +272,50 @@ REPRISE = [
 ]
 
 
+def members(name, first, title, age, protected):
+    """A roster and what the functions make of it; protected: its question is hidden beyond the count."""
+    index, value = f"${{{name}_index}}", f"${{{name}_age}}"
+    question = dict(type="integer", name=f"{name}_age", required="yes",
+                    label=f"{first + 1}. {title}, personne {index} : âge. Tapez {age}1, puis {age}2, puis {age}3.")
+    group = [dict(type="begin group", name=f"{name}_groupe", label=title, relevance=f"index() <= ${{n_{name}}}"),
+             question, dict(type="end group", name=f"{name}_groupe")]
+    return [
+        dict(type="integer", name=f"n_{name}", label=f"{first}. {title} : nombre de personnes. Tapez 3.",
+             required="yes", constraint=". >= 0 and . <= 4"),
+        begin(f"roster_{name}", repeat_count=f"${{n_{name}}}"),
+        calc(f"{name}_index", "index()"),
+        *(group if protected else [question]),
+        end(f"roster_{name}"),
+        calc(f"{name}_ages", f"join(' ', {value})"),
+        calc(f"{name}_somme", f"sum({value})"),
+        calc(f"{name}_max", f"max({value})"),
+        calc(f"{name}_reponses", f"count({value})"),
+        calc(f"{name}_personnes", f"count(${{roster_{name}}})"),
+        calc(f"{name}_adultes", f"count-if({value}, {value} > 10)"),
+    ]
+
+
+def shown(title, name):
+    return (f"{title} : [${{n_{name}}}] âges [${{{name}_ages}}] somme [${{{name}_somme}}] max [${{{name}_max}}] "
+            f"réponses [${{{name}_reponses}}] personnes [${{{name}_personnes}}] plus de 10 ans [${{{name}_adultes}}]")
+
+
+ROSTER = [
+    dict(type="start", name="starttime"),
+    dict(type="end", name="endtime"),
+    dict(type="deviceid", name="deviceid"),
+    # The log tells whether the question of the third person was displayed again.
+    dict(type="text audit", name="text_aud", appearance="p=100;eventlog"),
+    dict(type="select_one passage", name="passage", label="1. Numéro du passage (voir le mode d'emploi)",
+         required="yes"),
+    *members("t", 2, "Roster TÉMOIN (sans protection)", 1, False),
+    *members("a", 4, "Roster A (protégé)", 2, True),
+    *members("b", 6, "Roster B (protégé)", 3, True),
+    dict(type="note", name="n_fin", label="8. DERNIER ÉCRAN<br>" + "<br>".join(
+        [shown("Témoin", "t"), shown("A", "a"), shown("B", "b")])),
+]
+
+
 def write(name, title, version, survey_rows, choice_rows):
     wb = Workbook()
     survey = wb.active
@@ -295,6 +340,7 @@ def main() -> None:
     write("ctosim_essai_gps", "ctosim essai gps", "2612300003", GPS, FIDELITE_CHOICES[:3])
     write("ctosim_essai_reprise", "ctosim essai reprise", "2612300001", REPRISE,
           FIDELITE_CHOICES[:3] + FIDELITE_CHOICES[4:7])
+    write("ctosim_essai_roster", "ctosim essai roster", "2612310001", ROSTER, FIDELITE_CHOICES[:3])
 
 
 if __name__ == "__main__":
