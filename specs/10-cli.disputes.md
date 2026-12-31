@@ -850,3 +850,21 @@ one space after the comma in the report, the XForm needs two there.
    to `section`'s relevance in `blank-columns.xml`, and to `visits`' relevance
    in `blank-counts.xml`. The two spaces after the path for `section` preserve
    the one intentional space in `${age} [ member_2 ]`.
+
+# Dispute: Amendments 15, 17 and 18
+
+**1. Forms without `meta/instanceID`.** The twelve new forms of
+`src/test/resources/ctosim/cli/corrections/` (`interview`, `known`, `moving`,
+`nestedSubjects`, `observed`, `openCounts`, `positionOnly`, `protectedCounts`, `revisit`,
+`stableSubjects`, `subjectColumns`, `unseen`) have no `meta/instanceID`. Spec 08 requires it
+of every submission, so every run ends with "the instance has no meta/instanceID element" and
+exit code 1, before the report. It is the case already accepted for the `blank-*.xml` forms.
+The tests affected are all those of `CliInterviewLanguageTest` that run a form,
+`CliRepeatRelevanceTest`, `CliRepeatSubjectTest` and `CliUnknownChoiceColumnTest`. Their
+expectations are not disputed.
+
+**2. The former protection of a repeat.** `CliCorrectionRiskTest`, `CliOfferReportTest` and
+`CliAmendment2ReportTest` still expect the line of Amendment 14
+(`    protection, inside the repeat: a group around all its questions with relevance ...
+(not yet tried on SurveyCTO)`). Amendment 15 replaces it with
+`    protection, relevance of the repeat: index() <= <count>`.

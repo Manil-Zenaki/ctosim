@@ -953,3 +953,12 @@ path to `fopen()` and failed before it could check the section.
 `test_eq27_help.do` now runs `findfile ctosim.sthlp` after the helper returns
 and saves `r(fn)` in its own `helpfile` local. All six checks still have to
 pass in the same section.
+
+# Dispute: the tests of Amendment 33 that Amendment 34 replaces
+
+`test_follow33_help_caveat.do` requires the help file to say that the protection with
+`index()` has not been tried on SurveyCTO. Amendment 34 says that the help no longer says so,
+and `test_a3436_help_tried.do` checks the opposite. `fixtures/Follow33.java` and
+`follow33-log.do` still write or look for the former line of the report
+(`protection, inside the repeat: ... (not yet tried on SurveyCTO)`), which spec 10,
+Amendment 15 replaces. The rest of the tests of Amendment 33 is not disputed.

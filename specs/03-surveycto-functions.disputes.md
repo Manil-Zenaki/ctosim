@@ -451,3 +451,16 @@ digits-only Android version, and the specified SurveyCTO Collect version
 with seven lowercase hexadecimal digits in parentheses. It checks that
 direct XPath evaluation and the initialized calculation agree in both
 ordinary sessions and that the text stays the same across them.
+
+# Dispute: two tests of Amendment 6 (`SurveyCtoAmendment6CalculationTest`)
+
+**1. `fewerThanTwoArgumentsCannotBeEvaluated` (both cases).** The error of `coalesce()` and
+`coalesce('only')` is expected from `newEntryController()`, but `FormLoader.load` already
+refuses these forms with a `FormLoadException`, so the test stops at `expressionForm(...)`,
+before its assertion. Spec 01 makes a form that the engine cannot initialise a load error. The
+clarification of question 44 only says that fewer than two arguments stay an error.
+
+**2. `changingAndClearingEarlierAnswersRevealsTheCurrentFallback`.** The test answers
+`/data/blank` with the helper `answer(...)`, which needs a question. `expression.xml` has the
+field `blank` in its instance and its binds, but no control for it in the body: "No question
+for /data/blank[1]". The rule tested is not disputed.
