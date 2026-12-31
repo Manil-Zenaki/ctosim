@@ -71,9 +71,9 @@ final class SessionEnvironment {
         Supplier<Long> seconds = () -> Math.floorDiv(
                 Duration.between(opened, clock.now()).minus(clock.paused()).toNanos(), 1_000_000_000L);
         ec.addFunctionHandler(function("duration", () -> (double) seconds.get()));
-        // Nobody called (spec 07, Amendment 26); still blank when the form has just been opened.
+        // Nobody called (spec 07, Amendment 26).
         ec.addFunctionHandler(function("phone-call-log",
-                () -> seconds.get() == 0 ? "" : "Form started||0\nForm exited||" + seconds.get()));
+                () -> "Form started||0\nForm exited||" + seconds.get()));
 
         Date today = toDate(opened.toLocalDate().atStartOfDay());
         ec.addFunctionHandler(keyed(EngineExpressions.STORE_TODAY, (args, e) -> {
