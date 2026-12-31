@@ -94,7 +94,7 @@ public final class LoadedForm {
         }
     }
 
-    /** The calculate expressions that call duration(), by bind nodeset (engine form). */
+    /** The calculate expressions that call duration() or phone-call-log(), by bind nodeset (engine form). */
     Map<String, String> durationCalculations() {
         return durationCalculations;
     }
@@ -175,23 +175,26 @@ public final class LoadedForm {
         }
     }
 
-    /** The engine's definition, parsed once and kept serialised; empty when it cannot be serialised. */
-    private byte[] definition;
+    /**
+     * The engine's definition, parsed once and kept serialised; empty when it cannot be serialised. One
+     * by time zone, since the dates written in the form are read in the default zone.
+     */
+    private final Map<String, byte[]> definitions = new java.util.HashMap<>();
 
     /**
      * A fresh definition of the form. Parsing a large form takes most of a submission's time, so
-     * the first parse is serialised and later sessions read their own copy from it, as ODK Collect
+     * the first parse is serialised and every session reads its own copy from it, as ODK Collect
      * does with its form cache.
      */
     private FormDef parse() {
         byte[] bytes;
         synchronized (this) {
-            if (definition == null) {
-                FormDef def = parseXml();
-                definition = serialise(def);
-                return def;
+            String zone = java.util.TimeZone.getDefault().getID();
+            bytes = definitions.get(zone);
+            if (bytes == null) {
+                bytes = serialise(parseXml());
+                definitions.put(zone, bytes);
             }
-            bytes = definition;
         }
         if (bytes.length == 0) {
             return parseXml();
