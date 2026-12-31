@@ -10,6 +10,7 @@ plusieurs fois si vous voulez.
 | `ctosim_essai_gps.xlsx` | aire et périmètre d'un terrain, distances | 2 sur téléphone, 1 sur le web |
 | `ctosim_essai_suivi.xlsx` | roster qui suit les produits cochés ([guide](README_SUIVI.md)) | 1 sur téléphone, 1 sur le web |
 | `ctosim_essai_suivi2.xlsx` | le même roster quand le premier produit n'est pas coché ([guide](README_SUIVI2.md)) | 1 sur téléphone, 1 sur le web |
+| `ctosim_essai_once.xlsx` | `once()` pour figer un filtre ([guide](README_ONCE.md)) | 1 sur téléphone, 1 sur le web |
 
 **Le micro s'active** pendant le premier formulaire, peut-être pendant le deuxième, et cinq
 secondes au début du troisième.

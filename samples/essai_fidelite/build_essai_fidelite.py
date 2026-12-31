@@ -1,4 +1,4 @@
-"""Builds the seven trial forms for the unverified features of docs/FIDELITY.md.
+"""Builds the trial forms for the unverified features of docs/FIDELITY.md.
 
 `ctosim_essai_fidelite.xlsx` is the main one. `ctosim_essai_douteux.xlsx` has the
 settings that SurveyCTO's documentation does not mention, so that a refusal by the
@@ -7,7 +7,8 @@ on foot (corners in a repeat, geotrace) and on the map (corners, geoshape). `cto
 points that the first trial left open (README_REPRISE.md). `ctosim_essai_roster.xlsx` tries the protection
 that the report suggests for a roster whose size goes down, and `ctosim_essai_roster2.xlsx` the same condition on the repeat itself
 (README_ROSTER2.md). `ctosim_essai_suivi.xlsx` tries one instance for each choice of a list, against one for each
-ticked choice (README_SUIVI.md). Fill them in as README.md says. All values are
+ticked choice (README_SUIVI.md). `ctosim_essai_once.xlsx` tries `once()` to keep the value of a filter that
+changes by itself (README_ONCE.md). Fill them in as README.md says. All values are
 fictitious.
 
 Run:  .venv/Scripts/python samples/essai_fidelite/build_essai_fidelite.py
@@ -407,6 +408,32 @@ SUIVI2 = [
     dict(type="note", name="n_listes", label="8. DERNIER ÉCRAN<br>heure [${l_heure}] hasard [${l_hasard}]"),
 ]
 
+LAST_DIGIT = "substr(format-date-time(now(), '%M'), 1, 2)"
+
+# Does once() keep the list of a filter? 2 and 5 have no protection. None is required: a list may lose the answer.
+ONCE = [
+    *SUIVI[:5],
+    calc("heure_figee", f"once({LAST_DIGIT})"),
+    calc("hasard_fige", "once(int(random() * 4) + 1)"),
+    dict(type="select_one minute", name="h_temoin", label="2. HEURE, TÉMOIN. Cochez le choix affiché.",
+         choice_filter=MINUTE),
+    dict(type="select_one minute", name="h_once", label="3. HEURE, PROTÉGÉE (calculate). Cochez le choix affiché.",
+         choice_filter="filter = ${heure_figee}"),
+    dict(type="calculate_here", name="heure_ici", calculation=f"once({LAST_DIGIT})"),
+    dict(type="select_one minute", name="h_ici", label="4. HEURE, PROTÉGÉE (calculate_here). Cochez le choix affiché.",
+         choice_filter="filter = ${heure_ici}"),
+    dict(type="select_one numero", name="a_temoin", label="5. HASARD, TÉMOIN. Cochez le premier choix.",
+         choice_filter="random() < 0.5"),
+    dict(type="select_one groupe", name="a_once", label="6. HASARD, PROTÉGÉ. Cochez le premier choix.",
+         choice_filter="filter = ${hasard_fige}"),
+    dict(type="integer", name="declencheur", label="7. Tapez 1."),
+    dict(type="note", name="n_fin", label="8. DERNIER ÉCRAN<br>Heure : témoin [${h_temoin}] calculate [${h_once}] "
+         "calculate_here [${h_ici}]<br>Hasard : témoin [${a_temoin}] protégé [${a_once}]<br>Valeurs figées : "
+         "[${heure_figee}] [${heure_ici}] [${hasard_fige}]"),
+]
+# Three numbers for each of the four values of hasard_fige.
+ONCE_CHOICES = [*SUIVI_CHOICES[3:], *[["groupe", k, f"Numéro {k}", None, (k - 1) % 4 + 1] for k in range(1, 13)]]
+
 
 def write(name, title, version, survey_rows, choice_rows):
     wb = Workbook()
@@ -436,6 +463,7 @@ def main() -> None:
     write("ctosim_essai_roster2", "ctosim essai roster2", "2612310001", ROSTER2, FIDELITE_CHOICES[:2])
     write("ctosim_essai_suivi", "ctosim essai suivi", "2612310002", SUIVI, FIDELITE_CHOICES[:2] + SUIVI_CHOICES)
     write("ctosim_essai_suivi2", "ctosim essai suivi2", "2612310001", SUIVI2, FIDELITE_CHOICES[:2] + SUIVI_CHOICES)
+    write("ctosim_essai_once", "ctosim essai once", "2612310001", ONCE, FIDELITE_CHOICES[:2] + ONCE_CHOICES)
 
 
 if __name__ == "__main__":
