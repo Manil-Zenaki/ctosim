@@ -447,3 +447,11 @@ with nonempty appearance text. The `recording` row qualifies, so
 The text audit still keeps `choices`. The group, ordinary text field,
 speed violations audit, select and companion still have four catalog keys
 because neither amendment grants those types an appearance entry.
+
+# Dispute: a shifted row in `test_translated_media.py` (Amendment 12)
+
+`test_translated_media_coexists_with_text_messages_and_custom_binds` expects the bind of `stamp`
+to have `ctosim:calculate-here`. The fixture `timed_forms` inserts the column
+`media::audio:French` at position 3 in the header and in the row of `age`, but not in that of
+`stamp`: with the translation, `once(duration())` is therefore under `media:audio`, and the
+`calculation` of `stamp` is empty. The expectations are not disputed.

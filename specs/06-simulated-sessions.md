@@ -300,8 +300,8 @@ the computer there, so that the same simulation could give other answers on anot
 In a simulated session, the functions called in a choice filter now have the meaning that
 they have in the other expressions of the form:
 
-- `today()` and `now()` give the clock's current date and date-time, when the choices are
-  asked for;
+- `today()` and `now()` give the clock's current date and date-time, when the engine
+  evaluates the filter;
 - `random()` and `uuid()` are random values of the session, so that "Reproducibility" holds
   for the choices offered, also between two runs of the program. The other random values of
   the session are those of the same form without the filter;
@@ -310,3 +310,13 @@ they have in the other expressions of the form:
 A filter that calls none of these functions keeps offering the same choices, in the same
 order. Ordinary sessions keep the real clock and the engine's randomness. What spec 07 says
 of a filter that uses `random()` does not change.
+
+The engine evaluates a filter the first time that the choices of the question are asked for in
+a session, and again when an answer that the filter refers to has changed. In between it keeps
+the list, and this amendment does not change that: the passing of time alone, a visit to the same
+question or a change of relevance alone gives the same choices.
+
+Clarification (Amendment 10): the questions were reviewed one by one. 39, 41, 42 and 43 are
+confirmed. 40 is confirmed for the draws of one evaluation (one for each candidate) and
+**rejected** for the rest: asking again, with nothing changed that the filter refers to, gives
+the same list, not a new draw.

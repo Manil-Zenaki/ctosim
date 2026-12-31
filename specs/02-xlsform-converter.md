@@ -512,3 +512,6 @@ accepts such columns.
 - The language counts like one named by a label column: a language named only by a media
   column has its translation too, also for the choice `other` of Amendment 6.
 - The rest of the conversion does not change: catalog, warnings and the other columns.
+
+Clarification (Amendment 12): questions 52 and 53 are confirmed: the files are found through the
+itext entries (52); nothing is promised for a missing cell (53).

@@ -285,3 +285,19 @@ and interviews are held in these sessions. The rest of the test is not concerned
    separate test evaluates `phone-call-log()` with `username()` and compares
    the entire result across identical openings under spec 06's
    reproducibility rule.
+
+# Dispute: when a choice filter is evaluated (Amendment 10)
+
+Five tests expect another list when the choices are asked for again in the same session and
+no answer has changed: `todayChangesAtSimulatedMidnightWithoutAnAnswerChange`,
+`nowSeesAdvancesBeforeFirstPromptAndOnRevisitingTheSameQuestion`,
+`sessionsOfOneFormUseTheirOwnClockAndPropertiesInThePredicate` (`SimulatedChoiceFilterTest`),
+`askingAgainDrawsAnotherSubsetButReplaysTheSameSequence` (`SimulatedChoiceFilterRandomTest`) and
+`relevanceIsReadAgainWhenTheOfferedChoicesAreRequested` (`SimulatedChoiceFilterFunctionsTest`).
+
+The first text of the amendment ("when the choices are asked for") allowed this reading; it was
+too vague, and has been made precise. JavaRosa keeps the list of a question
+(`ItemsetBinding.getChoices`) as long as the values of the fields that the filter refers to are
+the same, and also when it checks the answer. The amendment is about the meaning of the functions,
+not about when the engine evaluates. The values expected at the first request, and across sessions,
+are not disputed.
