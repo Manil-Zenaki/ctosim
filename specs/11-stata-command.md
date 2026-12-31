@@ -978,3 +978,20 @@ Amendment 33:
   0 without the section; nothing for the back-check's form; no change to the final message
   in red. The help file documents `r(unknowncolumns)` and explains the case, with the
   protection: copy the values into another column of `choices`, and filter on it.
+
+## Amendment 37: instances that are never asked, and filters that change by themselves
+
+- The section `REPEAT INSTANCES THAT MAY NEVER BE ASKED` (spec 10, Amendment 19) is treated as
+  the one of Amendment 35: one line that starts with `ctosim: `, gives the number of its
+  entries, says `never asked` and gives the path of the run report; `r(neverasked)`, 0 without
+  the section; nothing for the back-check's form; no change to the final message in red.
+- The help file documents `r(neverasked)` and explains the case: with a relevance on the
+  `begin repeat` row that hides an instance before others, the next ones are never asked; the
+  protection is a group inside the repeat with this relevance, and `count()` of the repeat then
+  counts the hidden instances too. The relevance `index() <= ${persons}` of Amendment 34, which
+  hides only the last instances, stays right on that row.
+- The help file no longer says that a filter with `random()` is not checked. It says that the
+  list of a filter that uses `now()`, `today()`, `duration()`, `random()` or `uuid()` is made
+  again each time the question is asked and when the form is finalised, so that the answer can
+  be erased (spec 07, Amendment 28), and gives the protection: keep the value in a `calculate`
+  with `once()`, and use that field in the filter.
