@@ -161,8 +161,8 @@ these points to note:
 One pass on the phone, one on the web, 2026-12-31.
 
 - **The protection holds when all the products were ticked first.** After a product is unticked, the
-  kilos of the protected roster stay with their product, on the phone (final data) and on the web (each
-  step); they come back when the product is ticked again (web). In the other roster they move.
+  kilos of the protected roster stay with their product, and come back when it is ticked again, at each
+  step on the phone and on the web. In the other roster they move.
 - **The export numbers the instances that are left.** With products 1 and 3, the columns `p_..._2` hold
   product 3: `p_index_2` and `p_code_2` are 3, `suivi_p_count` is 3. The code must be read, not the
   column number.
@@ -173,8 +173,10 @@ One pass on the phone, one on the web, 2026-12-31.
   displayed again, no answer having changed. An answer that it no longer holds is not ticked and is
   lost. ctosim keeps the list.
 - **At finalisation (web):** `l_heure`, "10" on the last screen, is blank in the export, the minute
-  having changed; `l_heure_ref`, still offered, is kept. ctosim erases in the same way. On the phone
-  both are blank, but the values before finalisation were not recorded.
+  having changed; `l_heure_ref`, still offered, is kept. ctosim erases in the same way. On the phone,
+  the last screen had "16" and "17", and both are blank in the export (finalised at minute 8).
 - **Text audit:** with `choices`, every visit of a question has the choices of its last display, as in
   spec 16.
-- **Not known:** whether the phone makes the list again on a return.
+- **Phone, `random()`:** the first display had 1 2 6 7 8 11 12; the text audit, after a return to the
+  question, has 1 2 5 6 7 8. The filter was therefore evaluated again there too, no answer having
+  changed. The return to a question with `now()` was not tried on the phone (`ctosim_essai_suivi2.xlsx`).
