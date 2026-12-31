@@ -937,3 +937,9 @@ Answers to AE1 and AE2: confirmed; the example is only one way to say it.
 **AG2. What counts as an unchanged final message?** `test_follow33_final`, `_no_final`, `_template` and `_failure` compare the visible red ending of paired runs, allowing for different output directory names, path separators and line wrapping.
 
 **AG3. How closely must the help group the explanations?** `test_follow33_help_*` looks for related wording near `r(notfollowing)`, `read only` or `index()` within a help section. It allows paraphrases and assumes no particular section title or order.
+
+**AH1. How literal are the help examples?** `test_a3436_help_*` assumes the specified `index() <= ${persons}` example appears with the advice about `begin repeat`. It accepts other bracket examples or a description, and looks for related claims near each term without prescribing headings or order.
+
+**AI1. What carries over from Amendment 33?** `test_a3436_blank`, `_unknown`, `_absent` and `_boundaries` assume one separate notice per nonempty survey section, with the given words even for a single entry. `_final`, `_template` and `_failure` compare the red ending with the output directory normalized and equal path lengths to preserve wrapping.
+
+**AJ1. Must a language with spaces be quoted?** `test_a3436_language` assumes both quoted and unquoted names inside the option are accepted as one argument, preserving case and accents. `_configuration` assumes omission leaves the configuration in charge without an explicit `--language`. No Stata-specific validation of malformed names is assumed.
