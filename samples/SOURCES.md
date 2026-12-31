@@ -12,6 +12,9 @@ downloaded into `raw/`, which is not versioned.
 | `ethiopia_mnh_facility.xlsx` | Additional file 2 (MOESM2), same article | CC BY 4.0 | No settings sheet. Data: MOESM6. |
 | `ethiopia_mnh_exit_interview.xlsx` | Additional file 3 (MOESM3), same article | CC BY 4.0 | As published, has an unmatched `end group` (row 186). Data: MOESM7. |
 
+`ethiopia_migration_household.xlsx` is not as published: the names of the enumerators and of the
+contact persons, and the phone numbers, were replaced by neutral ones.
+
 ## Re-downloading the raw data
 
 ```
