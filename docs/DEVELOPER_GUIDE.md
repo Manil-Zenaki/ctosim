@@ -131,6 +131,7 @@ and the same for the back-check's form (`Back-check form: ...`):
 | `ANSWERS ERASED BY THE FORM` | an answer that its question no longer offers: erased when the form is finalised (choice filter), kept but inconsistent (`search()`), pre-filled but not selected, or at risk because of the order of the calculations |
 | `NOTES THAT BLOCK THE FORM` | a required note still shown at the end: the form cannot be finalised |
 | `ANSWERS THAT DO NOT FOLLOW A CORRECTION` | not met in the run, but possible: a question filled in once by a calculation, a repeat whose count can go down (spec 10, Amendments 14 and 15), a repeat whose instances move to another choice (Amendment 18) |
+| `REPEAT INSTANCES THAT MAY NEVER BE ASKED` | a relevance on `begin repeat` that can hide an instance before others: SurveyCTO stops there (spec 10, Amendment 19) |
 | `WHAT ALWAYS STAYS BLANK` | a `background` date or time, one instance taken with brackets (spec 10, Amendment 16) |
 | `CHOICE FILTERS ON AN UNKNOWN COLUMN` | a filter on `value`, or on a column that the list does not have (spec 10, Amendment 17) |
 | `Unsatisfied constraints` | a constraint that no answer met |
@@ -142,8 +143,10 @@ line, then `protection` lines with text to copy (spec 10, Amendment 12; tried on
 phone: `samples/essai_terrain/FINDINGS_PROTECTIONS.md`). When a field is blank because of another problem of the report, that line
 says which one to correct first. `ChoiceWatch` finds the two problems on
 choices during the walk and `FormWalker` does what a phone does with them
-(spec 07, Amendment 19; `samples/essai_terrain/FINDINGS.md`). A filter that uses
-`random()` is not checked: a warning names the question. `FormExpressions` gives
+(spec 07, Amendment 19; `samples/essai_terrain/FINDINGS.md`). The list of a filter
+that changes by itself (`now()`, `today()`, `duration()`, `random()`, `uuid()`) is made
+again each time the question is asked and at finalisation (spec 07, Amendment 28); a warning
+names the questions that use `random()`. `FormExpressions` gives
 back the expressions of the XLSForm. At a finalisation, `FormWalker` goes back from a
 blocking note to the `search()` questions it is about; other blocking notes change the
 data only with a rule in `repairs` (spec 07, Amendment 21). Before suggesting a

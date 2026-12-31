@@ -40,7 +40,7 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 | `text audit` with `p=` below 100 | 0 | the cell of a submission without a file |
 | `index()`, `position(..)` after an instance is removed | 30 | seen twice: 1 and 3 for the two that remain. Not simulated: ctosim removes no instance |
 | `area()` of a geopoint repeated for each corner of a plot | 1 | the value, also with fewer than three corners |
-| `today()`, `now()` or `random()` in a choice filter | 0 | when the list is made again. ctosim keeps it while the enumerator moves in the form, until a field of the filter changes; when the form is finalised it evaluates the filter again and erases an answer that is no longer offered (not with `random()`). Trial: questions 6 to 10 of `ctosim_essai_suivi.xlsx` |
+| `once()` to keep the value of a filter that changes by itself | 0 | advised by the report, not tried |
 | `geoshape`, closed `geotrace` | 0 | whether the first point is repeated at the end; `area()` of both (an open `geotrace` is verified) |
 | `distance-between()`, `short-geopoint()` | 0 | the values |
 | Order of the calculations | 48 | whether an answer can be erased by it on a phone: kept 7 times of 7 |
@@ -78,6 +78,10 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
   exported nor counted (`ctosim_essai_roster2.xlsx`).
 - `version()`, the language of `choice-label()`, a filter `value != ${x}`, instances that take another choice
   when one is unticked (`samples/essai_fidelite/FINDINGS.md`).
+- A choice filter with `now()`, `today()`, `duration()`, `random()` or `uuid()`: the list is made again each
+  time the question is asked and at finalisation, which erases an answer no longer offered; a relevance on
+  `begin repeat` that hides an instance: the next ones are never made (`ctosim_essai_suivi.xlsx`,
+  `ctosim_essai_suivi2.xlsx`).
 - Text audits, with `eventlog;choices` and without any appearance but `p=100`; corrections after finalisation (Android).
 
 ## Next
@@ -86,5 +90,5 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
    `month-year`, `device-info()`.
 2. Also corrected on 2026-12-31: what the doubtful settings showed, the protection of a repeat
    in the report, `version()`, the language of the interview, `coalesce()` with more arguments.
-3. The trial forms `ctosim_essai_gps.xlsx` and `ctosim_essai_suivi.xlsx`, to be filled in.
+3. The trial form `ctosim_essai_gps.xlsx`, to be filled in.
 4. Compare the same answers in SurveyCTO and in ctosim, question by question.

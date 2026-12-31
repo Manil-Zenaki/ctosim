@@ -547,7 +547,7 @@ A26-27, 08, 10 A15-18, 11 A34-36):
 - `language` in the configuration, `--language`, `language()` in Stata: the language of `choice-label()`.
 - The report recommends the relevance on `begin repeat` itself, tried on SurveyCTO, and names what always
   stays blank, the filters on an unknown column (`value` included) and the repeats whose instances
-  move to another choice. The protection of these is still to be tried (`ctosim_essai_suivi.xlsx`).
+  move to another choice. (Protection corrected later the same day, below.)
 
 Java 17739, Stata 358 and Python 1134 tests green (disputes 03, 05, 06, 07, 09, 10 and 11 upheld).
 
@@ -558,6 +558,22 @@ engine keeps a list of choices until a field of its filter changes: time alone d
 except when the form is finalised (not compared with SurveyCTO: added to the "suivi" trial). On 12 private forms, data identical before and after.
 
 Java 17806, Stata 358 and Python 1176 tests green (disputes 02 and 06 upheld).
+
+Same day, evening, **after the "suivi" and "suivi2" trials** (specs 07 A28, 10 A19-20, 11 A37;
+`samples/essai_fidelite/FINDINGS.md`):
+
+- A choice filter that changes by itself (`now()`, `today()`, `duration()`, `random()`, `uuid()`)
+  has its list made again each time the question is asked and when the form is finalised, also
+  with `random()`: an answer that is no longer offered is erased.
+- The protection of repeats whose instances move to another choice is a group inside the repeat,
+  not a relevance on `begin repeat`, which loses the instances after a hidden one.
+- New section `REPEAT INSTANCES THAT MAY NEVER BE ASKED`, and `r(neverasked)` in Stata.
+- The report no longer says that a choice is missing from its list when the filter uses no column.
+- The `once()` protection that the report advises is not tried on SurveyCTO.
+
+On 64 forms (two others are invalid as published), data identical before and after, except the two trial forms, as expected.
+
+Java 17907, Stata 376 and Python 1176 tests green (disputes 07, 10 and 11 upheld).
 
 ## Waiting on the project owner
 
