@@ -1,0 +1,24 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head>
+    <h:title>Attached filter</h:title>
+    <model>
+      <instance><data id="filter_lookup"><pick/></data></instance>
+      <instance id="pool">
+        <root>
+          <item><name>a</name><label>First</label></item>
+          <item><name>b</name><label>Second</label></item>
+          <item><name>c</name><label>Third</label></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/pick" type="select1"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/pick">
+      <label>Eligible</label>
+      <itemset nodeset="instance('pool')/root/item[pulldata('filter_map', 'allow', 'code', name) = 'yes']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>

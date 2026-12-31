@@ -1,0 +1,46 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Same expression in a calculation and in a predicate</h:title>
+    <model>
+      <instance>
+        <data id="filter_functions">
+          <tick>3</tick><source/><blank/><info/><expected/><pick/>
+          <row jr:template=""><score/><kind/></row>
+          <row><score>10</score><kind>odd</kind></row>
+          <row><score>20</score><kind>even</kind></row>
+          <row><score>30</score><kind>odd</kind></row>
+        </data>
+      </instance>
+      __OPTIONS__
+      <bind nodeset="/data/tick" type="int"/>
+      <bind nodeset="/data/source" type="select1" relevant="/data/tick > 0"/>
+      <bind nodeset="/data/blank" type="string"/>
+      <bind nodeset="/data/info" type="string" calculate="device-info()"/>
+      <bind nodeset="/data/expected" type="string" calculate="__EXPRESSION__"/>
+      <bind nodeset="/data/pick" type="select1"/>
+      <bind nodeset="/data/row/score" type="int"/>
+      <bind nodeset="/data/row/kind" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/tick"><label>Number</label></input>
+    <select1 ref="/data/source">
+      <label>Fruit</label>
+      <item><label>Pêche</label><value>p</value></item>
+    </select1>
+    <select1 ref="/data/pick">
+      <label>Filtered</label>
+      <itemset nodeset="instance('options')/root/item[name = __EXPRESSION__]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <group ref="/data/row">
+      <label>Scores</label>
+      <repeat nodeset="/data/row">
+        <input ref="/data/row/score"><label>Score</label></input>
+        <input ref="/data/row/kind"><label>Kind</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

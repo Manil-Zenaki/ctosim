@@ -370,3 +370,13 @@ everything outside a `today` field stays as it was (36).
 37. Do ordinary sessions and simulations missing `deviceid` share one default? In `SimulatedSessionDeviceInfoTest`, the omitted-ID and interleaved-session tests read “always the same text” as one shared default. The empty-ID test checks format and stability only, leaving equality with the default open.
 
 38. How should whole numbers and nonempty parts be recognized? The format checks in `SimulatedSessionDeviceInfoTest` accept one or more unsigned decimal digits (including zero and leading zeros) for each number and any nonempty brand and model without a pipe.
+
+39. Does the opening rule of Amendment 10 include `duration()`, `username()` and `uuid(length)`? I assumed their calculation rules carry over in the clock and properties test of `SimulatedChoiceFilterTest` and the short identifier cases of `SimulatedChoiceFilterRandomTest`.
+
+40. How often does a predicate draw? The subset, ordinary-session and replay tests in `SimulatedChoiceFilterRandomTest` assume fresh draws per candidate and per evaluation, including a fresh `random()` subset on revisiting a question (spec 07). They use broad bounds around half for the two equal halves of each range or alphabet, allowing chance collisions.
+
+41. Do “other random values” include other filters and unseeded choice shuffles? The two filter-removal tests in `SimulatedChoiceFilterRandomTest` assume both stay unchanged when a predicate is removed and navigation stays the same.
+
+42. Does a secondary instance item count as a repeat for `index()`? The calculation comparison in `SimulatedChoiceFilterFunctionsTest` assumes a question outside form repeats sees 1 for every candidate. The wrong-arity cases assume the predicate is evaluated when requesting choices.
+
+43. How should the warning about unchecked answers be phrased? The walker warning test in `SimulatedChoiceFilterTest` accepts English wording indicating an omitted check or validation, without requiring an exact sentence.

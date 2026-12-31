@@ -1,0 +1,52 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Session draws in predicates</h:title>
+    <model>
+      <instance>
+        <data id="filter_draws">
+          <tick>1</tick><coin/><token/><code/><shuffled/>
+          <draw/><id/><shortid/><sticky/><meta><instanceID/></meta>
+        </data>
+      </instance>
+      <instance id="pool"><root>__ITEMS__</root></instance>
+      <bind nodeset="/data/tick" type="int"/>
+      <bind nodeset="/data/coin" type="select1"/>
+      <bind nodeset="/data/token" type="select"/>
+      <bind nodeset="/data/code" type="select1"/>
+      <bind nodeset="/data/shuffled" type="select"/>
+      <bind nodeset="/data/draw" type="decimal" calculate="if(/data/tick > 0, random(), 0)"/>
+      <bind nodeset="/data/id" type="string" calculate="if(/data/tick > 0, uuid(), '')"/>
+      <bind nodeset="/data/shortid" type="string" calculate="if(/data/tick > 0, uuid(12), '')"/>
+      <bind nodeset="/data/sticky" type="decimal" calculate="once(random())"/>
+      <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/tick"><label>Code length</label></input>
+    <select1 ref="/data/coin">
+      <label>Random fraction</label>
+      <itemset nodeset="instance('pool')/root/item__COIN__">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select ref="/data/token">
+      <label>UUID</label>
+      <itemset nodeset="instance('pool')/root/item__TOKEN__">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+    <select1 ref="/data/code">
+      <label>Short identifier</label>
+      <itemset nodeset="instance('pool')/root/item__CODE__">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select ref="/data/shuffled">
+      <label>Independent shuffle</label>
+      <itemset nodeset="randomize(instance('pool')/root/item)">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+  </h:body>
+</h:html>
