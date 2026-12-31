@@ -995,3 +995,7 @@ Amendment 33:
   again each time the question is asked and when the form is finalised, so that the answer can
   be erased (spec 07, Amendment 28), and gives the protection: keep the value in a `calculate`
   with `once()`, and use that field in the filter.
+
+Clarification (Amendment 37): questions AK1 and AK2 were reviewed one by one and confirmed: the
+same words for a single entry and an unchanged final message, also after an import error (AK1);
+free wording and order of the help (AK2).

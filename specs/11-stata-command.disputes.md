@@ -977,3 +977,22 @@ Amendment 15 replaces. The rest of the tests of Amendment 33 is not disputed.
    putting the condition on the repeat itself. Amendment 34 preserves
    Amendment 33's rule that the section stays hidden, so `follow33-log.do`
    now flags the new line if it appears in the output.
+
+## Dispute: Amendment 37
+
+**1. A work file created twice.** Three tests stop with `r(602)`, "file already exists", after
+`never37_hidden` or `never37_notice` has passed and before the next check looks at anything:
+
+- `test_a37_boundaries.do`: `n32_sections("near",2)` calls `fp30_output`, which creates
+  `near.visible`, already created by `never37_hidden("near")`;
+- `test_a37_hidden.do`: `fp30_output("both")` creates `both.visible`, already created by
+  `never37_hidden("both")`;
+- `test_a37_notice.do`: `f33_notice("many",3)` calls `f33_plain`, which creates `many.plain`,
+  already created by `never37_notice("many",12)`.
+
+The helpers can be called only once for one run. The output of the command in the logs has the
+expected lines. The expectations are not disputed.
+
+**2. The former help sentence.** `test_erase31_random.do` still requires the help to say that a
+filter using `random()` is not checked (Amendment 31). Amendment 37 replaces it: "The help file no
+longer says that a filter with `random()` is not checked."
