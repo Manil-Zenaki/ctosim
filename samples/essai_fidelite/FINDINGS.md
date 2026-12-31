@@ -180,3 +180,19 @@ One pass on the phone, one on the web, 2026-12-31.
 - **Phone, `random()`:** the first display had 1 2 6 7 8 11 12; the text audit, after a return to the
   question, has 1 2 5 6 7 8. The filter was therefore evaluated again there too, no answer having
   changed. The return to a question with `now()` was not tried on the phone (`ctosim_essai_suivi2.xlsx`).
+
+## A first product left unticked (`ctosim_essai_suivi2.xlsx`)
+
+Phone pass, screens of 2026-12-31 (the web pass and the export are awaited).
+
+| Ticked | Relevance on the repeat | Relevance on a group inside |
+|---|---|---|
+| product 3 only | no instance, sum 0 | 33, 3 instances |
+| products 1 and 3 | 21 only, 1 instance | 31 33, 3 instances |
+
+- **The app does what JavaRosa and ctosim do:** the instances after one that is not relevant are never
+  made. A relevance `selected(..., index())` on the repeat loses the answers of the products after a gap;
+  on a group inside the repeat it does not, but `count()` and `join()` see all the products.
+- **The phone makes the list of a filter again on a return,** as the web does: `now()` offered minute 0,
+  then minute 2, not ticked; the last screen shows the answer blank. `random()` offered other numbers,
+  and the answer, still offered, was kept.
