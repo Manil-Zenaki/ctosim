@@ -1874,3 +1874,13 @@ stays after a reopening (119).
 136. Does the return of relevance during repair restore an earlier edit even when the override would now give another value? `anAnswerHiddenByOneRepairReturnsWithItsOriginalValueAfterTheNext` and `returningToAnEditedQuestionRestoresTheEditWithoutRunningItsOverrideAgain` assume Amendment 25 preserves the prior valid answer across the intervening loss of relevance, including when it came from an expression.
 
 137. Does a kept calculated answer qualify as an answer for correction and as a repair target without an explicit fix? `anEditableCalculationCanItselfBeCorrectedAndItsReadersFollow` and `ordinaryRepairDiscoveryCanTargetAnEditableCalculatedAnswer` assume yes. The exclusions for calculations in spec 13 Amendment 8 and spec 07 Amendment 14 leave these editable questions eligible even though keeping them did not increase `answered()`.
+
+138. Does an undisplayed date or time keep a default even when its constraint rejects it? `constraintsOnUndisplayedDefaultsCannotTriggerReansweringOrClearing` assumes yes, since Amendment 5 checks questions the walker meets and Amendment 26 says it never meets these controls.
+
+139. Does a background calculation follow later changes to its inputs? `backgroundCalculationsStillFollowALaterAnswerAndFeedTheirReaders` assumes yes, since the question is never reached and therefore never freezes under Amendment 25.
+
+140. Can a correction explicitly supply ten digits? `aCorrectionValueGivenByTheUserMayBeTenDigits` treats the correction's `value` as configuration supplied by the user, while `aDrawnCorrectionWithOnlyAnOversizedAlternativeFailsWithoutReopening` applies the nine-digit limit to a replacement the walker chooses.
+
+141. How does the limit affect outlier eligibility? The three outlier tests in `FormWalkerAmendment26IntegerChangesTest` assume spec 14 tries only the legal part of the interval, including a lone endpoint, and uses its usual fallback when no legal outlier remains.
+
+142. Does a reopening replace the phone log with a single two-line log for both sessions? `aCorrectionRefreshesTheLogAndItsReadersUsingBothSessionsButNoClosedTime` assumes the last finalisation uses the combined screen time defined by spec 13 Amendment 8 and excludes the intervening closed time.

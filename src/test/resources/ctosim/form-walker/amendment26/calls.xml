@@ -1,0 +1,20 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:ct="urn:ctosim:xforms">
+  <h:head><h:title>Phone log at finalisation</h:title><model>
+    <instance><data id="calls">
+      <calls/><decorated/><size/><first/><second/><elapsed/><talk/><meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/calls" type="string" calculate="phone-call-log()"/>
+    <bind nodeset="/data/decorated" type="string" calculate="concat('[', /data/calls, ']')"/>
+    <bind nodeset="/data/size" type="int" calculate="string-length(/data/decorated)"/>
+    <bind nodeset="/data/first" type="string" ct:minimum-seconds="91"/>
+    <bind nodeset="/data/second" type="string" ct:minimum-seconds="112"/>
+    <bind nodeset="/data/elapsed" type="int" calculate="duration()"/>
+    <bind nodeset="/data/talk" type="int" calculate="phone-call-duration()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/first"><label>First</label></input>
+    <input ref="/data/second"><label>Second</label></input>
+  </h:body>
+</h:html>

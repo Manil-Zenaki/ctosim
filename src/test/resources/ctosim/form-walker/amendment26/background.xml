@@ -1,0 +1,19 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:ct="urn:ctosim:xforms">
+  <h:head><h:title>Background controls</h:title><model>
+    <instance><data id="background">
+      <day/><clock/><shown/><violations/><elapsed/><meta><instanceID/></meta>
+    </data></instance>
+    <bind nodeset="/data/day" type="date" required="true()" ct:minimum-seconds="300"/>
+    <bind nodeset="/data/clock" type="time" required="true()" ct:minimum-seconds="400"/>
+    <bind nodeset="/data/shown" type="string" ct:minimum-seconds="90"/>
+    <bind nodeset="/data/violations" type="string" ct:speed-violations="list"/>
+    <bind nodeset="/data/elapsed" type="int" calculate="duration()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/day" appearance="background"><label>Day</label></input>
+    <input ref="/data/shown"><label>Shown</label></input>
+    <input ref="/data/clock" appearance="compact  background minimal"><label>Clock</label></input>
+  </h:body>
+</h:html>
