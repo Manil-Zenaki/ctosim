@@ -1022,3 +1022,59 @@ longer anywhere in the report" in Amendment 15 is about the protection of a coun
 protection of Amendment 18, not tried yet, does have the words `(not yet tried on
 SurveyCTO)` (81). The expressions of one row are in the order of Amendment 10, one line for
 each expression (83); the advice is free prose with the content required (84).
+
+## Amendment 19: instances that are never asked
+
+Trials on a phone and on the web (`samples/essai_fidelite/FINDINGS.md`): SurveyCTO makes the
+instances of a repeat one after the other, and stops at the first one that the relevance of the
+repeat hides. The next ones are never made, so their questions are never asked, without any
+message.
+
+### The protection of Amendment 18
+
+It put the condition on the repeat, which loses answers in this way. Its line becomes:
+
+```
+    protection, inside the repeat: a group around all its questions with relevance selected(${<name>}, <code of the instance>)
+```
+
+The words `(not yet tried on SurveyCTO)` are gone. The advice still says to repeat over all the
+choices of the list, with an instance code that depends on `index()` only. It also says that the
+condition must not be on the `begin repeat` row, and that `count()` of the repeat then counts all
+the choices, ticked or not. The protection of a count (Amendment 15) does not change: it hides
+only the last instances.
+
+### A new section
+
+It comes right after `ANSWERS THAT DO NOT FOLLOW A CORRECTION`, or in its place without one, and
+is absent when there is nothing to say. Rows, line breaks and the writing of expressions follow
+Amendments 1 and 10.
+
+```
+REPEAT INSTANCES THAT MAY NEVER BE ASKED: <F>
+  <repeat>, row <row>: the instances after a hidden one are never asked
+    relevance: <expression>
+    protection, inside the repeat: a group around all its questions with this relevance
+    to correct: <advice>
+```
+
+- It concerns a repeat with a count and at least one question that the enumerator can answer,
+  whose own relevance depends on the instance: it calls `index()` or `position()`, or refers to a
+  field inside the repeat.
+- A relevance that can only hide the last instances is left out: one comparison `index() <= X`,
+  `index() < X`, `X >= index()` or `X > index()`, where `X` does not depend on the instance, alone
+  or joined with `and` to conditions that do not depend on the instance or are such comparisons.
+  `position(...)` counts as `index()`; brackets around a comparison or around the whole do not
+  matter.
+- `<F>` is the number of entries, in form order. A repeat can also have an entry in the section
+  before.
+- The advice says that `count()` of the repeat then counts the hidden instances too. Its wording is
+  otherwise free.
+- The back-check's form has the same section, at the same place among its own. As in Amendment 14,
+  the section adds no line on `out` and does not count for the line `Back-check form:`.
+
+### Answers erased by a filter that changes by itself
+
+In `ANSWERS ERASED BY THE FORM`, for a question whose filter changes by itself (spec 07, Amendment
+28), the advice says to keep the value in a calculated field with `once()` and to use that field in
+the filter. The other lines of the entry do not change.

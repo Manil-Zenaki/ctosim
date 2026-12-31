@@ -1597,3 +1597,52 @@ on a tablet that was not updated, `version()` and what depends on it follow the 
 besides the attribute of the root (144); an absent translation gives the default label for
 that choice only (145); for a form without named languages there is still one warning, with
 the language asked for (146).
+
+## Amendment 28: filters that change by themselves
+
+Trials on a phone and on the web (`samples/essai_fidelite/FINDINGS.md`) showed that SurveyCTO
+makes the list of a choice filter again each time that the question is displayed, and once more
+when the form is finalised. An answer that the new list does not hold is lost. This amendment
+replaces "Filters with `random()`" of Amendment 19.
+
+A filter **changes by itself** when it calls `now()`, `today()`, `duration()`, `random()` or
+`uuid()` directly. This amendment is about select questions with such a filter and without
+`search()`; rankings stay as they were. For all other questions nothing changes.
+
+### One list for each time the question is asked
+
+Each time that the interview asks the question, the filter is evaluated again, with the clock
+of that moment and, for `random()` and `uuid()`, new draws: the first time, when the enumerator
+is sent back to it at finalisation, when a repair asks it again, and when it is corrected (spec
+13, Amendment 8). The answer given is one of that list, and the question offers nothing when that
+list is empty (Amendments 18 and 20).
+
+A question that the enumerator only goes past, without being asked it again, keeps its answer
+until the finalisation.
+
+### Pre-filled answers
+
+"Pre-filled answers" of Amendment 19 also applies to filters with `random()`: the values that the
+list of that moment does not hold are removed.
+
+### Finalisation
+
+"Finalisation erases" of Amendment 19 also applies to filters with `random()`. At each attempt to
+finalise the form, the list of the question is drawn once, and the values that it does not hold
+are lost. There is one attempt, and another one each time that the enumerator has been sent back
+to a required question; an answer that is not required can therefore be lost at a later attempt.
+An answer held at the end was offered by the last list drawn at finalisation.
+
+### Records and warnings
+
+- `ERASED` and `PREFILLED` records are made for these questions as for the other filtered ones.
+  A filter with `random()` has no `ORDER` record.
+- The warning of `configWarnings()` on each question whose filter uses `random()` stays, at the
+  same place and in the same order. It names the question and `random()`, and now says that its
+  answers can be erased when the form is finalised, no longer that they are not checked.
+
+### Text audits
+
+With `choices` (spec 16), the lines of the question have the list from which the enumerator last
+answered, or had to answer, whatever visits are made when going back. Such visits still change no
+answer, and the submissions are still the same with and without `textAudits`.
