@@ -383,6 +383,31 @@ SUIVI_CHOICES = [
 ]
 
 
+def inside(rows, relevance):
+    """The same repeat with the relevance on a group around its question, not on the repeat."""
+    k = next(i for i, row in enumerate(rows) if row["type"] == "integer")
+    return [*rows[:k], dict(type="begin group", name="g_groupe", label="g_groupe", relevance=relevance), rows[k],
+            dict(type="end group", name="g_groupe"), *rows[k + 1:]]
+
+
+# The products ticked at first do not start the list: are the instances after a hidden one made?
+SUIVI2 = [
+    *SUIVI[:5],
+    dict(type="select_multiple produit", name="produits", label="2. Produits vendus (voir le mode d'emploi).",
+         required="yes"),
+    *kilos("p", 3, "CONDITION SUR LE ROSTER", 2, dict(repeat_count="3", relevance="selected(${produits}, index())"),
+           "index()"),
+    *inside(kilos("g", 4, "CONDITION SUR LE GROUPE", 3, dict(repeat_count="3"), "index()"),
+            "selected(${produits}, ${g_code})"),
+    dict(type="note", name="n_fin", label="5. RÉSUMÉ<br>" + followed("Roster", "p") + "<br>" + followed("Groupe", "g")),
+    dict(type="select_one minute", name="l_heure", label="6. HEURE. Faites une capture, puis cochez le choix affiché.",
+         choice_filter=MINUTE),
+    dict(type="select_one numero", name="l_hasard", label="7. HASARD. Faites une capture, puis cochez le premier choix.",
+         choice_filter="random() < 0.5"),
+    dict(type="note", name="n_listes", label="8. DERNIER ÉCRAN<br>heure [${l_heure}] hasard [${l_hasard}]"),
+]
+
+
 def write(name, title, version, survey_rows, choice_rows):
     wb = Workbook()
     survey = wb.active
@@ -410,6 +435,7 @@ def main() -> None:
     write("ctosim_essai_roster", "ctosim essai roster", "2612310001", ROSTER, FIDELITE_CHOICES[:3])
     write("ctosim_essai_roster2", "ctosim essai roster2", "2612310001", ROSTER2, FIDELITE_CHOICES[:2])
     write("ctosim_essai_suivi", "ctosim essai suivi", "2612310002", SUIVI, FIDELITE_CHOICES[:2] + SUIVI_CHOICES)
+    write("ctosim_essai_suivi2", "ctosim essai suivi2", "2612310001", SUIVI2, FIDELITE_CHOICES[:2] + SUIVI_CHOICES)
 
 
 if __name__ == "__main__":

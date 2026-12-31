@@ -155,3 +155,26 @@ these points to note:
   choice moves the next one into its instance, with the answers already given there. ctosim does the
   same, and the report names these repeats. The protection is to be tried with
   `ctosim_essai_suivi.xlsx`.
+
+## One instance for each product, and lists that change with time (`ctosim_essai_suivi.xlsx`)
+
+One pass on the phone, one on the web, 2026-12-31.
+
+- **The protection holds when all the products were ticked first.** After a product is unticked, the
+  kilos of the protected roster stay with their product, on the phone (final data) and on the web (each
+  step); they come back when the product is ticked again (web). In the other roster they move.
+- **The export numbers the instances that are left.** With products 1 and 3, the columns `p_..._2` hold
+  product 3: `p_index_2` and `p_code_2` are 3, `suivi_p_count` is 3. The code must be read, not the
+  column number.
+- **Not covered:** a first answer that leaves out an earlier product. In JavaRosa, the instances after
+  one that is not relevant are then never made (only product 3 ticked: no question at all). A relevance
+  on a group inside the repeat does not have this problem. `ctosim_essai_suivi2.xlsx` tries both.
+- **Web, choice filter with `now()` or `random()`:** the list is made again when the question is
+  displayed again, no answer having changed. An answer that it no longer holds is not ticked and is
+  lost. ctosim keeps the list.
+- **At finalisation (web):** `l_heure`, "10" on the last screen, is blank in the export, the minute
+  having changed; `l_heure_ref`, still offered, is kept. ctosim erases in the same way. On the phone
+  both are blank, but the values before finalisation were not recorded.
+- **Text audit:** with `choices`, every visit of a question has the choices of its last display, as in
+  spec 16.
+- **Not known:** whether the phone makes the list again on a return.
