@@ -996,3 +996,20 @@ expected lines. The expectations are not disputed.
 **2. The former help sentence.** `test_erase31_random.do` still requires the help to say that a
 filter using `random()` is not checked (Amendment 31). Amendment 37 replaces it: "The help file no
 longer says that a filter with `random()` is not checked."
+
+## Adjudication (2026-12-31, Amendment 37)
+
+1. **Duplicate work files accepted.** Amendments 33 and 37 require separate
+   notices and hidden report details. Amendment 32 still requires the blocking
+   notes to appear. The second write to each work file raised `r(602)` before
+   those checks could finish. `test_a37_hidden.do` now reads the existing
+   `both.visible`. The boundary and notice tests remove `near.visible` and
+   `many.plain`, respectively, before the next helper recreates them from the
+   original SMCL logs. All assertions remain in place.
+
+2. **Obsolete help expectation accepted.** Amendment 37 replaces Amendment
+   31's skipped check and warning with an explanation of when the choice list
+   is rebuilt and how an answer can be erased. Removed `test_erase31_random.do`.
+   `test_a37_help_random.do` already rejects the old claim, and
+   `test_a37_help_filters.do` and `test_a37_help_once.do` check the new
+   explanation and the protection using `once()` in a `calculate` field.
