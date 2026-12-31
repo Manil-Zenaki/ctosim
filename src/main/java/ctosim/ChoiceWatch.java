@@ -463,7 +463,8 @@ final class ChoiceWatch {
 
     private static XPathExpression parsed(String expression) {
         try {
-            return expression.isBlank() ? null : XPathParseTool.parseXPath(EngineExpressions.everywhere(expression));
+            return expression.isBlank() ? null : XPathParseTool.parseXPath(
+                    EngineExpressions.rewriteExpression(expression, new int[] {1_000_000, 1_000_000}, null));
         } catch (XPathSyntaxException e) {
             return null; // refused by the engine when the form was loaded, or not an expression
         }

@@ -51,8 +51,8 @@ import org.w3c.dom.NodeList;
  *   <li><b>{@code coalesce()} and {@code version()}.</b> The engine has both, the first with two
  *   arguments only and the second always blank, and custom functions cannot replace its own. More
  *   arguments become calls in each other, {@code coalesce(a, coalesce(b, c))}, and
- *   {@code version()} an internal function. This also applies to the choice filters and to the
- *   labels.</li>
+ *   {@code version()} an internal function. This also applies to the labels.</li>
+ *   <li><b>Choice filters.</b> All these rewrites apply to them, too.</li>
  *   <li><b>Counted repeats.</b> The engine creates the instances of a repeat with a count
  *   ({@code jr:count}) as it needs them, but keeps the instance written in the form's primary
  *   instance, so a count of 0 still left one instance. That initial instance is removed when the
@@ -123,7 +123,7 @@ final class EngineExpressions {
                 }
             }
         }
-        changed |= rewriteEverywhere(elements(doc, "itemset"), "nodeset");
+        changed |= rewriteFilters(elements(doc, "itemset"));
         changed |= rewriteEverywhere(elements(doc, "output"), "value");
         changed |= prefilledQuestions(doc, binds);
         changed |= dropCountedRepeatInstances(doc);
@@ -185,6 +185,25 @@ final class EngineExpressions {
                         changed = true;
                     }
                 }
+            }
+        }
+        return changed;
+    }
+
+    /**
+     * The choice filters (spec 06, Amendment 10). The numbers of their calls come from the question's
+     * path, so that a filter changes the random values of nothing else.
+     */
+    private static boolean rewriteFilters(List<Element> itemsets) {
+        boolean changed = false;
+        for (Element itemset : itemsets) {
+            String question = contextPath((Element) itemset.getParentNode(), "ref");
+            int first = 1_000_000 + (String.valueOf(question).hashCode() & 0xFFFFFF) * 64;
+            String before = itemset.getAttribute("nodeset");
+            String after = rewriteExpression(before, new int[] {first, first}, question);
+            if (!after.equals(before)) {
+                itemset.setAttribute("nodeset", after);
+                changed = true;
             }
         }
         return changed;
