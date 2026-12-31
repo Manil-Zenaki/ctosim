@@ -1,0 +1,26 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Random membership</h:title><model>
+    <instance><data id="draws">
+      <existing>pear</existing><obsolete>peach</obsolete><meta><instanceID/></meta>
+    </data></instance>
+    <instance id="fruit"><root>
+      <item><name>pear</name><label>Pear</label></item>
+    </root></instance>
+    <bind nodeset="/data/existing" type="select1"/>
+    <bind nodeset="/data/obsolete" type="select1"/>
+    <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <select1 ref="/data/existing"><label>Existing</label>
+      <itemset nodeset="instance('fruit')/root/item[random() &lt; 0.5]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/obsolete"><label>Obsolete</label>
+      <itemset nodeset="instance('fruit')/root/item[random() &lt; 0.5]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>

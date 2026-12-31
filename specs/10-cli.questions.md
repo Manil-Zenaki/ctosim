@@ -992,3 +992,7 @@ that gives the details (64); a question with `search()` shows only the search
 85. Does a zero count or a conditional read-only setting remove a risk when nobody answered in this run? `CliNeverAskedRelevanceTest` assumes the check is static as in Amendment 14. A count of zero is still a count, and a conditionally editable question still qualifies.
 
 86. How should tests recognize the free advice in Amendment 19? `CliNeverAskedReportTest` looks for `count(`, wording about hidden instances or unticked choices, and a warning against using `begin repeat` for the choice condition. `CliChangingFilterAdviceTest` looks for `once(` and guidance on using a calculated value in the filter. Equivalent prose may need review.
+
+87. How should tests distinguish the two kinds of free advice in Amendment 20? `CliChoiceMembershipTest` looks for the missing value, a reference to the list or choices, and wording about absence and addition. For a listed value it checks for the cause (pre-fill, finalisation or calculation order) and rejects claims of absence or instructions to add the choice. It follows question 86 for changing filters. Equivalent prose may need review.
+
+88. Which value controls the advice when a multiple selection loses both listed and unlisted values? The basket and reverse cases in `CliChoiceMembershipTest` use the first lost value in answer order, as for the heading and choice details in Amendment 10.

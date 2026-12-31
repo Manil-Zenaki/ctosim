@@ -1,0 +1,66 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Choice membership</h:title><model>
+    <instance><data id="membership">
+      <consent/><local>café</local><imported>café</imported><early>café</early>
+      <basket>keep café ghost</basket><reverse>keep ghost café</reverse>
+      <pick/><mirror/><caption/><finish/><meta><instanceID/></meta>
+    </data></instance>
+    <instance id="goods"><root>
+      <item><name>keep</name><label>Keep</label><blocked>no</blocked></item>
+      <item><name>café</name><label>Coffee</label><blocked/></item>
+    </root></instance>
+    <instance id="imports"><root>
+      <item><name>caféine</name><label>café</label></item>
+    </root></instance>
+    <instance id="fruit"><root>
+      <item><name>plum</name><label>Plum</label></item>
+    </root></instance>
+    <bind nodeset="/data/consent" type="string" calculate="'no'"/>
+    <bind nodeset="/data/local" type="select1"/>
+    <bind nodeset="/data/imported" type="select1"/>
+    <bind nodeset="/data/early" type="select1"/>
+    <bind nodeset="/data/basket" type="select"/>
+    <bind nodeset="/data/reverse" type="select"/>
+    <bind nodeset="/data/pick" type="select1" required="true()"/>
+    <bind nodeset="/data/mirror" type="string" calculate="if(/data/pick = 'plum', 'plum', 'old')"/>
+    <bind nodeset="/data/caption" type="string" calculate="jr:choice-name(/data/mirror, '/data/pick')"/>
+    <bind nodeset="/data/finish" type="select1" required="true()"/>
+    <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+  </model></h:head>
+  <h:body>
+    <select1 ref="/data/local"><label>Local</label>
+      <itemset nodeset="instance('goods')/root/item[ /data/consent  = 'yes']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/imported"><label>Imported</label>
+      <itemset nodeset="instance('imports')/root/item[ /data/consent  = 'yes']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/early"><label>Early</label>
+      <itemset nodeset="instance('goods')/root/item[ /data/finish  != 'yes']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select ref="/data/basket"><label>Basket</label>
+      <itemset nodeset="instance('goods')/root/item[blocked =  /data/consent  and string-length(string(now())) &gt;= 0]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+    <select ref="/data/reverse"><label>Reverse</label>
+      <itemset nodeset="instance('goods')/root/item[blocked =  /data/consent  and string-length(string(now())) &gt;= 0]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+    <select1 ref="/data/pick"><label>Pick</label>
+      <itemset nodeset="instance('fruit')/root/item[ /data/pick  != 'plum' or  /data/mirror  = 'plum']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/finish"><label>Finish</label>
+      <item><label>Yes</label><value>yes</value></item>
+    </select1>
+  </h:body>
+</h:html>

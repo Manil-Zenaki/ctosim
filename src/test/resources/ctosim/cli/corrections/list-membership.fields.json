@@ -1,0 +1,12 @@
+{"form_id":"membership","title":"Choice membership","fields":[
+  {"name":"consent","type":"calculate","xpath":"/data/consent","row":2},
+  {"name":"local","type":"select_one goods","xpath":"/data/local","row":3},
+  {"name":"imported","type":"select_one imports","xpath":"/data/imported","row":4},
+  {"name":"early","type":"select_one goods","xpath":"/data/early","row":5},
+  {"name":"basket","type":"select_multiple goods","xpath":"/data/basket","row":6},
+  {"name":"reverse","type":"select_multiple goods","xpath":"/data/reverse","row":7},
+  {"name":"pick","type":"select_one fruit","xpath":"/data/pick","row":8},
+  {"name":"mirror","type":"calculate","xpath":"/data/mirror","row":9},
+  {"name":"caption","type":"calculate","xpath":"/data/caption","row":10},
+  {"name":"finish","type":"select_one finish","xpath":"/data/finish","row":11}
+]}

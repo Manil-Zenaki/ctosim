@@ -1,0 +1,4 @@
+{"form_id":"draws","title":"Random membership","fields":[
+  {"name":"existing","type":"select_one fruit","xpath":"/data/existing","row":2},
+  {"name":"obsolete","type":"select_one fruit","xpath":"/data/obsolete","row":3}
+]}
