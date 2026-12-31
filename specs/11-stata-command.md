@@ -941,3 +941,10 @@ Clarification (Amendment 33): questions AG1-AG3 were reviewed one by one and con
 one line, only when the survey's form has entries, with the same words for a single one
 (AG1); the final message is unchanged apart from paths and line breaks (AG2); the wording
 and the grouping of the help are free (AG3).
+
+## Amendment 34: the protection of a repeat works on SurveyCTO
+
+The help file no longer says that the group inside the repeat, with a relevance on
+`index()`, has not been tried on SurveyCTO (Amendment 33). It says that, even with this
+group, `count()` of the repeat itself still counts the extra instances, and that the
+question that gives the count is to be used instead. The rest of Amendment 33 is unchanged.

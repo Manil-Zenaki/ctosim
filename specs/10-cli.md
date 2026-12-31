@@ -876,3 +876,24 @@ only under a condition can be changed (74); a repeat without any question to ans
 left out, and any call of `index()` or `position()` in these relevances is enough (75);
 questions are told apart by their paths, so a name can appear twice with two rows (76);
 the wording of the advice is free (77).
+
+## Amendment 15: the protection of a repeat works on SurveyCTO
+
+The protection of Amendment 14 was tried on SurveyCTO, on a phone and on the web
+(`samples/essai_fidelite/FINDINGS.md`): the extra instance is no longer displayed, its
+answers are blank in the export, and functions of its questions leave it out. But
+`count()` of the repeat itself still counts it.
+
+For a repeat, the two last lines of the entry become three:
+
+```
+    protection, inside the repeat: a group around all its questions with relevance index() <= <count>
+    still counted: count(${<repeat>}) counts the extra instances even so; use <count> instead
+    to correct: <advice>
+```
+
+- `<count>` is the same text in both lines, written as in Amendment 14; `<repeat>` is the
+  name of the repeat.
+- The words `(not yet tried on SurveyCTO)` are no longer anywhere in the report.
+- The new line is in every entry of a repeat, whether or not the form calls `count()`.
+- Nothing else of Amendment 14 changes, the back-check's form included.
