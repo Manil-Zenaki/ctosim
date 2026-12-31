@@ -4,11 +4,11 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class CliRepeatSubjectTest extends CliStaticReportSupport {
+class CliRepeatSubjectTest extends CliNeverAskedSupport {
     @Test void fallingCountsAndShiftingChoicesAreTwoDifferentRisksForOneRepeat() throws Exception {
         Run result = simulateForm("moving", 3, null);
         bothRisksThenBlankAndFilter(result.problems(), "");
-        assertEquals(1, result.report().stream().filter(line -> line.contains(UNTRIED)).count());
+        assertFalse(result.report().stream().anyMatch(line -> line.contains(UNTRIED)));
         noStaticNotice(result, false);
     }
 
@@ -57,8 +57,10 @@ class CliRepeatSubjectTest extends CliStaticReportSupport {
                 "    choice filter of pick, row 11: name = selected-at(${products}, position() - 1)",
                 "    depends on: products, row 2; extras, row 4");
         moveProtection(lines, "products");
+        lines.expect(NEVER + "1");
+        countAdvice(risk(lines, "details, row 5", "selected-at(${extras}, index() - 1) != ''"));
         lines.expect("Files:");
-        noStaticNotice(result, false);
+        noNotice(result, false);
     }
 
     @Test void onlyTheInnerRepeatOwnsItsCalculationAndItsOuterSelectIsExternal() throws Exception {

@@ -914,3 +914,32 @@ tried on SurveyCTO)`), which Amendment 19 replaces:
 `positionAloneQualifiesAndEachRepeatKeepsItsOwnDependenciesInFormOrder`,
 `onlyTheInnerRepeatOwnsItsCalculationAndItsOuterSelectIsExternal` and
 `countProtectionDoesNotPreventSubjectChangesEvenWhenThereAreNoInstances`.
+
+## Adjudication of the Amendment 19 dispute
+
+1. **Accept the cycle objection.** The clarification excludes a repeat's
+   reference to itself or its own field from successful simulations.
+   `CliNeverAskedRelevanceTest` now uses `position()` and `position(..)`
+   for valid comparisons and checks cyclic `position(.)` and `marker`
+   references as load failures under the CLI error rules (status 1, a
+   diagnostic, empty stdout and no report). In `CliNeverAskedReportTest`,
+   keep the answer-dependent count and use `index() != 2`. This protects
+   the count under Amendment 15 but can hide a middle instance under
+   Amendment 19. Only the latter section applies.
+
+2. **Accept both report corrections.** In `protectedCounts`, neither
+   `position() != 99` nor `(${size} > 0) and (index() > 0)` is an upper
+   bound of the kind Amendment 19 excludes. The check applies regardless
+   of the actual count. Expect `ownPosition` (row 6) then `nestedCall`
+   (row 9) in the new section for both forms, with the back-check prefix
+   on its heading only. Keep the absence of a count warning under
+   Amendment 15 and of any extra console line.
+
+3. **Accept the new choice protection in all five tests.** Amendment 19
+   puts `selected(...)` on a group inside the repeat and removes the
+   trial caveat. The shared check covers the exact line and the advice
+   about all choices, the index-only code, keeping the condition off
+   `begin repeat` and what `count()` includes. The count protection stays
+   on the repeat. In `subjectColumns`, also expect `details` (row 5) in
+   the new section before `Files:`. Its own relevance uses `index()` in
+   `selected-at()` and is not an upper bound, even with zero instances.

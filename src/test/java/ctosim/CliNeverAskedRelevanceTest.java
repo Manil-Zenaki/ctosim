@@ -28,10 +28,10 @@ class CliNeverAskedRelevanceTest extends CliNeverAskedSupport {
     @ParameterizedTest(name = "Safe upper bound or instance-independent relevance [{index}] {0}")
     @ValueSource(strings = {
             "index() <= $limit", "index() < 3", "$limit >= index()", "3 > index()",
-            "position() <= 2", "4 > position(.)",
+            "position() <= 2", "4 > position(..)",
             "((index() < ($limit + 1)))",
-            "($limit > 0) and (index() <= $limit) and (3 > position(.))",
-            "((position(.) < 4) and ($limit >= index())) and $limit != 0",
+            "($limit > 0) and (index() <= $limit) and (3 > position())",
+            "((position(..) < 4) and ($limit >= index())) and $limit != 0",
             "index() <= if($limit > 0, $limit, 1)",
             "$limit = 2", "true()", "contains('index() and position(.)', 'index')"
     })
@@ -45,18 +45,28 @@ class CliNeverAskedRelevanceTest extends CliNeverAskedSupport {
             "index() = 2", "index() != 2", "position() != 1", "position(..) > 1",
             "not(index() = 2)", "index() mod 2 = 1",
             "index() <= 1 or index() >= 3",
-            "(index() <= 3) and ($limit > 0) and (position(.) != 2)",
+            "(index() <= 3) and ($limit > 0) and (position() != 2)",
             "(index() > 1) and (index() < 4)",
-            "index() <= position(.) + 1", "index() <= $marker", "$marker > index()",
-            "$marker = 1", "($marker = 1) and (index() < 3)",
-            "index() <= if($marker = 1, 3, 0)"
+            "index() <= position(..) + 1", "index() <= if(position() = 1, 3, 0)"
     })
     void reportsTheWholeUnsafeConditionOncePerRepeat(String expression) throws Exception {
         var lines = survey(visits(expression)).problems();
         lines.expect(NEVER + "1");
-        risk(lines, "visits, row 17", expression.replace("$limit", "${limit}")
-                .replace("$marker", "${marker}"));
+        risk(lines, "visits, row 17", expression.replace("$limit", "${limit}"));
         lines.expect("Files:");
+    }
+
+    @ParameterizedTest(name = "Cyclic repeat relevance [{index}] {0}")
+    @ValueSource(strings = {
+            "4 > position(.)", "index() <= position(.) + 1",
+            "index() <= $marker", "$marker > index()", "$marker != 2",
+            "($marker = 1) and (index() < 3)", "index() <= if($marker = 1, 3, 0)"
+    })
+    void referencesToTheRepeatOrItsOwnFieldPreventLoading(String expression) throws Exception {
+        var input = visits(expression);
+        var result = simulate(input, output(), "-n", "1", "-s", "4711");
+        failureAt(result, input.form().getFileName().toString(), "load", "form", "parse", "cycle");
+        assertFalse(Files.exists(output().resolve("run-report.txt")));
     }
 
     @Test

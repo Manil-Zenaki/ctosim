@@ -35,6 +35,24 @@ abstract class CliNeverAskedSupport extends CliStaticReportSupport {
                 "-c", config(dir, "{\"backcheck\":{\"share\":1}}").toString());
     }
 
+    static void moveProtection(Lines lines, String field) {
+        lines.expect(GROUP + "relevance selected(${" + field + "}, <code of the instance>)");
+        String advice = guidance(lines);
+        mentions(advice, "choices?|options?|list|items?|codes?|values?");
+        mentions(advice, "\\ball\\b|every|each|whole|entire|full|complete|one per|one for");
+        mentions(advice, "index\\(\\)");
+        mentions(advice, "only|alone|sole|just|exclusiv|nothing else|independent|fixed|stable|constant");
+        mentions(advice, "begin[ _-]+repeat");
+        String prohibition = "(?:\\bnot\\b|never|avoid|don['’]t|mustn['’]t|off|instead of|remove|"
+                + "move .* from|away from|leave|forbid|without)";
+        mentions(advice, prohibition + ".*begin[ _-]+repeat|begin[ _-]+repeat.*"
+                + "(?:must not|should not|never|avoid|blank|empty|free of|wrong|unsafe|stops|loses)");
+        mentions(advice, "\\bcount\\s*\\(");
+        mentions(advice, "un(?:tick|check|select|mark|chosen)|not (?:tick|check|select|chosen|mark)"
+                + "|(?:tick\\w*|check\\w*|select\\w*|chosen|mark\\w*) or not|regardless|whether"
+                + "|even .*not|including .*hidden|irrespective");
+    }
+
     static String risk(Lines lines, String where, String expression) {
         lines.expect("  " + where + RISK,
                 "    relevance: " + expression,

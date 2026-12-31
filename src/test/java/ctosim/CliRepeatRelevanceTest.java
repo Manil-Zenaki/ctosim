@@ -4,19 +4,26 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class CliRepeatRelevanceTest extends CliStaticReportSupport {
-    @Test void aCallInTheRepeatRelevanceProtectsEvenWithoutGuardsOnItsChildren() throws Exception {
-        Run result = simulateForm("protectedCounts", 2, "small-counts");
-        result.problems().expect("Files:");
-        noStaticNotice(result, false);
+class CliRepeatRelevanceTest extends CliNeverAskedSupport {
+    private static void protectedCounts(Lines lines, String prefix) {
+        lines.expect(prefix + NEVER + "2");
+        countAdvice(risk(lines, "ownPosition, row 6", "position() != 99"));
+        countAdvice(risk(lines, "nestedCall, row 9", "(${size} > 0) and (index() > 0)"));
+        lines.expect("Files:");
     }
 
-    @Test void protectedRepeatsAreOmittedFromTheBackCheckToo() throws Exception {
+    @Test void protectedCountsCanStillHaveInstanceDependentRelevances() throws Exception {
+        Run result = simulateForm("protectedCounts", 2, "small-counts");
+        protectedCounts(result.problems(), "");
+        noNotice(result, false);
+    }
+
+    @Test void theBackCheckReportsOnlyTheTwoUnsafeRelevancesForProtectedCounts() throws Exception {
         Run result = simulateForm("known", 2, "check-static",
                 "--backcheck", form("protectedCounts").form().toString());
         result.problems().starting("Back-check: ");
-        result.after("  differences: ").expect("Files:");
-        noStaticNotice(result, true);
+        protectedCounts(result.after("  differences: "), CHECK);
+        noNotice(result, true);
     }
 
     @Test void outerGroupPartialCoverageAndAConstraintDoNotProtectTheRepeat() throws Exception {

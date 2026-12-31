@@ -30,16 +30,6 @@ abstract class CliStaticReportSupport extends CliCorrectionSupport {
         mentions(advice, "relevan|condition|expression|append|combin|add|join|conjunct");
     }
 
-    static void moveProtection(Lines lines, String field) {
-        lines.expect("    protection, one instance for each choice of the list: relevance selected(${" +
-                field + "}, <code of the instance>) " + UNTRIED);
-        String advice = guidance(lines);
-        assertTrue(advice.contains("index()"), advice);
-        mentions(advice, "choices?|options?|list|items?|codes?|values?");
-        mentions(advice, "\\ball\\b|every|each|whole|entire|full|complete|one per|one for");
-        mentions(advice, "only|alone|sole|just|exclusiv|nothing else|independent|fixed|stable|constant");
-    }
-
     static void unknown(Lines lines, String field, String columns, String expression) {
         lines.expect("  " + field + ": " + columns + " cannot be used in a filter and is always blank",
                 "    choice filter: " + expression);
