@@ -10,7 +10,7 @@ program define ctosim, rclass
     local idgiven = ustrregexm(`"`0'"', "(^|[ ,])id\(")
     syntax using/ [, N(string) SEED(string) CONFIG(string) SAVING(string) MEDIA(string) ///
         SERVER(string) DOFILE(string) REPLACE CLEAR FAKEPRELOAD ID(string) PROBLEMS EXPORTNOTES ///
-        BACKCHECK(string) TEXTAUDITS]
+        BACKCHECK(string) TEXTAUDITS LANGUAGE(string)]
     if `idgiven' {
         local idword `id'
         if !ustrregexm(`"`idword'"', "^\S+$") {
@@ -178,6 +178,7 @@ program define ctosim, rclass
     if `"`python'"' != "" local args `"`args' --python "`python'""'
     if "`fakepreload'" != "" local args `"`args' --fake-attachments"'
     if `idgiven' local args `"`args' --id "`idword'""'
+    if `"`language'"' != "" local args `"`args' --language "`language'""'
     if "`problems'" != "" local args `"`args' --problems"'
     if "`exportnotes'" != "" local args `"`args' --export-notes"'
     if "`textaudits'" != "" local args `"`args' --text-audits"'
@@ -213,6 +214,8 @@ program define ctosim, rclass
     local lostanswers 0
     local blockingnotes 0
     local notfollowing 0
+    local alwaysblank 0
+    local unknowncolumns 0
     local bcproblems 0
     local fakefiles ""
     local injected ""
@@ -271,10 +274,19 @@ program define ctosim, rclass
             local notfollowing = ustrregexs(1)
             local section ""
         }
+        else if ustrregexm(`"`macval(line)'"', "^WHAT ALWAYS STAYS BLANK: ([0-9]+)$") {
+            local alwaysblank = ustrregexs(1) // likewise (spec 11, Amendment 35)
+            local section ""
+        }
+        else if ustrregexm(`"`macval(line)'"', "^CHOICE FILTERS ON AN UNKNOWN COLUMN: ([0-9]+)$") {
+            local unknowncolumns = ustrregexs(1) // likewise (spec 11, Amendment 36)
+            local section ""
+        }
         else if ustrregexm(`"`macval(line)'"', "^Back-check form: (.+): ([0-9]+)$") {
             * the same sections for the back-check's form (spec 11, Amendment 30)
             local section ""
-            if !inlist(ustrregexs(1), "Repaired blocks", "ANSWERS THAT DO NOT FOLLOW A CORRECTION") {
+            if !inlist(ustrregexs(1), "Repaired blocks", "ANSWERS THAT DO NOT FOLLOW A CORRECTION", ///
+                "WHAT ALWAYS STAYS BLANK", "CHOICE FILTERS ON AN UNKNOWN COLUMN") {
                 local bcproblems = `bcproblems' + real(ustrregexs(2))
                 local section bcproblems
                 mata: _ctosim_line("err", st_local("line"))
@@ -318,6 +330,16 @@ program define ctosim, rclass
     if `notfollowing' > 0 {
         display as text "ctosim: " as result "`notfollowing'" as text ///
             " places of the form do not follow a correction; protections in " as result `"`report'"'
+    }
+
+    * ---- what is always blank (spec 11, Amendments 35 and 36) ----
+    if `alwaysblank' > 0 {
+        display as text "ctosim: " as result "`alwaysblank'" as text ///
+            " places of the form are always blank; corrections in " as result `"`report'"'
+    }
+    if `unknowncolumns' > 0 {
+        display as text "ctosim: " as result "`unknowncolumns'" as text ///
+            " choice filters use an unknown column; corrections in " as result `"`report'"'
     }
 
     * ---- text audits (spec 11, Amendment 29) ----
@@ -376,6 +398,8 @@ program define ctosim, rclass
     return scalar lostanswers = real("`lostanswers'")
     return scalar blockingnotes = real("`blockingnotes'")
     return scalar notfollowing = real("`notfollowing'")
+    return scalar alwaysblank = real("`alwaysblank'")
+    return scalar unknowncolumns = real("`unknowncolumns'")
     return local fakepreload `"`fakefiles'"'
     return scalar seed = real("`runseed'")
     return local form_id `"`form_id'"'

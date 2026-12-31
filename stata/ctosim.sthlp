@@ -30,6 +30,7 @@ XForm already converted ({cmd:.xml}) with its {cmd:.fields.json} file beside it.
 {synopt:{opt clear}}allow replacing the data in memory{p_end}
 {synopt:{opt fakepreload}}invent the preloaded files the form reads but {opt media()} lacks; see {help ctosim##fakepreload:Fictitious preload}{p_end}
 {synopt:{opt id(name)}}the question holding the survey id (household, respondent): each submission gets its own value; see {help ctosim##fieldwork:Fieldwork plan}{p_end}
+{synopt:{opt language(name)}}language in which the interviews are held, as in the columns {cmd:label:}{it:name} of the form; default: the form's default language{p_end}
 {synopt:{opt problems}}inject fieldwork problems on purpose and list them in an answer key; see {help ctosim##problems:Injected problems}{p_end}
 {synopt:{opt exportnotes}}add variables that tell which notes were displayed; see {help ctosim##notes:Display of the notes}{p_end}
 {synopt:{opt backcheck(filename)}}also simulate the back-check of the survey with this second form; see {help ctosim##backcheck:Back-checks}{p_end}
@@ -149,6 +150,7 @@ setting.
 {synopt:{cmd:corrections}}answers corrected after the interview: the questions whose answer is changed when the form is reopened; see {help ctosim##corrections:Answers corrected after the interview}{p_end}
 {synopt:{cmd:repairs}}repaired blocks: the answers changed when a question blocks the interview; see {help ctosim##repairs:Repaired blocks}{p_end}
 {synopt:{cmd:exportNotes}}{cmd:true} to export which notes were displayed, as option {opt exportnotes}; see {help ctosim##notes:Display of the notes}{p_end}
+{synopt:{cmd:language}}language of the interviews, as option {opt language()}: it changes the labels given by {cmd:choice-label()} and {cmd:jr:choice-name()}, not the answers{p_end}
 {synopt:{cmd:speedViolationRate}}probability of a speed violation on a field with a minimum time (default 0.1){p_end}
 {synopt:{cmd:repeats}}number of instances of repeats without a count (default 1 to 3){p_end}
 {synopt:{cmd:integerRange}, {cmd:decimalRange}}default bounds of numbers (0-100, 0-1000){p_end}
@@ -272,6 +274,8 @@ area and local place names, with {it:realistic.json}:{p_end}
 {synopt:{cmd:r(lostanswers)}}number of questions whose answers the form erases or may erase (0 when none){p_end}
 {synopt:{cmd:r(blockingnotes)}}number of blocking notes: required notes still shown at the end, so that the form cannot be finalised (0 when none){p_end}
 {synopt:{cmd:r(notfollowing)}}number of questions and repeats that do not follow a correction (0 when none){p_end}
+{synopt:{cmd:r(alwaysblank)}}number of places of the form that are always blank (0 when none); see {help ctosim##alwaysblank:What is always blank}{p_end}
+{synopt:{cmd:r(unknowncolumns)}}number of choice filters that use an unknown column (0 when none){p_end}
 {synopt:{cmd:r(problems)}}with injected problems: number of submissions that carry one{p_end}
 {synopt:{cmd:r(backchecks)}}with {opt backcheck()}: number of interviews checked{p_end}
 {synopt:{cmd:r(bcdifferences)}}with {opt backcheck()}: number of differences in the compared questions{p_end}
@@ -448,10 +452,36 @@ follows, but the enumerator can no longer change it.{p_end}
 
 {phang2}- When the count of a repeat goes down, for example from 3 to 2 persons,
 the third person is still displayed and stays in the data, where {cmd:sum()} and
-{cmd:join()} count it. Protection: inside the repeat, a group around all the
-questions, with the relevance {cmd:index() <= ${persons}}. This group has not yet been
-tried on SurveyCTO: try it on your form first. In the analysis, drop the instances
-beyond the count.{p_end}
+{cmd:join()} count it. Protection: write the relevance {cmd:index() <= ${persons}} on the
+{cmd:begin repeat} row itself. The extra instances are then neither displayed, exported
+nor counted. A group inside the repeat with this relevance is not enough: {cmd:count()} of
+the repeat still counts the extra instances.{p_end}
+
+{phang2}- When each instance of a repeat asks about one of the choices ticked in an
+earlier question, found with {cmd:selected-at()}, and one of these choices is
+unticked, the next choice takes its place and the answers already given there. The
+run report gives the protection.{p_end}
+
+
+{marker alwaysblank}{...}
+{title:What is always blank}
+
+{pstd}
+SurveyCTO accepts some settings that never work, without any message. {cmd:ctosim}
+names them in the run report, with the correction. They are not counted among the
+problems of the form.{p_end}
+
+{phang2}- A {cmd:date} or {cmd:time} question with the appearance {cmd:background} is never
+displayed, so it stays blank. Remove {cmd:background}, or use a {cmd:calculate}.
+Counted in {cmd:r(alwaysblank)}.{p_end}
+
+{phang2}- A reference to one instance of a repeat with brackets, such as {cmd:${age}[2]},
+gives a blank. Use {cmd:indexed-repeat()} instead. Counted in {cmd:r(alwaysblank)}.{p_end}
+
+{phang2}- A {cmd:choice_filter} on an unknown column, one that does not exist in the
+{cmd:choices} sheet, compares with a blank. The column {cmd:value} cannot be used in a
+filter either: copy the values into another column of {cmd:choices}, and filter on that
+column. Counted in {cmd:r(unknowncolumns)}.{p_end}
 
 
 {marker rankings}{...}
