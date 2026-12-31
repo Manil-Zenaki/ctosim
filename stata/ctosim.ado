@@ -212,6 +212,7 @@ program define ctosim, rclass
     local emptychoices 0
     local lostanswers 0
     local blockingnotes 0
+    local notfollowing 0
     local bcproblems 0
     local fakefiles ""
     local injected ""
@@ -265,10 +266,15 @@ program define ctosim, rclass
             local section blockingnotes
             mata: _ctosim_line("err", st_local("line"))
         }
+        else if ustrregexm(`"`macval(line)'"', "^ANSWERS THAT DO NOT FOLLOW A CORRECTION: ([0-9]+)$") {
+            * at risk, not a problem of the run: a single line below (spec 11, Amendment 33)
+            local notfollowing = ustrregexs(1)
+            local section ""
+        }
         else if ustrregexm(`"`macval(line)'"', "^Back-check form: (.+): ([0-9]+)$") {
             * the same sections for the back-check's form (spec 11, Amendment 30)
             local section ""
-            if ustrregexs(1) != "Repaired blocks" {
+            if !inlist(ustrregexs(1), "Repaired blocks", "ANSWERS THAT DO NOT FOLLOW A CORRECTION") {
                 local bcproblems = `bcproblems' + real(ustrregexs(2))
                 local section bcproblems
                 mata: _ctosim_line("err", st_local("line"))
@@ -306,6 +312,12 @@ program define ctosim, rclass
     if "`injected'" != "" {
         display as text "ctosim: " as result "`injected'" as text ///
             " submissions with an injected problem; answer key: " as result `"`answerkey'"'
+    }
+
+    * ---- what does not follow a correction (spec 11, Amendment 33) ----
+    if `notfollowing' > 0 {
+        display as text "ctosim: " as result "`notfollowing'" as text ///
+            " places of the form do not follow a correction; protections in " as result `"`report'"'
     }
 
     * ---- text audits (spec 11, Amendment 29) ----
@@ -363,6 +375,7 @@ program define ctosim, rclass
     return scalar emptychoices = real("`emptychoices'")
     return scalar lostanswers = real("`lostanswers'")
     return scalar blockingnotes = real("`blockingnotes'")
+    return scalar notfollowing = real("`notfollowing'")
     return local fakepreload `"`fakefiles'"'
     return scalar seed = real("`runseed'")
     return local form_id `"`form_id'"'

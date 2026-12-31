@@ -271,6 +271,7 @@ area and local place names, with {it:realistic.json}:{p_end}
 {synopt:{cmd:r(emptychoices)}}number of select questions that had no choice to offer (0 when none){p_end}
 {synopt:{cmd:r(lostanswers)}}number of questions whose answers the form erases or may erase (0 when none){p_end}
 {synopt:{cmd:r(blockingnotes)}}number of blocking notes: required notes still shown at the end, so that the form cannot be finalised (0 when none){p_end}
+{synopt:{cmd:r(notfollowing)}}number of questions and repeats that do not follow a correction (0 when none){p_end}
 {synopt:{cmd:r(problems)}}with injected problems: number of submissions that carry one{p_end}
 {synopt:{cmd:r(backchecks)}}with {opt backcheck()}: number of interviews checked{p_end}
 {synopt:{cmd:r(bcdifferences)}}with {opt backcheck()}: number of differences in the compared questions{p_end}
@@ -429,6 +430,28 @@ the enumerator.{p_end}
 {phang2}- {cmd:choices sheet:} and {cmd:attached file:} the cell to fill in, or the
 rows to add so that there is always something to choose. When a required question
 offers nothing, the form cannot be finalised.{p_end}
+
+
+{marker notfollowing}{...}
+{title:Answers that do not follow a correction}
+
+{pstd}
+Some forms leave the data wrong, without any message, when the enumerator goes back
+to change an earlier answer. {cmd:ctosim} names every such place in the run report,
+even when nothing happened in the run. {cmd:r(notfollowing)} gives the number of
+these questions and repeats. They are not counted among the problems of the form.{p_end}
+
+{phang2}- A question filled in by a calculation that the enumerator can change is
+calculated once. When the answers it comes from are corrected later, it keeps its
+old value. Protection: {cmd:read only} set to {cmd:yes}. The question then always
+follows, but the enumerator can no longer change it.{p_end}
+
+{phang2}- When the count of a repeat goes down, for example from 3 to 2 persons,
+the third person is still displayed and stays in the data, where {cmd:sum()} and
+{cmd:join()} count it. Protection: inside the repeat, a group around all the
+questions, with the relevance {cmd:index() <= ${persons}}. This group has not yet been
+tried on SurveyCTO: try it on your form first. In the analysis, drop the instances
+beyond the count.{p_end}
 
 
 {marker rankings}{...}
