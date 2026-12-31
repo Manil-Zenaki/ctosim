@@ -793,6 +793,9 @@ public final class Cli {
         for (String text : found.risks()) {
             line(r, text);
         }
+        for (String text : found.blanks()) {
+            line(r, text);
+        }
         if (!fakeNames.isEmpty()) {
             line(r, "Fictitious attachments: " + String.join(", ", fakeNames));
         }

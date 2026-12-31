@@ -98,7 +98,7 @@ final class FormProblems {
     /** Every section, each title after {@code prefix}. */
     List<String> all(String prefix) {
         List<String> all = new ArrayList<>();
-        for (List<String> section : List.of(blocking(), choices(), notes(), risks(), constraints(), repairs())) {
+        for (List<String> section : List.of(blocking(), choices(), notes(), risks(), blanks(), constraints(), repairs())) {
             section.forEach(line -> all.add(line.startsWith(" ") ? line : prefix + line));
         }
         return all;
@@ -135,6 +135,31 @@ final class FormProblems {
                 section.add(advice("if " + name + " must always agree with these answers, make it read only; if the "
                         + "enumerator must be able to change it, keep it and add a read-only question or a calculate with "
                         + "the same calculation, so that a difference can be seen"));
+            }
+        }
+        return lines(section);
+    }
+
+    /** What the form always leaves blank without a word (Amendment 16). */
+    List<String> blanks() {
+        List<String> section = new ArrayList<>();
+        List<FormExpressions.Blank> blanks = expressions.blanks();
+        if (!blanks.isEmpty()) {
+            section.add("WHAT ALWAYS STAYS BLANK: " + blanks.size());
+        }
+        for (FormExpressions.Blank blank : blanks) {
+            String title = title(blank.path().substring(blank.path().lastIndexOf('/') + 1), blank.path());
+            if (blank.appearance() != null) {
+                section.add(title + ": never displayed, so the enumerator never answers it");
+                section.add(INDENT + "appearance: " + blank.appearance());
+                section.add(advice("remove background from the appearance to ask the question, or replace it with a "
+                        + "calculate that takes the date and time of the interview, such as "
+                        + "once(format-date-time(now(), '%Y-%m-%d %H:%M'))"));
+            } else {
+                section.add(title + ": refers to one instance with brackets, which gives a blank");
+                blank.expressions().forEach((name, expression) -> section.add(INDENT + name + ": " + expression));
+                section.add(advice("use indexed-repeat() to take the value of one instance: indexed-repeat(${field}, "
+                        + "${repeat}, number of the instance)"));
             }
         }
         return lines(section);
@@ -423,7 +448,9 @@ final class FormProblems {
             section.add(title(first.field(), path) + ": " + first.constraint());
             section.add(INDENT + submissions(records.stream().map(UnsatisfiedConstraint::submission).toList()));
             optional(section, "in submission " + first.submission() + ": ", pairs(first.references()));
-            section.add(advice(constraintAdvice(first) + (attached(path) ? invented() : "")));
+            section.add(advice(constraintAdvice(first) + (expressions.integer(path)
+                    ? "; at most 9 digits can be typed in an integer question: use the type text, with the appearance "
+                    + "numbers, for longer numbers such as phone numbers" : "") + (attached(path) ? invented() : "")));
         });
         return lines(section);
     }
