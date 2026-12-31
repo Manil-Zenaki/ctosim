@@ -352,16 +352,35 @@ def followed(title, name):
             f"instances [${{{name}_instances}}] riz [${{{name}_riz}}]")
 
 
+MINUTE = "filter = substr(format-date-time(now(), '%M'), 1, 2)"  # the last digit of the minute
+
 SUIVI = [
-    *ROSTER[:5],
+    *ROSTER[:3],
+    dict(type="text audit", name="text_aud", appearance="p=100;eventlog;choices"),
+    ROSTER[4],
     dict(type="select_multiple produit", name="produits", label="2. Produits vendus. Cochez les trois.", required="yes"),
     *kilos("t", 3, "TÉMOIN", 1, dict(repeat_count="count-selected(${produits})"),
            "selected-at(${produits}, index() - 1)"),
     *kilos("p", 4, "PROTÉGÉ", 2, dict(repeat_count="3", relevance="selected(${produits}, index())"), "index()"),
-    dict(type="note", name="n_fin", label="5. DERNIER ÉCRAN<br>" + followed("Témoin", "t") + "<br>"
+    dict(type="note", name="n_fin", label="5. RÉSUMÉ<br>" + followed("Témoin", "t") + "<br>"
          + followed("Protégé", "p")),
+    # When is the list of a choice filter made again? None is required: a list may lose the answer.
+    dict(type="integer", name="declencheur", label="6. Tapez 1."),
+    dict(type="select_one minute", name="l_heure", label="7. HEURE. Notez le choix affiché, puis cochez-le.",
+         choice_filter=MINUTE),
+    dict(type="select_one minute", name="l_heure_ref",
+         label="8. HEURE et question 6. Notez le choix affiché, puis cochez-le.",
+         choice_filter=f"{MINUTE} and ${{declencheur}} != ''"),
+    dict(type="select_one numero", name="l_hasard", label="9. HASARD. Faites une capture, puis cochez le premier choix.",
+         choice_filter="random() < 0.5"),
+    dict(type="note", name="n_listes", label="10. DERNIER ÉCRAN<br>heure [${l_heure}] heure et question 6 "
+         "[${l_heure_ref}] hasard [${l_hasard}]"),
 ]
-SUIVI_CHOICES = [["produit", 1, "Tomates"], ["produit", 2, "Riz"], ["produit", 3, "Mangues"]]
+SUIVI_CHOICES = [
+    ["produit", 1, "Tomates"], ["produit", 2, "Riz"], ["produit", 3, "Mangues"],
+    *[["minute", 10 + k, f"Minute qui finit par {k}", None, k] for k in range(10)],
+    *[["numero", k, f"Numéro {k}"] for k in range(1, 13)],
+]
 
 
 def write(name, title, version, survey_rows, choice_rows):
@@ -390,7 +409,7 @@ def main() -> None:
           FIDELITE_CHOICES[:3] + FIDELITE_CHOICES[4:7])
     write("ctosim_essai_roster", "ctosim essai roster", "2612310001", ROSTER, FIDELITE_CHOICES[:3])
     write("ctosim_essai_roster2", "ctosim essai roster2", "2612310001", ROSTER2, FIDELITE_CHOICES[:2])
-    write("ctosim_essai_suivi", "ctosim essai suivi", "2612310001", SUIVI, FIDELITE_CHOICES[:2] + SUIVI_CHOICES)
+    write("ctosim_essai_suivi", "ctosim essai suivi", "2612310002", SUIVI, FIDELITE_CHOICES[:2] + SUIVI_CHOICES)
 
 
 if __name__ == "__main__":
