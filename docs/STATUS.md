@@ -536,6 +536,8 @@ audio audits, questions filled in once by a calculation, 0/1 columns with `searc
 submissions on these points. The report also names what does not follow a correction (specs 10 A14,
 11 A33). Its protection for repeats is still to be tried on SurveyCTO.
 
+Java 17388, Stata 338 and Python 1119 tests green (disputes 02, 03, 05, 07, 08 and 10 upheld).
+
 ## Waiting on the project owner
 
 - **Published** on 2026-10-11: https://github.com/Manil-Zenaki/ctosim
