@@ -39,7 +39,7 @@ class AnswerGeneratorRealisticDistributionTest {
         return Stream.of(Arguments.of(QuestionKind.INTEGER, -2.5, "-3"),
                 Arguments.of(QuestionKind.INTEGER, -0.5, "-1"),
                 Arguments.of(QuestionKind.INTEGER, -0.49, "0"),
-                Arguments.of(QuestionKind.INTEGER, 2147483648.5, "2147483649"),
+                Arguments.of(QuestionKind.INTEGER, 2147483648.5, "999999999"),
                 Arguments.of(QuestionKind.DECIMAL, -2.345, "-2.35"),
                 Arguments.of(QuestionKind.TEXT, -2.345, "-2.35"),
                 Arguments.of(QuestionKind.DECIMAL, -0.004, "0"),

@@ -77,3 +77,20 @@ check is unchanged.
    expects an `INTEGER` answer of 2147483649 from a distribution without spread, with the range
    -3000000000 to 3000000000. Amendment 7 reduces that range to nine digits, and its
    clarification (50) says that a distribution without spread is a draw: 999999999.
+
+## Adjudication of Amendment 7 (2026-12-31)
+
+1. **Upheld the missing import.** Added the static import of
+   `AnswerGeneratorTestSupport.override` in `AnswerGeneratorNineDigitRangeTest`.
+   Kept the assertion in `entirelyOutsideRangeWithNoIntegerStillRoundsItsMinimum`.
+   Amendment 7 preserves the range [999999999.6, 999999999.8] because it lies
+   entirely above L. It contains no integer, so the Numbers rule gives
+   `Math.round(min)`, or `1000000000`.
+
+2. **Upheld the correction to the zero-spread draw.** In
+   `AnswerGeneratorRealisticDistributionTest`, changed the expected integer
+   for a mean of `2147483648.5` to `999999999`. The configured range
+   [−3000000000, 3000000000] contains all of L, so Amendment 7 reduces it
+   to L. Clarification 50 treats a distribution with zero spread as a draw.
+   Under Amendment 3 the mean therefore moves to the upper endpoint before
+   rounding. The fixed-value exception does not apply.

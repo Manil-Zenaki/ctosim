@@ -21,6 +21,7 @@ import static ctosim.AnswerGeneratorTestSupport.assertRate;
 import static ctosim.AnswerGeneratorTestSupport.assertUniform;
 import static ctosim.AnswerGeneratorTestSupport.draws;
 import static ctosim.AnswerGeneratorTestSupport.generator;
+import static ctosim.AnswerGeneratorTestSupport.override;
 import static ctosim.ConstraintHintsAmendment2Support.hints;
 import static ctosim.QuestionKind.INTEGER;
 import static org.junit.jupiter.api.Assertions.*;
