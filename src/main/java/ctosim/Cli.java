@@ -33,6 +33,7 @@ public final class Cli {
             "      --python EXE        Python used to convert an XLSForm (default: $CTOSIM_PYTHON or python)",
             "      --fake-attachments  invent the attached files (preload) the form reads but the media lacks",
             "      --id NAME           question holding the survey id: each submission gets its own value",
+            "      --language NAME     language of the interviews, as in label:NAME (default: the form's default language)",
             "      --problems          inject fieldwork problems and list them in answer-key.csv",
             "      --export-notes      add columns that tell which notes were displayed, and count them in the report",
             "      --text-audits       write the text audits of a form that has a text audit field, in media/",
@@ -47,7 +48,7 @@ public final class Cli {
     private static final String DO_FILE = "ipabcstats.do";
     private static final Set<String> SIMULATED_FUNCTIONS = Set.of("duration", "username");
     private static final Set<String> OPTIONS = Set.of("-c", "--config", "-n", "--submissions", "-s", "--seed",
-            "-o", "--output", "-m", "--media", "--server", "--python", "--id", "--backcheck");
+            "-o", "--output", "-m", "--media", "--server", "--python", "--id", "--backcheck", "--language");
     /** Where the back-check's files go, in the output directory (spec 10, Amendment 8). */
     static final String BACK_CHECK = "backcheck";
     /** Where the text audits go (spec 16). */
@@ -75,7 +76,8 @@ public final class Cli {
 
     private record Options(Path form, boolean xlsx, Path config, Integer submissions, Long seed, Path output,
                            Path media, String server, String python, boolean fakeAttachments, String id,
-                           boolean problems, boolean exportNotes, boolean textAudits, Path backCheck) { }
+                           boolean problems, boolean exportNotes, boolean textAudits, Path backCheck,
+                           String language) { }
 
     /** Where fictitious attached files are written, in the output directory (spec 10, Amendment 2). */
     static final String FAKE_DIRECTORY = "attachments";
@@ -138,6 +140,7 @@ public final class Cli {
         boolean exportNotes = false;
         boolean textAudits = false;
         String backCheck = null;
+        String language = null;
         for (int i = 0; i < args.length; i++) {
             String arg = args[i];
             if (arg.equals("--fake-attachments")) {
@@ -190,6 +193,16 @@ public final class Cli {
                                     + value + "'");
                         }
                         id = value;
+                    }
+                    case "--language" -> {
+                        if (language != null) {
+                            throw new UsageException("option --language is given twice");
+                        }
+                        if (value.isEmpty() || EDGE_SPACE.matcher(value).find()) {
+                            throw new UsageException("--language must be a language without white space at its ends, not '"
+                                    + value + "'");
+                        }
+                        language = value;
                     }
                     case "--backcheck" -> {
                         if (backCheck != null) {
@@ -248,7 +261,7 @@ public final class Cli {
             python = env == null || env.isEmpty() ? "python" : env;
         }
         return new Options(formPath, xlsx, config == null ? null : Path.of(config), n, s, out, mediaDir, server, python,
-                fake, id, problems, exportNotes, textAudits, backCheck == null ? null : Path.of(backCheck));
+                fake, id, problems, exportNotes, textAudits, backCheck == null ? null : Path.of(backCheck), language);
     }
 
     private static boolean isXlsx(String form) {
@@ -274,6 +287,9 @@ public final class Cli {
         }
         if (o.id() != null) {
             config = config.withId(o.id());
+        }
+        if (o.language() != null) {
+            config = config.withLanguage(o.language()); // spec 10, Amendment 17
         }
         if (o.problems() && config.problems().isEmpty()) {
             config = config.withProblems(ProblemRates.defaults()); // spec 10, Amendment 5
@@ -777,6 +793,7 @@ public final class Cli {
         line(r, "Source: " + o.form().getFileName());
         line(r, "Configuration: " + (o.config() == null ? "defaults" : o.config().getFileName()));
         line(r, "Seed: " + config.seed());
+        config.language().ifPresent(language -> line(r, "Language: " + language));
         line(r, "Submissions: " + config.submissions());
         line(r, "Fieldwork: " + ISO.format(config.start()) + " for " + config.fieldworkDays()
                 + " days, time zone " + config.timeZone().getId());
@@ -794,6 +811,9 @@ public final class Cli {
             line(r, text);
         }
         for (String text : found.blanks()) {
+            line(r, text);
+        }
+        for (String text : found.filters()) {
             line(r, text);
         }
         if (!fakeNames.isEmpty()) {

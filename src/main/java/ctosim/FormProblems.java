@@ -98,7 +98,7 @@ final class FormProblems {
     /** Every section, each title after {@code prefix}. */
     List<String> all(String prefix) {
         List<String> all = new ArrayList<>();
-        for (List<String> section : List.of(blocking(), choices(), notes(), risks(), blanks(), constraints(), repairs())) {
+        for (List<String> section : List.of(blocking(), choices(), notes(), risks(), blanks(), filters(), constraints(), repairs())) {
             section.forEach(line -> all.add(line.startsWith(" ") ? line : prefix + line));
         }
         return all;
@@ -114,10 +114,14 @@ final class FormProblems {
     List<String> risks() {
         List<String> section = new ArrayList<>();
         List<FormExpressions.Risk> risks = expressions.risks();
-        if (!risks.isEmpty()) {
-            section.add("ANSWERS THAT DO NOT FOLLOW A CORRECTION: " + risks.size());
+        List<FormExpressions.Moving> moving = new ArrayList<>(expressions.moving());
+        if (!risks.isEmpty() || !moving.isEmpty()) {
+            section.add("ANSWERS THAT DO NOT FOLLOW A CORRECTION: " + (risks.size() + moving.size()));
         }
         for (FormExpressions.Risk risk : risks) {
+            while (!moving.isEmpty() && expressions.place(moving.get(0).path()) < expressions.place(risk.path())) {
+                moving(section, moving.remove(0));
+            }
             String name = risk.path().substring(risk.path().lastIndexOf('/') + 1);
             section.add(title(name, risk.path()) + (risk.repeat() ? ": its extra instances stay when the count goes down"
                     : ": filled in once from other answers, and can be changed"));
@@ -125,17 +129,65 @@ final class FormProblems {
             section.add(INDENT + "depends on: " + risk.dependsOn().stream()
                     .map(q -> q.substring(q.lastIndexOf('/') + 1) + row(rows.get(q))).collect(Collectors.joining("; ")));
             if (risk.repeat()) {
-                section.add(PROTECTION + "inside the repeat: a group around all its questions with relevance index() <= "
-                        + risk.term() + " (not yet tried on SurveyCTO)");
+                section.add(PROTECTION + "relevance of the repeat: index() <= " + risk.term());
                 section.add(advice("when an enumerator lowers the count, the extra instances of " + name + " are still "
-                        + "displayed, stay in the data and are counted by sum() and join(); hide their questions as "
-                        + "above, and in the analysis drop the instances beyond " + name + "_count"));
+                        + "displayed, stay in the data and are counted by sum() and join(); write this relevance on the "
+                        + "begin repeat row itself, not on a group inside, since count() would still count them"
+                        + (expressions.of(risk.path()).containsKey("relevance")
+                        ? "; the repeat already has a relevance: add this condition to it with and" : "")));
             } else {
                 section.add(PROTECTION + "read only: yes");
                 section.add(advice("if " + name + " must always agree with these answers, make it read only; if the "
                         + "enumerator must be able to change it, keep it and add a read-only question or a calculate with "
                         + "the same calculation, so that a difference can be seen"));
             }
+        }
+        moving.forEach(repeat -> moving(section, repeat));
+        return lines(section);
+    }
+
+    /** The entry of a repeat whose instances change subject (Amendment 18). */
+    private void moving(List<String> section, FormExpressions.Moving repeat) {
+        section.add(title(name(repeat.path()), repeat.path())
+                + ": its answers move to another choice when a choice is unticked");
+        for (FormExpressions.Moving.Use use : repeat.uses()) {
+            section.add(INDENT + use.name() + " of " + name(use.path()) + row(rows.get(use.path())) + ": " + use.expression());
+        }
+        section.add(INDENT + "depends on: " + repeat.dependsOn().stream().map(q -> name(q) + row(rows.get(q)))
+                .collect(Collectors.joining("; ")));
+        section.add(PROTECTION + "one instance for each choice of the list: relevance selected(${"
+                + name(repeat.dependsOn().get(0)) + "}, <code of the instance>) (not yet tried on SurveyCTO)");
+        section.add(advice("repeat over all the choices of the list, ticked or not, with an instance code that depends on "
+                + "index() only, and hide the instances of the choices that are not ticked with this relevance; each "
+                + "instance of " + name(repeat.path()) + " then keeps its choice when another one is unticked"));
+    }
+
+    private static String name(String path) {
+        return path.substring(path.lastIndexOf('/') + 1);
+    }
+
+    /** The choice filters on a column that does not exist (Amendment 17). */
+    List<String> filters() {
+        List<String> section = new ArrayList<>();
+        List<FormExpressions.UnknownColumns> found = expressions.unknownColumns();
+        if (!found.isEmpty()) {
+            section.add("CHOICE FILTERS ON AN UNKNOWN COLUMN: " + found.size());
+        }
+        for (FormExpressions.UnknownColumns question : found) {
+            section.add(title(name(question.path()), question.path()) + ": " + String.join(", ", question.columns())
+                    + " cannot be used in a filter and is always blank");
+            section.add(INDENT + "choice filter: " + question.filter());
+            List<String> advice = new ArrayList<>();
+            if (question.columns().contains("value")) {
+                advice.add("copy the values into another column of the choices sheet, such as code, and filter on that "
+                        + "column instead of value");
+            }
+            List<String> others = question.columns().stream().filter(column -> !column.equals("value")).toList();
+            if (!others.isEmpty()) {
+                advice.add("add the column " + String.join(", ", others) + " to the choices sheet, filled in for this "
+                        + "list, or correct its name in the filter");
+            }
+            section.add(advice(String.join("; ", advice)));
         }
         return lines(section);
     }
