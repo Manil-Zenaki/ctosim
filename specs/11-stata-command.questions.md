@@ -947,3 +947,7 @@ Answers to AE1 and AE2: confirmed; the example is only one way to say it.
 Answers to AH1, AI1 and AJ1: confirmed. The help may give the examples in other words, except
 `index() <= ${persons}` (AH1); the notices follow Amendment 33 (AI1); a language is accepted
 with or without quotes, and the simulator checks its name (AJ1).
+
+**AK1. Does Amendment 37 inherit the single-entry wording and final-message comparison of Amendment 33?** `test_a37_single` expects “never asked” even for one entry. `test_a37_final`, `_bc_final`, `_template` and `_failure` assume the red message stays the same apart from the path and wrapping, including after an import error.
+
+**AK2. How closely must the help follow the wording of the amendment?** `test_a37_help_*` allows paraphrases and any section order. It looks for related claims near one another, including the five function names together, and retains the literal `index() <= ${persons}` example from Amendment 34.
