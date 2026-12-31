@@ -1,0 +1,15 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head><h:title>Filtered placeholder</h:title><model>
+    <instance><data id="filtered-search"><pick/></data></instance>
+    <instance id="options"><root><item><name>code</name><label>title</label></item></root></instance>
+    <bind nodeset="/data/pick" type="string"/>
+  </model></h:head>
+  <h:body>
+    <select1 ref="/data/pick" appearance="search('drinks')">
+      <label>Drink</label>
+      <itemset nodeset="instance('options')/root/item[random() &lt; 0]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>

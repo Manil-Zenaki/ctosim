@@ -1892,3 +1892,11 @@ stays after a reopening (119).
 145. What counts as no translation for a choice? `aMissingTranslationFallsBackForJustThatItem` assumes an absent French itext entry uses the declared English default for that choice. It leaves an explicitly empty translation open.
 
 146. What should a form without itext list in a language warning? `aFormWithoutNamedTranslationsStillAcceptsAnswersInItsDefaultLanguage` assumes one warning naming the requested language, with no required wording for the empty list.
+
+147. What distribution should fresh filter draws have? `FormWalkerAmendment28DrawsTest` assumes independent uniform draws across candidates and evaluations, including a uniform first hex digit for a version-4 UUID. It leaves the random sequence unspecified.
+
+148. How many times is a required question asked again? `aReturnAfterRandomErasureMakesAFreshDrawAndChecksTheReplacementAgain` assumes a second return if the first replacement is erased, and that an empty return list ends the attempts for that question. It and `repeatedErasureStopsWithTheFirstLossAndARequiredWarning` leave the exact retry limit open.
+
+149. When does the correction screen first evaluate a filter? The correction tests in `FormWalkerAmendment28VisitsTest` assume that the 30–180 seconds spent reopening and finding the question have already accrued in `duration()` when the new choices are offered.
+
+150. How should the warning express the risk of erasure? `onlyDirectRandomCallsWarnOncePerQuestionAfterOtherWarningsInBodyOrder` accepts common English terms for losing answers at finalisation and rejects the former unchecked wording, without requiring an exact sentence.
