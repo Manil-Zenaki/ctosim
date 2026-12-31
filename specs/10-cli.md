@@ -1093,3 +1093,7 @@ the one for the cause of the entry, also when the filter uses no column of the l
 `random() < 0.5` or `${consent} = 'yes'`; the entry then has no `choice <value>` line. The advice
 of Amendment 19 on filters that change by themselves is added in both cases. The other lines do not
 change.
+
+Clarification (Amendment 20): questions 87 and 88 were reviewed one by one and confirmed. The
+advice stays free: tests look for its subjects (87). With several values lost, the first one, which
+the entry names, decides (88).

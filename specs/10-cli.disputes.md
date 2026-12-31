@@ -943,3 +943,12 @@ tried on SurveyCTO)`), which Amendment 19 replaces:
    on the repeat. In `subjectColumns`, also expect `details` (row 5) in
    the new section before `Files:`. Its own relevance uses `index()` in
    `selected-at()` and is not an upper bound, even with zero instances.
+
+## Dispute: Amendment 20, a word that ends with an accent
+
+`CliChoiceMembershipTest.aMatchingLabelAndAnExactValueOnAnotherListDoNotSupplyTheMissingChoice`
+fails in `CliCorrectionSupport.containsWord`, although the advice reads "the choice list of
+imported has no choice café: add it, ...". The helper searches `\bcafé\b`. Since JDK 19, `\b` is
+ASCII-only by default, so there is no boundary between `é` and `:`, neither of which is an ASCII
+word character. The pattern needs `Pattern.UNICODE_CHARACTER_CLASS` (or another way to delimit
+the word). The expectation itself is not disputed.
