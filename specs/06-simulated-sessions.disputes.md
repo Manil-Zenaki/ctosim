@@ -253,3 +253,11 @@ engine's own handling of the other `date` parameters is kept.
    was invalid in both cases. The revised test first loads the same fixture
    with `today`, then checks that loading fails for each disputed parameter.
    The amendment specifies neither an exception type nor a message.
+
+## Dispute: `phone-call-log()` in a simulated session (spec 07, Amendment 26)
+
+`SimulatedSessionContractTest.surveyCtoStubsComposeWithSimulatedFunctionsWithoutCallerConfiguration`
+expects a blank `phone-call-log()` in a simulated session that was just opened. Spec 07,
+Amendment 26, supersedes this: in an interview, the function gives two lines, `Form started||0`
+and `Form exited||<s>`, even when no time was spent (`noTimeOnScreenStillProducesBothLinesWithNoTrailingNewline`),
+and interviews are held in these sessions. The rest of the test is not concerned.
