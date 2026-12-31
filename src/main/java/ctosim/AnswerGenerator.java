@@ -20,6 +20,9 @@ import com.github.curiousoddman.rgxgen.RgxGen;
 /** Proposes an answer to one question. See specs/05-answer-generator.md. */
 public final class AnswerGenerator {
 
+    /** An integer question takes nine digits at most (spec 05, Amendment 7). */
+    static final long LARGEST_INTEGER = 999_999_999;
+
     private static final int FIRST_MINUTE = 6 * 60;
     private static final int LAST_MINUTE = 20 * 60;
 
@@ -54,6 +57,9 @@ public final class AnswerGenerator {
                 if (satisfiable(alternative, question.kind())) {
                     drawing.add(alternative);
                 }
+            }
+            if (drawing.isEmpty()) {
+                drawing.add(ConstraintHints.none());
             }
         }
         Set<String> first = new java.util.LinkedHashSet<>();
@@ -349,7 +355,7 @@ public final class AnswerGenerator {
 
     private static boolean satisfiable(ConstraintHints h, QuestionKind kind) {
         boolean integer = kind == QuestionKind.INTEGER;
-        if (h.lower() != null && h.upper() != null && closedLower(h.lower(), integer) > closedUpper(h.upper(), integer)) {
+        if (lowest(h, integer) > highest(h, integer)) {
             return false;
         }
         if (h.earliest() != null && h.latest() != null && closedEarliest(h.earliest()).isAfter(closedLatest(h.latest()))) {
@@ -374,7 +380,7 @@ public final class AnswerGenerator {
 
     private static boolean isSpecial(ConstraintHints h, QuestionKind kind) {
         boolean integer = kind == QuestionKind.INTEGER;
-        if (h.lower() != null && h.upper() != null && closedLower(h.lower(), integer) == closedUpper(h.upper(), integer)) {
+        if (lowest(h, integer) == highest(h, integer)) {
             return true;
         }
         if (h.earliest() != null && h.latest() != null && closedEarliest(h.earliest()).equals(closedLatest(h.latest()))) {
@@ -974,26 +980,60 @@ public final class AnswerGenerator {
 
     /** The numeric range to draw from once the constraint's bounds are taken into account. */
     static NumericRange hinted(NumericRange range, ConstraintHints hints, boolean integer) {
+        if (integer && range.min() <= LARGEST_INTEGER && range.max() >= -LARGEST_INTEGER) {
+            range = typed(range);
+        }
         Bound lower = hints.lower();
         Bound upper = hints.upper();
         if (lower == null && upper == null) {
             return range;
         }
-        Double lo = lower == null ? null : closedLower(lower, integer);
-        Double hi = upper == null ? null : closedUpper(upper, integer);
-        if (lo != null && hi != null && lo > hi) {
+        double lo = lowest(hints, integer);
+        double hi = highest(hints, integer);
+        if (lo > hi) {
             return range; // contradictory hints are ignored
         }
-        double a = Math.max(range.min(), lo == null ? Double.NEGATIVE_INFINITY : lo);
-        double b = Math.min(range.max(), hi == null ? Double.POSITIVE_INFINITY : hi);
+        double a = Math.max(range.min(), lo);
+        double b = Math.min(range.max(), hi);
         if (a <= b) {
             return new NumericRange(a, b);
         }
-        if (lo != null && hi != null) {
+        if (lower != null && upper != null) {
             return new NumericRange(lo, hi);
         }
         double width = range.max() - range.min();
-        return lo != null ? new NumericRange(lo, lo + width) : new NumericRange(hi - width, hi);
+        NumericRange beside = lower != null ? new NumericRange(lo, lo + width) : new NumericRange(hi - width, hi);
+        return integer ? typed(beside) : beside;
+    }
+
+    /** The lowest number that the hints allow and that can be typed. */
+    static double lowest(ConstraintHints hints, boolean integer) {
+        double none = integer ? -LARGEST_INTEGER : Double.NEGATIVE_INFINITY;
+        return hints.lower() == null ? none : Math.max(none, closedLower(hints.lower(), integer));
+    }
+
+    /** The highest number that the hints allow and that can be typed. */
+    static double highest(ConstraintHints hints, boolean integer) {
+        double none = integer ? LARGEST_INTEGER : Double.POSITIVE_INFINITY;
+        return hints.upper() == null ? none : Math.min(none, closedUpper(hints.upper(), integer));
+    }
+
+    /** The part of a range that can be typed in an integer question (spec 05, Amendment 7). */
+    private static NumericRange typed(NumericRange range) {
+        return new NumericRange(Math.max(range.min(), -LARGEST_INTEGER), Math.min(range.max(), LARGEST_INTEGER));
+    }
+
+    /** Whether an enumerator can type this answer: SurveyCTO takes nine digits at most in an integer question. */
+    static boolean typeable(QuestionKind kind, String answer) {
+        if (kind != QuestionKind.INTEGER) {
+            return true;
+        }
+        try {
+            return new BigDecimal(answer.strip()).abs()
+                    .compareTo(BigDecimal.valueOf(LARGEST_INTEGER)) <= 0;
+        } catch (NumberFormatException e) {
+            return true; // not a number: the engine refuses it
+        }
     }
 
     static double closedLower(Bound bound, boolean integer) {

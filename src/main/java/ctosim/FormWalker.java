@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
@@ -2024,8 +2025,8 @@ public final class FormWalker {
                 session.jumpToIndex(target.index());
                 FormEntryPrompt prompt = session.getModel().getQuestionPrompt();
                 Set<String> tried = new HashSet<>();
-                for (List<String> answers : List.of(draws(prompt, target.ref(), REPAIR_DRAWS), values(cites, blocked),
-                        searched(target, prompt))) {
+                for (List<String> answers : List.of(draws(prompt, target.ref(), REPAIR_DRAWS),
+                        typed(kind(prompt), values(cites, blocked)), searched(target, prompt))) {
                     for (String text : answers) {
                         if (tried.add(text) && change(target, prompt, text) && unblocked(blocked, at, cites)) {
                             return true;
@@ -2063,7 +2064,7 @@ public final class FormWalker {
                 }
                 for (int i = 0; i < targets.size(); i++) {
                     IAnswerData drawn = def.getMainInstance().resolveReference(targets.get(i).ref()).getValue();
-                    for (String text : new java.util.LinkedHashSet<>(values(cites, blocked))) {
+                    for (String text : new java.util.LinkedHashSet<>(typed(kind(prompts.get(i)), values(cites, blocked)))) {
                         if (change(targets.get(i), prompts.get(i), text) && unblocked(blocked, at, cites)) {
                             return true;
                         }
@@ -2177,9 +2178,9 @@ public final class FormWalker {
                 Prepared prepared = prepare(prompt, blocked, blocked.getNameLast(), blocked.toString(true), kind, false);
                 List<String> texts = new ArrayList<>(draws(prompt, blocked, BLOCKER_DRAWS));
                 if (!ranking(prompt, kind)) {
-                    texts.addAll(prepared.question().hints().candidates());
+                    texts.addAll(typed(kind, prepared.question().hints().candidates()));
                 }
-                texts.addAll(values(cites, blocked));
+                texts.addAll(typed(kind, values(cites, blocked)));
                 for (String text : new java.util.LinkedHashSet<>(texts)) {
                     IAnswerData data;
                     try {
@@ -2944,6 +2945,13 @@ public final class FormWalker {
             }
             long low = lowest.setScale(scale, java.math.RoundingMode.CEILING).unscaledValue().longValueExact();
             long high = number.add(reach).setScale(scale, java.math.RoundingMode.FLOOR).unscaledValue().longValueExact();
+            if (kind == QuestionKind.INTEGER) {
+                low = Math.max(low, -AnswerGenerator.LARGEST_INTEGER);
+                high = Math.min(high, AnswerGenerator.LARGEST_INTEGER);
+                if (low > high) {
+                    return false;
+                }
+            }
             for (int attempt = 1; attempt <= OTHER_DRAWS; attempt++) {
                 if (tryOther(prompt, ref, kind, false, loaded, before,
                         java.math.BigDecimal.valueOf(random.nextLong(low, high + 1), scale).toPlainString())) {
@@ -3432,12 +3440,17 @@ public final class FormWalker {
             return false;
         }
 
+        /** The values that an enumerator can type (Amendment 26). */
+        private static List<String> typed(QuestionKind kind, Collection<String> values) {
+            return values.stream().filter(value -> AnswerGenerator.typeable(kind, value)).toList();
+        }
+
         /** The constraint's candidate values, in order, until the engine accepts one (spec 09, Amendment 2). */
         private boolean tryCandidates(FormEntryPrompt prompt, Question question, QuestionKind kind, List<String> loaded) {
             if (kind == QuestionKind.SELECT_MULTIPLE && Ranking.is(question.appearance())) {
                 return false; // a candidate would leave choices out of the ranking
             }
-            for (String candidate : question.hints().candidates()) {
+            for (String candidate : typed(kind, question.hints().candidates())) {
                 IAnswerData data = loaded == null ? convert(prompt, candidate) : convertLoaded(kind, candidate, loaded);
                 if (data != null && give(data)) {
                     return true;
@@ -3613,7 +3626,7 @@ public final class FormWalker {
             return XPathFuncExpr.toString(XPathFuncExpr.unpack(value));
         }
 
-        /** Recomputes, in document order, every relevant field whose calculation calls duration(). */
+        /** Recomputes, in document order, every relevant field whose calculation calls duration() or phone-call-log(). */
         private void refreshDurations(FormDef def, TreeElement element) {
             Map<String, String> calculations = form.durationCalculations();
             if (calculations.isEmpty() || element.getMult() == TreeReference.INDEX_TEMPLATE) {
@@ -4035,8 +4048,8 @@ public final class FormWalker {
                 median = d.mean();
             }
             ConstraintHints hints = question.hints();
-            double low = hints.lower() == null ? Double.NEGATIVE_INFINITY : AnswerGenerator.closedLower(hints.lower(), integer);
-            double high = hints.upper() == null ? Double.POSITIVE_INFINITY : AnswerGenerator.closedUpper(hints.upper(), integer);
+            double low = AnswerGenerator.lowest(hints, integer);
+            double high = AnswerGenerator.highest(hints, integer);
             double[] up = within(upper, upper + (upper - median), low, high, integer);
             return up != null ? up : within(lower - (median - lower), lower, low, high, integer);
         }
