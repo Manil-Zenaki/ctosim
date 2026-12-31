@@ -107,6 +107,7 @@ public final class FormWalker {
     public FormWalker(LoadedForm form, SimulationConfig config) {
         this.form = Objects.requireNonNull(form, "form");
         this.config = Objects.requireNonNull(config, "config");
+        this.versions = FormVersions.of(form, config);
         this.generator = new AnswerGenerator(config);
         this.deviceIds = deviceIds(config);
         this.countQuestions = countQuestions(form, true);
@@ -158,6 +159,8 @@ public final class FormWalker {
                 warnings.add("configuration: enumeratorQuestion: '" + name + "' does not name any element of form '"
                         + form.formId() + "'"));
         FormDef def = form.newEntryController().getModel().getForm();
+        this.language = Languages.of(def, config);
+        Languages.warning(def, form.formId(), config).ifPresent(warnings::add);
         List<QuestionDef> ordered = new ArrayList<>();
         questionsInOrder(def, ordered);
         Set<String> questionNames = new HashSet<>();
@@ -201,6 +204,17 @@ public final class FormWalker {
             }
         }
         this.configWarnings = List.copyOf(warnings);
+    }
+
+    /** The version of each interview, and the enumerators whose tablet is never updated (spec 07, Amendment 27). */
+    private final FormVersions versions;
+    private final Set<Integer> outdated = new HashSet<>();
+    /** The form's own name of the language of the interviews, or null for the default one. */
+    private final String language;
+
+    /** From now on, this enumerator's tablet keeps the previous version of the form (spec 14, Amendment 9). */
+    void outdated(int enumerator) {
+        outdated.add(enumerator);
     }
 
     /** Whether the form has a note that can be required (spec 07, Amendment 21). */
@@ -1122,6 +1136,9 @@ public final class FormWalker {
         /** The place and the shift when each question that filters the enumerators was first met, by path. */
         private final Map<String, int[]> places = new HashMap<>();
 
+        /** The version of the form on the enumerator's tablet, or null. */
+        private final String version;
+
         Walk(int number, Visit visit, IdHistory history, Injection injection) {
             this.injection = injection;
             this.visit = visit;
@@ -1145,10 +1162,11 @@ public final class FormWalker {
             int drawnEnumerator = 1 + new SplittableRandom(seed(base, number, 5)).nextInt(config.enumerators());
             this.enumerator = visit == null ? drawnEnumerator : visit.enumerator();
             this.place = enumerator - 1;
+            this.version = versions.at(start.toLocalDate(), outdated.contains(enumerator));
             this.session = form.newSimulatedSession(clock, seed(base, number, 1), Map.of(
                     "username", injection.guide != null ? injection.guide.username()
                             : username(enumerator, config.enumerators()),
-                    "deviceid", deviceIds[enumerator - 1]));
+                    "deviceid", deviceIds[enumerator - 1]), version, language);
             this.choices = new ChoiceWatch(number, form.expressions(), session.getModel().getForm(),
                     (question, ref) -> {
                         SearchChoices.Result search = search(question, ref);
@@ -1219,6 +1237,9 @@ public final class FormWalker {
                 xml = new String(new XFormSerializingVisitor().serializeInstance(def.getInstance()), StandardCharsets.UTF_8);
             } catch (IOException e) {
                 throw new UncheckedIOException("submission " + number + ": the instance could not be serialised", e);
+            }
+            if (version != null && !version.equals(form.version())) {
+                xml = FormVersions.stamp(xml, version);
             }
             LocalDateTime end = clock.now();
             LocalDateTime submitted = end.plusMinutes(1 + new SplittableRandom(seed(config.seed(), number, 7)).nextInt(240));
@@ -3618,7 +3639,7 @@ public final class FormWalker {
             FormDef def = session.getModel().getForm();
             XPathExpression parsed;
             try {
-                parsed = XPathParseTool.parseXPath(expression);
+                parsed = XPathParseTool.parseXPath(EngineExpressions.everywhere(expression));
             } catch (XPathSyntaxException e) {
                 throw new IllegalArgumentException("'" + expression + "' does not parse", e);
             }
@@ -3862,7 +3883,7 @@ public final class FormWalker {
                 }
             }
             def.setValue(original, ref, true);
-            String label = label(prompt, replaced);
+            String label = label(prompt, replaced, ref);
             String plain = label == null ? "" : plain(label);
             if (candidates.isEmpty() || plain.isEmpty()) {
                 return;
@@ -3878,13 +3899,18 @@ public final class FormWalker {
             specifyTexts.put(candidates.get(answer), typed.equals(plain) ? List.of(plain) : List.of(typed, plain));
         }
 
-        /** The label the engine displays for a choice of the current select question, or null. */
-        private static String label(FormEntryPrompt prompt, String value) {
+        /** The label of a choice of the current select question in the form's default language, or null. */
+        private String label(FormEntryPrompt prompt, String value, TreeReference ref) {
             List<SelectChoice> choices = prompt.getSelectChoices();
             if (choices != null) {
                 for (SelectChoice choice : choices) {
                     if (value.equals(choice.getValue())) {
-                        return prompt.getSelectChoiceText(choice);
+                        if (language == null || choice.getTextID() == null) {
+                            return prompt.getSelectChoiceText(choice);
+                        }
+                        FormDef def = session.getModel().getForm(); // the language changes no answer
+                        String text = def.getLocalizer().getText(choice.getTextID(), def.getLocalizer().getDefaultLocale());
+                        return text == null ? null : def.fillTemplateString(text, ref);
                     }
                 }
             }
@@ -4336,10 +4362,8 @@ public final class FormWalker {
                 }
                 references.put(absolute.getNameLast(), String.join(" ", values));
             }
-            String text = form.constraints().getOrDefault(ref.genericize().toString(false),
-                    conditional.xpath == null ? "" : conditional.xpath);
             unsatisfied.add(new UnsatisfiedConstraint(number, name, path,
-                    readable(text, def.getMainInstance().getRoot().getName()), atEndOfForm,
+                    form.expressions().unmetConstraint(ref.genericize().toString(false)), atEndOfForm,
                     Collections.unmodifiableMap(references)));
         }
 

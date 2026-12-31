@@ -40,6 +40,7 @@ final class SessionEnvironment {
     static final String NOW = "ctosim-now";
     static final String RANDOM = "ctosim-random";
     static final String UUID = "ctosim-uuid";
+    static final String VERSION = "ctosim-version";
 
     private SessionEnvironment() {
     }
@@ -52,6 +53,12 @@ final class SessionEnvironment {
         ec.addFunctionHandler(function(RANDOM, () -> MathUtils.getRand().nextDouble()));
         ec.addFunctionHandler(keyed(UUID, (args, e) -> args.length < 2 ? PropertyUtils.genUUID()
                 : PropertyUtils.genGUID(length(args[1]))));
+    }
+
+    /** The version of the form that the session is filled in with, or null (spec 07, Amendment 27). */
+    static void registerVersion(FormDef form, String version) {
+        String text = version == null ? "" : version;
+        form.getEvaluationContext().addFunctionHandler(function(VERSION, () -> text));
     }
 
     /**

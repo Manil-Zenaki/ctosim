@@ -48,6 +48,11 @@ import org.w3c.dom.NodeList;
  *   <li><b>Built-ins with SurveyCTO behaviour.</b> The engine matches its own functions before
  *   custom ones, so {@code format-date-time} and {@code decimal-time} are renamed to internal
  *   functions (English names; times written as text).</li>
+ *   <li><b>{@code coalesce()} and {@code version()}.</b> The engine has both, the first with two
+ *   arguments only and the second always blank, and custom functions cannot replace its own. More
+ *   arguments become calls in each other, {@code coalesce(a, coalesce(b, c))}, and
+ *   {@code version()} an internal function. This also applies to the choice filters and to the
+ *   labels.</li>
  *   <li><b>Counted repeats.</b> The engine creates the instances of a repeat with a count
  *   ({@code jr:count}) as it needs them, but keeps the instance written in the form's primary
  *   instance, so a count of 0 still left one instance. That initial instance is removed when the
@@ -81,7 +86,7 @@ final class EngineExpressions {
             "format-date-time", FORMAT_DATE_TIME, "decimal-time", DECIMAL_TIME);
     /** The elements of the body that are questions. */
     static final List<String> CONTROLS = List.of("input", "select1", "select", "upload", "range", "trigger", "rank");
-    private static final Set<String> OPERATORS = Set.of("and", "or", "div", "mod");
+    static final Set<String> OPERATORS = Set.of("and", "or", "div", "mod");
     private static final Pattern NUMERIC_REFERENCE = Pattern.compile("&#(\\d{5,7});");
 
     private static final Set<String> SELECT_FUNCTIONS = Set.of("selected", "selected-at", "count-selected");
@@ -118,6 +123,8 @@ final class EngineExpressions {
                 }
             }
         }
+        changed |= rewriteEverywhere(elements(doc, "itemset"), "nodeset");
+        changed |= rewriteEverywhere(elements(doc, "output"), "value");
         changed |= prefilledQuestions(doc, binds);
         changed |= dropCountedRepeatInstances(doc);
         changed |= dropUndisplayedQuestions(doc, binds);
@@ -178,6 +185,19 @@ final class EngineExpressions {
                         changed = true;
                     }
                 }
+            }
+        }
+        return changed;
+    }
+
+    private static boolean rewriteEverywhere(List<Element> elements, String attribute) {
+        boolean changed = false;
+        for (Element e : elements) {
+            String before = e.getAttribute(attribute);
+            String after = everywhere(before);
+            if (!after.equals(before)) {
+                e.setAttribute(attribute, after);
+                changed = true;
             }
         }
         return changed;
@@ -319,6 +339,53 @@ final class EngineExpressions {
      * absolute path, or null when unknown); text inside string literals is never touched.
      */
     static String rewriteExpression(String expr, int[] indexCounter, String context) {
+        return rewriteCalls(everywhere(expr), indexCounter, context);
+    }
+
+    /** {@code coalesce()} with two arguments per call, and the internal {@code version()}. */
+    static String everywhere(String expr) {
+        if (!expr.contains("coalesce") && !expr.contains("version")) {
+            return expr;
+        }
+        StringBuilder out = new StringBuilder(expr.length() + 16);
+        int i = 0;
+        while (i < expr.length()) {
+            char c = expr.charAt(i);
+            int end = i;
+            if (c == '\'' || c == '"') {
+                end = stringEnd(expr, i);
+            } else {
+                while (end < expr.length() && isPathChar(expr.charAt(end))) {
+                    end++;
+                }
+            }
+            String word = expr.substring(i, Math.max(end, i + 1));
+            i += word.length();
+            out.append(word);
+            int open = skipSpaces(expr, i);
+            int close = open < expr.length() && expr.charAt(open) == '(' ? closingParen(expr, open) : -1;
+            if (close < 0 || !word.equals("coalesce") && !word.equals("version")) {
+                continue;
+            }
+            List<String> args = splitArguments(expr.substring(open + 1, close));
+            if (word.equals("version") && args.size() == 1 && args.get(0).isBlank()) {
+                out.setLength(out.length() - word.length());
+                out.append(SessionEnvironment.VERSION).append("()");
+                i = close + 1;
+            } else if (word.equals("coalesce")) {
+                int last = args.size() - 1;
+                out.append(expr, i, open + 1);
+                for (int k = 0; k <= last; k++) {
+                    out.append(k == 0 ? "" : k < last ? ", coalesce(" : ",").append(everywhere(args.get(k)));
+                }
+                out.append(")".repeat(Math.max(1, last)));
+                i = close + 1;
+            }
+        }
+        return out.toString();
+    }
+
+    private static String rewriteCalls(String expr, int[] indexCounter, String context) {
         StringBuilder out = new StringBuilder(expr.length() + 16);
         int i = 0;
         while (i < expr.length()) {
@@ -339,7 +406,7 @@ final class EngineExpressions {
                     if (arity != null && args.size() == arity) {
                         List<String> rewritten = new ArrayList<>();
                         for (String arg : args) {
-                            rewritten.add(rewriteExpression(arg, indexCounter, context).strip());
+                            rewritten.add(rewriteCalls(arg, indexCounter, context).strip());
                         }
                         String nodes = rewritten.get(arity - 2);
                         String included = nodes + "[boolean(" + absolute(rewritten.get(arity - 1), context) + ")]";
@@ -356,7 +423,7 @@ final class EngineExpressions {
                     if (renamed != null) {
                         out.append(renamed).append('(');
                         for (int k = 0; k < args.size(); k++) {
-                            out.append(k > 0 ? "," : "").append(rewriteExpression(args.get(k), indexCounter, context));
+                            out.append(k > 0 ? "," : "").append(rewriteCalls(args.get(k), indexCounter, context));
                         }
                         out.append(')');
                         i = close + 1;
@@ -374,14 +441,14 @@ final class EngineExpressions {
                     }
                     if (name.equals("uuid") && args.size() == 1) { // uuid(length), with numbers of its own
                         out.append(SessionEnvironment.UUID).append('(').append(++indexCounter[1]).append(',')
-                                .append(rewriteExpression(args.get(0), indexCounter, context)).append(')');
+                                .append(rewriteCalls(args.get(0), indexCounter, context)).append(')');
                         i = close + 1;
                         continue;
                     }
                     if (SELECT_FUNCTIONS.contains(name)) {
                         out.append(expr, i, open + 1);
                         for (int k = 0; k < args.size(); k++) {
-                            String arg = rewriteExpression(args.get(k), indexCounter, context);
+                            String arg = rewriteCalls(args.get(k), indexCounter, context);
                             if (k > 0) {
                                 out.append(',');
                             }

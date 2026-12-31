@@ -197,6 +197,8 @@ public final class BackCheck {
 
     private List<String> warningsOfPlan() {
         List<String> warnings = new ArrayList<>();
+        Languages.warning(backCheck.newEntryController().getModel().getForm(), backCheck.formId(), config)
+                .ifPresent(warnings::add);
         shareable(plan.type1(), "type1", warnings);
         shareable(plan.type2(), "type2", warnings);
         shareable(plan.type3(), "type3", warnings);

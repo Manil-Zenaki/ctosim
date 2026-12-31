@@ -49,6 +49,10 @@ final class FormExpressions {
     /** A path followed by brackets that hold only a whole number or only a name. */
     private static final Pattern BRACKETS = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-/)\\]])((?:current\\(\\)/)?(?:(?:\\.\\./)+|/)"
             + "[\\p{L}\\p{N}_.\\-]+(?:/[\\p{L}\\p{N}_.\\-]+)*)\\s*\\[\\s*(?:\\d+|[\\p{L}_][\\p{L}\\p{N}_.\\-]*)\\s*]");
+    /** A name that a filter uses as a column: neither a step of a path nor a function. */
+    private static final Pattern COLUMN = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:/$])[\\p{L}_][\\p{L}\\p{N}_.\\-:]*+(?!\\s*[(/])");
+    private static final Pattern LIST = Pattern.compile("^\\s*(?:randomize\\s*\\(\\s*)?instance\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)");
+    private static final Pattern SELECTED_AT = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:])selected-at\\s*\\(");
     private static final Pattern CHOICE_NAME = Pattern.compile("jr:choice-name\\s*\\(");
 
     private final String root;
@@ -56,6 +60,8 @@ final class FormExpressions {
     private final Map<String, String> types = new HashMap<>();
     private final Map<String, String> repeatCounts = new HashMap<>();
     private final Map<String, Choices> choices = new LinkedHashMap<>();
+    /** The columns that a question's filter uses and its list has not, in the filter's order (spec 10, A17). */
+    private final Map<String, List<String>> unknownColumns = new HashMap<>();
 
     /** The place of each element of the form, by path. */
     private final Map<String, Integer> places = new HashMap<>();
@@ -84,6 +90,17 @@ final class FormExpressions {
             return SINGLE.matcher(expression).matches() ? expression : "(" + expression + ")";
         }
     }
+
+    /**
+     * A repeat whose instances take another subject when a choice is unticked: the {@code uses}, each
+     * the field at {@code path} with one of its expressions, by name (spec 10, Amendment 18).
+     */
+    record Moving(String path, List<Use> uses, List<String> dependsOn) {
+        record Use(String name, String path, String expression) { }
+    }
+
+    /** A question whose choice filter uses {@code columns} that its list has not (spec 10, Amendment 17). */
+    record UnknownColumns(String path, List<String> columns, String filter) { }
 
     FormExpressions(Document doc) {
         Element model = FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, "model").get(0);
@@ -145,6 +162,10 @@ final class FormExpressions {
                 String filter = "";
                 for (Element itemset : FormLoader.descendants(select, XFORMS_NS, "itemset")) {
                     filter = predicates(itemset.getAttribute("nodeset"));
+                    List<String> columns = unknownColumns(itemset.getAttribute("nodeset"), filter, model);
+                    if (!columns.isEmpty()) {
+                        unknownColumns.put(path, columns);
+                    }
                 }
                 String appearance = select.getAttribute("appearance");
                 List<String> arguments = SearchChoices.searchArguments(appearance);
@@ -177,6 +198,99 @@ final class FormExpressions {
         });
         risks.sort(Comparator.comparingInt(r -> places.getOrDefault(r.path(), Integer.MAX_VALUE)));
         return risks;
+    }
+
+    /** The repeats whose instances follow the choices ticked in a question, in form order. */
+    List<Moving> moving() {
+        Map<String, List<Moving.Use>> uses = new LinkedHashMap<>();
+        Map<String, Set<String>> sources = new HashMap<>();
+        List<String> ordered = ordered(places.keySet());
+        for (String path : ordered) {
+            String repeat = repeats.stream().filter(r -> path.equals(r) || path.startsWith(r + "/"))
+                    .max(Comparator.comparingInt(String::length)).orElse(null);
+            if (repeat == null || generated.contains(path)) {
+                continue;
+            }
+            written(path).forEach((name, expression) -> {
+                Set<String> found = subjects(expression, path, repeat);
+                if (!found.isEmpty()) {
+                    uses.computeIfAbsent(repeat, k -> new ArrayList<>())
+                            .add(new Moving.Use(name, path, sheet(expression).strip()));
+                    sources.computeIfAbsent(repeat, k -> new HashSet<>()).addAll(found);
+                }
+            });
+        }
+        return ordered.stream()
+                .filter(r -> uses.containsKey(r) && answerable.stream().anyMatch(q -> q.startsWith(r + "/")))
+                .map(r -> new Moving(r, uses.get(r), ordered(sources.get(r)))).toList();
+    }
+
+    /** The select_multiple questions outside {@code repeat} whose choice is taken by the position of the instance. */
+    private Set<String> subjects(String expression, String path, String repeat) {
+        Set<String> found = new HashSet<>();
+        Matcher m = SELECTED_AT.matcher(maskLiterals(expression));
+        while (m.find()) {
+            int close = EngineExpressions.closingParen(expression, m.end() - 1);
+            List<String> args = close < 0 ? List.of()
+                    : EngineExpressions.splitArguments(expression.substring(m.end(), close));
+            if (args.size() == 2 && POSITION.matcher(maskLiterals(args.get(1))).find()) {
+                String question = absolute(args.get(0).strip(), path);
+                if (choices.containsKey(question) && choices.get(question).several()
+                        && !question.startsWith(repeat + "/")) {
+                    found.add(question);
+                }
+            }
+        }
+        return found;
+    }
+
+    private List<String> ordered(Set<String> paths) {
+        return paths.stream().sorted(Comparator.comparingInt(this::place)).toList();
+    }
+
+    /** The place of the element at {@code path} in the form. */
+    int place(String path) {
+        return places.getOrDefault(path, Integer.MAX_VALUE);
+    }
+
+    /** The choice filters that use a column which does not exist, in form order. */
+    List<UnknownColumns> unknownColumns() {
+        return ordered(unknownColumns.keySet()).stream()
+                .map(path -> new UnknownColumns(path, unknownColumns.get(path), choices.get(path).filter().strip())).toList();
+    }
+
+    /** The columns of {@code filter} that no row of the list of {@code nodeset} has; none for a list kept elsewhere. */
+    private static List<String> unknownColumns(String nodeset, String filter, Element model) {
+        Matcher list = LIST.matcher(nodeset);
+        Set<String> columns = new LinkedHashSet<>();
+        Matcher m = COLUMN.matcher(outsideBrackets(maskLiterals(filter)));
+        while (m.find()) {
+            if (!EngineExpressions.OPERATORS.contains(m.group())) {
+                columns.add(m.group());
+            }
+        }
+        if (columns.isEmpty() || !list.find()) {
+            return List.of();
+        }
+        for (Element instance : FormLoader.descendants(model, XFORMS_NS, "instance")) {
+            if (instance.getAttribute("id").equals(list.group(1)) && !instance.hasAttribute("src")) {
+                columns.removeIf(name -> !FormLoader.descendants(instance, XFORMS_NS, name).isEmpty());
+                return List.copyOf(columns);
+            }
+        }
+        return List.of();
+    }
+
+    /** The text with what is between brackets blanked out: it is about another list. */
+    private static String outsideBrackets(String masked) {
+        StringBuilder out = new StringBuilder(masked.length());
+        int depth = 0;
+        for (char c : masked.toCharArray()) {
+            depth -= c == ']' ? 1 : 0;
+            out.append(depth > 0 ? ' ' : c);
+            depth += c == '[' ? 1 : 0;
+        }
+        return out.toString();
     }
 
     /** What always stays blank, in form order. */
@@ -219,9 +333,13 @@ final class FormExpressions {
         return types.getOrDefault(path, "").matches("(.*:)?(int|integer)");
     }
 
-    /** Whether the position of the instance decides the relevance of every question of a repeat. */
+    /**
+     * Whether the position of the instance decides the relevance of a repeat (spec 10, Amendment 15),
+     * or that of every question in it.
+     */
     private boolean limited(String repeat) {
-        return answerable.stream().filter(q -> q.startsWith(repeat + "/")).allMatch(question -> {
+        return POSITION.matcher(maskLiterals(binds.getOrDefault(repeat, Map.of()).getOrDefault("relevant", ""))).find()
+                || answerable.stream().filter(q -> q.startsWith(repeat + "/")).allMatch(question -> {
             for (String at = question; !at.equals(repeat); at = at.substring(0, at.lastIndexOf('/'))) {
                 if (POSITION.matcher(maskLiterals(binds.getOrDefault(at, Map.of()).getOrDefault("relevant", ""))).find()) {
                     return true;
@@ -352,6 +470,11 @@ final class FormExpressions {
     /** The constraint of the field at {@code path}, or an empty text. */
     String constraint(String path) {
         return sheet(binds.getOrDefault(path, Map.of()).getOrDefault("constraint", ""));
+    }
+
+    /** The same constraint with its relative paths left as they are (spec 07, Amendment 8). */
+    String unmetConstraint(String path) {
+        return FormWalker.readable(binds.getOrDefault(path, Map.of()).getOrDefault("constraint", ""), root);
     }
 
     /** Every expression of the field at {@code path} by its name in the report, in the report's order. */

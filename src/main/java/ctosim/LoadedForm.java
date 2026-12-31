@@ -147,11 +147,24 @@ public final class LoadedForm {
      */
     public FormEntryController newSimulatedSession(SimulatedClock clock, long seed,
                                                    Map<String, String> properties) {
+        return newSimulatedSession(clock, seed, properties, version, null);
+    }
+
+    /**
+     * Opens a simulated session filled in with that {@code version} of the form and in that
+     * {@code language}, one of the form's; null for the default one (spec 07, Amendment 27).
+     */
+    FormEntryController newSimulatedSession(SimulatedClock clock, long seed, Map<String, String> properties,
+                                            String version, String language) {
         Objects.requireNonNull(clock, "clock");
         Objects.requireNonNull(properties, "properties");
         Map<String, String> copy = Map.copyOf(properties); // rejects null keys and values
         FormDef def = parse();
         SessionEnvironment.registerSimulated(def, clock, seed, copy);
+        SessionEnvironment.registerVersion(def, version);
+        if (language != null) {
+            def.getLocalizer().setLocale(language);
+        }
         return start(def);
     }
 
@@ -160,7 +173,9 @@ public final class LoadedForm {
      * reparsed from the loaded bytes so that no state is shared between sessions.
      */
     public FormEntryController newEntryController() {
-        return start(parse());
+        FormDef def = parse();
+        SessionEnvironment.registerVersion(def, version);
+        return start(def);
     }
 
     /**
