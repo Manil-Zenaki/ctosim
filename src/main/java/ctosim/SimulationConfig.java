@@ -445,6 +445,16 @@ public final class SimulationConfig {
                 enumeratorQuestion, textAudits, goBackRate);
     }
 
+    /** The language of the interviews; empty for the form's default. See specs/04-simulation-config.md, Amendment 23. */
+    public java.util.Optional<String> language() {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
+    /** This configuration with another {@link #language()}. */
+    public SimulationConfig withLanguage(String language) {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
     /** This configuration with another value of {@link #exportNotes()}. */
     public SimulationConfig withExportNotes(boolean exportNotes) {
         return new SimulationConfig(seed, submissions, start, fieldworkDays, missingRate, specialRate,
