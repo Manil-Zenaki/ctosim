@@ -232,6 +232,8 @@ def _languages(*sheets: Sheet | None) -> set[str]:
     for sheet in sheets:
         for h in sheet.headers if sheet is not None else ():
             base, sep, rest = h.partition(":")
+            if base == "media":  # media:image:French
+                base, sep, rest = rest.lstrip(":").partition(":")
             if sep and base not in ("media", "bind", "body", "instance") and rest.lstrip(":"):
                 found.add(rest.lstrip(":"))
     return found

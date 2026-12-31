@@ -257,6 +257,13 @@ def _write_odk_workbook(norm, form_id: str, title: str, version: str | None, out
     return rows
 
 
+def _pyxform_header(header: str) -> str:
+    """The header with '::' as its separators: both of them in 'media:image:French' (spec 02, Amendment 12)."""
+    if re.match(r"media:", header):
+        return "::".join(part for part in re.split(r":+", header, maxsplit=2))
+    return header if "::" in header else header.replace(":", "::", 1)
+
+
 def _write_sheet(ws, sheet: Sheet) -> list[int]:
     """
     Writes the header and the non-empty rows: pyxform stops reading after a run of empty rows, so
@@ -265,7 +272,7 @@ def _write_sheet(ws, sheet: Sheet) -> list[int]:
     """
     # pyxform reads 'label:French' as a translation only when no header uses '::' (as the
     # bind:: columns this converter adds do), so translated and media columns are written with '::'.
-    _append(ws, [h if "::" in h or ":" not in h else h.replace(":", "::", 1) for h in sheet.headers])
+    _append(ws, [_pyxform_header(h) for h in sheet.headers])
     user_rows = [0, 1]
     for k, row in enumerate(sheet.rows):
         if is_empty(row):
