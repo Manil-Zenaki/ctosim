@@ -1084,3 +1084,12 @@ check is made on the form, whatever the count and the answers of the run (85); t
 the subjects that the advice must cover, not for its sentences (86). A relevance of a repeat that
 refers to the repeat itself (`.`) or to a field inside it is refused by the form engine as a cycle:
 such a form is not simulated, so the section never has to show one.
+
+## Amendment 20: an answer that its list has
+
+In `ANSWERS ERASED BY THE FORM`, the advice says that the choice list has no choice `<value>`, and
+to add it, only when no row of the question's list has this value. When a row has it, the advice is
+the one for the cause of the entry, also when the filter uses no column of the list, such as
+`random() < 0.5` or `${consent} = 'yes'`; the entry then has no `choice <value>` line. The advice
+of Amendment 19 on filters that change by themselves is added in both cases. The other lines do not
+change.
