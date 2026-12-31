@@ -39,9 +39,8 @@ public final class Follow33 {
                 block.add(row + "its extra instances stay when the count goes down");
                 block.add("    repeat count: " + count);
                 block.add(deps);
-                block.add("    protection, inside the repeat: a group around all its questions with relevance index() <= "
-                        + count + " (not yet tried on SurveyCTO)");
-                block.add("    to correct: Put the questions in " + name + " inside a relevant group.");
+                block.add("    protection, relevance of the repeat: index() <= " + count);
+                block.add("    to correct: Set the relevance of " + name + " to index() <= " + count + ".");
             }
         }
         lines.addAll(at, block);

@@ -962,3 +962,18 @@ and `test_a3436_help_tried.do` checks the opposite. `fixtures/Follow33.java` and
 `follow33-log.do` still write or look for the former line of the report
 (`protection, inside the repeat: ... (not yet tried on SurveyCTO)`), which spec 10,
 Amendment 15 replaces. The rest of the tests of Amendment 33 is not disputed.
+
+## Adjudication (2026-12-31, Amendment 34)
+
+1. **Help caveat accepted.** Amendment 34 explicitly withdraws the statement
+   that the protection has not been tried on SurveyCTO. Removed
+   `test_follow33_help_caveat.do` and its special search radius in
+   `follow33-help.do`. Kept `test_a3436_help_tried.do`, which already checks
+   that the obsolete caveat is absent.
+
+2. **Report fixture and log check accepted.** Spec 10 Amendment 15 replaces
+   the protection line for both forms. `Follow33.java` now writes
+   `protection, relevance of the repeat: index() <= <count>` and advises
+   putting the condition on the repeat itself. Amendment 34 preserves
+   Amendment 33's rule that the section stays hidden, so `follow33-log.do`
+   now flags the new line if it appears in the output.

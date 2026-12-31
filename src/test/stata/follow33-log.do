@@ -53,7 +53,7 @@ void f33_hidden(string matrix out)
     real scalar i
 
     // The read-only protection alone names no field.
-    detail = "survey33_|audit33_|protection, read only: yes|protection, inside the repeat:|" +
+    detail = "survey33_|audit33_|protection, read only: yes|protection, relevance of the repeat:|" +
              "filled in once from other answers|its extra instances stay when the count goes down"
     for (i = 1; i <= rows(out); i++) {
         line = out[i,1]

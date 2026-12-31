@@ -21,7 +21,6 @@ string rowvector f33_passages(string scalar path, string scalar topic)
         anchor = "\br\(notfollowing\)"
         radius = 170
     }
-    if (topic == "caveat") radius = 240
     for (i = 1; i <= cols(sections); i++) {
         section = rest = sections[i]
         offset = 0
