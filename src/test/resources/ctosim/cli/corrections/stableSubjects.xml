@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Stable subjects</h:title>
+    <model>
+      <instance>
+        <data id="stableSubjects" version="1">
+          <products/><single/><codes/>
+          <safe jr:template=""><local/><answer/><localCode/><one/><indirect/><fixed/><literal/><outside/></safe>
+          <summary jr:template=""><display/></summary>
+        </data>
+      </instance>
+      <instance id="crops">
+        <root>
+          <item><name>maize</name><label>Maize</label></item>
+          <item><name>bean</name><label>Bean</label><zone>west</zone></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/products" type="select"/>
+      <bind nodeset="/data/single" type="select1"/>
+      <bind nodeset="/data/codes" type="string" calculate="string( /data/products )"/>
+      <bind nodeset="/data/safe/local" type="select"/>
+      <bind nodeset="/data/safe/answer" type="string"/>
+      <bind nodeset="/data/safe/localCode" type="string" calculate="selected-at( /data/safe/local , index() - 1)"/>
+      <bind nodeset="/data/safe/one" type="string" calculate="selected-at( /data/single , position() - 1)"/>
+      <bind nodeset="/data/safe/indirect" type="string" calculate="selected-at( /data/codes , index() - 1)"/>
+      <bind nodeset="/data/safe/fixed" type="string" calculate="concat(selected-at( /data/products , 0), index())"/>
+      <bind nodeset="/data/safe/literal" type="string" calculate="'selected-at(/data/products, index() - 1)'"/>
+      <bind nodeset="/data/safe/outside" type="string" calculate="selected-at( /data/products , string-length('position()'))"/>
+      <bind nodeset="/data/summary/display" type="string" readonly="true()" calculate="selected-at( /data/products , index() - 1)"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select ref="/data/products">
+      <label>products</label>
+      <itemset nodeset="instance('crops')/root/item">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+    <select1 ref="/data/single">
+      <label>single</label>
+      <itemset nodeset="instance('crops')/root/item">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <repeat nodeset="/data/safe">
+    <select ref="/data/safe/local">
+      <label>local</label>
+      <itemset nodeset="instance('crops')/root/item">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+      <input ref="/data/safe/answer"><label>Answer</label></input>
+    </repeat>
+    <repeat nodeset="/data/summary">
+      <input ref="/data/summary/display"><label>Read only</label></input>
+    </repeat>
+  </h:body>
+</h:html>

@@ -1,0 +1,6 @@
+{"form_id":"positionOnly","title":"Position only","version":"1","fields":[
+  {"name":"seeds","type":"select_multiple crops","xpath":"/data/seeds","row":3},
+  {"name":"zones","type":"begin repeat","xpath":"/data/zones","row":6},
+  {"name":"counted","type":"integer","xpath":"/data/zones/counted","row":7},
+  {"name":"replacement","type":"select_one crops","xpath":"/data/allocations/replacement","row":12}
+]}

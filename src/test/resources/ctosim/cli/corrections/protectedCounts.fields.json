@@ -1,0 +1,16 @@
+{"form_id":"protectedCounts","title":"Protected counts","version":"1","fields":[
+  {"name":"size","type":"integer","xpath":"/data/size","row":2},
+  {"name":"ownIndex","type":"begin repeat","xpath":"/data/ownIndex","row":3},
+  {"name":"ownIndexAnswer","type":"text","xpath":"/data/ownIndex/ownIndexAnswer","row":4},
+  {"name":"ownPosition","type":"begin repeat","xpath":"/data/ownPosition","row":6},
+  {"name":"ownPositionAnswer","type":"text","xpath":"/data/ownPosition/ownPositionAnswer","row":7},
+  {"name":"nestedCall","type":"begin repeat","xpath":"/data/nestedCall","row":9},
+  {"name":"nestedCallAnswer","type":"text","xpath":"/data/nestedCall/nestedCallAnswer","row":10},
+  {"name":"eachChild","type":"begin repeat","xpath":"/data/eachChild","row":12},
+  {"name":"eachChildAnswer","type":"text","xpath":"/data/eachChild/eachChildAnswer","row":13},
+  {"name":"wrapped","type":"begin repeat","xpath":"/data/wrapped","row":15},
+  {"name":"guard","type":"begin group","xpath":"/data/wrapped/guard","row":16},
+  {"name":"wrappedAnswer","type":"text","xpath":"/data/wrapped/guard/wrappedAnswer","row":17},
+  {"name":"display","type":"begin repeat","xpath":"/data/display","row":20},
+  {"name":"shown","type":"text","xpath":"/data/display/shown","row":21}
+]}

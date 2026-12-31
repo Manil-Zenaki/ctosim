@@ -1,0 +1,4 @@
+{"form_id":"known","title":"Known","version":"1","fields":[
+  {"name":"crop","type":"calculate","xpath":"/data/crop","row":2},
+  {"name":"good","type":"select_one crops","xpath":"/data/good","row":3}
+]}

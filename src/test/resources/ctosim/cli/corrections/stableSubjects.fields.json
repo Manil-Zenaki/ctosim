@@ -1,0 +1,16 @@
+{"form_id":"stableSubjects","title":"Stable subjects","version":"1","fields":[
+  {"name":"products","type":"select_multiple crops","xpath":"/data/products","row":2},
+  {"name":"single","type":"select_one crops","xpath":"/data/single","row":3},
+  {"name":"codes","type":"calculate","xpath":"/data/codes","row":4},
+  {"name":"safe","type":"begin repeat","xpath":"/data/safe","row":5},
+  {"name":"local","type":"select_multiple crops","xpath":"/data/safe/local","row":6},
+  {"name":"answer","type":"text","xpath":"/data/safe/answer","row":7},
+  {"name":"localCode","type":"calculate","xpath":"/data/safe/localCode","row":8},
+  {"name":"one","type":"calculate","xpath":"/data/safe/one","row":9},
+  {"name":"indirect","type":"calculate","xpath":"/data/safe/indirect","row":10},
+  {"name":"fixed","type":"calculate","xpath":"/data/safe/fixed","row":11},
+  {"name":"literal","type":"calculate","xpath":"/data/safe/literal","row":12},
+  {"name":"outside","type":"calculate","xpath":"/data/safe/outside","row":13},
+  {"name":"summary","type":"begin repeat","xpath":"/data/summary","row":15},
+  {"name":"display","type":"text","xpath":"/data/summary/display","row":16}
+]}

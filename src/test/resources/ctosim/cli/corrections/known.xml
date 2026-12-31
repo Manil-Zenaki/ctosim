@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Known</h:title>
+    <model>
+      <instance>
+        <data id="known" version="1">
+          <crop/><good/>
+        </data>
+      </instance>
+      <instance id="crops">
+        <root>
+          <item><name>maize</name><label>Maize</label></item>
+          <item><name>bean</name><label>Bean</label><zone>west</zone></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/crop" type="string" calculate="'bean'"/>
+      <bind nodeset="/data/good" type="select1" required="true()"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/good">
+      <label>good</label>
+      <itemset nodeset="instance('crops')/root/item[zone = 'west' and name =  /data/crop  and contains('value', 'val')]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>

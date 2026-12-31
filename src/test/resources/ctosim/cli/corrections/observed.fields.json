@@ -1,0 +1,5 @@
+{"form_id":"observed","title":"Observed","version":"1","fields":[
+  {"name":"crop","type":"calculate","xpath":"/data/crop","row":2},
+  {"name":"keep","type":"select_one crops","xpath":"/data/keep","row":3},
+  {"name":"drop","type":"select_one crops","xpath":"/data/drop","row":4}
+]}

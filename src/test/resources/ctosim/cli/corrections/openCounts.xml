@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Open counts</h:title>
+    <model>
+      <instance>
+        <data id="openCounts" version="1">
+          <size/>
+          <outer><items jr:template=""><safe/><cost/></items></outer>
+          <more_count/><more jr:template=""><title/></more>
+        </data>
+      </instance>
+      <bind nodeset="/data/size" type="int" required="true()"/>
+      <bind nodeset="/data/outer" relevant="index() = 1"/>
+      <bind nodeset="/data/outer/items/safe" type="int" relevant="position() = 1"/>
+      <bind nodeset="/data/outer/items/cost" type="int" constraint="index() > 0"/>
+      <bind nodeset="/data/more_count" type="int" calculate=" /data/size  + 1"/>
+      <bind nodeset="/data/more" relevant=" /data/size  > 0 and 'index()' != 'position()'"/>
+      <bind nodeset="/data/more/title" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/size"><label>Size</label></input>
+    <group ref="/data/outer">
+      <repeat nodeset="/data/outer/items" jr:count="/data/size">
+        <input ref="/data/outer/items/safe"><label>First</label></input>
+        <input ref="/data/outer/items/cost"><label>Cost</label></input>
+      </repeat>
+    </group>
+    <repeat nodeset="/data/more" jr:count="/data/more_count">
+      <input ref="/data/more/title"><label>Title</label></input>
+    </repeat>
+  </h:body>
+</h:html>

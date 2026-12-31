@@ -1,0 +1,9 @@
+{"form_id":"openCounts","title":"Open counts","version":"1","fields":[
+  {"name":"size","type":"integer","xpath":"/data/size","row":2},
+  {"name":"outer","type":"begin group","xpath":"/data/outer","row":4},
+  {"name":"items","type":"begin repeat","xpath":"/data/outer/items","row":5},
+  {"name":"safe","type":"integer","xpath":"/data/outer/items/safe","row":6},
+  {"name":"cost","type":"integer","xpath":"/data/outer/items/cost","row":7},
+  {"name":"more","type":"begin repeat","xpath":"/data/more","row":12},
+  {"name":"title","type":"text","xpath":"/data/more/title","row":13}
+]}

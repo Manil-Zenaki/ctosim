@@ -1,0 +1,5 @@
+{"form_id":"revisit","title":"Revisit","version":"1","fields":[
+  {"name":"crop","type":"select_one crops","xpath":"/data/crop","row":2},
+  {"name":"translated","type":"calculate","xpath":"/data/translated","row":3},
+  {"name":"native_label","type":"calculate","xpath":"/data/native_label","row":4}
+]}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Revisit</h:title>
+    <model>
+      <instance>
+        <data id="revisit" version="1">
+          <crop/><translated/><native_label/>
+        </data>
+      </instance>
+      <itext>
+        <translation lang="Deutsch" default="true()">
+          <text id="grain"><value>Weizen</value></text>
+        </translation>
+        <translation lang="Español">
+          <text id="grain"><value>Trigo</value></text>
+        </translation>
+      </itext>
+      <bind nodeset="/data/crop" type="select1" required="true()"/>
+      <bind nodeset="/data/translated" type="string" calculate="choice-label(/data/crop, /data/crop)"/>
+      <bind nodeset="/data/native_label" type="string" calculate="jr:choice-name(/data/crop, '/data/crop')"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/crop">
+      <label>Crop</label>
+      <item><label ref="jr:itext('grain')"/><value>grain</value></item>
+    </select1>
+  </h:body>
+</h:html>

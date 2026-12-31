@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Nested subjects</h:title>
+    <model>
+      <instance>
+        <data id="nestedSubjects" version="1">
+          <products/>
+          <orders jr:template="">
+            <extras/><buyer/>
+            <parts jr:template=""><which/><weight/></parts>
+          </orders>
+        </data>
+      </instance>
+      <instance id="crops">
+        <root>
+          <item><name>maize</name><label>Maize</label></item>
+          <item><name>bean</name><label>Bean</label><zone>west</zone></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/products" type="select"/>
+      <bind nodeset="/data/orders/extras" type="select"/>
+      <bind nodeset="/data/orders/buyer" type="string"/>
+      <bind nodeset="/data/orders/parts/which" type="string"
+            calculate="concat(selected-at( /data/orders/extras , index() - 1), selected-at( /data/products , position() - 1))"/>
+      <bind nodeset="/data/orders/parts/weight" type="int"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select ref="/data/products">
+      <label>products</label>
+      <itemset nodeset="instance('crops')/root/item">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+    <repeat nodeset="/data/orders">
+    <select ref="/data/orders/extras">
+      <label>extras</label>
+      <itemset nodeset="instance('crops')/root/item">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+      <input ref="/data/orders/buyer"><label>Buyer</label></input>
+      <repeat nodeset="/data/orders/parts">
+        <input ref="/data/orders/parts/weight"><label>Weight</label></input>
+      </repeat>
+    </repeat>
+  </h:body>
+</h:html>

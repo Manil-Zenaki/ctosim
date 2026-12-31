@@ -1,0 +1,9 @@
+{"form_id":"subjectColumns","title":"Subject columns","version":"1","fields":[
+  {"name":"products","type":"select_multiple crops","xpath":"/data/products","row":2},
+  {"name":"extras","type":"select_multiple crops","xpath":"/data/extras","row":4},
+  {"name":"details","type":"begin repeat","xpath":"/data/details","row":5},
+  {"name":"block","type":"begin group","xpath":"/data/details/block","row":6},
+  {"name":"code","type":"calculate","xpath":"/data/details/block/code","row":8},
+  {"name":"quantity","type":"integer","xpath":"/data/details/block/quantity","row":10},
+  {"name":"pick","type":"select_one crops","xpath":"/data/details/block/pick","row":11}
+]}

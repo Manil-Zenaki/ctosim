@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Position only</h:title>
+    <model>
+      <instance>
+        <data id="positionOnly" version="1">
+          <foods/><seeds/>
+          <zones jr:template=""><counted/></zones>
+          <allocations jr:template=""><replacement/></allocations>
+        </data>
+      </instance>
+      <instance id="crops">
+        <root>
+          <item><name>maize</name><label>Maize</label></item>
+          <item><name>bean</name><label>Bean</label><zone>west</zone></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/foods" type="select"/>
+      <bind nodeset="/data/seeds" type="select"/>
+      <bind nodeset="/data/zones" relevant="selected-at( /data/seeds , position() - 1) = 'maize'"/>
+      <bind nodeset="/data/zones/counted" type="int"/>
+      <bind nodeset="/data/allocations/replacement" type="select1"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select ref="/data/foods">
+      <label>foods</label>
+      <itemset nodeset="instance('crops')/root/item">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+    <select ref="/data/seeds">
+      <label>seeds</label>
+      <itemset nodeset="instance('crops')/root/item">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+    <repeat nodeset="/data/zones">
+      <input ref="/data/zones/counted"><label>Counted</label></input>
+    </repeat>
+    <repeat nodeset="/data/allocations">
+      <select1 ref="/data/allocations/replacement">
+        <label>replacement</label>
+        <itemset nodeset="instance('crops')/root/item[value != selected-at( /data/foods , position() - 1)]">
+          <label ref="label"/><value ref="name"/>
+        </itemset>
+      </select1>
+    </repeat>
+  </h:body>
+</h:html>

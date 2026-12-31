@@ -1,0 +1,7 @@
+{"form_id":"unseen","title":"Unseen","version":"1","fields":[
+  {"name":"crop","type":"calculate","xpath":"/data/crop","row":2},
+  {"name":"hidden","type":"begin group","xpath":"/data/hidden","row":4},
+  {"name":"zLast","type":"select_multiple crops","xpath":"/data/hidden/zLast","row":6},
+  {"name":"valid","type":"select_one crops","xpath":"/data/hidden/valid","row":7},
+  {"name":"aFirst","type":"select_one other","xpath":"/data/hidden/aFirst","row":10}
+]}

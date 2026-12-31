@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Protected counts</h:title>
+    <model>
+      <instance>
+        <data id="protectedCounts" version="1">
+          <size/>
+          <ownIndex jr:template=""><ownIndexAnswer/></ownIndex>
+          <ownPosition jr:template=""><ownPositionAnswer/></ownPosition>
+          <nestedCall jr:template=""><nestedCallAnswer/></nestedCall>
+          <eachChild jr:template=""><eachChildAnswer/></eachChild>
+          <wrapped jr:template=""><guard><wrappedAnswer/></guard></wrapped>
+          <display jr:template=""><shown/></display>
+        </data>
+      </instance>
+      <bind nodeset="/data/size" type="int" required="true()"/>
+      <bind nodeset="/data/ownIndex" relevant="index() &lt;=  /data/size "/>
+      <bind nodeset="/data/ownIndex/ownIndexAnswer" type="string"/>
+      <bind nodeset="/data/ownPosition" relevant="position() != 99"/>
+      <bind nodeset="/data/ownPosition/ownPositionAnswer" type="string"/>
+      <bind nodeset="/data/nestedCall" relevant="( /data/size  > 0) and (index() > 0)"/>
+      <bind nodeset="/data/nestedCall/nestedCallAnswer" type="string"/>
+      <bind nodeset="/data/eachChild/eachChildAnswer" type="string" relevant="index() = 1"/>
+      <bind nodeset="/data/wrapped/guard" relevant="position() = 1"/>
+      <bind nodeset="/data/wrapped/guard/wrappedAnswer" type="string"/>
+      <bind nodeset="/data/display/shown" type="string" readonly="true()" calculate="'constant'"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/size"><label>Size</label></input>
+    <repeat nodeset="/data/ownIndex" jr:count="/data/size">
+      <input ref="/data/ownIndex/ownIndexAnswer"><label>Answer</label></input>
+    </repeat>
+    <repeat nodeset="/data/ownPosition" jr:count="/data/size">
+      <input ref="/data/ownPosition/ownPositionAnswer"><label>Answer</label></input>
+    </repeat>
+    <repeat nodeset="/data/nestedCall" jr:count="/data/size">
+      <input ref="/data/nestedCall/nestedCallAnswer"><label>Answer</label></input>
+    </repeat>
+    <repeat nodeset="/data/eachChild" jr:count="/data/size">
+      <input ref="/data/eachChild/eachChildAnswer"><label>Answer</label></input>
+    </repeat>
+    <repeat nodeset="/data/wrapped" jr:count="/data/size">
+      <group ref="/data/wrapped/guard">
+      <input ref="/data/wrapped/guard/wrappedAnswer"><label>Answer</label></input>
+      </group>
+    </repeat>
+    <repeat nodeset="/data/display" jr:count="/data/size">
+      <input ref="/data/display/shown"><label>Shown</label></input>
+    </repeat>
+  </h:body>
+</h:html>

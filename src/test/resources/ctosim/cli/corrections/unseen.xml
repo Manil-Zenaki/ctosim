@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Unseen</h:title>
+    <model>
+      <instance>
+        <data id="unseen" version="1">
+          <crop/><hidden><zLast/><valid/><aFirst/><uncatalogued/></hidden>
+        </data>
+      </instance>
+      <instance id="crops">
+        <root>
+          <item><name>maize</name><label>Maize</label></item>
+          <item><name>bean</name><label>Bean</label><zone>west</zone></item>
+        </root>
+      </instance>
+      <instance id="other">
+        <root><item><name>barley</name><label>Barley</label><district>west</district></item></root>
+      </instance>
+      <bind nodeset="/data/crop" type="string" calculate="'maize'"/>
+      <bind nodeset="/data/hidden" relevant="false()"/>
+      <bind nodeset="/data/hidden/zLast" type="select"/>
+      <bind nodeset="/data/hidden/valid" type="select1"/>
+      <bind nodeset="/data/hidden/aFirst" type="select1"/>
+      <bind nodeset="/data/hidden/uncatalogued" type="select1"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/hidden">
+    <select ref="/data/hidden/zLast">
+      <label>zLast</label>
+      <itemset nodeset="instance('crops')/root/item[district =  current()/../../crop  or (zone = 'east' and missing_2 != &quot;quoted words&quot;)&#10;or contains(district, 'value') or 2 mod 2 = 0]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+    <select1 ref="/data/hidden/valid">
+      <label>valid</label>
+      <itemset nodeset="instance('crops')/root/item[zone = 'west' or (name !=  /data/crop  and string-length('ghost') div 2 > 0)]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/hidden/aFirst">
+      <label>aFirst</label>
+      <itemset nodeset="instance('other')/root/item[zone = 'west' and district != 'never']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    <select1 ref="/data/hidden/uncatalogued">
+      <label>uncatalogued</label>
+      <itemset nodeset="instance('crops')/root/item[typo != 'typo']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+    </group>
+  </h:body>
+</h:html>

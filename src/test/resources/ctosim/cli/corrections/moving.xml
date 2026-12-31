@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Moving</h:title>
+    <model>
+      <instance>
+        <data id="moving" version="1">
+          <products/><lines_count/><lines jr:template=""><product/><qty/></lines>
+          <clock/><skip/>
+        </data>
+      </instance>
+      <instance id="crops">
+        <root>
+          <item><name>maize</name><label>Maize</label></item>
+          <item><name>bean</name><label>Bean</label><zone>west</zone></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/products" type="select" required="true()"/>
+      <bind nodeset="/data/lines_count" type="int" calculate="count-selected( /data/products )"/>
+      <bind nodeset="/data/lines" relevant="count-selected( /data/products ) > 0"/>
+      <bind nodeset="/data/lines/product" type="string" calculate="selected-at( /data/products , index() - 1)"/>
+      <bind nodeset="/data/lines/qty" type="int"/>
+      <bind nodeset="/data/clock" type="time"/>
+      <bind nodeset="/data/skip" type="select1" relevant="false()"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select ref="/data/products">
+      <label>products</label>
+      <itemset nodeset="instance('crops')/root/item">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+    <repeat nodeset="/data/lines" jr:count="/data/lines_count">
+      <input ref="/data/lines/qty"><label>Quantity</label></input>
+    </repeat>
+    <input ref="/data/clock" appearance="background"><label>Time</label></input>
+    <select1 ref="/data/skip">
+      <label>skip</label>
+      <itemset nodeset="instance('crops')/root/item[value != 'x' or code = 'a']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>

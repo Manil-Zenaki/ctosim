@@ -1,0 +1,8 @@
+{"form_id":"nestedSubjects","title":"Nested subjects","version":"1","fields":[
+  {"name":"products","type":"select_multiple crops","xpath":"/data/products","row":2},
+  {"name":"orders","type":"begin repeat","xpath":"/data/orders","row":4},
+  {"name":"extras","type":"select_multiple crops","xpath":"/data/orders/extras","row":5},
+  {"name":"buyer","type":"text","xpath":"/data/orders/buyer","row":6},
+  {"name":"parts","type":"begin repeat","xpath":"/data/orders/parts","row":7},
+  {"name":"weight","type":"integer","xpath":"/data/orders/parts/weight","row":9}
+]}

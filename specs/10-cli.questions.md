@@ -980,3 +980,11 @@ that gives the details (64); a question with `search()` shows only the search
 79. Does the calculated node generated for a repeat count get an entry too? `theRepeatOwnsBothItsRelevanceAndItsConverterGeneratedCount` assumes the expression belongs only to the repeat, since the helper has no survey row under spec 02, Amendment 1.
 
 80. Must the new advice repeat the field name? `CliAlwaysBlankTest` assumes the new section needs nonempty advice and the specified `indexed-repeat()` for brackets. For existing constraint advice, `integerAdvice` retains Amendment 10's field name and checks for 9 or nine, digit or digits, and text. The precise meaning of the prose needs human review.
+
+81. Does Amendment 15 remove the caveat even from Amendment 18? `CliRepeatRelevanceTest` and `CliRepeatSubjectTest` assume only the later protection against changing subjects carries `(not yet tried on SurveyCTO)`, including when both entries occur together.
+
+82. Which spelling appears after `Language:` on a case-insensitive match or fallback? `CliInterviewLanguageTest` assumes the requested spelling survives, and each unavailable translation gives its own spec 07 warning with the usual back-check prefix where applicable.
+
+83. How are several matching expressions on one row ordered? `CliRepeatSubjectTest` uses Amendment 10's column order within the row and counts two matching calls in one expression as one line.
+
+84. How should tests recognize freely worded advice? `CliStaticReportSupport` checks for `and` with guidance on combining conditions, words about copying to a column and filtering for `value`, and words about all choices and reliance on `index()` alone for moving answers. Equivalent wording may need human review.

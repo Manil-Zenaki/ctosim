@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Subject columns</h:title>
+    <model>
+      <instance>
+        <data id="subjectColumns" version="1">
+          <products/><extras/><details_count/>
+          <details jr:template=""><block><code/><quantity/><pick/></block></details>
+        </data>
+      </instance>
+      <instance id="crops">
+        <root>
+          <item><name>maize</name><label>Maize</label></item>
+          <item><name>bean</name><label>Bean</label><zone>west</zone></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/products" type="select" required="true()"/>
+      <bind nodeset="/data/extras" type="select" required="true()"/>
+      <bind nodeset="/data/details_count" type="int" calculate="0 * string-length(selected-at( /data/extras , position() - 1))"/>
+      <bind nodeset="/data/details" relevant="selected-at( /data/extras , index() - 1) != ''"/>
+      <bind nodeset="/data/details/block" relevant="selected-at( /data/products , position() - 1) != 'bean'"/>
+      <bind nodeset="/data/details/block/code" type="string"
+            calculate="concat(selected-at( /data/extras , index() - 1),&#10;selected-at( /data/products , index() - 1))"/>
+      <bind nodeset="/data/details/block/quantity" type="int"
+            relevant="selected-at( /data/products , index() - 1) != ''"
+            constraint=". >= 0 or selected-at( /data/extras , position() - 1) = 'bean'"
+            required="selected-at( /data/products , index() - 1) = 'bean'"
+            readonly="selected-at( /data/extras , floor(index() - 1)) = 'maize'"/>
+      <bind nodeset="/data/details/block/pick" type="select1"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select ref="/data/products">
+      <label>products</label>
+      <itemset nodeset="instance('crops')/root/item">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+    <select ref="/data/extras">
+      <label>extras</label>
+      <itemset nodeset="instance('crops')/root/item">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select>
+    <repeat nodeset="/data/details" jr:count="/data/details_count">
+      <group ref="/data/details/block">
+        <input ref="/data/details/block/quantity"><label>Quantity</label></input>
+    <select1 ref="/data/details/block/pick">
+      <label>pick</label>
+      <itemset nodeset="instance('crops')/root/item[name = selected-at( /data/products , position() - 1)]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+      </group>
+    </repeat>
+  </h:body>
+</h:html>

@@ -1,0 +1,8 @@
+{"form_id":"moving","title":"Moving","version":"1","fields":[
+  {"name":"products","type":"select_multiple crops","xpath":"/data/products","row":3},
+  {"name":"lines","type":"begin repeat","xpath":"/data/lines","row":7},
+  {"name":"product","type":"calculate","xpath":"/data/lines/product","row":8},
+  {"name":"qty","type":"integer","xpath":"/data/lines/qty","row":9},
+  {"name":"clock","type":"time","xpath":"/data/clock","row":12},
+  {"name":"skip","type":"select_one crops","xpath":"/data/skip","row":13}
+]}
