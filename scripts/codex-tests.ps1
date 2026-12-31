@@ -104,17 +104,22 @@ existing ones.
 "@
     # The part itself goes in the prompt: every file read stays in the context of all later calls.
     $lines = $specText -split "`r?`n"
-    $from = -1
-    for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match "^## $([regex]::Escape($Focus))(:|\s*$)") { $from = $i; break } }
-    if ($from -ge 0) {
-        $to = $from + 1
-        while ($to -lt $lines.Count -and $lines[$to] -notmatch '^## ') { $to++ }
+    # Several parts can be given: 'Amendment 34, Amendment 35'.
+    $parts = @(foreach ($part in ($Focus -split '\s*,\s*')) {
+        for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match "^## $([regex]::Escape($part))(:|\s*$)") { break } }
+        if ($i -lt $lines.Count) {
+            $to = $i + 1
+            while ($to -lt $lines.Count -and $lines[$to] -notmatch '^## ') { $to++ }
+            $lines[$i..($to - 1)]
+        }
+    })
+    if ($parts.Count) {
         $prompt += @"
 
 Its text follows. Do not read the whole spec file: search it, and the other specs, only for the
 sections this part refers to.
 
-$($lines[$from..($to - 1)] -join "`n")
+$($parts -join "`n")
 "@
     }
 }
