@@ -192,6 +192,7 @@ def timed_forms(workbook_factory):
         if with_translation:
             survey[0].insert(3, "media::audio:French")
             survey[1].insert(3, "Âge & années.MP3")
+            survey[2].insert(3, None)
         return convert_xlsform(workbook_factory(survey))
 
     return convert(False), convert(True)

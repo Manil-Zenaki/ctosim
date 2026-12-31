@@ -455,3 +455,12 @@ to have `ctosim:calculate-here`. The fixture `timed_forms` inserts the column
 `media::audio:French` at position 3 in the header and in the row of `age`, but not in that of
 `stamp`: with the translation, `once(duration())` is therefore under `media:audio`, and the
 `calculation` of `stamp` is empty. The expectations are not disputed.
+
+## Adjudication of the shifted row (Amendment 12)
+
+**Upheld.** Amendment 12 leaves other columns unchanged. The translated
+fixture shifted the header but left `once(duration())` under `media:audio`
+in the `stamp` row. With an empty `calculation`, Amendment 2 requires the
+converter to omit `ctosim:calculate-here`. The fixture now inserts a blank
+French audio cell in that row, keeping the expression under `calculation`
+in both forms. Both tests using `timed_forms` retain their assertions.
