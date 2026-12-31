@@ -58,7 +58,8 @@ public final class SurveyCtoExporter {
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
     private static final String[] GEOPOINT_PARTS = {"-Latitude", "-Longitude", "-Altitude", "-Accuracy"};
 
-    private enum Kind { GROUP, NOTE, REPEAT, DATE, TIME, DATETIME, SELECT_MULTIPLE, GEOPOINT, MEDIA, TEXT_AUDIT, AUDIO_AUDIT, OTHER }
+    private enum Kind { GROUP, NOTE, REPEAT, DATE, TIME, DATETIME, SELECT_MULTIPLE, GEOPOINT, MEDIA, TEXT_AUDIT, AUDIO_AUDIT,
+        CONVERSATION, OTHER }
 
     /** A field giving columns, or a repeat group, placed in its container's item list. */
     private interface Item { }
@@ -114,6 +115,7 @@ public final class SurveyCtoExporter {
     /** For each note by xpath, the positions of the repeats among its steps. */
     private final Map<String, List<Integer>> noteRepeats = new HashMap<>();
     private final AudioAudits recordings;
+    private final Map<String, String> periods = new HashMap<>(); // of the sensor streams, by xpath
 
     public SurveyCtoExporter(FieldCatalog catalog, LoadedForm form, String serverName) {
         this(catalog, form, serverName, false);
@@ -138,6 +140,7 @@ public final class SurveyCtoExporter {
         this.notes = notes;
         this.audit = null;
         this.recordings = new AudioAudits(catalog.fields());
+        catalog.fields().forEach(f -> periods.put(f.xpath(), period(f.appearance())));
 
         FormDef def = form.newEntryController().getModel().getForm();
         this.rootName = def.getMainInstance().getRoot().getName();
@@ -468,6 +471,9 @@ public final class SurveyCtoExporter {
         if (first.equals("audio") && second.equals("audit")) {
             return Kind.AUDIO_AUDIT;
         }
+        if (first.equals("sensor_stream") && second.equals("conversation")) {
+            return Kind.CONVERSATION;
+        }
         return switch (first) {
             case "note" -> Kind.NOTE;
             case "date", "today" -> Kind.DATE;
@@ -785,10 +791,25 @@ public final class SurveyCtoExporter {
                         name -> hasField(p.root(), name));
                 return List.of(file == null ? "" : attachmentUrl(p.id(), file));
             }
+            case CONVERSATION -> { // Amendment 6
+                return List.of(element == null ? "" : attachmentUrl(p.id(),
+                        "CV_" + uuid(p.id()) + "_PERIOD_" + periods.get(c.xpath()) + ".csv"));
+            }
             default -> {
                 return List.of(stored);
             }
         }
+    }
+
+    /** The setting period of a sensor stream, 1 when it is not a whole number. */
+    private static String period(String appearance) {
+        for (String setting : appearance.split(";")) {
+            String[] parts = setting.split("=", 2);
+            if (parts.length == 2 && parts[0].strip().equals("period") && parts[1].strip().matches("[0-9]+")) {
+                return new BigInteger(parts[1].strip()).toString();
+            }
+        }
+        return "1";
     }
 
     /** Whether an element of that name is below {@code parent}. */
