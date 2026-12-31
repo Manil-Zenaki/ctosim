@@ -67,13 +67,21 @@ class SimulatedChoiceFilterFunctionsTest {
     }
 
     @Test
-    void relevanceIsReadAgainWhenTheOfferedChoicesAreRequested() throws Exception {
-        var session = simulated(comparison("relevant(/data/source)"), SEED);
+    void relevanceAtFirstRequestDeterminesTheListWhileTheSourceAnswerStaysBlank() throws Exception {
+        var form = comparison("relevant(/data/source)");
+        var session = simulated(form, SEED);
+        assertTrue(node(session, "source").isRelevant());
         assertEquals(List.of("a"), order(session, "pick"));
         tick(session, 0);
-        assertEquals(List.of("d"), order(session, "pick"));
-        tick(session, 1);
+        assertFalse(node(session, "source").isRelevant());
         assertEquals(List.of("a"), order(session, "pick"));
+
+        var initiallyHidden = simulated(form, SEED);
+        tick(initiallyHidden, 0);
+        assertEquals(List.of("d"), order(initiallyHidden, "pick"));
+        tick(initiallyHidden, 1);
+        assertTrue(node(initiallyHidden, "source").isRelevant());
+        assertEquals(List.of("d"), order(initiallyHidden, "pick"));
     }
 
     @Test

@@ -301,3 +301,41 @@ too vague, and has been made precise. JavaRosa keeps the list of a question
 the same, and also when it checks the answer. The amendment is about the meaning of the functions,
 not about when the engine evaluates. The values expected at the first request, and across sessions,
 are not disputed.
+
+## Adjudication of choice filter evaluation (Amendment 10)
+
+**Uphold all five objections.** Amendment 10 requires evaluation on the
+first request and again after a referenced answer changes. Between those
+events the question keeps its list. The revised tests preserve the
+first-request and cross-session checks.
+
+1. **`today()` at midnight.** Keep both original lists across midnight,
+   including the empty one. Changing the referenced `tick` from 1 to 2
+   and then 3 keeps `tick > 0` true, so the new choices isolate the date
+   read on each reevaluation.
+2. **`now()` on a revisit.** The first request sees 23:59:59 after the
+   initial advance. Revisiting at midnight keeps those choices. Changing
+   `tick` then exposes midnight, and a further edit exposes 00:00:01.
+3. **Session clocks and properties.** After two seconds the first session
+   keeps both lists. Only its duration filter refers to `tick`, so only
+   that list changes on the edit. Its username and date filter keeps its
+   choices, and the second session still uses its own clock and username.
+4. **Random subsets.** Clarification 40 allows one draw per candidate
+   during evaluation. A repeat request with unchanged inputs must return
+   the same ordered subset. Check this in both identical sessions for
+   `random()`, `uuid()` and `uuid(length)`.
+5. **Relevance.** The filter reads `source`, whose answer stays blank.
+   Changing `tick` changes only its relevance from the filter's perspective.
+   A first request while visible yields `a` and one while hidden yields
+   `d`. Each session keeps its own list when visibility reverses.
+
+### Prior decisions retained
+
+1. Amendment 1 permits the formatted time comparison in all four binds.
+2. Amendment 3 preserves time in formatted text, as used by the nine
+   corrected clock tests.
+3. Amendment 4 rejects inferring calculation order from another node's
+   draws. The replacement tests observe changes to the filter inputs.
+4. Amendment 7 requires rejection of both unsupported preloads at load time.
+5. Spec 07, Amendment 26 leaves the opening phone log unspecified. Checking
+   reproducibility at opening remains valid under spec 06.

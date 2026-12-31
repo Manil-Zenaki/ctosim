@@ -31,34 +31,47 @@ class SimulatedChoiceFilterTest {
     }
 
     @Test
-    void todayChangesAtSimulatedMidnightWithoutAnAnswerChange() throws Exception {
-        var form = choices("zone = if(" + DAY + " = '2040-02-28', 'nord', 'sud')",
-                DAY + " = '2040-02-29' and tag = 'brown'");
+    void todayRefreshesAfterMidnightOnlyWhenAReferencedAnswerChanges() throws Exception {
+        var form = choices("/data/tick > 0 and zone = if(" + DAY + " = '2040-02-28', 'nord', 'sud')",
+                "/data/tick > 0 and " + DAY + " = '2040-02-29' and tag = 'brown'");
         var clock = new SimulatedClock(START);
         var session = form.newSimulatedSession(clock, SEED);
+        tick(session, 1);
         assertEquals(List.of("a", "café"), order(session, "pick"));
         assertEquals(List.of(), order(session, "picks"));
         clock.advance(Duration.ofSeconds(2));
+        assertEquals(List.of("a", "café"), order(session, "pick"));
+        assertEquals(List.of(), order(session, "picks"));
+        // The answer changes, but the positive-number condition stays true.
+        tick(session, 2);
         assertEquals(List.of("b"), order(session, "pick"));
         assertEquals(List.of("d"), order(session, "picks"));
         clock.advance(Duration.ofDays(1));
+        assertEquals(List.of("d"), order(session, "picks"));
+        tick(session, 3);
         assertEquals(List.of(), order(session, "picks"));
     }
 
     @Test
-    void nowSeesAdvancesBeforeFirstPromptAndOnRevisitingTheSameQuestion() throws Exception {
-        var form = choices("now() < date('2040-02-29') and name = 'a'",
-                "name = if(" + TIME + " = '2040-02-28 23:59:59', 'b', "
+    void nowUsesTheTimeOfFirstRequestAndOfEachAnswerTriggeredEvaluation() throws Exception {
+        var form = choices("/data/tick > 0 and now() < date('2040-02-29') and name = 'a'",
+                "/data/tick > 0 and name = if(" + TIME + " = '2040-02-28 23:59:59', 'b', "
                         + "if(" + TIME + " = '2040-02-29 00:00:00', 'd', ''))");
         var clock = new SimulatedClock(START);
         var session = form.newSimulatedSession(clock, SEED);
+        tick(session, 1);
         clock.advance(Duration.ofSeconds(1));
         assertEquals(List.of("b"), order(session, "picks"));
         assertEquals(List.of("a"), order(session, "pick"));
         clock.advance(Duration.ofSeconds(1));
+        assertEquals(List.of("b"), order(session, "picks"));
+        assertEquals(List.of("a"), order(session, "pick"));
+        tick(session, 2);
         assertEquals(List.of("d"), order(session, "picks"));
         assertEquals(List.of(), order(session, "pick"));
         clock.advance(Duration.ofSeconds(1));
+        assertEquals(List.of("d"), order(session, "picks"));
+        tick(session, 3);
         assertEquals(List.of(), order(session, "picks"));
     }
 
@@ -84,18 +97,24 @@ class SimulatedChoiceFilterTest {
     @Test
     void sessionsOfOneFormUseTheirOwnClockAndPropertiesInThePredicate() throws Exception {
         var form = choices("zone = username() and " + DAY + " = '2040-02-28'",
-                "name = if(duration() = 0, 'b', if(duration() = 2, 'd', ''))");
+                "/data/tick > 0 and name = if(duration() = 0, 'b', if(duration() = 2, 'd', ''))");
         var clock = new SimulatedClock(START);
         var first = form.newSimulatedSession(clock, SEED, Map.of("username", "nord"));
         var second = form.newSimulatedSession(new SimulatedClock(START), SEED, Map.of("username", "sud"));
+        tick(first, 1);
+        tick(second, 1);
         assertEquals(List.of("a", "café"), order(first, "pick"));
         assertEquals(List.of("b"), order(second, "pick"));
         clock.advance(Duration.ofMillis(999));
         assertEquals(List.of("b"), order(first, "picks"));
         clock.advance(Duration.ofMillis(1001));
+        assertEquals(List.of("b"), order(first, "picks"));
+        assertEquals(List.of("a", "café"), order(first, "pick"));
+        // Only the duration filter refers to tick.
+        tick(first, 2);
         assertEquals(List.of("d"), order(first, "picks"));
         assertEquals(List.of("b"), order(second, "picks"));
-        assertEquals(List.of(), order(first, "pick"));
+        assertEquals(List.of("a", "café"), order(first, "pick"));
         assertEquals(List.of("b"), order(second, "pick"));
         assertEquals(Set.of("duration", "username"), form.stubbedFunctions());
     }

@@ -56,16 +56,16 @@ class SimulatedChoiceFilterRandomTest {
         assertTrue(form.stubbedFunctions().isEmpty());
     }
 
-    @Test
-    void askingAgainDrawsAnotherSubsetButReplaysTheSameSequence() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"coin", "token", "code"})
+    void repeatedRequestsKeepTheOriginalSubsetInBothSessions(String path) throws Exception {
         var form = randomFilters();
         var first = simulated(form, SEED);
         var replay = simulated(form, SEED);
-        var initial = order(first, "coin");
-        var next = order(first, "coin");
-        assertNotEquals(initial, next);
-        assertEquals(initial, order(replay, "coin"));
-        assertEquals(next, order(replay, "coin"));
+        var initial = order(first, path);
+        assertEquals(initial, order(first, path), "Repeat request");
+        assertEquals(initial, order(replay, path), "First request in replay");
+        assertEquals(initial, order(replay, path), "Repeat request in replay");
     }
 
     @Test
