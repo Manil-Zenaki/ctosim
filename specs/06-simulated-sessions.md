@@ -291,3 +291,22 @@ Clarification (Amendment 9): questions 37 and 38 were reviewed one by one and
 confirmed: ordinary sessions and simulated ones without `deviceid` share one text
 (37); whole numbers are written with digits alone, and the brand and the model are
 free apart from `|` (38).
+
+## Amendment 10: functions in choice filters
+
+A `choice_filter` was left out of the rules of this spec: `today()` gave the real date of
+the computer there, so that the same simulation could give other answers on another day.
+
+In a simulated session, the functions called in a choice filter now have the meaning that
+they have in the other expressions of the form:
+
+- `today()` and `now()` give the clock's current date and date-time, when the choices are
+  asked for;
+- `random()` and `uuid()` are random values of the session, so that "Reproducibility" holds
+  for the choices offered, also between two runs of the program. The other random values of
+  the session are those of the same form without the filter;
+- the functions of spec 03 give in a filter what they give in a calculation.
+
+A filter that calls none of these functions keeps offering the same choices, in the same
+order. Ordinary sessions keep the real clock and the engine's randomness. What spec 07 says
+of a filter that uses `random()` does not change.

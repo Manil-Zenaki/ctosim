@@ -495,3 +495,20 @@ unchanged, the XForm included.
 
 Clarification (Amendment 11): question 51 is confirmed: types that the converter does
 not know are not concerned.
+
+## Amendment 12: translated media columns
+
+A form of the public samples was rejected ("Media type: image:Amharic not supported") for
+its columns `media:image`, `media:image:Amharic` and `media:image:Afan oromo`. SurveyCTO
+accepts such columns.
+
+- On the `survey` and `choices` sheets, a media column can name a language:
+  `media:image:Language`, and the same with `audio` or `video` instead of `image`. Each
+  separator can be written `:` or `::`. The columns without `media:` in front
+  (`image:Language`) are accepted as before.
+- In the XForm, the translation of that language holds the file of that column for the
+  question or the choice, and the default translation that of the column without a
+  language. The names of the files are kept as written.
+- The language counts like one named by a label column: a language named only by a media
+  column has its translation too, also for the choice `other` of Amendment 6.
+- The rest of the conversion does not change: catalog, warnings and the other columns.
