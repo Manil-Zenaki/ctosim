@@ -19,6 +19,7 @@ import org.javarosa.core.model.GroupDef;
 import org.javarosa.core.model.IFormElement;
 import org.javarosa.core.model.ItemsetBinding;
 import org.javarosa.core.model.QuestionDef;
+import org.javarosa.core.model.SelectChoice;
 import org.javarosa.core.model.condition.EvaluationContext;
 import org.javarosa.core.model.data.IAnswerData;
 import org.javarosa.core.model.instance.DataInstance;
@@ -171,12 +172,109 @@ final class ChoiceWatch {
                 choices.filter(), choices.search(), Collections.unmodifiableMap(values)));
     }
 
+    // --- Filters that change by themselves (Amendment 28) ------------------------------------
+
+    /** The choices made for a question the last time it was asked, with the fields that the filter refers to. */
+    record Shown(ItemsetBinding list, List<SelectChoice> choices, Map<String, String> fields) { }
+
+    private final Map<String, Shown> shown = new HashMap<>();
+    /** What the filters with random() offer in this attempt to finalise the form. */
+    private final Map<String, Collection<String>> drawn = new HashMap<>();
+
+    private boolean moving(TreeReference ref) {
+        FormExpressions.Choices choices = filtered(ref);
+        return choices != null && choices.moving();
+    }
+
+    /** The interview asks the question at {@code ref}: a filter that changes by itself is evaluated again. */
+    void asked(TreeReference ref) {
+        if (!moving(ref)) {
+            return;
+        }
+        QuestionDef question = FormDef.findQuestionByRef(ref, def);
+        if (question == null || question.getDynamicChoices() == null) {
+            return;
+        }
+        question.setDynamicChoices(copy(question.getDynamicChoices())); // the engine keeps the list in the binding
+        TreeElement node = def.getMainInstance().resolveReference(ref);
+        IAnswerData answer = node.getValue();
+        node.setValue(null); // reading the choices makes the engine drop an answer that they do not hold
+        try {
+            shown.put(ref.toString(true), new Shown(question.getDynamicChoices(),
+                    question.getDynamicChoices().getChoices(def, ref), fields(ref)));
+        } catch (RuntimeException e) {
+            shown.remove(ref.toString(true)); // the engine reports the error when the question is answered
+        } finally {
+            node.setValue(answer);
+        }
+        attempt(); // the enumerator was sent back to a question: finalising is another attempt
+    }
+
+    /** What {@link #asked} replaced, for {@link #notAsked}; null when nothing was. */
+    Shown before(TreeReference ref) {
+        return shown.get(ref.toString(true));
+    }
+
+    /** The question was not asked after all: it has the choices of {@code before} again. */
+    void notAsked(TreeReference ref, Shown before) {
+        if (before != null) {
+            shown.put(ref.toString(true), before);
+        }
+    }
+
+    /** The choices of the question the last time it was asked; null when its filter does not change by itself. */
+    List<SelectChoice> last(TreeReference ref) {
+        Shown last = shown.get(ref.toString(true));
+        return last == null ? null : last.choices();
+    }
+
+    /** The same, made again when a field that the filter refers to has changed since. */
+    List<SelectChoice> current(TreeReference ref) {
+        Shown last = shown.get(ref.toString(true));
+        if (last != null && !last.fields().equals(fields(ref))) {
+            asked(ref);
+            last = shown.get(ref.toString(true));
+        }
+        if (last == null) {
+            return null;
+        }
+        FormDef.findQuestionByRef(ref, def).setDynamicChoices(last.list()); // that of another instance may be there
+        return last.choices();
+    }
+
+    private Map<String, String> fields(TreeReference ref) {
+        return values(expressions.choices(generic(ref)).filterXPath(), ref, null);
+    }
+
+    /** From now on, finalising the form draws the filters with random() again. */
+    void attempt() {
+        drawn.clear();
+    }
+
+    static ItemsetBinding copy(ItemsetBinding itemset) {
+        ItemsetBinding copy = new ItemsetBinding();
+        copy.nodesetRef = itemset.nodesetRef;
+        copy.nodesetExpr = itemset.nodesetExpr;
+        copy.contextRef = itemset.contextRef;
+        copy.labelRef = itemset.labelRef;
+        copy.labelExpr = itemset.labelExpr;
+        copy.labelIsItext = itemset.labelIsItext;
+        copy.valueRef = itemset.valueRef;
+        copy.valueExpr = itemset.valueExpr;
+        copy.randomize = itemset.randomize;
+        copy.randomSeedExpr = itemset.randomSeedExpr;
+        copy.copyMode = itemset.copyMode;
+        copy.copyExpr = itemset.copyExpr;
+        copy.copyRef = itemset.copyRef;
+        return copy;
+    }
+
     // --- Answers that are not offered ------------------------------------------------------
 
     /** Gives {@code data} to the question at {@code ref} through {@code act}; another order may erase it. */
     boolean giving(TreeReference ref, IAnswerData data, BooleanSupplier act) {
         FormExpressions.Choices choices = stopped || paused > 0 ? null : filtered(ref);
-        if (choices == null || choices.readers().isEmpty() || !def.evaluateConstraint(ref, data)) {
+        if (choices == null || choices.random() || choices.readers().isEmpty() || !def.evaluateConstraint(ref, data)) {
             return act.getAsBoolean();
         }
         TreeElement node = def.getMainInstance().resolveReference(ref);
@@ -224,11 +322,17 @@ final class ChoiceWatch {
     List<TreeReference> toErase() {
         List<TreeReference> refs = new ArrayList<>();
         each(def, new EvaluationContext(def.getMainInstance()), null, ref -> {
-            if (filtered(ref) != null && relevant(ref) && !refused(ref).isEmpty()) {
+            if (filtered(ref) != null && relevant(ref) && !gone(ref).isEmpty()) {
                 refs.add(ref);
             }
         });
         return refs;
+    }
+
+    /** The values held by the question at {@code ref} that finalising the form erases. */
+    List<String> gone(TreeReference ref) {
+        return filtered(ref) == null ? List.of() : refused(ref, filtered(ref).random()
+                ? drawn.computeIfAbsent(ref.toString(true), k -> evaluated(ref)) : evaluated(ref));
     }
 
     /** Puts the records in form order, with the answers that search() no longer finds. */
@@ -303,7 +407,7 @@ final class ChoiceWatch {
 
     // --- What a question offers -----------------------------------------------------------
 
-    /** The question at {@code ref} when it has a filter without random(), and no search(); else null. */
+    /** The question at {@code ref} when it has a filter and no search(); else null. */
     private FormExpressions.Choices filtered(TreeReference ref) {
         FormExpressions.Choices choices = checked(ref);
         return choices == null || !choices.search().isEmpty() ? null : choices;
@@ -312,7 +416,7 @@ final class ChoiceWatch {
     /** The question at {@code ref} when it is known what it offers and that this can change; else null. */
     private FormExpressions.Choices checked(TreeReference ref) {
         FormExpressions.Choices choices = expressions.choices(generic(ref));
-        if (choices == null || choices.search().isEmpty() && (choices.filterXPath().isEmpty() || choices.random())) {
+        if (choices == null || choices.search().isEmpty() && choices.filterXPath().isEmpty()) {
             return null;
         }
         QuestionDef question = FormDef.findQuestionByRef(ref, def);
@@ -322,11 +426,15 @@ final class ChoiceWatch {
     /** The values held by the question at {@code ref} that it does not offer now. */
     private List<String> refused(TreeReference ref) {
         TreeElement node = def.getMainInstance().resolveReference(ref);
+        return node == null || node.getValue() == null ? List.of() : refused(ref, offered(ref));
+    }
+
+    private List<String> refused(TreeReference ref, Collection<String> offered) {
+        TreeElement node = def.getMainInstance().resolveReference(ref);
         String text = node == null ? "" : text(node.getValue());
         if (text.isEmpty()) {
             return List.of();
         }
-        Collection<String> offered = offered(ref);
         if (offered == null) {
             return List.of();
         }
@@ -342,6 +450,13 @@ final class ChoiceWatch {
         if (!expressions.choices(generic(ref)).search().isEmpty()) {
             return loaded.apply(question, ref);
         }
+        List<SelectChoice> last = moving(ref) ? last(ref) : null;
+        return last != null ? last.stream().map(SelectChoice::getValue).toList() : evaluated(ref);
+    }
+
+    /** What the filter of the question at {@code ref} offers when it is evaluated now; null when it cannot be. */
+    private Collection<String> evaluated(TreeReference ref) {
+        QuestionDef question = FormDef.findQuestionByRef(ref, def);
         ItemsetBinding itemset = question.getDynamicChoices();
         if (itemset == null) {
             return null;
@@ -471,7 +586,7 @@ final class ChoiceWatch {
     }
 
     /** The node references of an expression, in the order they are written. */
-    private static void visit(XPathExpression expression, Consumer<TreeReference> to) {
+    static void visit(XPathExpression expression, Consumer<TreeReference> to) {
         if (expression instanceof XPathBinaryOpExpr op) {
             visit(op.a, to);
             visit(op.b, to);

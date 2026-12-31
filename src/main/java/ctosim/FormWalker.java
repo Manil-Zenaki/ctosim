@@ -199,8 +199,8 @@ public final class FormWalker {
             String path = ((TreeReference) q.getBind().getReference()).genericize().toString(false);
             FormExpressions.Choices choices = form.expressions().choices(path);
             if (choices != null && choices.search().isEmpty() && choices.random() && unchecked.add(path)) {
-                warnings.add("field '" + path.substring(path.lastIndexOf('/') + 1) + "' (" + path + "): its answers are "
-                        + "not checked against the choices offered, because its choice filter uses random()");
+                warnings.add("field '" + path.substring(path.lastIndexOf('/') + 1) + "' (" + path + "): its answers can be "
+                        + "erased when the form is finalised, because its choice filter uses random() and is drawn again then");
             }
         }
         this.configWarnings = List.copyOf(warnings);
@@ -1223,6 +1223,7 @@ public final class FormWalker {
         private Submission finalise() {
             choices.hold();
             choices.finalising(true);
+            choices.attempt();
             settle();
             choices.finalising(false);
             choices.finalised();
@@ -1262,8 +1263,13 @@ public final class FormWalker {
                     if (!unblockNotes()) {
                         return;
                     }
+                    choices.attempt();
                 } else if (!asked.isEmpty()) {
+                    if (trail != null) {
+                        trail.end(); // the enumerator was at the end of the form
+                    }
                     sendBack(asked);
+                    choices.attempt();
                 }
                 enforceConstraints();
             }
@@ -1286,7 +1292,7 @@ public final class FormWalker {
             List<TreeReference> blank = new ArrayList<>();
             FormDef def = session.getModel().getForm();
             for (TreeReference ref : refs) {
-                List<String> gone = choices.notOffered(ref);
+                List<String> gone = choices.gone(ref);
                 if (!gone.isEmpty()) {
                     choices.erased(ref, gone);
                     remove(ref, gone);
@@ -1456,7 +1462,9 @@ public final class FormWalker {
             List<String[]> choices = new ArrayList<>();
             Map<String, String> labels = new HashMap<>();
             ItemsetBinding itemset = prompt.getQuestion().getDynamicChoices();
-            List<SelectChoice> read = itemset == null ? prompt.getQuestion().getChoices() : read(itemset, ref);
+            List<SelectChoice> last = this.choices.last(ref);
+            List<SelectChoice> read = last != null ? last
+                    : itemset == null ? prompt.getQuestion().getChoices() : read(itemset, ref);
             for (SelectChoice choice : read == null ? List.<SelectChoice>of() : read) {
                 String value = choice.getValue();
                 choices.add(new String[] {value, label(prompt, choice)});
@@ -1472,7 +1480,12 @@ public final class FormWalker {
                 SearchChoices.Result search = SearchChoices.load(appearance, formChoices,
                         expression -> evaluate(expression, ref), form.attachments());
                 if (search != null) {
-                    String column = labels.getOrDefault(SearchChoices.valueColumn(formChoices), "");
+                    String placeholder = SearchChoices.valueColumn(formChoices);
+                    String column = labels.get(placeholder);
+                    if (column == null) { // the filter leaves it out; search() reads it all the same
+                        column = itemset == null || placeholder == null ? "" : new ChoiceNames(
+                                session.getModel().getForm()).unfiltered(itemset, ref, placeholder);
+                    }
                     choices.clear();
                     for (String value : search.choices()) {
                         String label = search.rows().containsKey(value) ? search.cell(value, column)
@@ -1490,20 +1503,8 @@ public final class FormWalker {
          * later, and empties the answer that they do not hold. Text audits must change nothing.
          */
         private List<SelectChoice> read(ItemsetBinding itemset, TreeReference ref) {
-            ItemsetBinding copy = new ItemsetBinding();
-            copy.nodesetRef = itemset.nodesetRef;
-            copy.nodesetExpr = itemset.nodesetExpr;
-            copy.contextRef = itemset.contextRef;
-            copy.labelRef = itemset.labelRef;
-            copy.labelExpr = itemset.labelExpr;
-            copy.labelIsItext = itemset.labelIsItext;
-            copy.valueRef = itemset.valueRef;
-            copy.valueExpr = itemset.valueExpr;
+            ItemsetBinding copy = ChoiceWatch.copy(itemset);
             copy.randomize = itemset.randomize && itemset.randomSeedExpr != null;
-            copy.randomSeedExpr = itemset.randomSeedExpr;
-            copy.copyMode = itemset.copyMode;
-            copy.copyExpr = itemset.copyExpr;
-            copy.copyRef = itemset.copyRef;
             FormDef def = session.getModel().getForm();
             TreeElement node = def.getMainInstance().resolveReference(ref);
             IAnswerData answer = node.getValue();
@@ -1638,6 +1639,7 @@ public final class FormWalker {
                     if (!due.containsKey(path)) {
                         return again(prompt, ref);
                     }
+                    choices.asked(ref);
                     int mark = visiting(prompt, ref, true);
                     boolean did = correct(prompt, ref, due.remove(path));
                     if (!did) {
@@ -1944,12 +1946,23 @@ public final class FormWalker {
                     String old = currentText(target.ref());
                     before.put(target, old == null ? "" : old);
                 }
+                Map<Target, ChoiceWatch.Shown> lists = new HashMap<>();
+                for (Target target : targets) {
+                    lists.put(target, choices.before(target.ref()));
+                    choices.asked(target.ref());
+                }
                 choices.trying(true);
                 boolean changed;
                 try {
                     changed = changeOne(targets, blocked, at, cites) || changeSeveral(targets, blocked, at, cites);
                 } finally {
                     choices.trying(false);
+                }
+                for (Target target : targets) {
+                    String now = currentText(target.ref());
+                    if (before.get(target).equals(now == null ? "" : now)) {
+                        choices.notAsked(target.ref(), lists.get(target));
+                    }
                 }
                 if (!changed) {
                     repairRounds--; // the limit is on repairs that are made
@@ -2487,6 +2500,7 @@ public final class FormWalker {
 
         private void question(FormEntryPrompt prompt) {
             TreeReference ref = session.getModel().getFormIndex().getReference();
+            choices.asked(ref);
             preselected(prompt, ref);
             answerQuestion(prompt, ref);
             QuestionKind kind = kind(prompt);
@@ -3297,7 +3311,10 @@ public final class FormWalker {
                 IAnswerData answer = node.getValue();
                 List<SelectChoice> read;
                 try {
-                    read = prompt.getSelectChoices();
+                    read = this.choices.current(ref);
+                    if (read == null) {
+                        read = prompt.getSelectChoices();
+                    }
                 } finally {
                     if (node.getValue() != answer) {
                         node.setValue(answer);

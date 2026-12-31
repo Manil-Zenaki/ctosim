@@ -38,11 +38,17 @@ final class FormExpressions {
         boolean random() {
             return RANDOM.matcher(maskLiterals(filterXPath)).find();
         }
+
+        /** Whether the filter can offer something else although no answer changed (spec 07, Amendment 28). */
+        boolean moving() {
+            return MOVING.matcher(maskLiterals(filterXPath)).find();
+        }
     }
 
     private static final Pattern FIELD = Pattern.compile(
             "(?:current\\(\\)/)?(?:\\.\\./)+(?:[\\p{L}\\p{N}_.\\-]+/)*([\\p{L}_][\\p{L}\\p{N}_.\\-]*)");
     private static final Pattern RANDOM = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:])random\\s*\\(");
+    private static final Pattern MOVING = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:])(now|today|duration|random|uuid)\\s*\\(");
     private static final Pattern INSTANCE = Pattern.compile("^\\s*instance\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)");
     private static final Pattern SINGLE = Pattern.compile("\\$\\{[^{}]+}|-?\\d+(\\.\\d+)?|'[^']*'|\"[^\"]*\"");
     private static final Pattern POSITION = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:])(index|position)\\s*\\(");

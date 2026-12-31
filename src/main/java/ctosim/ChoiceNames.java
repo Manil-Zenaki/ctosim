@@ -67,7 +67,8 @@ final class ChoiceNames extends ChoiceNameFunctionHandler {
         return ref;
     }
 
-    private String unfiltered(ItemsetBinding itemset, TreeReference ref, String value) {
+    /** The label of the choice {@code value} of the list without its filter; empty when there is none. */
+    String unfiltered(ItemsetBinding itemset, TreeReference ref, String value) {
         ItemsetBinding whole = new ItemsetBinding();
         whole.nodesetRef = itemset.nodesetRef.removePredicates();
         whole.contextRef = itemset.contextRef;
