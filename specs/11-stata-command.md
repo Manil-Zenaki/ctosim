@@ -936,3 +936,8 @@ The report has a section `ANSWERS THAT DO NOT FOLLOW A CORRECTION` (spec 10, Ame
   by a calculation that is not read only and a repeat whose count goes down, with the
   protections: `read only`, and a group inside the repeat with a relevance on `index()`,
   which has not yet been tried on SurveyCTO.
+
+Clarification (Amendment 33): questions AG1-AG3 were reviewed one by one and confirmed:
+one line, only when the survey's form has entries, with the same words for a single one
+(AG1); the final message is unchanged apart from paths and line breaks (AG2); the wording
+and the grouping of the help are free (AG3).

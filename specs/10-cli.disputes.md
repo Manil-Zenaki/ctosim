@@ -794,3 +794,15 @@ example answer is `q`.
      `Enumerators:`, then the fictitious files in map order, then either
      `Files:` or the unsatisfied constraint. Keep the console assertions
      because Amendment 14 adds no console line.
+
+## Dispute: a space in three calculations (Amendment 14)
+
+`CliCorrectionRiskTest.theBackCheckUsesItsOwnCatalogAndPrefixesOnlyItsSectionHeading`,
+`anIrrelevantGroupAndARepeatWithZeroInstancesStillContributeRisks` and
+`equalNamesInDifferentGroupsAreResolvedAndDeduplicatedByPath` expect
+`concat('ID-', ${size})` for the attribute `concat('ID-', /data/size )` (and likewise
+`concat('/data/first/units: ', ${quote})`). Expressions are written as in the XLSForm, without
+the space that the converter puts on each side of a path (spec 07, Amendments 7, 17 and 18;
+question 112). An author's `concat('ID-', ${size})` converts to two spaces before the path,
+`concat('ID-',  /data/size )`; with one, the author wrote `concat('ID-',${size})`, which is what
+the report shows. Either the expectation or the fixture needs that space.
