@@ -63,8 +63,18 @@ class SimulatedSessionContractTest {
 
     @Test void surveyCtoStubsComposeWithSimulatedFunctionsWithoutCallerConfiguration() throws Exception {
         var form = calculation("string", "concat(username(), ':', pulldata('file', 'column', 'id', 'key'), ':', "
-                + "phone-call-duration(), ':', plug-in-metadata(), ':', phone-call-log(), ':', unknown-probe())");
-        assertEquals("simulated::0:::", value(form.newSimulatedSession(new SimulatedClock(START), SEED), "result"));
+                + "phone-call-duration(), ':', plug-in-metadata(), ':', unknown-probe())");
+        assertEquals("simulated::0::", value(form.newSimulatedSession(new SimulatedClock(START), SEED), "result"));
+    }
+
+    @Test void phoneCallLogComposesWithUsernameAndIsReproducibleAtOpening() throws Exception {
+        var form = calculation("string", "concat(username(), ':', phone-call-log())");
+        var first = form.newSimulatedSession(new SimulatedClock(START), SEED);
+        var result = assertInstanceOf(String.class, value(first, "result"));
+        // Spec 07, Amendment 26 specifies the log text only at interview end.
+        assertTrue(result.startsWith("simulated:"), result);
+        var second = form.newSimulatedSession(new SimulatedClock(START), SEED);
+        assertEquals(result, value(second, "result"));
     }
 
     @Test void aFormWithoutTimeOrRandomFunctionsCanOpenASimulatedSession() throws Exception {

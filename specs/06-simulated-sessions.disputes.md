@@ -261,3 +261,27 @@ expects a blank `phone-call-log()` in a simulated session that was just opened. 
 Amendment 26, supersedes this: in an interview, the function gives two lines, `Form started||0`
 and `Form exited||<s>`, even when no time was spent (`noTimeOnScreenStillProducesBothLinesWithNoTrailingNewline`),
 and interviews are held in these sessions. The rest of the test is not concerned.
+
+## Adjudication of the opening phone log and prior disputes
+
+1. **Keep the four boolean bind cases.** Under Amendment 1 numeric date
+   comparisons discard the time of day. The corrected formatted comparison
+   checks the simulated date and minute in each bind.
+2. **Keep the nine clock tests.** The shared `now_value` calculation returns
+   formatted text. Amendment 3 preserves the time in that expression while
+   limiting date-valued calculations to the date.
+3. **Keep the five filter-order cases.** Amendment 4 rules out inferring
+   evaluation order from another node's draws. The choice labels expose
+   the independent updates in form order, and the same-element checks
+   require only a consistent order.
+4. **Keep both preload rejection cases.** Amendment 7 explicitly says the
+   engine refuses `tomorrow` and `today-extra` before a session opens.
+5. **Uphold the objection to requiring a blank opening log.** Spec 07,
+   Amendment 26 requires two lines at interview end, even with zero elapsed
+   seconds, and leaves the value during the interview unspecified. Opening
+   a session does not finish an interview. Neither a blank nor the final
+   text is required here. The original test keeps exact expectations for
+   all other functions, including zero for `phone-call-duration()`. A
+   separate test evaluates `phone-call-log()` with `username()` and compares
+   the entire result across identical openings under spec 06's
+   reproducibility rule.
