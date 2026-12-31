@@ -29,7 +29,7 @@
       <bind nodeset="/data/second/quote" type="int" calculate="../units"/>
       <bind nodeset="/data/fees_count" type="int" calculate=" /data/second/units  +  /data/first/units  +  /data/second/units "/>
       <bind nodeset="/data/fees/fee_name" type="string"/>
-      <bind nodeset="/data/description" type="string" calculate="concat('/data/first/units: ', /data/second/quote )"/>
+      <bind nodeset="/data/description" type="string" calculate="concat('/data/first/units: ',  /data/second/quote )"/>
     </model>
   </h:head>
   <h:body>

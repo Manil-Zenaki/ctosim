@@ -806,3 +806,19 @@ the space that the converter puts on each side of a path (spec 07, Amendments 7,
 question 112). An author's `concat('ID-', ${size})` converts to two spaces before the path,
 `concat('ID-',  /data/size )`; with one, the author wrote `concat('ID-',${size})`, which is what
 the report shows. Either the expectation or the fixture needs that space.
+
+## Adjudication of the Amendment 14 calculation spacing dispute
+
+Accept the fixture corrections and keep all three exact report assertions.
+Spec 10 Amendment 14 uses Amendment 10's XLSForm expression rules. Spec 07
+Amendments 7 and 17 and the clarification of question 112 require removing
+only the converter's one space on each side of a field path. To preserve
+one space after the comma in the report, the XForm needs two there.
+
+1. In `follow-skipped.xml`, added a second space before `/data/size`.
+   Both the skipped-group test and the back-check test use `skippedEntries`
+   to check the survey calculation `concat('ID-', ${size})`.
+2. In `follow-paths.xml`, added a second space before `/data/second/quote`.
+   The equal-names test still expects `concat('/data/first/units: ', ${quote})`.
+   The quoted text, including its trailing space, stays literal. Only the
+   second argument refers to a field.
