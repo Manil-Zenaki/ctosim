@@ -125,3 +125,33 @@ server accepted every setting.
 - The stream has one line per second, with the field displayed (`ligne[1]/valeur` in a repeat, blank
   when none is), 0 or 1 in `mean`, `min` and `max`, and stops at 309 seconds for a form of 331.
 - `Form exited` is the number of seconds of the form (331,053 ms in the text audit).
+- In bold, what ctosim did on that day. It now does as the phone does on these four points.
+
+## `ctosim_essai_roster2.xlsx`
+
+Two submissions on 2026-12-31, one on the phone and one on the web. A single roster lowered from 3 to
+2, with the relevance `index() <= ${count}` on the `begin repeat` row itself. Same results on both:
+
+- the third instance is no longer displayed, and is not in the export;
+- `count()` of the repeat no longer counts it, unlike with the group inside the repeat;
+- its answers come back when the count goes up again.
+
+ctosim gives the same results. This is the protection that the report recommends.
+
+## Two forms filled in on the web and on the phone, 2026-12-31
+
+Two test forms, made to try SurveyCTO's own tools, filled in by the project owner with fictitious
+answers. Columns (39 of 39 and 28 of 28), answers and calculations are those that ctosim gives, with
+these points to note:
+
+- `version()` is the version of the form, the same text as `formdef_version`. It was blank in ctosim,
+  and no longer is.
+- `choice-label()` gives the label in the language of the interview, not always the default
+  one. ctosim now has the setting `language`.
+- A `choice_filter` on the column `value` is accepted by the server, but the column cannot be used:
+  `value != ${x}` keeps every choice. `value = ${x}` was not tried. The report names these
+  filters.
+- In a repeat that asks about each ticked choice with `selected-at(${x}, index() - 1)`, unticking a
+  choice moves the next one into its instance, with the answers already given there. ctosim does the
+  same, and the report names these repeats. The protection is to be tried with
+  `ctosim_essai_suivi.xlsx`.

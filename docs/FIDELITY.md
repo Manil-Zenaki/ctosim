@@ -24,16 +24,12 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 
 | Feature | Forms | SurveyCTO | ctosim |
 |---|---|---|---|
-| `sensor_stream` | 4 | with `period=#`, a CSV file `CV_<uuid>_PERIOD_1.csv` for `conversation`, one line per second: `second,count,mean,min,max,sd,fieldname`; blank on the web (verified) | blank |
-| `phone-call-log()` | 1 | without any call on a phone, two lines: `Form started\|\|0` and `Form exited\|\|331` (seconds); blank on the web (verified) | blank |
-| `background` on `date` and `time` | 4 | never displayed, blank (verified, phone and web) | asked like an ordinary question, with a value at random |
-| `integer` of ten digits or more | – | cannot be typed: nine digits at most (verified, phone and web) | answers with ten digits when a constraint asks for them, without a word |
 | Plug-in `custom-table-grid` | 1 | the cells row by row, each followed by `\|` (README) | an ordinary text |
 | Plug-in `custom-specify-other` | 1 | the text typed is in the plug-in's metadata (README) | no metadata |
 | Encrypted forms (`public_key`) | 4 | only fields with `publishable` are readable without the private key (documented) | the decrypted export |
 | `geo-scatter()` | 0 | moves the point at random (documented) | the point unchanged |
 | Corners of a plot | 1 | – | often fewer than three, and sides that cross: implausible areas |
-| Web submissions | – | `deviceid` is `(web)`, no audio audit (verified) | always a phone |
+| Web submissions | – | `deviceid` is `(web)`, no audio audit, no conversation stream, `phone-call-log()` blank (verified) | always a phone |
 | Comments | 17 | the address of a CSV file when a comment was made (verified) | always blank |
 
 ## Unverified
@@ -74,13 +70,20 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
 - `or_other` (names, columns, text audit), `acknowledge` on a phone (`OK`; not supported by web forms, blank),
   `${question}[2]` (accepted by the server, always blank), `area()` of a single point (0),
   `phone-call-duration()` without a call on a phone (0) (`ctosim_essai_douteux.xlsx`).
+- `background` on `date` and `time` (never displayed, blank), at most nine digits in an `integer`,
+  `phone-call-log()` without a call on a phone, `sensor_stream conversation` with a period
+  (`ctosim_essai_douteux.xlsx`).
+- The relevance `index() <= ${count}` on `begin repeat`: the extra instances are neither displayed,
+  exported nor counted (`ctosim_essai_roster2.xlsx`).
+- `version()`, the language of `choice-label()`, a filter `value != ${x}`, instances that take another choice
+  when one is unticked (`samples/essai_fidelite/FINDINGS.md`).
 - Text audits, with `eventlog;choices` and without any appearance but `p=100`; corrections after finalisation (Android).
 
 ## Next
 
 1. Corrected on 2026-12-31: audio audits, calculated questions, `search()` columns, count columns,
    `month-year`, `device-info()`.
-2. The GPS trial form of `samples/essai_fidelite`, and the gaps found by the doubtful settings.
-3. Tell in the report that the protection of a repeat whose count goes down works on SurveyCTO,
-   and that `count()` of the repeat still counts the extra instances (spec 10, Amendment 15).
+2. Also corrected on 2026-12-31: what the doubtful settings showed, the protection of a repeat
+   in the report, `version()`, the language of the interview, `coalesce()` with more arguments.
+3. The trial forms `ctosim_essai_gps.xlsx` and `ctosim_essai_suivi.xlsx`, to be filled in.
 4. Compare the same answers in SurveyCTO and in ctosim, question by question.

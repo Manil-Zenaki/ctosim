@@ -538,6 +538,20 @@ submissions on these points. The report also names what does not follow a correc
 
 Java 17388, Stata 338 and Python 1119 tests green (disputes 02, 03, 05, 07, 08 and 10 upheld).
 
+2026-12-31, **what the doubtful settings and the roster trials showed** (specs 03 A6, 04 A23, 05, 07
+A26-27, 08, 10 A15-18, 11 A34-36):
+
+- `background` dates and times stay blank, integers have nine digits at most, the conversation stream has
+  its file, `phone-call-log()` its two lines, `version()` the version of the submission, `coalesce()` any
+  number of arguments. Default dates of a form no longer move by a day with the time zone.
+- `language` in the configuration, `--language`, `language()` in Stata: the language of `choice-label()`.
+- The report recommends the relevance on `begin repeat` itself, tried on SurveyCTO, and names what always
+  stays blank, the filters on an unknown column (`value` included) and the repeats whose instances
+  move to another choice. The protection of these is still to be tried (`ctosim_essai_suivi.xlsx`).
+- The converter refuses translated media columns (`media:image:Amharic`): not decided.
+
+Java 17739, Stata 358 and Python 1134 tests green (disputes 03, 05, 06, 07, 09, 10 and 11 upheld).
+
 ## Waiting on the project owner
 
 - **Published** on 2026-10-11: https://github.com/Manil-Zenaki/ctosim

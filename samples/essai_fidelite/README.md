@@ -1,6 +1,6 @@
 # Essai de fidélité : ce que nous n'avons jamais vérifié
 
-Trois formulaires fictifs, à remplir par vous-même. **Comptez 75 à 90 minutes**, en
+Quatre formulaires fictifs, à remplir par vous-même. **Comptez 75 à 90 minutes**, en
 plusieurs fois si vous voulez.
 
 | Formulaire | Contenu | Remplissages |
@@ -8,6 +8,7 @@ plusieurs fois si vous voulez.
 | `ctosim_essai_fidelite.xlsx` | audios, questions calculées, listes, rosters, retours en arrière | 3 sur téléphone, 1 sur le web |
 | `ctosim_essai_douteux.xlsx` | réglages absents de la documentation de SurveyCTO | 1 sur téléphone, 1 sur le web |
 | `ctosim_essai_gps.xlsx` | aire et périmètre d'un terrain, distances | 2 sur téléphone, 1 sur le web |
+| `ctosim_essai_suivi.xlsx` | roster qui suit les produits cochés ([guide](README_SUIVI.md)) | 1 sur téléphone, 1 sur le web |
 
 **Le micro s'active** pendant le premier formulaire, peut-être pendant le deuxième, et cinq
 secondes au début du troisième.

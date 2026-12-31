@@ -92,6 +92,7 @@ launcher: `java -jar target/ctosim.jar FORM [options]`.
 | `--server NAME` | server name in the fictitious attachment URLs | `example` |
 | `--python EXE` | Python used to convert an XLSForm | `CTOSIM_PYTHON`, else `python` |
 | `--fake-attachments` | invent the attached files the form reads but the media lacks (spec 12) | |
+| `--language NAME` | the language of the interviews, for `choice-label()` and `jr:choice-name()` (spec 07, Amendment 27) | the configuration's `language`, or the form's default |
 | `--id NAME` | the question holding the survey id: each submission gets its own value (spec 13) | the configuration's `id` |
 | `--problems` | inject fieldwork problems on purpose and write `answer-key.csv` (spec 14) | the configuration's `problems` |
 | `--text-audits` | write the text audits of the submissions in `media/` (spec 16) | the configuration's `textAudits` |
@@ -129,7 +130,9 @@ and the same for the back-check's form (`Back-check form: ...`):
 | `QUESTIONS WITHOUT ANY CHOICE` | a select question whose filter or `search()` leaves nothing |
 | `ANSWERS ERASED BY THE FORM` | an answer that its question no longer offers: erased when the form is finalised (choice filter), kept but inconsistent (`search()`), pre-filled but not selected, or at risk because of the order of the calculations |
 | `NOTES THAT BLOCK THE FORM` | a required note still shown at the end: the form cannot be finalised |
-| `ANSWERS THAT DO NOT FOLLOW A CORRECTION` | not met in the run, but possible: a question filled in once by a calculation, a repeat whose count can go down (spec 10, Amendment 14) |
+| `ANSWERS THAT DO NOT FOLLOW A CORRECTION` | not met in the run, but possible: a question filled in once by a calculation, a repeat whose count can go down (spec 10, Amendments 14 and 15), a repeat whose instances move to another choice (Amendment 18) |
+| `WHAT ALWAYS STAYS BLANK` | a `background` date or time, one instance taken with brackets (spec 10, Amendment 16) |
+| `CHOICE FILTERS ON AN UNKNOWN COLUMN` | a filter on `value`, or on a column that the list does not have (spec 10, Amendment 17) |
 | `Unsatisfied constraints` | a constraint that no answer met |
 | `Repaired blocks` | a constraint met by changing earlier answers |
 
