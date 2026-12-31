@@ -92,7 +92,7 @@ class FormWalkerAmendment26IntegerChangesTest {
 
     @Test
     void anOutlierCannotCrossEitherLimitEvenWhenTheEngineWouldAcceptIt() throws Exception {
-        // Width 90 gives fences 180 either side of the midpoint. The constraint
+        // Width 90 puts each fence 90 from the midpoint. The constraint
         // excludes the inward interval, and the outward one is entirely ten digits.
         for (var run : List.of(
                 outliers(". &gt;= 999999900", 999999900, 999999990, false),
@@ -107,8 +107,8 @@ class FormWalkerAmendment26IntegerChangesTest {
 
     @Test
     void theLastNineDigitIntegerCanStillBeInjectedWhenItIsTheOnlyLegalOutlier() throws Exception {
-        // A width of 100 puts the upper fence exactly 200 above the midpoint.
-        var run = outliers(". &gt;= 999999749", 999999749, 999999849, false);
+        // The upper fence is 999999899 + 100 = 999999999. Every larger value has ten digits.
+        var run = outliers(". &gt;= 999999849", 999999849, 999999949, false);
         assertEquals(1, run.plan().problems().size());
         var problem = run.plan().problems().get(0);
         assertEquals("outlier", problem.problem());

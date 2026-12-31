@@ -896,3 +896,27 @@ the fence is 100 above the midpoint, 999999899. Every integer from 999999899 to 
 then legal, and the walker gave 999999998. The fixture does not isolate the last integer. The
 comment of `anOutlierCannotCrossEitherLimitEvenWhenTheEngineWouldAcceptIt` in the same file
 (180 for a width of 90) has the same slip, without effect on its result.
+
+## Adjudication of the Amendment 26 outlier interval
+
+Spec 14, Amendment 1 (A7) uses continuous uniform quartiles even for
+integers. For width `w`, the upper quartile is `w/4` above the midpoint
+and the interquartile range is `w/2`. The upper fence is therefore
+`w/4 + 1.5 × w/2 = w` above the midpoint, farther than three standard
+deviations (about `0.866w`). The lower fence is equally far below it.
+
+1. **Accepted the fixture challenge** for
+   `theLastNineDigitIntegerCanStillBeInjectedWhenItIsTheOnlyLegalOutlier`.
+   The original upper fence was 999999899, so 999999998 was legal.
+   Shifted the drawing range to 999999849–999999949 and the constraint
+   minimum to 999999849. The constraint excludes the lower interval.
+   The inclusive upper interval now starts at 999999999, the only value
+   in it that Amendment 26 allows the walker to type. Kept both checks
+   of the exact value in the problem record and the submission.
+
+2. **Accepted the comment correction** for
+   `anOutlierCannotCrossEitherLimitEvenWhenTheEngineWouldAcceptIt`.
+   With width 90, the outward fences are 1000000035 and -1000000035.
+   Both already have ten digits, and each constraint excludes the inward
+   interval. Amendment 26 clarification 141 still requires the usual
+   fallback, so the fixtures and assertions stand.
