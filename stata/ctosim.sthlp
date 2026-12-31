@@ -274,6 +274,7 @@ area and local place names, with {it:realistic.json}:{p_end}
 {synopt:{cmd:r(lostanswers)}}number of questions whose answers the form erases or may erase (0 when none){p_end}
 {synopt:{cmd:r(blockingnotes)}}number of blocking notes: required notes still shown at the end, so that the form cannot be finalised (0 when none){p_end}
 {synopt:{cmd:r(notfollowing)}}number of questions and repeats that do not follow a correction (0 when none){p_end}
+{synopt:{cmd:r(neverasked)}}number of repeats that may have instances that are never asked (0 when none); see {help ctosim##neverasked:Instances that are never asked}{p_end}
 {synopt:{cmd:r(alwaysblank)}}number of places of the form that are always blank (0 when none); see {help ctosim##alwaysblank:What is always blank}{p_end}
 {synopt:{cmd:r(unknowncolumns)}}number of choice filters that use an unknown column (0 when none){p_end}
 {synopt:{cmd:r(problems)}}with injected problems: number of submissions that carry one{p_end}
@@ -355,8 +356,11 @@ calculations are made, when one of them uses {cmd:jr:choice-name()}.
 {cmd:ctosim} keeps these answers and reports the risk. A frequent cause is a blank
 cell in a column of the {it:choices} sheet that the filter uses.{p_end}
 
-{phang2}- A filter that uses {cmd:random()} is not checked: a warning names the
-question.{p_end}
+{phang2}- A filter that uses {cmd:now()}, {cmd:today()}, {cmd:duration()},
+{cmd:random()} or {cmd:uuid()} changes by itself: its list is made again each time
+the question is asked and when the form is finalised, so the answer can be erased.
+Protection: keep the value in a {cmd:calculate} with {cmd:once()}, and use that field
+in the filter.{p_end}
 
 {pstd}
 The report lists these questions with the submissions concerned.
@@ -461,6 +465,24 @@ the repeat still counts the extra instances.{p_end}
 earlier question, found with {cmd:selected-at()}, and one of these choices is
 unticked, the next choice takes its place and the answers already given there. The
 run report gives the protection.{p_end}
+
+
+{marker neverasked}{...}
+{title:Instances that are never asked}
+
+{pstd}
+SurveyCTO makes the instances of a repeat one after the other, and stops at the first
+one that a relevance on the {cmd:begin repeat} row hides. The next instances are never
+asked, without any message. For example, with {cmd:selected(${products}, index())} on
+that row, when only product 3 is ticked, nothing is asked. {cmd:ctosim} names these
+repeats in the run report, and {cmd:r(neverasked)} gives their number. They are not
+counted among the problems of the form.{p_end}
+
+{phang2}- Protection: put this relevance on a group inside the repeat, around all its
+questions. {cmd:count()} of the repeat then counts the hidden instances too.{p_end}
+
+{phang2}- The relevance {cmd:index() <= ${persons}} hides only the last instances: it
+is right on the {cmd:begin repeat} row.{p_end}
 
 
 {marker alwaysblank}{...}

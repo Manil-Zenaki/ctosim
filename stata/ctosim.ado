@@ -214,6 +214,7 @@ program define ctosim, rclass
     local lostanswers 0
     local blockingnotes 0
     local notfollowing 0
+    local neverasked 0
     local alwaysblank 0
     local unknowncolumns 0
     local bcproblems 0
@@ -274,6 +275,10 @@ program define ctosim, rclass
             local notfollowing = ustrregexs(1)
             local section ""
         }
+        else if ustrregexm(`"`macval(line)'"', "^REPEAT INSTANCES THAT MAY NEVER BE ASKED: ([0-9]+)$") {
+            local neverasked = ustrregexs(1) // likewise (spec 11, Amendment 37)
+            local section ""
+        }
         else if ustrregexm(`"`macval(line)'"', "^WHAT ALWAYS STAYS BLANK: ([0-9]+)$") {
             local alwaysblank = ustrregexs(1) // likewise (spec 11, Amendment 35)
             local section ""
@@ -286,7 +291,7 @@ program define ctosim, rclass
             * the same sections for the back-check's form (spec 11, Amendment 30)
             local section ""
             if !inlist(ustrregexs(1), "Repaired blocks", "ANSWERS THAT DO NOT FOLLOW A CORRECTION", ///
-                "WHAT ALWAYS STAYS BLANK", "CHOICE FILTERS ON AN UNKNOWN COLUMN") {
+                "REPEAT INSTANCES THAT MAY NEVER BE ASKED", "WHAT ALWAYS STAYS BLANK", "CHOICE FILTERS ON AN UNKNOWN COLUMN") {
                 local bcproblems = `bcproblems' + real(ustrregexs(2))
                 local section bcproblems
                 mata: _ctosim_line("err", st_local("line"))
@@ -330,6 +335,12 @@ program define ctosim, rclass
     if `notfollowing' > 0 {
         display as text "ctosim: " as result "`notfollowing'" as text ///
             " places of the form do not follow a correction; protections in " as result `"`report'"'
+    }
+
+    * ---- what is never asked (spec 11, Amendment 37) ----
+    if `neverasked' > 0 {
+        display as text "ctosim: " as result "`neverasked'" as text ///
+            " repeats may have instances that are never asked; protections in " as result `"`report'"'
     }
 
     * ---- what is always blank (spec 11, Amendments 35 and 36) ----
@@ -398,6 +409,7 @@ program define ctosim, rclass
     return scalar lostanswers = real("`lostanswers'")
     return scalar blockingnotes = real("`blockingnotes'")
     return scalar notfollowing = real("`notfollowing'")
+    return scalar neverasked = real("`neverasked'")
     return scalar alwaysblank = real("`alwaysblank'")
     return scalar unknowncolumns = real("`unknowncolumns'")
     return local fakepreload `"`fakefiles'"'
