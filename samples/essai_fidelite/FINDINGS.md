@@ -102,3 +102,26 @@ three passes give the same results.
   the last screen to `Finalize form`.
 - ctosim gives the same results with the same counts and changes: columns, blank cells,
   counts, and names of the fields in the text audit.
+
+## `ctosim_essai_douteux.xlsx`
+
+Two submissions of version 2612300001, on 2026-12-31: one on the phone, one on the web. The
+server accepted every setting.
+
+| Setting | Phone | Web | ctosim |
+|---|---|---|---|
+| `background` on `date`, `time` | not displayed, blank | same | **displayed, random value** |
+| Integer of ten digits | the tenth digit cannot be typed, no message | same | **ten digits when a constraint asks for them** |
+| `sensor_stream conversation`, `period=#` | `CV_<uuid>_PERIOD_1.csv` | blank | **blank** |
+| `phone-call-log()`, no call | `Form started\|\|0`, line break, `Form exited\|\|331` | blank | **blank** |
+| `phone-call-duration()`, no call | 0 | blank | 0 |
+| `acknowledge` | "OK. Continue", not ticked beforehand; `OK` | error message "trigger fields" not supported, then a text box; left blank | `OK` |
+| `or_other` | code `other`, text in `<question>_other` | same | same |
+| `${valeur}[2]` in a calculate | accepted, **blank** although the second value exists | same | same |
+| `area()` of a single point | 0 | 0 | 0 |
+
+- The columns are the same as ctosim's, in the same order. With a `select_multiple`, two columns
+  have the same name: `soutiens_other` is the 0/1 column, then the text typed.
+- The stream has one line per second, with the field displayed (`ligne[1]/valeur` in a repeat, blank
+  when none is), 0 or 1 in `mean`, `min` and `max`, and stops at 309 seconds for a form of 331.
+- `Form exited` is the number of seconds of the form (331,053 ms in the text audit).

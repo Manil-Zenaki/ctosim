@@ -24,8 +24,10 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 
 | Feature | Forms | SurveyCTO | ctosim |
 |---|---|---|---|
-| `sensor_stream` | 4 | a CSV file per submission, Android only (documented) | blank |
-| `phone-call-log()`, `phone-call-duration()` | 1 | the calls made during the interview (documented) | blank, `0` |
+| `sensor_stream` | 4 | with `period=#`, a CSV file `CV_<uuid>_PERIOD_1.csv` for `conversation`, one line per second: `second,count,mean,min,max,sd,fieldname`; blank on the web (verified) | blank |
+| `phone-call-log()` | 1 | without any call on a phone, two lines: `Form started\|\|0` and `Form exited\|\|331` (seconds); blank on the web (verified) | blank |
+| `background` on `date` and `time` | 4 | never displayed, blank (verified, phone and web) | asked like an ordinary question, with a value at random |
+| `integer` of ten digits or more | – | cannot be typed: nine digits at most (verified, phone and web) | answers with ten digits when a constraint asks for them, without a word |
 | Plug-in `custom-table-grid` | 1 | the cells row by row, each followed by `\|` (README) | an ordinary text |
 | Plug-in `custom-specify-other` | 1 | the text typed is in the plug-in's metadata (README) | no metadata |
 | Encrypted forms (`public_key`) | 4 | only fields with `publishable` are readable without the private key (documented) | the decrypted export |
@@ -39,12 +41,8 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 | Feature | Forms | What to find out |
 |---|---|---|
 | File name when the form has a single audio audit that does not start at 0 | 7 | with the name of the field or not |
-| `background` on `date` and `time` | 4 | documented for `geopoint` only; ctosim draws a value at random. Shown as an ordinary question, hidden, or filled in with the current time? |
 | `text audit` with `p=` below 100 | 0 | the cell of a submission without a file |
 | `index()`, `position(..)` after an instance is removed | 30 | seen twice: 1 and 3 for the two that remain. Not simulated: ctosim removes no instance |
-| Reference to one instance (`${q}[n]`) | 2 | whether SurveyCTO accepts it |
-| `or_other` | 1 | names and columns of the extra question |
-| `acknowledge` (not in the documentation) | 2 | the stored value |
 | `area()` of a geopoint repeated for each corner of a plot | 1 | the value, also with fewer than three corners |
 | `geoshape`, closed `geotrace` | 0 | whether the first point is repeated at the end; `area()` of both (an open `geotrace` is verified) |
 | `distance-between()`, `short-geopoint()` | 0 | the values |
@@ -73,13 +71,16 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
   `month-year` on a `datetime`, `device-info()` on a phone.
 - Since 2026-12-31, on a phone and on the web: a group with relevance `index() <= ${count}` around the
   questions of a repeat hides the extra instances when the count goes down (`ctosim_essai_roster.xlsx`).
+- `or_other` (names, columns, text audit), `acknowledge` on a phone (`OK`; not supported by web forms, blank),
+  `${question}[2]` (accepted by the server, always blank), `area()` of a single point (0),
+  `phone-call-duration()` without a call on a phone (0) (`ctosim_essai_douteux.xlsx`).
 - Text audits, with `eventlog;choices` and without any appearance but `p=100`; corrections after finalisation (Android).
 
 ## Next
 
 1. Corrected on 2026-12-31: audio audits, calculated questions, `search()` columns, count columns,
    `month-year`, `device-info()`.
-2. The two other trial forms of `samples/essai_fidelite` (doubtful settings, GPS).
+2. The GPS trial form of `samples/essai_fidelite`, and the gaps found by the doubtful settings.
 3. Tell in the report that the protection of a repeat whose count goes down works on SurveyCTO,
    and that `count()` of the repeat still counts the extra instances (spec 10, Amendment 15).
 4. Compare the same answers in SurveyCTO and in ctosim, question by question.
