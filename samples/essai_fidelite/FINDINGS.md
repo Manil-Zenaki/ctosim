@@ -79,3 +79,26 @@ calculations.
 - **Text audits.** A blocked finalisation has no event of its own: the log shows a visit to the
   question. Jumping with the list of questions leaves gaps of 4 to 20 seconds that belong to
   no field.
+
+## `ctosim_essai_roster.xlsx`
+
+Three submissions of version 2612310001, on 2026-12-31: passes 1 and 2 on the phone, pass 3 on
+the web. Three rosters of three people, all lowered to 2, roster B then raised to 3 again. In A and
+B the question is in a group with relevance `index() <= ${count}`; the control has no group. The
+three passes give the same results.
+
+| | Control, 2 | A, 2 | B, 3 again |
+|---|---|---|---|
+| Age of the third person in the export | 13 | blank | 33, not typed again |
+| `join()`, `sum()`, `max()`, `count()` and `count-if()` of the age | third included | third left out | all three |
+| `count()` of the repeat | 3 | **3** | 3 |
+| `<repeat>_count` | 2 | 2 | 3 |
+| Third question displayed in a second visit of every screen (pass 2) | yes | no | yes |
+
+- **The protection works**, and lowering the count by mistake loses nothing.
+- **It does not correct `count()` of the repeat itself**, which still counts the extra instance. A
+  calculation outside the group (`a_index_3` = 3) stays in the export, too.
+- The hidden question is required and did not prevent the submission: the logs go straight from
+  the last screen to `Finalize form`.
+- ctosim gives the same results with the same counts and changes: columns, blank cells,
+  counts, and names of the fields in the text audit.

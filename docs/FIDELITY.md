@@ -71,6 +71,8 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
   form has a single one, seen with `s=0` only), questions filled in once by a calculation, 0/1
   columns of a `select_multiple` with `search()`, `<repeat>_count` after the count went down,
   `month-year` on a `datetime`, `device-info()` on a phone.
+- Since 2026-12-31, on a phone and on the web: a group with relevance `index() <= ${count}` around the
+  questions of a repeat hides the extra instances when the count goes down (`ctosim_essai_roster.xlsx`).
 - Text audits, with `eventlog;choices` and without any appearance but `p=100`; corrections after finalisation (Android).
 
 ## Next
@@ -78,7 +80,6 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
 1. Corrected on 2026-12-31: audio audits, calculated questions, `search()` columns, count columns,
    `month-year`, `device-info()`.
 2. The two other trial forms of `samples/essai_fidelite` (doubtful settings, GPS).
-3. Try on SurveyCTO (`ctosim_essai_roster.xlsx`, `README_ROSTER.md`) the protection that the report suggests for a repeat whose count goes down: its
-   questions in a group with relevance `index() <= ${count}`. It must hide the extra person, and
-   `sum()` and `join()` must leave them out; also with the count raised again.
+3. Tell in the report that the protection of a repeat whose count goes down works on SurveyCTO,
+   and that `count()` of the repeat still counts the extra instances (spec 10, Amendment 15).
 4. Compare the same answers in SurveyCTO and in ctosim, question by question.
