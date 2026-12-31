@@ -1,0 +1,12 @@
+{
+  "form_id": "blank_limits",
+  "title": "Limits",
+  "version": "1",
+  "fields": [
+    {"name": "source", "type": "text", "xpath": "/data/source", "row": 3},
+    {"name": "copy", "type": "text", "xpath": "/data/copy", "row": 4},
+    {"name": "stamp", "type": "date", "xpath": "/data/stamp", "row": 7},
+    {"name": "code", "type": "integer", "xpath": "/data/code", "row": 9},
+    {"name": "small", "type": "integer", "xpath": "/data/small", "row": 10}
+  ]
+}

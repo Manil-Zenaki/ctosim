@@ -1,0 +1,11 @@
+{
+  "form_id": "blank_counts",
+  "title": "Counts",
+  "version": "1",
+  "fields": [
+    {"name": "people", "type": "begin repeat", "xpath": "/data/people", "row": 2},
+    {"name": "age", "type": "integer", "xpath": "/data/people/age", "row": 3},
+    {"name": "visits", "type": "begin repeat", "xpath": "/data/visits", "row": 6},
+    {"name": "name", "type": "text", "xpath": "/data/visits/name", "row": 7}
+  ]
+}

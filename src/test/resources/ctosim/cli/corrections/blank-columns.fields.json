@@ -1,0 +1,15 @@
+{
+  "form_id": "blank_columns",
+  "title": "Columns",
+  "version": "1",
+  "fields": [
+    {"name": "members", "type": "begin repeat", "xpath": "/data/members", "row": 2},
+    {"name": "info", "type": "begin group", "xpath": "/data/members/info", "row": 3},
+    {"name": "age", "type": "integer", "xpath": "/data/members/info/age", "row": 4},
+    {"name": "pick", "type": "select_one options", "xpath": "/data/members/info/pick", "row": 6},
+    {"name": "visit", "type": "time", "xpath": "/data/members/info/visit", "row": 7},
+    {"name": "result", "type": "calculate", "xpath": "/data/result", "row": 10},
+    {"name": "section", "type": "begin group", "xpath": "/data/section", "row": 13},
+    {"name": "remark", "type": "text", "xpath": "/data/section/remark", "row": 14}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "form_id": "blank_ordinary",
+  "title": "Ordinary",
+  "version": "1",
+  "fields": [
+    {"name": "day", "type": "date", "xpath": "/data/day", "row": 2},
+    {"name": "clock", "type": "time", "xpath": "/data/clock", "row": 3},
+    {"name": "started", "type": "datetime", "xpath": "/data/started", "row": 4},
+    {"name": "location", "type": "geopoint", "xpath": "/data/location", "row": 5},
+    {"name": "memo", "type": "text", "xpath": "/data/memo", "row": 6},
+    {"name": "derivedDay", "type": "date", "xpath": "/data/derivedDay", "row": 7},
+    {"name": "derivedTime", "type": "time", "xpath": "/data/derivedTime", "row": 8},
+    {"name": "people", "type": "begin repeat", "xpath": "/data/people", "row": 9},
+    {"name": "details", "type": "begin group", "xpath": "/data/people/details", "row": 10},
+    {"name": "age", "type": "integer", "xpath": "/data/people/details/age", "row": 11},
+    {"name": "age", "type": "integer", "xpath": "/data/age", "row": 14},
+    {"name": "skip", "type": "text", "xpath": "/data/skip", "row": 15}
+  ]
+}

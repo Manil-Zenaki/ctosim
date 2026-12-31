@@ -1,0 +1,51 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Ordinary</h:title>
+    <model>
+      <instance>
+        <data id="blank_ordinary" version="1">
+          <day/><clock/><started/><location/><memo/><derivedDay/><derivedTime/>
+          <people jr:template=""><details><age/></details></people>
+          <age/><skip/>
+        </data>
+      </instance>
+      <bind nodeset="/data/day" type="date"/>
+      <bind nodeset="/data/clock" type="time"/>
+      <bind nodeset="/data/started" type="dateTime"/>
+      <bind nodeset="/data/location" type="geopoint"/>
+      <bind nodeset="/data/memo" type="string"/>
+      <bind nodeset="/data/derivedDay" type="date" calculate="today()"/>
+      <bind nodeset="/data/derivedTime" type="time" readonly="true()" calculate="/data/clock"/>
+      <bind nodeset="/data/people/details/age" type="int"/>
+      <bind nodeset="/data/age" type="int"/>
+      <bind nodeset="/data/skip" type="string" relevant="false()"
+            constraint=". = '/data/people/details/age[2]' or . = &quot;/data/people/details/age[position]&quot;
+              or /data/age[2] = 1 or /data/people[2]/details/age = 1 or /data/people/details[slot]/age = 1
+              or /data/people/details/age[position() = 2] = 1 or /data/people/details/age[1 + 1] = 2
+              or /data/people/details/age[1.5] = 3 or /data/people/details/age[../age] = 4
+              or /data/people/details/age['slot'] = 5 or /data/people/details/age[position()] = 6
+              or /data/people/details/age = /data/age[slot]"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/day" appearance="year"><label>Day</label></input>
+    <input ref="/data/clock" appearance="nobackground backgrounded"><label>Time</label></input>
+    <input ref="/data/started" appearance="background"><label>Start</label></input>
+    <input ref="/data/location" appearance="background"><label>Location</label></input>
+    <input ref="/data/memo" appearance="background"><label>Memo</label></input>
+    <input ref="/data/derivedDay" appearance="background"><label>Calculated day</label></input>
+    <input ref="/data/derivedTime" appearance="background"><label>Calculated time</label></input>
+    <group ref="/data/people">
+      <label>People</label>
+      <repeat nodeset="/data/people">
+        <group ref="/data/people/details">
+          <label>Details</label>
+          <input ref="/data/people/details/age"><label>Member age</label></input>
+        </group>
+      </repeat>
+    </group>
+    <input ref="/data/age"><label>Other age</label></input>
+    <input ref="/data/skip"><label>Skipped</label></input>
+  </h:body>
+</h:html>

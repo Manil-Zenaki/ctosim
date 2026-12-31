@@ -1,0 +1,26 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Index</h:title>
+    <model>
+      <instance>
+        <data id="blank_index" version="1">
+          <people jr:template=""><age/></people>
+          <unseen/>
+        </data>
+      </instance>
+      <bind nodeset="/data/people/age" type="int"/>
+      <bind nodeset="/data/unseen" type="string" relevant="false()"
+            constraint=". =  /data/people/age [position]"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/people">
+      <label>People</label>
+      <repeat nodeset="/data/people">
+        <input ref="/data/people/age"><label>Age</label></input>
+      </repeat>
+    </group>
+    <input ref="/data/unseen"><label>Skipped</label></input>
+  </h:body>
+</h:html>

@@ -1,0 +1,9 @@
+{
+  "form_id": "blank_note",
+  "title": "Notice",
+  "version": "1",
+  "fields": [
+    {"name": "notice", "type": "note", "xpath": "/data/notice", "row": 2},
+    {"name": "day", "type": "date", "xpath": "/data/day", "row": 3}
+  ]
+}

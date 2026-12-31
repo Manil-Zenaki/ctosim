@@ -1,0 +1,19 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Notice</h:title>
+    <model>
+      <instance>
+        <data id="blank_note" version="1">
+          <notice/><day/>
+        </data>
+      </instance>
+      <bind nodeset="/data/notice" type="string" required="true()" readonly="true()"/>
+      <bind nodeset="/data/day" type="date"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/notice"><label>Blocked</label></input>
+    <input ref="/data/day" appearance="year background"><label>Day</label></input>
+  </h:body>
+</h:html>

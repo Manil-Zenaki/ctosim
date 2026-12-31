@@ -974,3 +974,9 @@ that gives the details (64); a question with `search()` shows only the search
 76. What identifies a distinct dependency when names coincide? `equalNamesInDifferentGroupsAreResolvedAndDeduplicatedByPath` uses full instance paths without indices, as in Amendment 1, so the same name can appear with two different rows.
 
 77. How should free advice be checked? `CliCorrectionRiskTest.advice` requires the field name and additional alphabetic text on the same line. Whether that text gives useful English guidance remains a matter for review.
+
+78. What counts as a whole number or a name in brackets, and which spaces survive printing? `evenWithoutInstancesEveryOffendingColumnAppearsOnceInReportOrder` treats `0` and `member_2` as valid and preserves spaces other than the converter padding described in spec 07.
+
+79. Does the calculated node generated for a repeat count get an entry too? `theRepeatOwnsBothItsRelevanceAndItsConverterGeneratedCount` assumes the expression belongs only to the repeat, since the helper has no survey row under spec 02, Amendment 1.
+
+80. Must the new advice repeat the field name? `CliAlwaysBlankTest` assumes the new section needs nonempty advice and the specified `indexed-repeat()` for brackets. For existing constraint advice, `integerAdvice` retains Amendment 10's field name and checks for 9 or nine, digit or digits, and text. The precise meaning of the prose needs human review.

@@ -1,0 +1,31 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Calendar</h:title>
+    <model>
+      <instance>
+        <data id="blank_calendar" version="1">
+          <round jr:template=""><stamp/></round>
+          <closing><stamp>2026-01-01</stamp></closing>
+          <clock/>
+        </data>
+      </instance>
+      <bind nodeset="/data/round/stamp" type="date" required="true()"/>
+      <bind nodeset="/data/closing/stamp" type="date" relevant="false()"/>
+      <bind nodeset="/data/clock" type="time"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/round">
+      <label>Round</label>
+      <repeat nodeset="/data/round">
+        <input ref="/data/round/stamp" appearance="background"><label>Date</label></input>
+      </repeat>
+    </group>
+    <group ref="/data/closing">
+      <label>Closing</label>
+      <input ref="/data/closing/stamp" appearance="background year"><label>Closing date</label></input>
+    </group>
+    <input ref="/data/clock" appearance="compact&#10;background&#13;précis"><label>Time</label></input>
+  </h:body>
+</h:html>

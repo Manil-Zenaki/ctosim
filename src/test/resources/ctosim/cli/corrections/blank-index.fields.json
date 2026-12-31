@@ -1,0 +1,10 @@
+{
+  "form_id": "blank_index",
+  "title": "Index",
+  "version": "1",
+  "fields": [
+    {"name": "people", "type": "begin repeat", "xpath": "/data/people", "row": 2},
+    {"name": "age", "type": "integer", "xpath": "/data/people/age", "row": 3},
+    {"name": "unseen", "type": "text", "xpath": "/data/unseen", "row": 8}
+  ]
+}

@@ -1,0 +1,33 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Counts</h:title>
+    <model>
+      <instance>
+        <data id="blank_counts" version="1">
+          <people jr:template=""><age/></people>
+          <visits_count/><visits jr:template=""><name/></visits>
+        </data>
+      </instance>
+      <bind nodeset="/data/people/age" type="int"/>
+      <bind nodeset="/data/visits_count" type="int" readonly="true()"
+            calculate="if( /data/people/age [2] = 1, 2, 0)"/>
+      <bind nodeset="/data/visits" relevant="/data/people/age [person] &gt; 0"/>
+      <bind nodeset="/data/visits/name" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/people">
+      <label>People</label>
+      <repeat nodeset="/data/people">
+        <input ref="/data/people/age"><label>Age</label></input>
+      </repeat>
+    </group>
+    <group ref="/data/visits">
+      <label>Visits</label>
+      <repeat nodeset="/data/visits" jr:count="/data/visits_count" jr:noAddRemove="true()">
+        <input ref="/data/visits/name"><label>Name</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

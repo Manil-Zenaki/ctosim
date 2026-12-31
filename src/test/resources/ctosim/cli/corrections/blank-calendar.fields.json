@@ -1,0 +1,11 @@
+{
+  "form_id": "blank_calendar",
+  "title": "Calendar",
+  "version": "1",
+  "fields": [
+    {"name": "round", "type": "begin repeat", "xpath": "/data/round", "row": 3},
+    {"name": "stamp", "type": "date", "xpath": "/data/round/stamp", "row": 5},
+    {"name": "closing", "type": "begin group", "xpath": "/data/closing", "row": 9},
+    {"name": "stamp", "type": "date", "xpath": "/data/closing/stamp", "row": 12}
+  ]
+}

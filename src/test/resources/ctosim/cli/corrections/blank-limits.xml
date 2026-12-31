@@ -1,0 +1,25 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Limits</h:title>
+    <model>
+      <instance>
+        <data id="blank_limits" version="1">
+          <source/><copy/><stamp/><code/><small/>
+        </data>
+      </instance>
+      <bind nodeset="/data/source" type="string" required="true()"/>
+      <bind nodeset="/data/copy" type="string" calculate="/data/source"/>
+      <bind nodeset="/data/stamp" type="date"/>
+      <bind nodeset="/data/code" type="int" required="true()" constraint=". &gt;= 1000000000"/>
+      <bind nodeset="/data/small" type="int" required="true()" constraint=". = 1 and . = 2"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/source"><label>Source</label></input>
+    <input ref="/data/copy"><label>Editable copy</label></input>
+    <input ref="/data/stamp" appearance="background"><label>Stamp</label></input>
+    <input ref="/data/code"><label>Ten digit identifier</label></input>
+    <input ref="/data/small"><label>Small number</label></input>
+  </h:body>
+</h:html>

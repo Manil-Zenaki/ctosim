@@ -1,0 +1,54 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Columns</h:title>
+    <model>
+      <instance>
+        <data id="blank_columns" version="1">
+          <members jr:template=""><info><age/><pick/><visit/></info></members>
+          <result/>
+          <section><remark/></section>
+        </data>
+      </instance>
+      <instance id="options">
+        <root><item><name>1</name><label>First</label><rank>1</rank></item></root>
+      </instance>
+      <bind nodeset="/data/members/info/age" type="int"/>
+      <bind nodeset="/data/members/info/pick" type="string"
+            readonly="/data/members/info/age [5] = 0"
+            required="/data/members/info/age [4] = 1"
+            constraint=". =  /data/members/info/age [3]"
+            relevant="/data/members/info/age [2] &gt; 0"
+            calculate="string( /data/members/info/age [1])"/>
+      <bind nodeset="/data/members/info/visit" type="time" required="true()"
+            relevant="../age[12] &gt; 0" constraint=". != ''"/>
+      <bind nodeset="/data/result" type="string" readonly="true()"
+            calculate="concat( /data/members/info/age [2],&#10;'été',&#13; /data/members/info/age [3])"/>
+      <bind nodeset="/data/section" relevant="/data/members/info/age  [ member_2 ] &gt; 0"/>
+      <bind nodeset="/data/section/remark" type="string" relevant="false()"
+            constraint=". =  /data/members/info/age [0]"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/members">
+      <label>Members</label>
+      <repeat nodeset="/data/members">
+        <group ref="/data/members/info">
+          <label>Information</label>
+          <input ref="/data/members/info/age"><label>Age</label></input>
+          <select1 ref="/data/members/info/pick">
+            <label>Pick</label>
+            <itemset nodeset="instance('options')/root/item[rank =  current()/../age [6]]">
+              <label ref="label"/><value ref="name"/>
+            </itemset>
+          </select1>
+          <input ref="/data/members/info/visit" appearance="background"><label>Visit</label></input>
+        </group>
+      </repeat>
+    </group>
+    <group ref="/data/section">
+      <label>Section</label>
+      <input ref="/data/section/remark"><label>Remark</label></input>
+    </group>
+  </h:body>
+</h:html>
