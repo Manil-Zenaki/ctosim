@@ -317,3 +317,13 @@ Tests are derived from spec 03 and its explicit relationship to spec 01. No repo
   `.codex-runs/03-amendment5-memory-compile.log`,
   `.codex-runs/03-amendment5-junit.log`, and
   `.codex-runs/03-amendment5-fixture-probe.log`.
+
+### Amendment 6
+
+43. **What counts as blank?** I assumed an empty string or unanswered field is blank and zero and false are values. For whitespace and NaN I assume only that the native two-argument rule still applies. The selection, false-value and binary comparison cases in `SurveyCtoAmendment6CalculationTest` depend on this.
+
+44. **What happens below two arguments?** I applied the general arity rule to zero and one argument, expecting an exception when the calculation is evaluated at session initialization. This affects `fewerThanTwoArgumentsCannotBeEvaluated`.
+
+45. **Which expressions are covered?** I included the bind and action sites, itemset filters and `calculate_here` in `SurveyCtoAmendment6ExpressionSitesTest`. I assumed normal XPath token spacing in `whitespaceBetweenTokensDoesNotChangeTheCall` and made no assumption about variadic calls parsed outside a form.
+
+46. **What should the report preserve?** I assumed the original calls, quotes and spacing survive the usual conversion of field paths to `${name}` under specs 07 and 10. `SurveyCtoAmendment6ReportTest` checks the unsatisfied constraint line.

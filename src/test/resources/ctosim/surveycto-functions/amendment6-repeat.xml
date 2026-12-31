@@ -1,0 +1,19 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Row fallback</h:title><model>
+    <instance><data id="coalesce-repeat">
+      <size>2</size>
+      <row jr:template=""><preferred/><result/><answer/></row>
+    </data></instance>
+    <bind nodeset="/data/size" type="int"/>
+    <bind nodeset="/data/row/preferred" type="string" calculate="if(index() = 1, 'first', '')"/>
+    <bind nodeset="/data/row/result" type="string"
+          calculate="coalesce(../preferred, '', concat('row-', index()), 'other')"/>
+    <bind nodeset="/data/row/answer" type="string"/>
+  </model></h:head>
+  <h:body>
+    <repeat nodeset="/data/row" jr:count="/data/size">
+      <input ref="/data/row/answer"><label>Answer</label></input>
+    </repeat>
+  </h:body>
+</h:html>

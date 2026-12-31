@@ -1,0 +1,10 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head><h:title>Original constraint</h:title><model>
+    <instance><data id="coalesce-report"><flag/><answer/><meta><instanceID/></meta></data></instance>
+    <bind nodeset="/data/flag" type="string" calculate="'closed'"/>
+    <bind nodeset="/data/answer" type="string" required="true()"
+          constraint="coalesce('',  /data/flag ,  coalesce('','a','b'), 'c') = 'coalesce(x,y,z)'"/>
+    <bind nodeset="/data/meta/instanceID" type="string" readonly="true()"/>
+  </model></h:head>
+  <h:body><input ref="/data/answer"><label>Answer</label></input></h:body>
+</h:html>

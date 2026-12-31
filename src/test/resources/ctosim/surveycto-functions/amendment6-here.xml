@@ -1,0 +1,11 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:ctosim="urn:ctosim:xforms">
+  <h:head><h:title>Calculate here</h:title><model>
+    <instance><data id="coalesce-here"><empty/><source>local</source><here/></data></instance>
+    <bind nodeset="/data/empty" type="string"/>
+    <bind nodeset="/data/source" type="string"/>
+    <bind nodeset="/data/here" type="string" readonly="true()"
+          ctosim:calculate-here="concat(coalesce('', ../empty, coalesce('', ../source, 'other')), '!')"/>
+  </model></h:head>
+  <h:body><input ref="/data/here"><label>here</label></input></h:body>
+</h:html>

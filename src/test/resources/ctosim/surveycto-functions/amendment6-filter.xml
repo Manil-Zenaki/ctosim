@@ -1,0 +1,18 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms">
+  <h:head><h:title>Choice filter</h:title><model>
+    <instance><data id="coalesce-filter"><pick/></data></instance>
+    <instance id="options"><root>
+      <item><name>first</name><label>First</label><override>no</override><default>yes</default></item>
+      <item><name>second</name><label>Second</label><override/><default>yes</default></item>
+      <item><name>third</name><label>Third</label><override/><default>no</default></item>
+    </root></instance>
+    <bind nodeset="/data/pick" type="select1" required="true()"/>
+  </model></h:head>
+  <h:body>
+    <select1 ref="/data/pick"><label>Pick</label>
+      <itemset nodeset="instance('options')/root/item[coalesce(override, '', default, 'no') = 'yes']">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>

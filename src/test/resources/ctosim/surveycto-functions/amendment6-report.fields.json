@@ -1,0 +1,9 @@
+{
+  "form_id": "coalesce-report",
+  "title": "Original constraint",
+  "version": null,
+  "fields": [
+    {"name": "flag", "type": "calculate", "xpath": "/data/flag", "row": 2},
+    {"name": "answer", "type": "text", "xpath": "/data/answer", "row": 3}
+  ]
+}
