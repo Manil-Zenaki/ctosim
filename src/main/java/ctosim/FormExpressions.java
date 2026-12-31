@@ -46,17 +46,32 @@ final class FormExpressions {
     private static final Pattern INSTANCE = Pattern.compile("^\\s*instance\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)");
     private static final Pattern SINGLE = Pattern.compile("\\$\\{[^{}]+}|-?\\d+(\\.\\d+)?|'[^']*'|\"[^\"]*\"");
     private static final Pattern POSITION = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:])(index|position)\\s*\\(");
+    /** A path followed by brackets that hold only a whole number or only a name. */
+    private static final Pattern BRACKETS = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-/)\\]])((?:current\\(\\)/)?(?:(?:\\.\\./)+|/)"
+            + "[\\p{L}\\p{N}_.\\-]+(?:/[\\p{L}\\p{N}_.\\-]+)*)\\s*\\[\\s*(?:\\d+|[\\p{L}_][\\p{L}\\p{N}_.\\-]*)\\s*]");
     private static final Pattern CHOICE_NAME = Pattern.compile("jr:choice-name\\s*\\(");
 
     private final String root;
     private final Map<String, Map<String, String>> binds = new HashMap<>();
+    private final Map<String, String> types = new HashMap<>();
     private final Map<String, String> repeatCounts = new HashMap<>();
     private final Map<String, Choices> choices = new LinkedHashMap<>();
 
     /** The place of each element of the form, by path. */
     private final Map<String, Integer> places = new HashMap<>();
-    /** The questions that are not always read only. */
+    /** The questions that the enumerator can answer: displayed, and not always read only. */
     private final Set<String> answerable = new HashSet<>();
+    /** The appearance of the questions that are never displayed (spec 07, Amendment 26). */
+    private final Map<String, String> undisplayed = new HashMap<>();
+    /** The paths that are not in the survey sheet: the converter puts the counts of repeats there. */
+    private final Set<String> generated = new HashSet<>();
+    private final Set<String> repeats = new HashSet<>();
+
+    /**
+     * A field that is always blank: never displayed, with that {@code appearance}, or whose
+     * {@code expressions}, by name, take one instance with brackets (spec 10, Amendment 16).
+     */
+    record Blank(String path, String appearance, Map<String, String> expressions) { }
 
     /**
      * A question filled in once by a calculation, or a repeat whose count can go down: neither follows
@@ -83,6 +98,7 @@ final class FormExpressions {
         Map<String, Set<String>> readers = new HashMap<>(); // question -> the paths of the fields that read its choices
         for (Element bind : FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, "bind")) {
             String path = bind.getAttribute("nodeset").strip();
+            types.put(path, bind.getAttribute("type").strip());
             Map<String, String> expressions = new HashMap<>();
             for (String name : List.of("calculate", "relevant", "constraint", "required", "readonly")) {
                 String text = bind.getAttribute(name);
@@ -100,19 +116,25 @@ final class FormExpressions {
             binds.put(path, expressions);
         }
         for (Element repeat : FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, "repeat")) {
+            repeats.add(repeat.getAttribute("nodeset").strip());
             String count = repeat.getAttributeNS(EngineExpressions.JAVAROSA_NS, "count").strip();
             if (!count.isEmpty()) {
                 String path = repeat.getAttribute("nodeset").strip();
                 // The converter puts a count that is an expression in a field of its own.
-                Map<String, String> generated = binds.getOrDefault(count, Map.of());
-                repeatCounts.put(path, count.equals(path + "_count") && generated.containsKey("calculate")
-                        ? generated.get("calculate") : count);
+                Map<String, String> helper = binds.getOrDefault(count, Map.of());
+                if (count.equals(path + "_count") && helper.containsKey("calculate")) {
+                    generated.add(count);
+                    count = helper.get("calculate");
+                }
+                repeatCounts.put(path, count);
             }
         }
         for (String control : EngineExpressions.CONTROLS) {
             for (Element question : FormLoader.descendants(doc.getDocumentElement(), XFORMS_NS, control)) {
                 String path = question.getAttribute("ref").strip();
-                if (!binds.getOrDefault(path, Map.of()).getOrDefault("readonly", "").strip().equals("true()")) {
+                if (control.equals("input") && EngineExpressions.undisplayed(question, types.getOrDefault(path, ""))) {
+                    undisplayed.put(path, question.getAttribute("appearance").strip());
+                } else if (!binds.getOrDefault(path, Map.of()).getOrDefault("readonly", "").strip().equals("true()")) {
                     answerable.add(path);
                 }
             }
@@ -155,6 +177,46 @@ final class FormExpressions {
         });
         risks.sort(Comparator.comparingInt(r -> places.getOrDefault(r.path(), Integer.MAX_VALUE)));
         return risks;
+    }
+
+    /** What always stays blank, in form order. */
+    List<Blank> blanks() {
+        List<Blank> blanks = new ArrayList<>();
+        places.keySet().stream().sorted(Comparator.comparingInt(places::get)).forEach(path -> {
+            if (undisplayed.containsKey(path) && !binds.getOrDefault(path, Map.of()).containsKey("calculate")) {
+                blanks.add(new Blank(path, undisplayed.get(path), Map.of()));
+            }
+            Map<String, String> expressions = generated.contains(path) ? new LinkedHashMap<>() : written(path);
+            expressions.values().removeIf(expression -> !takesInstance(expression, path));
+            if (!expressions.isEmpty()) {
+                expressions.replaceAll((name, expression) -> sheet(expression).strip());
+                blanks.add(new Blank(path, null, expressions));
+            }
+        });
+        return blanks;
+    }
+
+    /** Whether {@code expression}, at {@code path}, takes one instance of a repeated field with brackets. */
+    private boolean takesInstance(String expression, String path) {
+        Matcher m = BRACKETS.matcher(maskLiterals(expression));
+        while (m.find()) {
+            String field = absolute(m.group(1), path);
+            if (places.containsKey(field) && places.keySet().stream().noneMatch(p -> p.startsWith(field + "/"))
+                    && !repeats.contains(field) && repeats.stream().anyMatch(repeat -> field.startsWith(repeat + "/"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether a question of that name is never displayed (spec 07, Amendment 26). */
+    boolean undisplayed(String name) {
+        return undisplayed.keySet().stream().anyMatch(path -> path.endsWith("/" + name));
+    }
+
+    /** Whether the field at {@code path} is an integer. */
+    boolean integer(String path) {
+        return types.getOrDefault(path, "").matches("(.*:)?(int|integer)");
     }
 
     /** Whether the position of the instance decides the relevance of every question of a repeat. */
@@ -294,6 +356,13 @@ final class FormExpressions {
 
     /** Every expression of the field at {@code path} by its name in the report, in the report's order. */
     Map<String, String> of(String path) {
+        Map<String, String> result = written(path);
+        result.replaceAll((name, expression) -> sheet(expression).strip());
+        return Collections.unmodifiableMap(result);
+    }
+
+    /** The same expressions, as the form has them. */
+    private Map<String, String> written(String path) {
         Map<String, String> result = new LinkedHashMap<>();
         Map<String, String> bind = binds.getOrDefault(path, Map.of());
         put(result, "calculation", bind.get("calculate"));
@@ -304,12 +373,12 @@ final class FormExpressions {
         Choices list = choices.get(path);
         put(result, "choice filter", list == null ? null : list.filterXPath());
         put(result, "repeat count", repeatCounts.get(path));
-        return Collections.unmodifiableMap(result);
+        return result;
     }
 
-    private void put(Map<String, String> to, String name, String expression) {
+    private static void put(Map<String, String> to, String name, String expression) {
         if (expression != null && !expression.isBlank()) {
-            to.put(name, sheet(expression).strip());
+            to.put(name, expression);
         }
     }
 

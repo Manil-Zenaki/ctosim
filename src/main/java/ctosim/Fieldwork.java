@@ -725,6 +725,9 @@ public final class Fieldwork {
         for (Correction correction : config.corrections()) {
             String field = correction.field();
             String why = null;
+            if (form.expressions().undisplayed(field) && !correctable(def, def, field)) {
+                continue; // never displayed: what the configuration says of it has no effect (spec 07, Amendment 26)
+            }
             if (!correctable(def, def, field)) {
                 why = "names no question whose answer can be corrected in form '" + form.formId() + "'";
             } else if (field.equals(idField)) {

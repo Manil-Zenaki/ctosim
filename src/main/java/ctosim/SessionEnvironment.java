@@ -67,9 +67,13 @@ final class SessionEnvironment {
         ec.addFunctionHandler(keyed(RANDOM, (args, e) -> draws.next("random", args, e).nextDouble()));
         ec.addFunctionHandler(keyed(UUID, (args, e) -> args.length < 2 ? uuid(draws.next("uuid", args, e))
                 : code(draws.next("uuid-length", args, e), length(args[1]))));
-        ec.addFunctionHandler(function("duration", // screen time: pauses do not count (spec 07, Amendment 12)
-                () -> (double) Math.floorDiv(Duration.between(opened, clock.now()).minus(clock.paused()).toNanos(),
-                        1_000_000_000L)));
+        // Screen time: pauses do not count (spec 07, Amendment 12).
+        Supplier<Long> seconds = () -> Math.floorDiv(
+                Duration.between(opened, clock.now()).minus(clock.paused()).toNanos(), 1_000_000_000L);
+        ec.addFunctionHandler(function("duration", () -> (double) seconds.get()));
+        // Nobody called (spec 07, Amendment 26); still blank when the form has just been opened.
+        ec.addFunctionHandler(function("phone-call-log",
+                () -> seconds.get() == 0 ? "" : "Form started||0\nForm exited||" + seconds.get()));
 
         Date today = toDate(opened.toLocalDate().atStartOfDay());
         ec.addFunctionHandler(keyed(EngineExpressions.STORE_TODAY, (args, e) -> {

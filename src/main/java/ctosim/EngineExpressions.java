@@ -120,6 +120,7 @@ final class EngineExpressions {
         }
         changed |= prefilledQuestions(doc, binds);
         changed |= dropCountedRepeatInstances(doc);
+        changed |= dropUndisplayedQuestions(doc, binds);
         if (!changed) {
             return original;
         }
@@ -180,6 +181,27 @@ final class EngineExpressions {
             }
         }
         return changed;
+    }
+
+    /** Removes the questions that SurveyCTO never displays; their fields stay (spec 07, Amendment 26). */
+    private static boolean dropUndisplayedQuestions(Document doc, List<Element> binds) {
+        Map<String, String> types = new java.util.HashMap<>();
+        binds.forEach(bind -> types.put(bind.getAttribute("nodeset").strip(), bind.getAttribute("type").strip()));
+        boolean changed = false;
+        for (Element question : elements(doc, "input")) {
+            if (undisplayed(question, types.getOrDefault(question.getAttribute("ref").strip(), ""))) {
+                question.getParentNode().removeChild(question);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /** Whether a question, whose bind has {@code type}, is a date or a time in the background. */
+    static boolean undisplayed(Element question, String type) {
+        String local = type.substring(type.indexOf(':') + 1);
+        return (local.equals("date") || local.equals("time"))
+                && List.of(question.getAttribute("appearance").strip().split("\\s+")).contains("background");
     }
 
     /** Removes the initial instances of counted repeats that have a template; true when any was removed. */

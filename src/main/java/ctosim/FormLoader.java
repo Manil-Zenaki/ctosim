@@ -212,8 +212,8 @@ public final class FormLoader {
     }
 
     /**
-     * The calculations that call duration(), by bind nodeset, as the engine sees them. The
-     * walker recomputes them at the end of an interview (spec 07, Amendment 1).
+     * The calculations that call duration() or phone-call-log(), by bind nodeset, as the engine sees them. The
+     * walker recomputes them at the end of an interview (spec 07, Amendments 1 and 26).
      */
     private static Map<String, String> durationCalculations(byte[] engineXml, String source) throws FormLoadException {
         Map<String, String> result = new LinkedHashMap<>();
@@ -228,7 +228,7 @@ public final class FormLoader {
             } catch (XPathSyntaxException e) {
                 continue; // reported by the engine when it parses the form
             }
-            if (calls.names().contains("duration")) {
+            if (calls.names().contains("duration") || calls.names().contains("phone-call-log")) {
                 result.put(bind.getAttribute("nodeset").strip(), bind.getAttribute("calculate"));
             }
         }
