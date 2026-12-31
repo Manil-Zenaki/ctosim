@@ -183,16 +183,16 @@ One pass on the phone, one on the web, 2026-12-31.
 
 ## A first product left unticked (`ctosim_essai_suivi2.xlsx`)
 
-Phone pass, screens of 2026-12-31 (the web pass and the export are awaited).
+One pass on the phone, one on the web, screens of 2026-12-31 (the export is awaited). Both give the same.
 
 | Ticked | Relevance on the repeat | Relevance on a group inside |
 |---|---|---|
 | product 3 only | no instance, sum 0 | 33, 3 instances |
 | products 1 and 3 | 21 only, 1 instance | 31 33, 3 instances |
 
-- **The app does what JavaRosa and ctosim do:** the instances after one that is not relevant are never
+- **SurveyCTO does what JavaRosa and ctosim do:** the instances after one that is not relevant are never
   made. A relevance `selected(..., index())` on the repeat loses the answers of the products after a gap;
   on a group inside the repeat it does not, but `count()` and `join()` see all the products.
-- **The phone makes the list of a filter again on a return,** as the web does: `now()` offered minute 0,
-  then minute 2, not ticked; the last screen shows the answer blank. `random()` offered other numbers,
+- **The list of a filter is made again on a return,** on the phone as on the web: `now()` offered minute 0,
+  then minute 2 (web: 6, then 9), not ticked; the last screen shows the answer blank. `random()` offered other numbers,
   and the answer, still offered, was kept.
