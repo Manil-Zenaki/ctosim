@@ -481,19 +481,28 @@ final class FormProblems {
     }
 
     private String lostAdvice(LostAnswer shown, String value) {
+        FormExpressions.Choices choices = expressions.choices(shown.path().replaceAll("\\[\\d+]", ""));
+        String advice = causeAdvice(shown, value, choices != null && choices.listed().contains(value));
+        return choices == null || !choices.moving() ? advice : advice + "; this filter changes by itself, since it calls now(), "
+                + "today(), duration(), random() or uuid(), and SurveyCTO makes its list again each time the question is "
+                + "displayed and when the form is finalised: keep the value in a calculate with once(), and use that field in the "
+                + "filter";
+    }
+
+    private String causeAdvice(LostAnswer shown, String value, boolean listed) {
         String field = shown.field();
         boolean required = expressions.alwaysRequired(shown.path().replaceAll("\\[\\d+]", ""));
         List<String> blanks = shown.choice().entrySet().stream().filter(e -> e.getValue().isEmpty())
                 .map(Map.Entry::getKey).toList();
         boolean search = !shown.search().isEmpty();
-        if (shown.choice().isEmpty() && !search) {
+        if (shown.choice().isEmpty() && !search && !listed) {
             return "the choice list of " + field + " has no choice " + value
                     + ": add it, or correct the default or the calculation that gives this value"
                     + (shown.cause() == LostAnswer.Cause.PREFILLED ? invented() : "");
         }
         String filled = blanks.isEmpty() ? "" : "; choice " + value + " has a blank cell in column "
                 + String.join(", ", blanks) + " of the choices sheet: fill it like the other rows if it was forgotten";
-        String advice = switch (shown.cause()) {
+        return switch (shown.cause()) {
             case RETURN -> "the answer to " + field + " no longer goes with the fields that its search() uses, and nobody "
                     + "is told: ask " + field + " after these fields, and add a check that blocks the end of the form when "
                     + "they do not match, or tell enumerators to go through the next questions again after a change" + invented();
@@ -501,21 +510,13 @@ final class FormProblems {
                     + (search ? "its search() does not find it" : "its filter leaves it out") + ": correct this value or the "
                     + (search ? "search() call" + invented() : "filter" + filled);
             case ORDER -> "the filter of " + field + " must keep a choice once it is the answer" + filled
-                    + "; otherwise change the filter so that it does not depend on this answer or on fields computed from it";
+                    + "; otherwise change the filter so that it does not depend on this answer or on fields calculated from it";
             case ERASED -> "the filter of " + field + " leaves out this answer at the end of the form" + filled
                     + (blanks.isEmpty() ? ": ask " : "; otherwise ask ") + field + " after the fields that its filter uses"
                     + (required ? "; it is required, so the enumerator is sent back to it and nothing is lost in silence"
                     : ", and make it required so that the enumerator is sent back to it instead of losing the answer")
                     + " (they cannot finalise the form when the filter then leaves nothing to choose)";
         };
-        return !byItself(shown) ? advice : advice + "; this filter changes by itself, since it calls now(), today(), duration(), "
-                + "random() or uuid(), and SurveyCTO makes its list again each time the question is displayed and when the form "
-                + "is finalised: keep the value in a calculate with once(), and use that field in the filter";
-    }
-
-    private boolean byItself(LostAnswer shown) {
-        FormExpressions.Choices choices = expressions.choices(shown.path().replaceAll("\\[\\d+]", ""));
-        return choices != null && choices.moving();
     }
 
     List<String> constraints() {

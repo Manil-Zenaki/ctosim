@@ -57,7 +57,6 @@ final class FormExpressions {
             "(?:current\\(\\)/)?(?:\\.\\./)+(?:[\\p{L}\\p{N}_.\\-]+/)*([\\p{L}_][\\p{L}\\p{N}_.\\-]*)");
     private static final Pattern RANDOM = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:])random\\s*\\(");
     private static final Pattern MOVING = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:])(now|today|duration|random|uuid)\\s*\\(");
-    private static final Pattern INSTANCE = Pattern.compile("^\\s*instance\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)");
     private static final Pattern SINGLE = Pattern.compile("\\$\\{[^{}]+}|-?\\d+(\\.\\d+)?|'[^']*'|\"[^\"]*\"");
     private static final Pattern POSITION = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:])(index|position)\\s*\\(");
     /** A path followed by brackets that hold only a whole number or only a name. */
@@ -189,7 +188,7 @@ final class FormExpressions {
                 choices.put(path, new Choices(sheet(filter), filter,
                         arguments == null ? "" : sheet(call(appearance, "search")),
                         arguments == null ? List.of() : arguments, List.copyOf(names), control.equals("select"),
-                        arguments == null ? List.of() : listed(select, model)));
+                        listed(select, model)));
             }
         }
     }
@@ -485,12 +484,15 @@ final class FormExpressions {
     private static List<String> listed(Element select, Element model) {
         List<String> values = new ArrayList<>();
         for (Element item : FormLoader.descendants(select, XFORMS_NS, "item")) {
-            values.add(FormLoader.descendants(item, XFORMS_NS, "value").get(0).getTextContent().strip());
+            for (Element value : FormLoader.descendants(item, XFORMS_NS, "value")) {
+                values.add(value.getTextContent().strip());
+            }
         }
         for (Element itemset : FormLoader.descendants(select, XFORMS_NS, "itemset")) {
-            Matcher list = INSTANCE.matcher(itemset.getAttribute("nodeset"));
-            String column = FormLoader.descendants(itemset, XFORMS_NS, "value").get(0).getAttribute("ref").strip();
-            for (Element instance : list.find() ? FormLoader.descendants(model, XFORMS_NS, "instance") : List.<Element>of()) {
+            Matcher list = LIST.matcher(itemset.getAttribute("nodeset"));
+            List<Element> value = FormLoader.descendants(itemset, XFORMS_NS, "value");
+            String column = value.isEmpty() ? "" : value.get(0).getAttribute("ref").strip();
+            for (Element instance : !column.isEmpty() && list.find() ? FormLoader.descendants(model, XFORMS_NS, "instance") : List.<Element>of()) {
                 if (instance.getAttribute("id").equals(list.group(1))) {
                     for (Element cell : FormLoader.descendants(instance, XFORMS_NS, column)) {
                         values.add(cell.getTextContent().strip());
