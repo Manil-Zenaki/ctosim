@@ -1,0 +1,24 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:ctosim="urn:ctosim:xforms">
+  <h:head>
+    <h:title>Interview version</h:title>
+    <model>
+      <instance>
+        <data id="interview-version" version="2601051230">
+          <reported/><answer/><during/><summary/><meta><instanceID/></meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/reported" type="string" calculate="version()"/>
+      <bind nodeset="/data/answer" type="int" required="true()"/>
+      <bind nodeset="/data/during" type="string" readonly="true()"
+            ctosim:calculate-here="concat('[', version(), ']')"/>
+      <bind nodeset="/data/summary" type="string"
+            calculate="concat('form=', /data/reported, /data/during)"/>
+      <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/answer"><label>Number</label></input>
+    <input ref="/data/during"><label>Version in use</label></input>
+  </h:body>
+</h:html>

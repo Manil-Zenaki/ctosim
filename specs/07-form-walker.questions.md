@@ -1884,3 +1884,11 @@ stays after a reopening (119).
 141. How does the limit affect outlier eligibility? The three outlier tests in `FormWalkerAmendment26IntegerChangesTest` assume spec 14 tries only the legal part of the interval, including a lone endpoint, and uses its usual fallback when no legal outlier remains.
 
 142. Does a reopening replace the phone log with a single two-line log for both sessions? `aCorrectionRefreshesTheLogAndItsReadersUsingBothSessionsButNoClosedTime` assumes the last finalisation uses the combined screen time defined by spec 13 Amendment 8 and excludes the intervening closed time.
+
+143. Does a form update apply to direct walks too? The update tests in `FormWalkerAmendment27VersionTest` assume both `walk` overloads use the actual local start and the instance version rules of spec 14 Amendment 9, as fieldwork does.
+
+144. How does “only the root's version attribute changes” in spec 14 apply to a form that reads it? `anOutdatedTabletReportsItsOwnVersionAlongsideAnUpdatedTablet` assumes Amendment 27 also changes the results of `version()` and their dependants on the outdated tablet.
+
+145. What counts as no translation for a choice? `aMissingTranslationFallsBackForJustThatItem` assumes an absent French itext entry uses the declared English default for that choice. It leaves an explicitly empty translation open.
+
+146. What should a form without itext list in a language warning? `aFormWithoutNamedTranslationsStillAcceptsAnswersInItsDefaultLanguage` assumes one warning naming the requested language, with no required wording for the empty list.

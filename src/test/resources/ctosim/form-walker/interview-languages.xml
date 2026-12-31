@@ -1,0 +1,68 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:ctosim="urn:ctosim:xforms">
+  <h:head>
+    <h:title>Interview language</h:title>
+    <model>
+      <itext>
+        <translation lang="Français">
+          <text id="tea"><value>Thé vert</value></text>
+          <text id="milk"><value>Lait</value></text>
+          <text id="sugar"><value>Sucre</value></text>
+          <text id="lemon"><value>Citron</value></text>
+        </translation>
+        <translation lang="English" default="true()">
+          <text id="tea"><value>Green tea</value></text>
+          <text id="milk"><value>Milk</value></text>
+          <text id="water"><value>Water</value></text>
+          <text id="sugar"><value>Sugar</value></text>
+          <text id="lemon"><value>Lemon</value></text>
+        </translation>
+        <translation lang="Kiswahili Sanifu">
+          <text id="tea"><value>Chai ya kijani</value></text>
+          <text id="milk"><value>Maziwa</value></text>
+          <text id="water"><value>Maji</value></text>
+          <text id="sugar"><value>Sukari</value></text>
+          <text id="lemon"><value>Limau</value></text>
+        </translation>
+      </itext>
+      <instance>
+        <data id="interview-languages">
+          <drink/><initial/><labelled/><named/><pair/><during/><summary/>
+          <extras/><firstLabel/><firstName/><quantity/><follow/>
+        </data>
+      </instance>
+      <bind nodeset="/data/drink" type="select1" required="true()"/>
+      <bind nodeset="/data/initial" type="string" calculate="jr:choice-name('M', '/data/drink')"/>
+      <bind nodeset="/data/labelled" type="string" calculate="choice-label(/data/drink, /data/drink)"/>
+      <bind nodeset="/data/named" type="string" calculate="jr:choice-name(/data/drink, '/data/drink')"/>
+      <bind nodeset="/data/pair" type="string" calculate="concat(/data/labelled, '|', /data/named)"/>
+      <bind nodeset="/data/during" type="string" readonly="true()"
+            ctosim:calculate-here="concat(choice-label(/data/drink, 'M'), '/', jr:choice-name(/data/drink, '/data/drink'))"/>
+      <bind nodeset="/data/summary" type="string" calculate="concat('[', /data/pair, '] ', /data/during)"/>
+      <bind nodeset="/data/extras" type="select" required="true()"/>
+      <bind nodeset="/data/firstLabel" type="string"
+            calculate="choice-label(/data/extras, selected-at(/data/extras, 0))"/>
+      <bind nodeset="/data/firstName" type="string"
+            calculate="jr:choice-name(selected-at(/data/extras, 0), '/data/extras')"/>
+      <bind nodeset="/data/quantity" type="int" required="true()"/>
+      <bind nodeset="/data/follow" type="string" relevant="/data/pair = 'Thé vert|Thé vert'" required="true()"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/drink">
+      <label>Drink</label>
+      <item><label ref="jr:itext('tea')"/><value>T</value></item>
+      <item><label ref="jr:itext('milk')"/><value>M</value></item>
+      <item><label ref="jr:itext('water')"/><value>W</value></item>
+      <item><label>Soda</label><value>S</value></item>
+    </select1>
+    <input ref="/data/during"><label>Labels during the interview</label></input>
+    <select ref="/data/extras">
+      <label>Extras</label>
+      <item><label ref="jr:itext('sugar')"/><value>su</value></item>
+      <item><label ref="jr:itext('lemon')"/><value>le</value></item>
+    </select>
+    <input ref="/data/quantity"><label>Quantity</label></input>
+    <input ref="/data/follow"><label>Précisez</label></input>
+  </h:body>
+</h:html>
