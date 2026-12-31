@@ -1,0 +1,10 @@
+{
+  "form_id": "export_test",
+  "title": "Streams",
+  "fields": [
+    {"name": "intro", "type": "sensor_stream conversation", "xpath": "/data/intro", "row": 2, "appearance": "period=12"},
+    {"name": "visit", "type": "begin repeat", "xpath": "/data/visit", "row": 3},
+    {"name": "clip", "type": "sensor_stream   conversation", "xpath": "/data/visit/clip", "row": 4, "appearance": "period = 007"},
+    {"name": "outro", "type": "sensor_stream conversation", "xpath": "/data/outro", "row": 6}
+  ]
+}

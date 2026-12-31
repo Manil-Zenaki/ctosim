@@ -452,3 +452,7 @@ end of `08-surveycto-exporter.disputes.md`; no new spec assumption was needed.
 24. Are the endpoints included and the start second uniform among recorded submissions when p is below 100? I assume every second from a through b is equally likely given selection, before applying the duration cutoff. `rangeIsUniformOnBothEndpointsAndUnallocatedTimeDrawsStayEmpty`, `equalRangeEndpointsGiveThatSecondWithoutLeadingZeros` and `shorteningAnInterviewSuppressesLateStartsWithoutClippingOrRedrawingThem` use this interpretation.
 
 25. How are whole counts with leading zeros written? I assume `0004` becomes `4` in `positiveCountsWithoutInstancesCreateNeitherBlocksNorLinksAndRequireTheContainer`. The tests leave decimal spellings of integral values and exponent notation open.
+
+26. What range does a whole `period` allow? I assume zero and values beyond the signed 32-bit limit are valid and negative values fall back to 1. `wholePeriodsComeFromTheNamedSettingAndLoseLeadingZeros` and `missingOrInvalidPeriodDefaultsToOne` use this interpretation. They leave duplicate settings, integral decimals and exponent notation open.
+
+27. Does the lower-case type comparison cover the second word of `sensor_stream conversation`? I assume both words are compared without regard to case in `typeMatchingIgnoresExtraBlanksAndCase`.
