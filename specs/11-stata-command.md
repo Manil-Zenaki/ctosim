@@ -944,6 +944,8 @@ and the grouping of the help are free (AG3).
 
 ## Amendment 34: the protection of a repeat works on SurveyCTO
 
+**On hold: not to be tested or written yet** (spec 10, Amendment 15).
+
 The help file no longer says that the group inside the repeat, with a relevance on
 `index()`, has not been tried on SurveyCTO (Amendment 33). It says that, even with this
 group, `count()` of the repeat itself still counts the extra instances, and that the

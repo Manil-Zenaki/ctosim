@@ -484,3 +484,11 @@ does not interpret it. Everything else is unchanged, the XForm included.
 Clarification (Amendment 10): question 50 was reviewed and confirmed: the settings
 of an audit appear nowhere in the XForm. The rule of Amendment 9 that entries of
 every other type have four keys no longer covers `audio audit` rows.
+
+## Amendment 11: the appearance of sensor streams in the catalog
+
+The rule of Amendment 10 also applies to the enabled rows whose type has
+`sensor_stream` as its first word: when the `appearance` cell is not empty after
+trimming, their entry has the fifth key `"appearance"`, and `FieldInfo.appearance`
+holds the same text. The converter does not interpret it. Everything else is
+unchanged, the XForm included.

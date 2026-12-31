@@ -1515,3 +1515,43 @@ observed on SurveyCTO). A question that becomes relevant again keeps its answer
 without its override being applied again (136, confirmed; seen on a phone and on the
 web for ordinary questions). A calculated answer that was kept can be corrected and
 repaired like a typed one (137, confirmed).
+
+## Amendment 26: what a phone does not ask, and does not let type
+
+From a trial form filled in on a phone and on the web
+(`samples/essai_fidelite/FINDINGS.md`).
+
+### `background` on a date or a time
+
+A question of type `date` or `time` whose appearance contains the word `background`
+is never displayed by SurveyCTO, and stays blank.
+
+- The walker does not ask it. It keeps the value that the form itself gives it (a
+  default, a calculation), and is blank without one.
+- It is as if the interview did not have this question: no visit in the text audit, no
+  time spent, no warning, problem or block, even when it is required.
+- What the configuration says of it (an override, a correction) has no effect and
+  is not an error.
+
+Other types, `geopoint` and `datetime` included, do not change.
+
+### Integers of ten digits or more
+
+The walker never answers an `INTEGER` question, of its own, with a number of more than
+nine digits: neither when it draws, nor when it tries the values of a constraint,
+repairs, corrects, or injects an outlier (spec 14). When only such numbers meet the
+constraint, the question is one whose constraint cannot be satisfied. Values that the
+configuration gives (`value`, an expression, a rule, a range entirely above) are
+answered as before.
+
+### `phone-call-log()`
+
+In an interview, `phone-call-log()` is that of a phone on which nobody called. At the
+end of the interview, a field that calls it has two lines, separated by one line feed:
+
+    Form started||0
+    Form exited||<s>
+
+where `<s>` is `duration()` at that moment, as a whole number. A field calculated from
+it is computed from this text. Its value during the interview is not prescribed.
+`phone-call-duration()` stays 0.

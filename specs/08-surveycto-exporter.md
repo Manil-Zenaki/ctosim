@@ -543,3 +543,19 @@ name (22, confirmed). The parts of the draw come from the catalog alone, before
 relevance and times are looked at (23, confirmed; not observed). Both ends of a range
 are included, and the start does not depend on the draw of `p` (24, confirmed). A
 count is written without leading zeros (25, confirmed).
+
+## Amendment 6: sensor streams
+
+From a trial form filled in on a phone (`samples/essai_fidelite/FINDINGS.md`). The wide
+and long layouts are both concerned.
+
+The cell of a field of type `sensor_stream conversation` is the attachment URL of the
+file `CV_<u>_PERIOD_<n>.csv`, with `u` as for text audits. `<n>` is the value of the
+setting `period=<n>` of the field's appearance (`FieldInfo.appearance()`, a list of
+settings separated by `;`, blanks around names, `=` and values ignored) when it is a
+whole number, written without leading zeros, and 1 otherwise: without the setting, and
+with `period=#`. The cell is empty when the field's element is absent from the XML.
+
+The words of the type can be separated by several blanks. The other streams
+(`light_level`, `movement`, `sound_level`, `sound_pitch`), whose file names have not
+been seen, and `sensor_statistic` fields stay as before.

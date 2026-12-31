@@ -427,3 +427,20 @@ Clarification (Amendment 6): question 47 was reviewed and confirmed: the amendme
 covers both forms of `generate`; the dates that `searchValues` lists are not
 prescribed for these questions. The amendment replaces the earlier behaviour of
 `month-year` on `DATETIME` questions, which it left without effect.
+
+## Amendment 7: integers have nine digits at most
+
+In an `integer` question, SurveyCTO does not let the enumerator type a tenth digit
+(`samples/essai_fidelite/FINDINGS.md`). For an `INTEGER` question, let **L** be the
+integers from −999,999,999 to 999,999,999:
+
+- the interval H that hints allow (spec 09), that of each alternative included, is
+  first reduced to its part in L. When nothing remains, it is empty: spec 09 then
+  ignores the hints, and an alternative is not satisfiable;
+- the range R is reduced to its part in L as well, unless nothing would remain: a range
+  that the configuration places entirely outside L is kept as it is;
+- the interval obtained when H has a single bound is reduced to its part in L.
+
+`searchValues` follows the same drawing ranges. Other kinds, `DECIMAL` and `TEXT`
+included, a fixed `value` and the other answers given by the configuration do not
+change.

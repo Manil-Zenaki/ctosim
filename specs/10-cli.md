@@ -879,6 +879,9 @@ the wording of the advice is free (77).
 
 ## Amendment 15: the protection of a repeat works on SurveyCTO
 
+**On hold: not to be tested or written yet.** Another protection is being tried.
+Until then Amendment 14 applies.
+
 The protection of Amendment 14 was tried on SurveyCTO, on a phone and on the web
 (`samples/essai_fidelite/FINDINGS.md`): the extra instance is no longer displayed, its
 answers are blank in the export, and functions of its questions leave it out. But
@@ -897,3 +900,43 @@ For a repeat, the two last lines of the entry become three:
 - The words `(not yet tried on SurveyCTO)` are no longer anywhere in the report.
 - The new line is in every entry of a repeat, whether or not the form calls `count()`.
 - Nothing else of Amendment 14 changes, the back-check's form included.
+
+## Amendment 16: what always stays blank
+
+Two settings are accepted by SurveyCTO's server but always give a blank, without any
+message (`samples/essai_fidelite/FINDINGS.md`). A new section names every place of the
+form that has one, whether or not it was met in the run. It comes right after `ANSWERS THAT
+DO NOT FOLLOW A CORRECTION`, or in its place without one, and is absent when there is
+nothing to say. Rows, line breaks and the writing of expressions follow Amendments 1
+and 10.
+
+```
+WHAT ALWAYS STAYS BLANK: <F>
+  <question>, row <row>: never displayed, so the enumerator never answers it
+    appearance: <appearance>
+    to correct: <advice>
+  <field>, row <row>: refers to one instance with brackets, which gives a blank
+    <column>: <expression>
+    to correct: <advice>
+```
+
+- **Never displayed**: questions of type `date` or `time` whose appearance contains the
+  word `background`, without a calculation (spec 07, Amendment 26).
+- **Brackets**: fields, groups and repeats with an expression where a reference to a field
+  inside a repeat, not to a group or a repeat, is directly followed by brackets that hold
+  only a whole number or only a name: `${age}[2]`, `${age}[position]`. Blanks around the
+  brackets and inside them are ignored, and texts between quotes are not read. There is one
+  line `<column>: <expression>` for each such expression, with the names and the order of
+  Amendment 10.
+- `<F>` is the number of entries, in form order. A question that is in both cases has
+  two entries, the first kind first.
+- The advice for brackets names `indexed-repeat()`. Its wording is otherwise free, as is
+  the other one.
+
+The back-check's form has the same section, at the same place among its own. As in
+Amendment 14, the section adds no line on `out` and does not count for the line
+`Back-check form:`.
+
+In the section `Unsatisfied constraints`, the advice for an `integer` question also says
+that at most 9 digits can be typed in such a question, and names the type `text` for
+longer numbers.
