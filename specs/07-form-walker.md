@@ -1646,3 +1646,12 @@ An answer held at the end was offered by the last list drawn at finalisation.
 With `choices` (spec 16), the lines of the question have the list from which the enumerator last
 answered, or had to answer, whatever visits are made when going back. Such visits still change no
 answer, and the submissions are still the same with and without `textAudits`.
+
+Clarification (Amendment 28): questions 147-150 were reviewed one by one. Draws are independent
+from one choice and one evaluation to the next (147, confirmed). A required question is asked
+again each time that its answer is erased, up to a limit left open, and a list that is empty on
+return ends its attempts (148, confirmed). When a finalised form is corrected, the time spent
+reopening it and finding the question has already passed when the list is made (149, confirmed).
+The wording of the warning is free as long as it names the question and `random()` and says that
+answers can be erased at finalisation (150, confirmed). When the enumerator is sent back from the
+end of the form to a question, it is another visit in the text audits, even on the last screen.

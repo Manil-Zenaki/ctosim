@@ -1078,3 +1078,9 @@ REPEAT INSTANCES THAT MAY NEVER BE ASKED: <F>
 In `ANSWERS ERASED BY THE FORM`, for a question whose filter changes by itself (spec 07, Amendment
 28), the advice says to keep the value in a calculated field with `once()` and to use that field in
 the filter. The other lines of the entry do not change.
+
+Clarification (Amendment 19): questions 85 and 86 were reviewed one by one and confirmed. The
+check is made on the form, whatever the count and the answers of the run (85); tests may look for
+the subjects that the advice must cover, not for its sentences (86). A relevance of a repeat that
+refers to the repeat itself (`.`) or to a field inside it is refused by the form engine as a cycle:
+such a form is not simulated, so the section never has to show one.

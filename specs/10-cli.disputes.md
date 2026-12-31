@@ -885,3 +885,32 @@ expectations are not disputed.
    `CliAmendment2ReportTest` checks the new prefix, a nonblank count and
    the absence of the old caveat. Clarification 81 keeps that caveat for
    Amendment 18's separate protection against a change of subject.
+
+## Dispute: Amendment 19, instances that are never asked
+
+**1. Relevances that the engine refuses.** In `visit-risk.xml` the relevance is on the repeat
+`/data/visits`. An expression that refers to `.` or to `/data/visits/marker` makes the repeat
+depend on itself, and the form engine rejects the form: "Cycle detected in form's relevant and
+calculation logic! ... /data/visits". The form is never simulated, so there is no report. The
+clarification of Amendment 19 now says so. This concerns
+`CliNeverAskedRelevanceTest.leavesOutConditionsThatCannotHideAMiddleInstance` (cases 6, 8 and 9,
+with `position(.)`), `CliNeverAskedRelevanceTest.reportsTheWholeUnsafeConditionOncePerRepeat`
+(cases 12 and 14 to 19, with `position(.)` or `$marker`) and
+`CliNeverAskedReportTest.aRepeatWithAnInternalReferenceCanAlsoNeedTheCountProtection`. The same
+conditions with `position()`, `position(..)` or `index()` are accepted by the engine.
+
+**2. Repeats that now have an entry.** `CliRepeatRelevanceTest.aCallInTheRepeatRelevanceProtectsEvenWithoutGuardsOnItsChildren`
+and `protectedRepeatsAreOmittedFromTheBackCheckToo` expect no section at all for
+`protectedCounts.xml`. The relevances `position() != 99` (`ownPosition`) and
+`(${size} > 0) and (index() > 0)` (`nestedCall`) depend on the instance and are not one of the
+upper bounds that Amendment 19 leaves out, so its section has these two entries. The two repeats
+still have no entry in `ANSWERS THAT DO NOT FOLLOW A CORRECTION`.
+
+**3. The former protection line.** Five tests of `CliRepeatSubjectTest` still expect the line of
+Amendment 18 (`    protection, one instance for each choice of the list: relevance ... (not yet
+tried on SurveyCTO)`), which Amendment 19 replaces:
+`fallingCountsAndShiftingChoicesAreTwoDifferentRisksForOneRepeat`,
+`theBackCheckHasItsOwnRowsProtectionAndSectionOrderWithoutAProblemNotice`,
+`positionAloneQualifiesAndEachRepeatKeepsItsOwnDependenciesInFormOrder`,
+`onlyTheInnerRepeatOwnsItsCalculationAndItsOuterSelectIsExternal` and
+`countProtectionDoesNotPreventSubjectChangesEvenWhenThereAreNoInstances`.

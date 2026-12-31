@@ -920,3 +920,24 @@ deviations (about `0.866w`). The lower fence is equally far below it.
    Both already have ten digits, and each constraint excludes the inward
    interval. Amendment 26 clarification 141 still requires the usual
    fallback, so the fixtures and assertions stand.
+
+## Dispute: Amendment 28, filters that change by themselves
+
+**1. An unknown setting.**
+`FormWalkerAmendment28ClockTest.differentRepeatInstancesRetainTheirOwnLastAnswerLists` configures
+`"repeatMin":2,"repeatMax":2`. Spec 04 has no such keys and rejects unknown ones: the number of
+instances is `"repeats":{"min":2,"max":2}`. The run stops on the configuration.
+
+**2. The rule that Amendment 28 replaces.** It says that it "replaces 'Filters with `random()`' of
+Amendment 19": pre-filled answers and finalisation now apply to these filters, and the warning
+says that answers can be erased, "no longer that they are not checked". These tests still expect
+the former rule:
+
+- `FormWalkerAmendment19RandomFilterTest.configWarningsComeLastInBodyOrderOncePerQuestionEvenIfNeverVisited`
+  (former wording);
+- `FormWalkerAmendment19RandomFilterTest.uncheckedFiltersKeepBothSingleAndMultipleAnswersWithoutAnyLossRecord`
+  (answers kept after `phase` closes);
+- `FormWalkerAmendment19RandomFilterTest.aRandomFilterDoesNotCreateAPrefillRecordOrRemoveADefault`
+  (a default that the list does not hold is kept);
+- `SimulatedChoiceFilterTest.walkerStillWarnsOncePerRandomFilterInFormOrder` (former wording);
+- `SimulatedChoiceFilterTest.finalisationSkipsRandomFiltersEvenWhenTheLastAnswerWouldExcludeTheSelection`.
