@@ -4,6 +4,7 @@ import static ctosim.FormLoader.XFORMS_NS;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Deque;
@@ -18,6 +19,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.javarosa.core.model.instance.TreeReference;
 import org.javarosa.xpath.XPathParseTool;
+import org.javarosa.xpath.expr.XPathBinaryOpExpr;
+import org.javarosa.xpath.expr.XPathBoolExpr;
+import org.javarosa.xpath.expr.XPathCmpExpr;
+import org.javarosa.xpath.expr.XPathExpression;
+import org.javarosa.xpath.expr.XPathFuncExpr;
+import org.javarosa.xpath.expr.XPathPathExpr;
+import org.javarosa.xpath.expr.XPathUnaryOpExpr;
 import org.javarosa.xpath.parser.XPathSyntaxException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -229,6 +237,74 @@ final class FormExpressions {
         return ordered.stream()
                 .filter(r -> uses.containsKey(r) && answerable.stream().anyMatch(q -> q.startsWith(r + "/")))
                 .map(r -> new Moving(r, uses.get(r), ordered(sources.get(r)))).toList();
+    }
+
+    /** A repeat that may hide an instance before others, which are then never made (spec 10, Amendment 19). */
+    record Hidden(String path, String relevance) { }
+
+    /** The repeats with a count whose own relevance may hide an instance before others, in form order. */
+    List<Hidden> hidden() {
+        return ordered(repeatCounts.keySet()).stream()
+                .filter(r -> binds.getOrDefault(r, Map.of()).containsKey("relevant")
+                        && answerable.stream().anyMatch(q -> q.startsWith(r + "/")))
+                .filter(r -> {
+                    String relevance = binds.get(r).get("relevant");
+                    try {
+                        return !onlyLast(XPathParseTool.parseXPath(relevance), r);
+                    } catch (XPathSyntaxException e) {
+                        return POSITION.matcher(maskLiterals(relevance)).find();
+                    }
+                })
+                .map(r -> new Hidden(r, sheet(binds.get(r).get("relevant")).strip())).toList();
+    }
+
+    /** Whether a relevance of {@code repeat} shows all the instances, none, or hides only the last ones. */
+    private static boolean onlyLast(XPathExpression expression, String repeat) {
+        if (!perInstance(expression, repeat)) {
+            return true;
+        }
+        if (expression instanceof XPathBoolExpr and && and.op == XPathBoolExpr.AND) {
+            return onlyLast(and.a, repeat) && onlyLast(and.b, repeat);
+        }
+        if (expression instanceof XPathCmpExpr compare) {
+            boolean below = compare.op == XPathCmpExpr.LT || compare.op == XPathCmpExpr.LTE;
+            return position(below ? compare.a : compare.b) && !perInstance(below ? compare.b : compare.a, repeat);
+        }
+        return false;
+    }
+
+    private static boolean position(XPathExpression expression) {
+        return expression instanceof XPathFuncExpr call && Set.of("index", "position").contains(call.id.toString());
+    }
+
+    /** Whether {@code expression}, on the repeat itself, depends on the instance. */
+    private static boolean perInstance(XPathExpression expression, String repeat) {
+        if (position(expression)) {
+            return true;
+        }
+        if (expression instanceof XPathBinaryOpExpr op) {
+            return perInstance(op.a, repeat) || perInstance(op.b, repeat);
+        }
+        if (expression instanceof XPathUnaryOpExpr op) {
+            return perInstance(op.a, repeat);
+        }
+        if (expression instanceof XPathFuncExpr call) {
+            return Arrays.stream(call.args).anyMatch(a -> perInstance(a, repeat));
+        }
+        boolean[] found = {false};
+        ChoiceWatch.visit(expression, ref -> found[0] |= ref.getInstanceName() == null
+                && inside(ref, repeat));
+        return found[0];
+    }
+
+    private static boolean inside(TreeReference ref, String repeat) {
+        try {
+            TreeReference at = ((XPathPathExpr) XPathParseTool.parseXPath(repeat)).getReference();
+            TreeReference full = ref.isAbsolute() ? ref : ref.contextualize(at);
+            return full != null && full.removePredicates().genericize().toString(false).startsWith(repeat + "/");
+        } catch (XPathSyntaxException | RuntimeException e) {
+            return false;
+        }
     }
 
     /** The select_multiple questions outside {@code repeat} whose choice is taken by the position of the instance. */

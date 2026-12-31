@@ -98,7 +98,7 @@ final class FormProblems {
     /** Every section, each title after {@code prefix}. */
     List<String> all(String prefix) {
         List<String> all = new ArrayList<>();
-        for (List<String> section : List.of(blocking(), choices(), notes(), risks(), blanks(), filters(), constraints(), repairs())) {
+        for (List<String> section : List.of(blocking(), choices(), notes(), risks(), hidden(), blanks(), filters(), constraints(), repairs())) {
             section.forEach(line -> all.add(line.startsWith(" ") ? line : prefix + line));
         }
         return all;
@@ -155,11 +155,31 @@ final class FormProblems {
         }
         section.add(INDENT + "depends on: " + repeat.dependsOn().stream().map(q -> name(q) + row(rows.get(q)))
                 .collect(Collectors.joining("; ")));
-        section.add(PROTECTION + "one instance for each choice of the list: relevance selected(${"
-                + name(repeat.dependsOn().get(0)) + "}, <code of the instance>) (not yet tried on SurveyCTO)");
+        section.add(PROTECTION + "inside the repeat: a group around all its questions with relevance selected(${"
+                + name(repeat.dependsOn().get(0)) + "}, <code of the instance>)");
         section.add(advice("repeat over all the choices of the list, ticked or not, with an instance code that depends on "
-                + "index() only, and hide the instances of the choices that are not ticked with this relevance; each "
-                + "instance of " + name(repeat.path()) + " then keeps its choice when another one is unticked"));
+                + "index() only, and hide the questions of the choices that are not ticked with this group; each "
+                + "instance of " + name(repeat.path()) + " then keeps its choice when another one is unticked. Do not write "
+                + "this relevance on the begin repeat row: the instances after a hidden one would never be made, and their "
+                + "questions never asked. count() of the repeat then counts all the choices, ticked or not"));
+    }
+
+    /** The repeats that may stop at a hidden instance (Amendment 19). */
+    List<String> hidden() {
+        List<String> section = new ArrayList<>();
+        List<FormExpressions.Hidden> hidden = expressions.hidden();
+        if (!hidden.isEmpty()) {
+            section.add("REPEAT INSTANCES THAT MAY NEVER BE ASKED: " + hidden.size());
+        }
+        for (FormExpressions.Hidden repeat : hidden) {
+            section.add(title(name(repeat.path()), repeat.path()) + ": the instances after a hidden one are never asked");
+            section.add(INDENT + "relevance: " + repeat.relevance());
+            section.add(PROTECTION + "inside the repeat: a group around all its questions with this relevance");
+            section.add(advice("SurveyCTO makes the instances one after the other and stops at the first one that is hidden, "
+                    + "without any message: move this relevance from the begin repeat row to a group inside "
+                    + name(repeat.path()) + "; count() of the repeat then counts the hidden instances too"));
+        }
+        return lines(section);
     }
 
     private static String name(String path) {
@@ -473,7 +493,7 @@ final class FormProblems {
         }
         String filled = blanks.isEmpty() ? "" : "; choice " + value + " has a blank cell in column "
                 + String.join(", ", blanks) + " of the choices sheet: fill it like the other rows if it was forgotten";
-        return switch (shown.cause()) {
+        String advice = switch (shown.cause()) {
             case RETURN -> "the answer to " + field + " no longer goes with the fields that its search() uses, and nobody "
                     + "is told: ask " + field + " after these fields, and add a check that blocks the end of the form when "
                     + "they do not match, or tell enumerators to go through the next questions again after a change" + invented();
@@ -488,6 +508,14 @@ final class FormProblems {
                     : ", and make it required so that the enumerator is sent back to it instead of losing the answer")
                     + " (they cannot finalise the form when the filter then leaves nothing to choose)";
         };
+        return !byItself(shown) ? advice : advice + "; this filter changes by itself, since it calls now(), today(), duration(), "
+                + "random() or uuid(), and SurveyCTO makes its list again each time the question is displayed and when the form "
+                + "is finalised: keep the value in a calculate with once(), and use that field in the filter";
+    }
+
+    private boolean byItself(LostAnswer shown) {
+        FormExpressions.Choices choices = expressions.choices(shown.path().replaceAll("\\[\\d+]", ""));
+        return choices != null && choices.moving();
     }
 
     List<String> constraints() {

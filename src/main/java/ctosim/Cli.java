@@ -810,6 +810,9 @@ public final class Cli {
         for (String text : found.risks()) {
             line(r, text);
         }
+        for (String text : found.hidden()) {
+            line(r, text);
+        }
         for (String text : found.blanks()) {
             line(r, text);
         }
