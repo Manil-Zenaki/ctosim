@@ -988,3 +988,7 @@ that gives the details (64); a question with `search()` shows only the search
 83. How are several matching expressions on one row ordered? `CliRepeatSubjectTest` uses Amendment 10's column order within the row and counts two matching calls in one expression as one line.
 
 84. How should tests recognize freely worded advice? `CliStaticReportSupport` checks for `and` with guidance on combining conditions, words about copying to a column and filtering for `value`, and words about all choices and reliance on `index()` alone for moving answers. Equivalent wording may need human review.
+
+85. Does a zero count or a conditional read-only setting remove a risk when nobody answered in this run? `CliNeverAskedRelevanceTest` assumes the check is static as in Amendment 14. A count of zero is still a count, and a conditionally editable question still qualifies.
+
+86. How should tests recognize the free advice in Amendment 19? `CliNeverAskedReportTest` looks for `count(`, wording about hidden instances or unticked choices, and a warning against using `begin repeat` for the choice condition. `CliChangingFilterAdviceTest` looks for `once(` and guidance on using a calculated value in the filter. Equivalent prose may need review.

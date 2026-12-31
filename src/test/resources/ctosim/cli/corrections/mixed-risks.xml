@@ -1,0 +1,50 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Orders</h:title>
+    <model>
+      <instance>
+        <data id="orders">
+          <size>2</size>
+          <members jr:template=""><age/></members>
+          <products>tea coffee</products>
+          <z_orders_count/>
+          <z_orders jr:template=""><amount/></z_orders>
+          <a_rounds_count/>
+          <a_rounds jr:template=""><comment/></a_rounds>
+          <stamp/>
+          <meta><instanceID/></meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/size" type="int"/>
+      <bind nodeset="/data/members/age" type="int"/>
+      <bind nodeset="/data/products" type="string"/>
+      <bind nodeset="/data/z_orders_count" type="int" calculate="2"/>
+      <bind nodeset="/data/z_orders" relevant="selected-at( /data/products , index() - 1) != 'coffee'"/>
+      <bind nodeset="/data/z_orders/amount" type="int"/>
+      <bind nodeset="/data/a_rounds_count" type="int" calculate="3"/>
+      <bind nodeset="/data/a_rounds" relevant="index() = 2"/>
+      <bind nodeset="/data/a_rounds/comment" type="string"/>
+      <bind nodeset="/data/stamp" type="date"/>
+      <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/size"><label>Household size</label></input>
+    <repeat nodeset="/data/members" jr:count="/data/size">
+      <input ref="/data/members/age"><label>Age</label></input>
+    </repeat>
+    <select ref="/data/products">
+      <label>Products</label>
+      <item><label>Tea</label><value>tea</value></item>
+      <item><label>Coffee</label><value>coffee</value></item>
+    </select>
+    <repeat nodeset="/data/z_orders" jr:count="/data/z_orders_count">
+      <input ref="/data/z_orders/amount"><label>Amount</label></input>
+    </repeat>
+    <repeat nodeset="/data/a_rounds" jr:count="/data/a_rounds_count">
+      <input ref="/data/a_rounds/comment"><label>Comment</label></input>
+    </repeat>
+    <input ref="/data/stamp" appearance="background"><label>Date</label></input>
+  </h:body>
+</h:html>

@@ -1,0 +1,15 @@
+{
+  "form_id": "orders",
+  "title": "Orders",
+  "fields": [
+    {"name":"size","type":"integer","xpath":"/data/size","row":2},
+    {"name":"members","type":"begin repeat","xpath":"/data/members","row":4},
+    {"name":"age","type":"integer","xpath":"/data/members/age","row":5},
+    {"name":"products","type":"select_multiple products","xpath":"/data/products","row":7},
+    {"name":"z_orders","type":"begin repeat","xpath":"/data/z_orders","row":9},
+    {"name":"amount","type":"integer","xpath":"/data/z_orders/amount","row":10},
+    {"name":"a_rounds","type":"begin repeat","xpath":"/data/a_rounds","row":13},
+    {"name":"comment","type":"text","xpath":"/data/a_rounds/comment","row":14},
+    {"name":"stamp","type":"date","xpath":"/data/stamp","row":18}
+  ]
+}

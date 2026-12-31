@@ -1,0 +1,8 @@
+{
+  "form_id": "changing",
+  "title": "Changing list",
+  "fields": [
+    {"name":"area","type":"calculate","xpath":"/data/area","row":2},
+    {"name":"pick","type":"select_one options","xpath":"/data/pick","row":8}
+  ]
+}

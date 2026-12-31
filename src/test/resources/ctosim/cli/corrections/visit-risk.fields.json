@@ -1,0 +1,11 @@
+{
+  "form_id": "visits",
+  "title": "Visits",
+  "fields": [
+    {"name":"limit","type":"integer","xpath":"/data/limit","row":3},
+    {"name":"visits","type":"begin repeat","xpath":"/data/visits","row":17},
+    {"name":"marker","type":"integer","xpath":"/data/visits/marker","row":18},
+    {"name":"details","type":"begin group","xpath":"/data/visits/details","row":19},
+    {"name":"answer","type":"text","xpath":"/data/visits/details/answer","row":20}
+  ]
+}

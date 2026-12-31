@@ -1,0 +1,36 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Visits</h:title>
+    <model>
+      <instance>
+        <data id="visits">
+          <limit>2</limit>
+          <visits_count/>
+          <visits jr:template="">
+            <marker>1</marker>
+            <details><answer/></details>
+          </visits>
+          <meta><instanceID/></meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/limit" type="int"/>
+      <bind nodeset="/data/visits_count" type="int" calculate="3"/>
+      <bind nodeset="/data/visits" relevant="index() != 2"/>
+      <bind nodeset="/data/visits/marker" type="int" readonly="true()"/>
+      <bind nodeset="/data/visits/details"/>
+      <bind nodeset="/data/visits/details/answer" type="string"/>
+      <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/limit"><label>Limit</label></input>
+    <repeat nodeset="/data/visits" jr:count="/data/visits_count">
+      <input ref="/data/visits/marker"><label>Marker</label></input>
+      <group ref="/data/visits/details">
+        <label>Details</label>
+        <input ref="/data/visits/details/answer"><label>Answer</label></input>
+      </group>
+    </repeat>
+  </h:body>
+</h:html>

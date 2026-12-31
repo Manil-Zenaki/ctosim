@@ -1,0 +1,32 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Changing list</h:title>
+    <model>
+      <instance>
+        <data id="changing">
+          <area/>
+          <pick>a</pick>
+          <meta><instanceID/></meta>
+        </data>
+      </instance>
+      <instance id="options">
+        <root>
+          <item><name>a</name><label>Apple</label><zone/><stage>early</stage></item>
+          <item><name>b</name><label>Berry</label><zone>west</zone><stage>late</stage></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/area" type="string" calculate="'west'"/>
+      <bind nodeset="/data/pick" type="string"/>
+      <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/pick">
+      <label>Pick</label>
+      <itemset nodeset="instance('options')/root/item[zone =  /data/area  and string-length(string(now())) &gt;= 0]">
+        <label ref="label"/><value ref="name"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>
