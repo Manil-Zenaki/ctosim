@@ -548,9 +548,16 @@ A26-27, 08, 10 A15-18, 11 A34-36):
 - The report recommends the relevance on `begin repeat` itself, tried on SurveyCTO, and names what always
   stays blank, the filters on an unknown column (`value` included) and the repeats whose instances
   move to another choice. The protection of these is still to be tried (`ctosim_essai_suivi.xlsx`).
-- The converter refuses translated media columns (`media:image:Amharic`): not decided.
 
 Java 17739, Stata 358 and Python 1134 tests green (disputes 03, 05, 06, 07, 09, 10 and 11 upheld).
+
+Same day, **two defects found while checking** (specs 06 A10, 02 A12): `today()`, `now()`, `random()` and
+`uuid()` in a choice filter now follow the simulated clock and the seed; `today()` gave the real
+date there. The converter accepts media columns that name a language (`media:image:Amharic`). The
+engine keeps a list of choices until a field of its filter changes: time alone does not renew it (not
+compared with SurveyCTO). On 12 private forms, data identical before and after.
+
+Java 17806, Stata 358 and Python 1176 tests green (disputes 02 and 06 upheld).
 
 ## Waiting on the project owner
 

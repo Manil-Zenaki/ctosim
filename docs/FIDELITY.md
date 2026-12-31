@@ -40,6 +40,7 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 | `text audit` with `p=` below 100 | 0 | the cell of a submission without a file |
 | `index()`, `position(..)` after an instance is removed | 30 | seen twice: 1 and 3 for the two that remain. Not simulated: ctosim removes no instance |
 | `area()` of a geopoint repeated for each corner of a plot | 1 | the value, also with fewer than three corners |
+| `today()`, `now()` or `random()` in a choice filter | 0 | whether the list is made again when the question is displayed again; ctosim keeps it until a field of the filter changes |
 | `geoshape`, closed `geotrace` | 0 | whether the first point is repeated at the end; `area()` of both (an open `geotrace` is verified) |
 | `distance-between()`, `short-geopoint()` | 0 | the values |
 | Order of the calculations | 48 | whether an answer can be erased by it on a phone: kept 7 times of 7 |
