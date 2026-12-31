@@ -117,7 +117,7 @@ class FormWalkerAmendment28ClockTest {
     @Test void differentRepeatInstancesRetainTheirOwnLastAnswerLists() throws Exception {
         var form = filtered("<row jr:template=\"\"><pick/></row>", bind("row/pick", "string", ""),
                 "<repeat nodeset=\"/data/row\">" + one("row/pick", SWITCH_AT_END) + "</repeat>");
-        var row = run(form, AUDIT, "\"repeatMin\":2,\"repeatMax\":2");
+        var row = run(form, AUDIT, "\"repeats\":{\"min\":2,\"max\":2}");
         assertEquals(2, count(row, "row"));
         offered(row, "row[1]/pick", "a");
         offered(row, "row[2]/pick", "b");

@@ -941,3 +941,39 @@ the former rule:
   (a default that the list does not hold is kept);
 - `SimulatedChoiceFilterTest.walkerStillWarnsOncePerRandomFilterInFormOrder` (former wording);
 - `SimulatedChoiceFilterTest.finalisationSkipsRandomFiltersEvenWhenTheLastAnswerWouldExcludeTheSelection`.
+
+## Adjudication of the Amendment 28 tests
+
+1. **Accepted the configuration correction** in
+   `differentRepeatInstancesRetainTheirOwnLastAnswerLists`. Spec 04 defines
+   `repeatMin()` and `repeatMax()` as accessors and rejects unknown JSON keys.
+   The fixture now uses `"repeats":{"min":2,"max":2}`. The assertions stand.
+   The first instance offers `a` at zero screen time and the second offers
+   `b` after time advances. Finalisation erases only the first answer.
+   Amendment 28 keeps each instance's last answering list in its audit.
+
+2. **Accepted all five challenges to expectations from Amendment 19.**
+   Amendment 28 replaces the exemption for filters that call `random()`.
+   The predicates in these fixtures give the same result for every draw.
+
+   - `configWarningsComeLastInBodyOrderOncePerQuestionEvenIfNeverVisited`
+     and `walkerStillWarnsOncePerRandomFilterInFormOrder` keep their count
+     and ordering checks. Both now check that the warning names the field
+     and `random()` and describes possible answer loss at finalisation.
+     Clarification 150 leaves the wording free.
+   - In `FormWalkerAmendment19RandomFilterTest`, the former
+     `uncheckedFiltersKeepBothSingleAndMultipleAnswersWithoutAnyLossRecord`
+     now gives required `pick` one choice at a time so a fixed override
+     cannot force an unavailable value on return. Closing `phase` erases
+     `a` and the enumerator must answer `b`. The same change removes `a`
+     and `café` from `bag`, leaving `b`. Both losses have `ERASED` records
+     with the final value of `phase`.
+   - In `aRandomFilterDoesNotCreateAPrefillRecordOrRemoveADefault`, only
+     `b` is offered when the question is reached. The revised test expects
+     removal of default `a` with a `PREFILLED` record. The optional question
+     stays blank without a warning under Amendment 19's pre-fill rule.
+   - In `SimulatedChoiceFilterTest`, the former
+     `finalisationSkipsRandomFiltersEvenWhenTheLastAnswerWouldExcludeTheSelection`
+     now checks that closing `phase` removes `a` from both optional answers.
+     Both stay blank without warnings, with one `ERASED` record each in
+     form order.

@@ -11,6 +11,9 @@ import org.junit.jupiter.api.Test;
 
 import static ctosim.FormWalkerAmendment19Support.filtered;
 import static ctosim.FormWalkerAmendment19Support.PHASE_BIND;
+import static ctosim.FormWalkerAmendment19Support.lost;
+import static ctosim.FormWalkerAmendment19Support.silent;
+import static ctosim.FormWalkerAmendment28Support.assertErasureWarning;
 import static ctosim.FormWalkerLostAnswerSupport.*;
 import static ctosim.FormWalkerTestSupport.bind;
 import static ctosim.FormWalkerTestSupport.config;
@@ -177,23 +180,22 @@ class SimulatedChoiceFilterTest {
     void walkerStillWarnsOncePerRandomFilterInFormOrder() throws Exception {
         var warnings = walker().configWarnings();
         assertEquals(2, warnings.size(), warnings::toString);
-        for (int i = 0; i < warnings.size(); i++) {
-            String warning = warnings.get(i);
-            assertTrue(warning.contains(i == 0 ? "zfirst" : "pick"), warning);
-            assertTrue(warning.contains("random()"), warning);
-            String message = warning.toLowerCase(Locale.ROOT);
-            assertTrue(message.matches("(?s).*(not |never |no |skip|n't |uncheck|without |unverified|disabled).*")
-                    && message.matches("(?s).*(check|validat|verif|review).*"), warning);
-        }
+        assertErasureWarning(warnings.get(0), "zfirst");
+        assertErasureWarning(warnings.get(1), "pick");
     }
 
     @Test
-    void finalisationSkipsRandomFiltersEvenWhenTheLastAnswerWouldExcludeTheSelection() throws Exception {
+    void finalisationErasesBothOptionalSelectionsExcludedByTheLastAnswer() throws Exception {
         var row = walker().walk(1);
         assertEquals("close", FormWalkerTestSupport.value(row, "phase"));
-        assertEquals("a", FormWalkerTestSupport.value(row, "zfirst"));
-        assertEquals("a", FormWalkerTestSupport.value(row, "pick"));
-        assertEquals(List.of(), row.lostAnswers());
-        assertEquals(List.of(), row.formErrors());
+        assertEquals("", FormWalkerTestSupport.value(row, "zfirst"));
+        assertEquals("", FormWalkerTestSupport.value(row, "pick"));
+        assertEquals(List.of("zfirst", "pick"), row.lostAnswers().stream().map(LostAnswer::field).toList());
+        for (var record : row.lostAnswers()) {
+            assertEquals(LostAnswer.Cause.ERASED, record.cause());
+            lost(record, "a", "a");
+            assertEquals(Map.of("phase", "close"), record.references());
+        }
+        silent(row);
     }
 }

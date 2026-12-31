@@ -1,6 +1,7 @@
 package ctosim;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static ctosim.FormWalkerAmendment19Support.*;
@@ -23,6 +24,16 @@ final class FormWalkerAmendment28Support {
 
     static LoadedForm pick(String filter, String attributes) throws Exception {
         return filtered("<pick/>", bind("pick", "string", attributes), one("pick", filter));
+    }
+
+    static void assertErasureWarning(String warning, String field) {
+        assertTrue(warning.contains(field), warning);
+        assertTrue(warning.contains("random()"), warning);
+        // Amendment 28 leaves the wording free, including the spelling of finalisation.
+        String message = warning.toLowerCase(Locale.ROOT);
+        assertTrue(message.matches("(?s).*(answer|response|selection|value|choice).*"), warning);
+        assertTrue(message.matches("(?s).*(eras|lost|loss|lose|remov|clear|delet|drop|disappear).*"), warning);
+        assertTrue(message.matches("(?s).*(final|end of|submi|complet).*"), warning);
     }
 
     static List<AuditEvent> displays(Submission row, String path) {

@@ -1,11 +1,11 @@
 package ctosim;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import static ctosim.FormWalkerAmendment19Support.*;
+import static ctosim.FormWalkerAmendment28Support.assertErasureWarning;
 import static ctosim.FormWalkerLostAnswerSupport.*;
 import static ctosim.FormWalkerRepairSupport.settings;
 import static ctosim.FormWalkerTestSupport.*;
@@ -16,15 +16,6 @@ class FormWalkerAmendment19RandomFilterTest {
     // The random predicates are tautologies for all draws. Only phase changes the offer.
     private static final String RANDOM = PHASE + " and random() >= 0";
 
-    private static void unchecked(String warning, String field) {
-        assertTrue(warning.contains(field), warning);
-        assertTrue(warning.contains("random()"), warning);
-        String message = warning.toLowerCase(Locale.ROOT);
-        assertTrue(message.contains("answer") && message.contains("check")
-                && (message.contains("not") || message.contains("n't") || message.contains("uncheck")),
-                warning);
-    }
-
     @Test void configWarningsComeLastInBodyOrderOncePerQuestionEvenIfNeverVisited() throws Exception {
         LoadedForm form = filtered("<alpha/><zulu/><phase/>",
                 bind("alpha", "string", "relevant=\"false()\"") + bind("zulu", "select", "") + PHASE_BIND,
@@ -33,24 +24,31 @@ class FormWalkerAmendment19RandomFilterTest {
         List<String> warnings = walker.configWarnings();
         assertEquals(3, warnings.size(), warnings::toString);
         assertTrue(warnings.get(0).contains("absent"));
-        unchecked(warnings.get(1), "zulu");
-        unchecked(warnings.get(2), "alpha");
+        assertErasureWarning(warnings.get(1), "zulu");
+        assertErasureWarning(warnings.get(2), "alpha");
         assertThrows(UnsupportedOperationException.class, warnings::clear);
         silent(walker.walk(1));
         silent(walker.walk(2));
         assertEquals(3, walker.configWarnings().size());
     }
 
-    @Test void uncheckedFiltersKeepBothSingleAndMultipleAnswersWithoutAnyLossRecord() throws Exception {
+    @Test void finalisationReasksTheRequiredSelectAndKeepsOnlyOfferedMultipleValues() throws Exception {
         LoadedForm form = filtered("<pick/><bag/><phase/>",
                 bind("pick", "string", REQUIRED) + bind("bag", "select", "") + PHASE_BIND,
-                one("pick", RANDOM) + many("bag", RANDOM) + input("phase"));
-        var config = settings(fields(PICK_A, "\"bag\":{\"value\":\"a b café\"}", CLOSE));
+                one("pick", SWITCH + " and random() >= 0") + many("bag", RANDOM) + input("phase"));
+        var config = settings(fields("\"bag\":{\"value\":\"a b café\"}", CLOSE));
         var walker = new FormWalker(form, config);
         Submission row = walker.walk(17);
-        assertEquals("a", value(row, "pick"));
-        assertEquals("a b café", value(row, "bag"));
-        assertEquals(List.of(), row.lostAnswers());
+        assertEquals("b", value(row, "pick"));
+        assertEquals("b", value(row, "bag"));
+        var records = row.lostAnswers();
+        assertEquals(List.of("pick", "bag"), records.stream().map(LostAnswer::field).toList());
+        for (var record : records) {
+            assertEquals(ERASED, record.cause());
+            assertEquals(Map.of("phase", "close"), record.references());
+        }
+        lost(records.get(0), "a", "a");
+        lost(records.get(1), "a b café", "a", "café");
         silent(row);
         walker.walk(3);
         assertSameSubmission(row, new FormWalker(form, config).walk(17));
@@ -70,12 +68,12 @@ class FormWalkerAmendment19RandomFilterTest {
         silent(row);
     }
 
-    @Test void aRandomFilterDoesNotCreateAPrefillRecordOrRemoveADefault() throws Exception {
+    @Test void aRandomFilterRemovesAnUnavailableDefaultAndRecordsThePrefillLoss() throws Exception {
         LoadedForm form = filtered("<pick>a</pick>",
                 bind("pick", "string", ""), one("pick", "name = 'b' and random() >= 0"));
         Submission row = interview(form);
-        assertEquals("a", value(row, "pick"));
-        assertEquals(List.of(), row.lostAnswers());
+        assertEquals("", value(row, "pick"));
+        lost(only(row, "pick", PREFILLED), "a", "a");
         silent(row);
     }
 }
