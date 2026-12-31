@@ -13,6 +13,7 @@
           <eachChild jr:template=""><eachChildAnswer/></eachChild>
           <wrapped jr:template=""><guard><wrappedAnswer/></guard></wrapped>
           <display jr:template=""><shown/></display>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <bind nodeset="/data/size" type="int" required="true()"/>
@@ -26,6 +27,7 @@
       <bind nodeset="/data/wrapped/guard" relevant="position() = 1"/>
       <bind nodeset="/data/wrapped/guard/wrappedAnswer" type="string"/>
       <bind nodeset="/data/display/shown" type="string" readonly="true()" calculate="'constant'"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

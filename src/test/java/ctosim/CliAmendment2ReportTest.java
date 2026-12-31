@@ -23,7 +23,9 @@ class CliAmendment2ReportTest {
                 "  children, row 11: its extra instances stay when the count goes down");
         assertFalse(section.starting("    repeat count: ").isBlank());
         section.expect("    depends on: qkey, row 2");
-        assertFalse(section.starting("    protection, inside the repeat: ").isBlank());
+        String count = section.starting("    protection, relevance of the repeat: index() <= ");
+        assertFalse(count.isBlank());
+        assertFalse(count.contains("(not yet tried on SurveyCTO)"));
         CliCorrectionSupport.containsWord(section.starting("    to correct: "), "children");
         section.expect("Fictitious attachments: a_ages.csv, z_people.csv");
         return section;

@@ -9,6 +9,7 @@
           <size/>
           <outer><items jr:template=""><safe/><cost/></items></outer>
           <more_count/><more jr:template=""><title/></more>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <bind nodeset="/data/size" type="int" required="true()"/>
@@ -18,6 +19,7 @@
       <bind nodeset="/data/more_count" type="int" calculate=" /data/size  + 1"/>
       <bind nodeset="/data/more" relevant=" /data/size  > 0 and 'index()' != 'position()'"/>
       <bind nodeset="/data/more/title" type="string"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

@@ -8,6 +8,7 @@
         <data id="subjectColumns" version="1">
           <products/><extras/><details_count/>
           <details jr:template=""><block><code/><quantity/><pick/></block></details>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <instance id="crops">
@@ -29,6 +30,7 @@
             required="selected-at( /data/products , index() - 1) = 'bean'"
             readonly="selected-at( /data/extras , floor(index() - 1)) = 'maize'"/>
       <bind nodeset="/data/details/block/pick" type="select1"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

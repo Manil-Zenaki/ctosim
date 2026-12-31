@@ -7,6 +7,7 @@
       <instance>
         <data id="observed" version="1">
           <crop/><keep/><drop/>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <instance id="crops">
@@ -18,6 +19,7 @@
       <bind nodeset="/data/crop" type="string" calculate="'maize'"/>
       <bind nodeset="/data/keep" type="select1" required="true()"/>
       <bind nodeset="/data/drop" type="select1"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

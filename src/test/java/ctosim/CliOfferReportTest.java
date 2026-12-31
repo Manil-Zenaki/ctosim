@@ -216,8 +216,7 @@ class CliOfferReportTest extends CliCorrectionSupport {
                 "  member, row 3: its extra instances stay when the count goes down",
                 "    repeat count: ${size}",
                 "    depends on: size, row 2",
-                "    protection, inside the repeat: a group around all its questions with relevance "
-                        + "index() <= ${size} (not yet tried on SurveyCTO)");
+                "    protection, relevance of the repeat: index() <= ${size}");
         containsWord(lines.starting("    to correct: "), "member");
         lines.expect("Files:");
     }

@@ -8,6 +8,7 @@
         <data id="moving" version="1">
           <products/><lines_count/><lines jr:template=""><product/><qty/></lines>
           <clock/><skip/>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <instance id="crops">
@@ -23,6 +24,7 @@
       <bind nodeset="/data/lines/qty" type="int"/>
       <bind nodeset="/data/clock" type="time"/>
       <bind nodeset="/data/skip" type="select1" relevant="false()"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

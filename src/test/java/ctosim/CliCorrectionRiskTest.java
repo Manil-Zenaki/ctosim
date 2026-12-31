@@ -41,8 +41,7 @@ class CliCorrectionRiskTest extends CliCorrectionSupport {
         lines.expect("  " + field + ": its extra instances stay when the count goes down",
                 "    repeat count: " + count,
                 "    depends on: " + dependencies,
-                "    protection, inside the repeat: a group around all its questions with relevance "
-                        + guard + " (not yet tried on SurveyCTO)");
+                "    protection, relevance of the repeat: " + guard);
         advice(lines, field.split(",")[0]);
     }
 

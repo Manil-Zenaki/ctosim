@@ -7,6 +7,7 @@
       <instance>
         <data id="interview" version="1">
           <crop/><translated/><native_label/>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <itext>
@@ -20,6 +21,7 @@
       <bind nodeset="/data/crop" type="select1" required="true()"/>
       <bind nodeset="/data/translated" type="string" calculate="choice-label(/data/crop, /data/crop)"/>
       <bind nodeset="/data/native_label" type="string" calculate="jr:choice-name(/data/crop, '/data/crop')"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

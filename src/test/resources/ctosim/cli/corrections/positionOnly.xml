@@ -9,6 +9,7 @@
           <foods/><seeds/>
           <zones jr:template=""><counted/></zones>
           <allocations jr:template=""><replacement/></allocations>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <instance id="crops">
@@ -22,6 +23,7 @@
       <bind nodeset="/data/zones" relevant="selected-at( /data/seeds , position() - 1) = 'maize'"/>
       <bind nodeset="/data/zones/counted" type="int"/>
       <bind nodeset="/data/allocations/replacement" type="select1"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

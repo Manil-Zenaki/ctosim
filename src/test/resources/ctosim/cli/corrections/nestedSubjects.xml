@@ -11,6 +11,7 @@
             <extras/><buyer/>
             <parts jr:template=""><which/><weight/></parts>
           </orders>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <instance id="crops">
@@ -25,6 +26,7 @@
       <bind nodeset="/data/orders/parts/which" type="string"
             calculate="concat(selected-at( /data/orders/extras , index() - 1), selected-at( /data/products , position() - 1))"/>
       <bind nodeset="/data/orders/parts/weight" type="int"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

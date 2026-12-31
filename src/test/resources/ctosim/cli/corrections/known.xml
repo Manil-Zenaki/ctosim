@@ -7,6 +7,7 @@
       <instance>
         <data id="known" version="1">
           <crop/><good/>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <instance id="crops">
@@ -17,6 +18,7 @@
       </instance>
       <bind nodeset="/data/crop" type="string" calculate="'bean'"/>
       <bind nodeset="/data/good" type="select1" required="true()"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

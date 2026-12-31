@@ -868,3 +868,20 @@ expectations are not disputed.
 (`    protection, inside the repeat: a group around all its questions with relevance ...
 (not yet tried on SurveyCTO)`). Amendment 15 replaces it with
 `    protection, relevance of the repeat: index() <= <count>`.
+
+## Adjudication of the Amendments 15, 17 and 18 dispute
+
+1. **Accept the fixture correction.** Spec 10 requires the survey and
+   back-check exports before the report. Spec 08 requires a `meta/instanceID`
+   under each submission root for `writeAll`. Added that element and the
+   read-only `uid` preload bind from spec 06 to all twelve named forms.
+   Keep the four test classes' language, repeat and filter expectations.
+   The missing metadata prevented the runs from reaching those checks.
+
+2. **Accept the report correction.** Amendment 15 replaces the inner group
+   recommendation with `protection, relevance of the repeat: index() <= <count>`
+   for both survey and back-check. Updated `CliCorrectionRiskTest` and
+   `CliOfferReportTest` to keep the exact counts and Amendment 14 parentheses.
+   `CliAmendment2ReportTest` checks the new prefix, a nonblank count and
+   the absence of the old caveat. Clarification 81 keeps that caveat for
+   Amendment 18's separate protection against a change of subject.

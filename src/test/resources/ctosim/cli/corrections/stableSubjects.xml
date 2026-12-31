@@ -9,6 +9,7 @@
           <products/><single/><codes/>
           <safe jr:template=""><local/><answer/><localCode/><one/><indirect/><fixed/><literal/><outside/></safe>
           <summary jr:template=""><display/></summary>
+          <meta><instanceID/></meta>
         </data>
       </instance>
       <instance id="crops">
@@ -29,6 +30,7 @@
       <bind nodeset="/data/safe/literal" type="string" calculate="'selected-at(/data/products, index() - 1)'"/>
       <bind nodeset="/data/safe/outside" type="string" calculate="selected-at( /data/products , string-length('position()'))"/>
       <bind nodeset="/data/summary/display" type="string" readonly="true()" calculate="selected-at( /data/products , index() - 1)"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>
