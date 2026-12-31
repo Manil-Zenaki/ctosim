@@ -1590,3 +1590,10 @@ none.
 - The answers do not change: the values drawn and stored are the same as in the default
   language, unless the form itself makes them depend on a label.
 - Without `language`, nothing changes.
+
+Clarification (Amendment 27): questions 143-146 were reviewed one by one and confirmed: a
+form update also applies to `walk` called directly, from the start of the interview (143);
+on a tablet that was not updated, `version()` and what depends on it follow the old version,
+besides the attribute of the root (144); an absent translation gives the default label for
+that choice only (145); for a form without named languages there is still one warning, with
+the language asked for (146).

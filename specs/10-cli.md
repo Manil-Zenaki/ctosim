@@ -982,6 +982,9 @@ CHOICE FILTERS ON AN UNKNOWN COLUMN: <F>
   Amendment 14, the section adds no line on `out` and does not count for the line
   `Back-check form:`.
 
+Clarification (Amendment 17): question 82 is confirmed: `Language:` gives the name as it was
+asked for, and each form that lacks the language has its own warning.
+
 ## Amendment 18: repeat instances that change subject
 
 In a form filled in on SurveyCTO, a repeat asks questions about each product ticked in an
@@ -1013,3 +1016,9 @@ entry:
 - The advice says to repeat over all the choices of the list, with an instance code that
   depends on `index()` only. Its wording is otherwise free.
 - The back-check's form is treated as in Amendment 14.
+
+Clarification (Amendments 15 and 18): questions 81, 83 and 84 were reviewed one by one. "No
+longer anywhere in the report" in Amendment 15 is about the protection of a count: the
+protection of Amendment 18, not tried yet, does have the words `(not yet tried on
+SurveyCTO)` (81). The expressions of one row are in the order of Amendment 10, one line for
+each expression (83); the advice is free prose with the content required (84).

@@ -432,3 +432,8 @@ or more gives the value of the first argument, from the left, that is not blank,
 when all are. With two arguments, nothing changes. Calls can be nested in each other and in
 other functions, and texts between quotes that look like calls are left alone. The report
 shows such an expression as the form has it.
+
+Clarification (Amendment 6): questions 43-46 were reviewed one by one and confirmed: blank
+means an empty text or an unanswered field, so zero and false are values (43); fewer than
+two arguments stay an error (44); every expression of the form is covered (45); the report
+keeps the call as written (46).

@@ -1164,3 +1164,7 @@ public SimulationConfig withLanguage(String language);   // a copy; the original
 `withLanguage` applies the same rule to its argument (`IllegalArgumentException`,
 `NullPointerException` for null). Every other copy keeps the setting, and this copy keeps
 every other setting. The name is not checked against the form here.
+
+Clarification (Amendment 23): questions 110-112 were reviewed one by one and confirmed:
+`withLanguage` always gives a new object (110); spaces inside the name are kept as they
+are (111); the name can also be that of a question (112).

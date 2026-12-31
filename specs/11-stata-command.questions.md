@@ -943,3 +943,7 @@ Answers to AE1 and AE2: confirmed; the example is only one way to say it.
 **AI1. What carries over from Amendment 33?** `test_a3436_blank`, `_unknown`, `_absent` and `_boundaries` assume one separate notice per nonempty survey section, with the given words even for a single entry. `_final`, `_template` and `_failure` compare the red ending with the output directory normalized and equal path lengths to preserve wrapping.
 
 **AJ1. Must a language with spaces be quoted?** `test_a3436_language` assumes both quoted and unquoted names inside the option are accepted as one argument, preserving case and accents. `_configuration` assumes omission leaves the configuration in charge without an explicit `--language`. No Stata-specific validation of malformed names is assumed.
+
+Answers to AH1, AI1 and AJ1: confirmed. The help may give the examples in other words, except
+`index() <= ${persons}` (AH1); the notices follow Amendment 33 (AI1); a language is accepted
+with or without quotes, and the simulator checks its name (AJ1).
