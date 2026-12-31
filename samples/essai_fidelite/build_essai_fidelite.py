@@ -1,4 +1,4 @@
-"""Builds the six trial forms for the unverified features of docs/FIDELITY.md.
+"""Builds the seven trial forms for the unverified features of docs/FIDELITY.md.
 
 `ctosim_essai_fidelite.xlsx` is the main one. `ctosim_essai_douteux.xlsx` has the
 settings that SurveyCTO's documentation does not mention, so that a refusal by the
@@ -6,7 +6,8 @@ server does not stop the main trial. `ctosim_essai_gps.xlsx` measures the same p
 on foot (corners in a repeat, geotrace) and on the map (corners, geoshape). `ctosim_essai_reprise.xlsx` is a short one for the
 points that the first trial left open (README_REPRISE.md). `ctosim_essai_roster.xlsx` tries the protection
 that the report suggests for a roster whose size goes down, and `ctosim_essai_roster2.xlsx` the same condition on the repeat itself
-(README_ROSTER2.md). Fill them in as README.md says. All values are
+(README_ROSTER2.md). `ctosim_essai_suivi.xlsx` tries one instance for each choice of a list, against one for each
+ticked choice (README_SUIVI.md). Fill them in as README.md says. All values are
 fictitious.
 
 Run:  .venv/Scripts/python samples/essai_fidelite/build_essai_fidelite.py
@@ -326,6 +327,43 @@ ROSTER2 = [
 ]
 
 
+def kilos(name, number, title, base, repeat, code):
+    """A repeat on the ticked products and what the functions make of it; code: the product of the instance."""
+    value = f"${{{name}_kg}}"
+    return [
+        begin(f"suivi_{name}", **repeat),
+        calc(f"{name}_index", "index()"),
+        calc(f"{name}_code", code),
+        calc(f"{name}_nom", f"choice-label(${{produits}}, ${{{name}_code}})"),
+        dict(type="integer", name=f"{name}_kg", required="yes",
+             label=f"{number}. {title}. Kilos de ${{{name}_nom}} : tapez {base}1 pour Tomates, {base}2 pour Riz, "
+                   f"{base}3 pour Mangues."),
+        end(f"suivi_{name}"),
+        calc(f"{name}_noms", f"join(' ', ${{{name}_nom}})"),
+        calc(f"{name}_kilos", f"join(' ', {value})"),
+        calc(f"{name}_somme", f"sum({value})"),
+        calc(f"{name}_instances", f"count(${{suivi_{name}}})"),
+        calc(f"{name}_riz", f"sum-if({value}, ${{{name}_code}} = 2)"),
+    ]
+
+
+def followed(title, name):
+    return (f"{title} : [${{{name}_noms}}] kilos [${{{name}_kilos}}] somme [${{{name}_somme}}] "
+            f"instances [${{{name}_instances}}] riz [${{{name}_riz}}]")
+
+
+SUIVI = [
+    *ROSTER[:5],
+    dict(type="select_multiple produit", name="produits", label="2. Produits vendus. Cochez les trois.", required="yes"),
+    *kilos("t", 3, "TÉMOIN", 1, dict(repeat_count="count-selected(${produits})"),
+           "selected-at(${produits}, index() - 1)"),
+    *kilos("p", 4, "PROTÉGÉ", 2, dict(repeat_count="3", relevance="selected(${produits}, index())"), "index()"),
+    dict(type="note", name="n_fin", label="5. DERNIER ÉCRAN<br>" + followed("Témoin", "t") + "<br>"
+         + followed("Protégé", "p")),
+]
+SUIVI_CHOICES = [["produit", 1, "Tomates"], ["produit", 2, "Riz"], ["produit", 3, "Mangues"]]
+
+
 def write(name, title, version, survey_rows, choice_rows):
     wb = Workbook()
     survey = wb.active
@@ -352,6 +390,7 @@ def main() -> None:
           FIDELITE_CHOICES[:3] + FIDELITE_CHOICES[4:7])
     write("ctosim_essai_roster", "ctosim essai roster", "2612310001", ROSTER, FIDELITE_CHOICES[:3])
     write("ctosim_essai_roster2", "ctosim essai roster2", "2612310001", ROSTER2, FIDELITE_CHOICES[:2])
+    write("ctosim_essai_suivi", "ctosim essai suivi", "2612310001", SUIVI, FIDELITE_CHOICES[:2] + SUIVI_CHOICES)
 
 
 if __name__ == "__main__":
