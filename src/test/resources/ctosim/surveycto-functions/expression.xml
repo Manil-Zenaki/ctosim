@@ -15,5 +15,6 @@
     <input ref="/data/number"><label>Number</label></input>
     <select1 ref="/data/choice"><label>Choice</label><item><label>Alpha</label><value>a</value></item><item><label>Beta</label><value>b</value></item><item><label>One</label><value>1</value></item></select1>
     <select ref="/data/many"><label>Many</label><item><label>Alpha</label><value>a</value></item><item><label>Beta</label><value>b</value></item></select>
+    <input ref="/data/blank"><label>Blank</label></input>
   </h:body>
 </h:html>

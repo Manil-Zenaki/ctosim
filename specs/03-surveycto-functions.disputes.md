@@ -464,3 +464,21 @@ clarification of question 44 only says that fewer than two arguments stay an err
 `/data/blank` with the helper `answer(...)`, which needs a question. `expression.xml` has the
 field `blank` in its instance and its binds, but no control for it in the body: "No question
 for /data/blank[1]". The rule tested is not disputed.
+
+## Adjudication of the Amendment 6 dispute
+
+1. **Upheld for both cases of `fewerThanTwoArgumentsCannotBeEvaluated`.**
+   Amendment 6 and clarification 44 require an error for zero or one
+   argument. They do not require loading to succeed first. Spec 01
+   requires `FormLoadException` if the engine rejects the form during
+   loading. The test now accepts that exception from `expressionForm`.
+   If loading succeeds, it still requires `newEntryController()` to throw
+   because initialization evaluates the calculation.
+
+2. **Upheld for the fixture in `changingAndClearingEarlierAnswersRevealsTheCurrentFallback`.**
+   The `answer` helper needs a question for each field it edits. Added
+   an input for the existing, initially unanswered `/data/blank` node
+   in `expression.xml`. Kept every assertion. Amendment 6 requires the
+   first nonblank value, so clearing the preferred answer must reveal
+   the updated second answer, then clearing that answer must reveal
+   the default. A fresh session still starts with the original values.

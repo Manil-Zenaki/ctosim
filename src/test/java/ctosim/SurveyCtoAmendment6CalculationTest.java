@@ -74,7 +74,13 @@ class SurveyCtoAmendment6CalculationTest {
     @ParameterizedTest
     @ValueSource(strings = {"coalesce()", "coalesce('only')"})
     void fewerThanTwoArgumentsCannotBeEvaluated(String expression) throws Exception {
-        var form = expressionForm(expression);
+        LoadedForm form;
+        try {
+            form = expressionForm(expression);
+        } catch (FormLoadException rejectedDuringLoad) {
+            // The loader can already encounter the invalid calculation during initialization.
+            return;
+        }
         assertThrows(Exception.class, form::newEntryController);
     }
 
