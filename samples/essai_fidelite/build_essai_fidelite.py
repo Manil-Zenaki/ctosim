@@ -1,11 +1,12 @@
-"""Builds the five trial forms for the unverified features of docs/FIDELITY.md.
+"""Builds the six trial forms for the unverified features of docs/FIDELITY.md.
 
 `ctosim_essai_fidelite.xlsx` is the main one. `ctosim_essai_douteux.xlsx` has the
 settings that SurveyCTO's documentation does not mention, so that a refusal by the
 server does not stop the main trial. `ctosim_essai_gps.xlsx` measures the same plot
 on foot (corners in a repeat, geotrace) and on the map (corners, geoshape). `ctosim_essai_reprise.xlsx` is a short one for the
 points that the first trial left open (README_REPRISE.md). `ctosim_essai_roster.xlsx` tries the protection
-that the report suggests for a roster whose size goes down (README_ROSTER.md). Fill them in as README.md says. All values are
+that the report suggests for a roster whose size goes down, and `ctosim_essai_roster2.xlsx` the same condition on the repeat itself
+(README_ROSTER2.md). Fill them in as README.md says. All values are
 fictitious.
 
 Run:  .venv/Scripts/python samples/essai_fidelite/build_essai_fidelite.py
@@ -272,8 +273,9 @@ REPRISE = [
 ]
 
 
-def members(name, first, title, age, protected):
-    """A roster and what the functions make of it; protected: its question is hidden beyond the count."""
+def members(name, first, title, age, protected, on_repeat=False):
+    """A roster and what the functions make of it; protected: its question is hidden beyond the count,
+    on_repeat: the whole person is."""
     index, value = f"${{{name}_index}}", f"${{{name}_age}}"
     question = dict(type="integer", name=f"{name}_age", required="yes",
                     label=f"{first + 1}. {title}, personne {index} : âge. Tapez {age}1, puis {age}2, puis {age}3.")
@@ -282,7 +284,8 @@ def members(name, first, title, age, protected):
     return [
         dict(type="integer", name=f"n_{name}", label=f"{first}. {title} : nombre de personnes. Tapez 3.",
              required="yes", constraint=". >= 0 and . <= 4"),
-        begin(f"roster_{name}", repeat_count=f"${{n_{name}}}"),
+        begin(f"roster_{name}", repeat_count=f"${{n_{name}}}",
+              **(dict(relevance=f"index() <= ${{n_{name}}}") if on_repeat else {})),
         calc(f"{name}_index", "index()"),
         *(group if protected else [question]),
         end(f"roster_{name}"),
@@ -316,6 +319,13 @@ ROSTER = [
 ]
 
 
+ROSTER2 = [
+    *ROSTER[:5],
+    *members("r", 2, "Roster", 1, False, on_repeat=True),
+    dict(type="note", name="n_fin", label="4. DERNIER ÉCRAN<br>" + shown("Roster", "r")),
+]
+
+
 def write(name, title, version, survey_rows, choice_rows):
     wb = Workbook()
     survey = wb.active
@@ -341,6 +351,7 @@ def main() -> None:
     write("ctosim_essai_reprise", "ctosim essai reprise", "2612300001", REPRISE,
           FIDELITE_CHOICES[:3] + FIDELITE_CHOICES[4:7])
     write("ctosim_essai_roster", "ctosim essai roster", "2612310001", ROSTER, FIDELITE_CHOICES[:3])
+    write("ctosim_essai_roster2", "ctosim essai roster2", "2612310001", ROSTER2, FIDELITE_CHOICES[:2])
 
 
 if __name__ == "__main__":
