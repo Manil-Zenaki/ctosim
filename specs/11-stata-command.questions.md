@@ -931,3 +931,9 @@ Answers to AE1 and AE2: confirmed; the example is only one way to say it.
 **AF1. Which labels identify the new count in the final message?** `test_notes32_final*` and `test_notes32_template*` accept a count next to a label such as “blocking notes”, “notes that block the form” or “notes”, in either order. They apply Amendment 30’s zero-count rule to survey notes even when only the back-check has problems.
 
 **AF2. How should the help group and word these explanations?** `test_notes32_help_result` expects a description of the count in the same help section as another form-problem result. The other `test_notes32_help_*` tests look for related terms together in a short passage, allowing paraphrases, SMCL formatting and either spelling of “finalised”.
+
+**AG1. When does the notice appear, and how is one entry worded?** `test_follow33_notice`, `_absent`, `_hidden` and `_boundaries` expect one notice only for a nonempty survey section, with a numeric count and the literal phrase “do not follow a correction” even for one entry. They use a wide log so the full path fits on one line.
+
+**AG2. What counts as an unchanged final message?** `test_follow33_final`, `_no_final`, `_template` and `_failure` compare the visible red ending of paired runs, allowing for different output directory names, path separators and line wrapping.
+
+**AG3. How closely must the help group the explanations?** `test_follow33_help_*` looks for related wording near `r(notfollowing)`, `read only` or `index()` within a help section. It allows paraphrases and assumes no particular section title or order.
