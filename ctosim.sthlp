@@ -277,6 +277,10 @@ area and local place names, with {it:realistic.json}:{p_end}
 {synopt:{cmd:r(neverasked)}}number of repeats that may have instances that are never asked (0 when none); see {help ctosim##neverasked:Instances that are never asked}{p_end}
 {synopt:{cmd:r(alwaysblank)}}number of places of the form that are always blank (0 when none); see {help ctosim##alwaysblank:What is always blank}{p_end}
 {synopt:{cmd:r(unknowncolumns)}}number of choice filters that use an unknown column (0 when none){p_end}
+{synopt:{cmd:r(neverdisplayed)}}number of questions that can never be displayed (0 when none); see {help ctosim##conditions:Conditions that do not do what they say}{p_end}
+{synopt:{cmd:r(sharedvalues)}}number of choice lists with choices that share a value (0 when none){p_end}
+{synopt:{cmd:r(laterquestions)}}number of relevances that depend on a later question (0 when none){p_end}
+{synopt:{cmd:r(singlechoice)}}number of conditions that expect a single ticked choice (0 when none){p_end}
 {synopt:{cmd:r(problems)}}with injected problems: number of submissions that carry one{p_end}
 {synopt:{cmd:r(backchecks)}}with {opt backcheck()}: number of interviews checked{p_end}
 {synopt:{cmd:r(bcdifferences)}}with {opt backcheck()}: number of differences in the compared questions{p_end}
@@ -504,6 +508,30 @@ gives a blank. Use {cmd:indexed-repeat()} instead. Counted in {cmd:r(alwaysblank
 {cmd:choices} sheet, compares with a blank. The column {cmd:value} cannot be used in a
 filter either: copy the values into another column of {cmd:choices}, and filter on that
 column. Counted in {cmd:r(unknowncolumns)}.{p_end}
+
+
+{marker conditions}{...}
+{title:Conditions that do not do what they say}
+
+{pstd}
+SurveyCTO accepts the following without any message. {cmd:ctosim} names each of them in
+the run report, with the correction. They are not counted among the problems of the form.{p_end}
+
+{phang2}- A question can never be displayed when its relevance expects a missing choice, such as
+{cmd:${crop} = 9} when the list of {cmd:crop} has no choice 9. Correct the value in the
+relevance, or add the choice to the list. Counted in {cmd:r(neverdisplayed)}.{p_end}
+
+{phang2}- Two choices of a list share a value: the data cannot tell these answers
+apart. Give each choice its own value. Counted in {cmd:r(sharedvalues)}.{p_end}
+
+{phang2}- A relevance depends on a later question: the enumerator passes the question
+before the answer that decides it is known. Move the question after the one that
+decides. Counted in {cmd:r(laterquestions)}.{p_end}
+
+{phang2}- A relevance compares a {cmd:select_multiple} question with one value.
+{cmd:${question} = 8} is true only when choice 8 is the single ticked choice, and false
+as soon as another choice is ticked too. Write {cmd:selected(${question}, '8')} instead,
+unless this is what you want. Counted in {cmd:r(singlechoice)}.{p_end}
 
 
 {marker rankings}{...}
