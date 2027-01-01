@@ -40,7 +40,7 @@ References: `samples/coverage`, `coverage2`, `coverage3` (exports), `samples/eve
 | `text audit` with `p=` below 100 | 0 | the cell of a submission without a file |
 | `index()`, `position(..)` after an instance is removed | 30 | seen twice: 1 and 3 for the two that remain. Not simulated: ctosim removes no instance |
 | `area()` of a geopoint repeated for each corner of a plot | 1 | the value, also with fewer than three corners |
-| `once()` to keep the value of a filter that changes by itself | 0 | advised by the report, documented for `calculate` and `calculate_here`; holds on the phone before finalisation (`ctosim_essai_once.xlsx`); export and web pass awaited |
+| `once()` to keep the value of a filter that changes by itself | 0 | advised by the report, documented for `calculate` and `calculate_here`; holds on the phone and on the web before finalisation (`ctosim_essai_once.xlsx`); exports awaited |
 | `geoshape`, closed `geotrace` | 0 | whether the first point is repeated at the end; `area()` of both (an open `geotrace` is verified) |
 | `distance-between()`, `short-geopoint()` | 0 | the values |
 | Order of the calculations | 48 | whether an answer can be erased by it on a phone: kept 7 times of 7 |
