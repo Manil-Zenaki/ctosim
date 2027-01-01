@@ -20,7 +20,7 @@
           <text id="sixth"><value>Market</value></text>
         </translation>
       </itext>
-      <instance><data id="translations"><city/><location/><translated/><primary/></data></instance>
+      <instance><data id="translations"><city/><location/><translated/><primary/><meta><instanceID/></meta></data></instance>
       <instance id="places"><root>
         <item><name>id77</name><itextId>first</itextId></item>
         <item><name>id42</name><itextId>second</itextId></item>
@@ -33,6 +33,7 @@
       <bind nodeset="/data/location" type="select1"/>
       <bind nodeset="/data/translated" type="string" relevant=" /data/location  = 'éCOLE'" readonly="true()"/>
       <bind nodeset="/data/primary" type="string" relevant=" /data/location  = 'mArKeT'"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

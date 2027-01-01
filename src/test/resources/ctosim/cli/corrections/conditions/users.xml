@@ -2,7 +2,7 @@
   <h:head>
     <h:title>users</h:title>
     <model>
-      <instance><data id="users"><skipped><excluded/><secondList/><external/><plain/><firstList/><twins/><alphaTwo/><betaTwo/><alphaThree/><betaThree/><narrow/><alphaFour/><betaFour/><alphaFive/><betaFive/><alphaSix/><alphaSeven/></skipped><outside/></data></instance>
+      <instance><data id="users"><skipped><excluded/><secondList/><external/><plain/><firstList/><twins/><alphaTwo/><betaTwo/><alphaThree/><betaThree/><narrow/><alphaFour/><betaFour/><alphaFive/><betaFive/><alphaSix/><alphaSeven/></skipped><outside/><meta><instanceID/></meta></data></instance>
       <instance id="alpha"><root>
         <item><name>z</name><label>One</label><ok>1</ok></item>
         <item><name>q</name><label>Same</label><ok>0</ok></item>
@@ -44,6 +44,7 @@
       <bind nodeset="/data/skipped/alphaSix" type="select1"/>
       <bind nodeset="/data/skipped/alphaSeven" type="select"/>
       <bind nodeset="/data/outside" type="int"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

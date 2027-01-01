@@ -2,7 +2,7 @@
   <h:head>
     <h:title>later</h:title>
     <model>
-      <instance><data id="later"><prior/><first/><second/><link/><base/><earliest/><middle/><justBefore/><last/><afterAll/><omit/><seeded>42</seeded><fixed/><locked/><invisible/><constraintOnly/><literal/><finalAnswer/></data></instance>
+      <instance><data id="later"><prior/><first/><second/><link/><base/><earliest/><middle/><justBefore/><last/><afterAll/><omit/><seeded>42</seeded><fixed/><locked/><invisible/><constraintOnly/><literal/><finalAnswer/><meta><instanceID/></meta></data></instance>
       <bind nodeset="/data/prior" type="int"/>
       <bind nodeset="/data/first" type="string" relevant=" /data/last  = 4 or  /data/link  = 3 or  /data/middle  = 2 or  /data/last  = 1"/>
       <bind nodeset="/data/second" type="string" relevant=" /data/link  > 0" readonly="true()"/>
@@ -21,6 +21,7 @@
       <bind nodeset="/data/constraintOnly" type="int" constraint="true() or  /data/finalAnswer  = 8"/>
       <bind nodeset="/data/literal" type="string" relevant="contains(' /data/finalAnswer ', 'Answer')"/>
       <bind nodeset="/data/finalAnswer" type="int"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

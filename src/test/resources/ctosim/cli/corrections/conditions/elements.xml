@@ -2,7 +2,7 @@
   <h:head>
     <h:title>elements</h:title>
     <model>
-      <instance><data id="elements"><flags/><container><inheritOnly/><own/></container><visits jr:template=""><nested><info/></nested></visits><calculation/><secret/><internal><silent/></internal><logs jr:template=""><hiddenLog/></logs><laterValue/></data></instance>
+      <instance><data id="elements"><flags/><container><inheritOnly/><own/></container><visits jr:template=""><nested><info/></nested></visits><calculation/><secret/><internal><silent/></internal><logs jr:template=""><hiddenLog/></logs><laterValue/><meta><instanceID/></meta></data></instance>
       <instance id="options"><root>
         <item><name>yes</name><label>yes</label></item>
         <item><name>no</name><label>no</label></item>
@@ -20,6 +20,7 @@
       <bind nodeset="/data/logs" relevant=" /data/flags  = 'lost' and  /data/laterValue  > 1 and  /data/flags  = 'yes'"/>
       <bind nodeset="/data/logs/hiddenLog" type="string"/>
       <bind nodeset="/data/laterValue" type="int"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

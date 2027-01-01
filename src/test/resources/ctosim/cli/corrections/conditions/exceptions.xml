@@ -2,7 +2,7 @@
   <h:head>
     <h:title>exceptions</h:title>
     <model>
-      <instance><data id="exceptions"><skipped><choice/><seeded>other</seeded><derived/><remote/><restrictedChoice/><plain/><number/><numeric/><empty/><outsideFilter/><defaulted/><calculated/><searched/><dynamic/><expression/><free/><quoted/><different/><emptyMulti/><constraintOnly/></skipped><outside/></data></instance>
+      <instance><data id="exceptions"><skipped><choice/><seeded>other</seeded><derived/><remote/><restrictedChoice/><plain/><number/><numeric/><empty/><outsideFilter/><defaulted/><calculated/><searched/><dynamic/><expression/><free/><quoted/><different/><emptyMulti/><constraintOnly/></skipped><outside/><meta><instanceID/></meta></data></instance>
       <instance id="answers"><root>
         <item><name>1</name><label>Yes</label><ok>1</ok></item>
         <item><name>2</name><label>No</label><ok>0</ok></item>
@@ -41,6 +41,7 @@
       <bind nodeset="/data/skipped/emptyMulti" type="string" relevant=" /data/skipped/restrictedChoice  = ''"/>
       <bind nodeset="/data/skipped/constraintOnly" type="string" constraint=" /data/skipped/choice  = 9 and  /data/skipped/restrictedChoice  = 'x'"/>
       <bind nodeset="/data/outside" type="int"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

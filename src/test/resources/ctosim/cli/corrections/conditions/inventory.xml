@@ -2,7 +2,7 @@
   <h:head>
     <h:title>inventory</h:title>
     <model>
-      <instance><data id="inventory"><tenItems/><longList/><atLimit/><pastLimit/><beyond/><word/><words/></data></instance>
+      <instance><data id="inventory"><tenItems/><longList/><atLimit/><pastLimit/><beyond/><word/><words/><meta><instanceID/></meta></data></instance>
       <instance id="ten"><root>
         <item><name>z</name><label>z</label></item>
         <item><name>b</name><label>b</label></item>
@@ -36,6 +36,7 @@
       <bind nodeset="/data/beyond" type="string" relevant="selected( /data/longList , '11')"/>
       <bind nodeset="/data/word" type="string" relevant=" /data/longList  = '2 absent 1'"/>
       <bind nodeset="/data/words" type="string" relevant=" /data/longList  = '2 11 1'" readonly="true()"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

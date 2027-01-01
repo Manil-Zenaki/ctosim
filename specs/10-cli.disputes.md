@@ -975,3 +975,17 @@ written. None of the fixtures in `src/test/resources/ctosim/cli/corrections/cond
 
 Requested change: add this block as the last child of each form's root element. With the block added
 in a copy of the compiled fixtures, the 16 tests pass. No expectation is disputed.
+
+## Adjudication of the Amendment 21 fixture dispute
+
+**Accept the fixture correction.** Spec 10 requires the CLI to export
+submissions before writing the report. Amendment 8 applies the same
+export rules to the back-check. Under spec 08, `writeAll` rejects a
+submission missing `meta/instanceID` under its root, so the tests could
+not reach the Amendment 21 report checks.
+
+Added `<meta><instanceID/></meta>` as the last child of the primary
+`data` element in all 15 condition fixtures, including `review` and
+`paths` for the back-check. A read-only `uid` preload bind supplies
+the simulated identifier under spec 06. All 16 tests keep their
+original assertions.

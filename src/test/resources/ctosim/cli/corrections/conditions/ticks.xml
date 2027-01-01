@@ -2,7 +2,7 @@
   <h:head>
     <h:title>ticks</h:title>
     <model>
-      <instance><data id="ticks"><codes/><colours/><single/><testAll/><positive/><negative/><ignored/><part/><missingOnly/><noWord/><dynamic/><literal/></data></instance>
+      <instance><data id="ticks"><codes/><colours/><single/><testAll/><positive/><negative/><ignored/><part/><missingOnly/><noWord/><dynamic/><literal/><meta><instanceID/></meta></data></instance>
       <instance id="one"><root>
         <item><name>1</name><label>1</label></item>
         <item><name>2</name><label>2</label></item>
@@ -25,6 +25,7 @@
       <bind nodeset="/data/noWord" type="string" relevant=" /data/colours  = ''"/>
       <bind nodeset="/data/dynamic" type="string" relevant=" /data/colours  = concat('r', 'ed')" readonly="true()"/>
       <bind nodeset="/data/literal" type="string" relevant="contains(&quot; /data/colours  = 'red'&quot;, 'red')" readonly="true()"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

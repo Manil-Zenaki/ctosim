@@ -2,7 +2,7 @@
   <h:head>
     <h:title>logic</h:title>
     <model>
-      <instance><data id="logic"><answer/><tagsChosen/><age/><either/><both/><negated/><nested/><precedence/><parentheses/><denied/><literal/><unequal/><reused/><unknownArm/><negatedEither/><negative/></data></instance>
+      <instance><data id="logic"><answer/><tagsChosen/><age/><either/><both/><negated/><nested/><precedence/><parentheses/><denied/><literal/><unequal/><reused/><unknownArm/><negatedEither/><negative/><meta><instanceID/></meta></data></instance>
       <instance id="codes"><root>
         <item><name>1</name><label>1</label></item>
         <item><name>2</name><label>2</label></item>
@@ -27,6 +27,7 @@
       <bind nodeset="/data/unknownArm" type="string" relevant="selected( /data/answer , '8') or  /data/age  > 10"/>
       <bind nodeset="/data/negatedEither" type="string" relevant="not( /data/age  = 1 or not( /data/answer  = 7))" readonly="true()"/>
       <bind nodeset="/data/negative" type="string" relevant=" /data/answer  != 9" readonly="true()"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

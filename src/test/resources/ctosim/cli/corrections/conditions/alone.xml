@@ -2,7 +2,7 @@
   <h:head>
     <h:title>alone</h:title>
     <model>
-      <instance><data id="alone"><byNumber/><byText/><byLiteral/><noCount/><quantity/><plain/><omit/><mixed/><textOnly/><countOnly/><other/></data></instance>
+      <instance><data id="alone"><byNumber/><byText/><byLiteral/><noCount/><quantity/><plain/><omit/><mixed/><textOnly/><countOnly/><other/><meta><instanceID/></meta></data></instance>
       <instance id="options"><root>
         <item><name>1</name><label>1</label></item>
         <item><name>10</name><label>10</label></item>
@@ -20,6 +20,7 @@
       <bind nodeset="/data/textOnly" type="string" relevant=" /data/noCount  = 'none'" readonly="true()"/>
       <bind nodeset="/data/countOnly" type="string" relevant=" /data/quantity  = 99"/>
       <bind nodeset="/data/other" type="string" relevant=" /data/plain  != 'none'" readonly="true()"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

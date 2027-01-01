@@ -2,7 +2,7 @@
   <h:head>
     <h:title>review</h:title>
     <model>
-      <instance><data id="review"><identifier/><unvisited><filtered/><palette/><verify/><total/></unvisited></data></instance>
+      <instance><data id="review"><identifier/><unvisited><filtered/><palette/><verify/><total/></unvisited><meta><instanceID/></meta></data></instance>
       <instance id="colors"><root>
         <item><name>a</name><label>First</label></item>
         <item><name>b</name><label>Second</label></item>
@@ -14,6 +14,7 @@
       <bind nodeset="/data/unvisited/palette" type="select"/>
       <bind nodeset="/data/unvisited/verify" type="string" relevant=" /data/unvisited/palette  = 'ghost' and&#10; /data/unvisited/total  > 0 and  /data/unvisited/palette  = 'b'" readonly="true()"/>
       <bind nodeset="/data/unvisited/total" type="int"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

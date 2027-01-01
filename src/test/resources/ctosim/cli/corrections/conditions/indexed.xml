@@ -2,7 +2,7 @@
   <h:head>
     <h:title>indexed</h:title>
     <model>
-      <instance><data id="indexed"><onlyIndexed/><indirect/><copy/><mixed/><visits jr:template=""><inVisit/><price/></visits><after/></data></instance>
+      <instance><data id="indexed"><onlyIndexed/><indirect/><copy/><mixed/><visits jr:template=""><inVisit/><price/></visits><after/><meta><instanceID/></meta></data></instance>
       <bind nodeset="/data/onlyIndexed" type="string" relevant="indexed-repeat( /data/visits/price ,  /data/visits , 1) = 3"/>
       <bind nodeset="/data/indirect" type="string" relevant=" /data/copy  = 2" readonly="true()"/>
       <bind nodeset="/data/copy" type="string" calculate="indexed-repeat( /data/visits/price ,  /data/visits , 1)"/>
@@ -10,6 +10,7 @@
       <bind nodeset="/data/visits/inVisit" type="string" relevant="indexed-repeat( /data/visits/price ,  /data/visits , 1) = 5 or  /data/visits/price  = 4"/>
       <bind nodeset="/data/visits/price" type="int"/>
       <bind nodeset="/data/after" type="int"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

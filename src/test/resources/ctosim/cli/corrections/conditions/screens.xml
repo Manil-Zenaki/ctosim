@@ -2,7 +2,7 @@
   <h:head>
     <h:title>screens</h:title>
     <model>
-      <instance><data id="screens"><outside/><page><onPage/><both/><local/></page><grid><onGrid/><other/></grid><ordinary><inside/><nextOne/></ordinary></data></instance>
+      <instance><data id="screens"><outside/><page><onPage/><both/><local/></page><grid><onGrid/><other/></grid><ordinary><inside/><nextOne/></ordinary><meta><instanceID/></meta></data></instance>
       <bind nodeset="/data/outside" type="string" relevant=" /data/page/local  = 1" readonly="true()"/>
       <bind nodeset="/data/page/onPage" type="string" relevant=" ../local  = 1"/>
       <bind nodeset="/data/page/both" type="string" relevant=" ../local  = 2 or  /data/grid/other  = 4" readonly="true()"/>
@@ -11,6 +11,7 @@
       <bind nodeset="/data/grid/other" type="int"/>
       <bind nodeset="/data/ordinary/inside" type="string" relevant=" ../nextOne  = 9"/>
       <bind nodeset="/data/ordinary/nextOne" type="int"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

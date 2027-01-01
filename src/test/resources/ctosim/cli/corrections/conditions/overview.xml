@@ -2,7 +2,7 @@
   <h:head>
     <h:title>overview</h:title>
     <model>
-      <instance><data id="overview"><identifier/><unvisited><filtered/><basket/><reminder/><amount/></unvisited></data></instance>
+      <instance><data id="overview"><identifier/><unvisited><filtered/><basket/><reminder/><amount/></unvisited><meta><instanceID/></meta></data></instance>
       <instance id="fruit"><root>
         <item><name>a</name><label>First</label></item>
         <item><name>b</name><label>Second</label></item>
@@ -14,6 +14,7 @@
       <bind nodeset="/data/unvisited/basket" type="select"/>
       <bind nodeset="/data/unvisited/reminder" type="string" relevant=" /data/unvisited/basket  = 'ghost' and&#10; /data/unvisited/amount  > 0 and  /data/unvisited/basket  = 'b'" readonly="true()"/>
       <bind nodeset="/data/unvisited/amount" type="int"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

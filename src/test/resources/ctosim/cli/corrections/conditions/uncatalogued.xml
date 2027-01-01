@@ -2,7 +2,7 @@
   <h:head>
     <h:title>uncatalogued</h:title>
     <model>
-      <instance><data id="uncatalogued"><many/><unlisted/><number/><ordinary/></data></instance>
+      <instance><data id="uncatalogued"><many/><unlisted/><number/><ordinary/><meta><instanceID/></meta></data></instance>
       <instance id="items"><root>
         <item><name>red</name><label>red</label></item>
         <item><name>blue</name><label>blue</label></item>
@@ -11,6 +11,7 @@
       <bind nodeset="/data/unlisted" type="string" relevant=" /data/many  = 'green' and  /data/many  != 'red' and  /data/number  = 5" readonly="true()"/>
       <bind nodeset="/data/number" type="int"/>
       <bind nodeset="/data/ordinary" type="string"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>

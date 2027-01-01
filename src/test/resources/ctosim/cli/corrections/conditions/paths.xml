@@ -2,7 +2,7 @@
   <h:head>
     <h:title>paths</h:title>
     <model>
-      <instance><data id="paths"><skipped><checkBoth/><west><pick/></west><east><pick/></east><compareBoth/><third/><fourth/><fifth/><sixth/></skipped><identifier/></data></instance>
+      <instance><data id="paths"><skipped><checkBoth/><west><pick/></west><east><pick/></east><compareBoth/><third/><fourth/><fifth/><sixth/></skipped><identifier/><meta><instanceID/></meta></data></instance>
       <instance id="options"><root>
         <item><name>b</name><label>Blue</label></item>
         <item><name>r</name><label>Red</label></item>
@@ -18,6 +18,7 @@
       <bind nodeset="/data/skipped/fifth" type="select"/>
       <bind nodeset="/data/skipped/sixth" type="select1"/>
       <bind nodeset="/data/identifier" type="int"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
   <h:body>
