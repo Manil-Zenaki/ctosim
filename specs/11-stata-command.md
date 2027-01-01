@@ -999,3 +999,21 @@ Amendment 33:
 Clarification (Amendment 37): questions AK1 and AK2 were reviewed one by one and confirmed: the
 same words for a single entry and an unchanged final message, also after an import error (AK1);
 free wording and order of the help (AK2).
+
+## Amendment 38: conditions that do not do what they say
+
+Each of the four sections of spec 10, Amendment 21, is treated as the one of Amendment 35: one line
+that starts with `ctosim: `, gives the number of its entries and the path of the run report, and has
+the words below; a stored result, 0 without the section; nothing for the back-check's form; no change
+to the final message in red. The lines come after the one of Amendment 36, in this order.
+
+| Section | Words | Stored result |
+|---|---|---|
+| `QUESTIONS THAT CAN NEVER BE DISPLAYED` | `never be displayed` | `r(neverdisplayed)` |
+| `CHOICES THAT SHARE A VALUE` | `share a value` | `r(sharedvalues)` |
+| `RELEVANCES THAT DEPEND ON A LATER QUESTION` | `later question` | `r(laterquestions)` |
+| `CONDITIONS THAT EXPECT A SINGLE TICKED CHOICE` | `single ticked choice` | `r(singlechoice)` |
+
+The help file documents the four results and explains the cases, each with its correction: correct the
+value in the relevance or add the choice; give each choice its own value; move the question after the
+one that decides; write `selected(${question}, '8')` instead of `${question} = 8`.

@@ -1097,3 +1097,113 @@ change.
 Clarification (Amendment 20): questions 87 and 88 were reviewed one by one and confirmed. The
 advice stays free: tests look for its subjects (87). With several values lost, the first one, which
 the entry names, decides (88).
+
+## Amendment 21: conditions that do not do what they say
+
+A review of 53 forms found conditions that the form accepts without any message and that lose
+questions or answers. Four new sections name them. Each is about the form itself, whether or not
+it was met in the run, and is absent when there is nothing to say. They come in the order below,
+right after `CHOICE FILTERS ON AN UNKNOWN COLUMN`, or in its place without one. Rows, line breaks
+and the writing of expressions follow Amendments 1 and 10; `<F>` is the number of entries, in form
+order.
+
+The first, third and fourth are about the relevance of an **element that is displayed**: a
+question, a note, a group or a repeat with at least one question or note inside. Only the element's
+own relevance is read, not that of the groups around it. Calculated fields and hidden ones have no
+entry.
+
+### A question that is never displayed
+
+```
+QUESTIONS THAT CAN NEVER BE DISPLAYED: <F>
+  <element>, row <row>: its relevance is never true
+    relevance: <expression>
+    no choice <value> in <question>, row <row>: its choices are <value>, <value>, ...
+    to correct: <advice>
+```
+
+- The relevance **expects a missing choice** where `${question} = <value>` (in either order) or
+  `selected(${question}, <value>)` has a fixed value, a text between quotes or a number, that the
+  question cannot hold. The question is a `select_one` or a `select_multiple` with its choices in
+  the `choices` sheet, without `search()` and without a calculation, and no row of its list has this
+  value, whatever its choice filter; `1` and `1.0` are the same value. An empty text is never
+  missing, nor a value that the question has as its default. With `=`, a text of several words is
+  missing when one of its words is.
+- An element has an entry when its relevance cannot be true because of the missing choices it
+  expects, whatever the value of everything else in it, `and`, `or`, `not()` and brackets being read
+  as usual. So `${a} = 9 or ${b} = 1` has no entry when only `9` is missing, and neither has a
+  relevance that is never true for another reason, such as `false()` or `1 = 2`.
+- There is one line `no choice` for each question and missing value of the relevance, in its order,
+  each once. The choices are the distinct values of the list, in its order, at most ten; `...` follows
+  when there are more.
+- The advice says to correct the value in the relevance or to add the choice to the list. When the
+  missing value is the label of a choice of the list, in any language, upper and lower case being the
+  same, it gives the value of this choice, to be used instead. Its wording is otherwise free.
+
+### Choices that share a value
+
+```
+CHOICES THAT SHARE A VALUE: <F>
+  <list>, used by <question>, row <row>; ...
+    value <value>: <label> | <label>
+    to correct: <advice>
+```
+
+- It concerns a list of the `choices` sheet with a value that several of its rows have, when at least
+  one `select_one` or `select_multiple` question uses it without a choice filter and without
+  `search()`. These questions are named, in form order, at most five; `and <n> more` follows, as the
+  last one, when there are more.
+- There is one line `value` for each such value, in the order of the list, with the labels of its rows
+  in the form's default language, in order. A reference to a field is written `${name}`, and a row
+  without a label has an empty one. When all the labels of a value are the same, the line is
+  `value <value>: <label> (<n> times)`.
+- Entries are in the order of the first question named.
+- The advice says, when a value has different labels, that these answers cannot be told apart in the
+  data and that each choice needs its own value; when a value has the same label several times, that
+  the choice is displayed several times and that the extra rows are to be removed. It says both when
+  both are met. Its wording is otherwise free.
+
+### A relevance that depends on a later question
+
+```
+RELEVANCES THAT DEPEND ON A LATER QUESTION: <F>
+  <element>, row <row>: decided by an answer that is given after it
+    relevance: <expression>
+    depends on: <question>, row <row>; ...
+    to correct: <advice>
+```
+
+- It concerns an element whose relevance refers, directly or through calculated fields, to a question
+  that the enumerator can answer and that comes after the element in the form. `depends on` names
+  these later questions only, in form order, each once.
+- A later question is left out when it has a default or a calculation; when it is in the same group
+  displayed on one screen (appearance `field-list` or `table-list`) as the element; and when the
+  expression that refers to it does so only inside `indexed-repeat()`, which reads another instance.
+- The advice says that the element is passed before the answer is known, and to move it after this
+  question. Its wording is otherwise free.
+
+### `=` on a question with several answers
+
+```
+CONDITIONS THAT EXPECT A SINGLE TICKED CHOICE: <F>
+  <element>, row <row>: compares a select_multiple question with one value
+    relevance: <expression>
+    depends on: <question>, row <row>; ...
+    instead of ${<question>} = <value>: selected(${<question>}, '<value>')
+    to correct: <advice>
+```
+
+- It concerns a relevance that compares a `select_multiple` question with a fixed value of one word,
+  with `=` or `!=`, in either order.
+- A comparison is left out when no row of the question's list has the value (the first section is
+  about these), or when the value can only be ticked alone: the question's own constraint calls
+  `count-selected()` and has this value, as a number or as a text.
+- There is one line `instead of` for each different comparison, in the order of the relevance, written
+  with the question first and the value as it stands. For `!=`, it gives
+  `not(selected(${<question>}, '<value>'))`.
+- `depends on` names the questions compared, in form order, each once.
+- The advice says that the comparison is false (`=`) or true (`!=`) as soon as another choice is ticked
+  too, and that it is right when this is what is wanted. Its wording is otherwise free.
+
+The back-check's form has the same four sections, at the same place among its own. As in Amendment
+14, they add no line on `out` and do not count for the line `Back-check form:`.
