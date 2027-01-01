@@ -951,3 +951,7 @@ with or without quotes, and the simulator checks its name (AJ1).
 **AK1. Does Amendment 37 inherit the single-entry wording and final-message comparison of Amendment 33?** `test_a37_single` expects “never asked” even for one entry. `test_a37_final`, `_bc_final`, `_template` and `_failure` assume the red message stays the same apart from the path and wrapping, including after an import error.
 
 **AK2. How closely must the help follow the wording of the amendment?** `test_a37_help_*` allows paraphrases and any section order. It looks for related claims near one another, including the five function names together, and retains the literal `index() <= ${persons}` example from Amendment 34.
+
+**AL1. Does Amendment 38 inherit the earlier single-entry and final-message clarifications?** `test_a38_single` keeps the listed words for one entry. `test_a38_final`, `_bc_final`, `_template` and `_failure` assume the same red message apart from paths and wrapping, including after an import error.
+
+**AL2. How literal are the corrections in the help?** `test_a38_help_*` allows paraphrases and any order, looks for each case and its remedy together, and expects both alternatives for a missing value. `test_a38_help_single` assumes the two expressions use the specified field name and value, allowing changes in spacing and formatting.
