@@ -1207,3 +1207,9 @@ CONDITIONS THAT EXPECT A SINGLE TICKED CHOICE: <F>
 
 The back-check's form has the same four sections, at the same place among its own. As in Amendment
 14, they add no line on `out` and do not count for the line `Back-check form:`.
+
+Clarification (Amendment 21): questions 89 to 92 were reviewed one by one and confirmed. A `no choice`
+line gives the value without quotes, and only the words that are missing (89). `'b' = ${x}` and
+`${x} = 'b'` are the same comparison, `=` and `!=` are not, and the value is written on the left as in
+the form (90). Two questions with the same name at different places are two questions (91). The advice
+is free prose with the content required (92).

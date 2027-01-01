@@ -965,3 +965,13 @@ Enabled Unicode word boundaries in `CliCorrectionSupport.containsWord`
 and in `CliChoiceMembershipTest.matches` for the corresponding check
 against adding an existing value. Both checks can now recognize `café`
 before punctuation without matching the prefix of `caféine`.
+
+## Dispute: Amendment 21, fixtures without an instanceID
+
+All 16 tests of `CliConditionChoicesTest`, `CliConditionDependenciesTest` and `CliConditionReportTest`
+fail with `submission 1: the instance has no meta/instanceID element`, status 1, before any report is
+written. None of the fixtures in `src/test/resources/ctosim/cli/corrections/conditions/` has the
+`<meta><instanceID/></meta>` block that every other fixture has and that a submission needs (spec 06).
+
+Requested change: add this block as the last child of each form's root element. With the block added
+in a copy of the compiled fixtures, the 16 tests pass. No expectation is disputed.
