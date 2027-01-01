@@ -1,0 +1,16 @@
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
+  <h:head>
+    <h:title>Produce</h:title>
+    <model>
+      <instance>
+        <data id="export_test"><answer/><produce/><receipt/><meta><instanceID/></meta></data>
+      </instance>
+      <bind nodeset="/data/answer" type="string"/>
+      <bind nodeset="/data/produce" type="string" calculate="concat(/data/answer, ' Mangues ')"/>
+      <bind nodeset="/data/receipt" type="string" calculate="concat('[', /data/produce, ']')"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/answer"><label>First item</label></input>
+  </h:body>
+</h:html>

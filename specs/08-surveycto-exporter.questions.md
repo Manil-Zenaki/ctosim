@@ -456,3 +456,7 @@ end of `08-surveycto-exporter.disputes.md`; no new spec assumption was needed.
 26. What range does a whole `period` allow? I assume zero and values beyond the signed 32-bit limit are valid and negative values fall back to 1. `wholePeriodsComeFromTheNamedSettingAndLoseLeadingZeros` and `missingOrInvalidPeriodDefaultsToOne` use this interpretation. They leave duplicate settings, integral decimals and exponent notation open.
 
 27. Does the lower-case type comparison cover the second word of `sensor_stream conversation`? I assume both words are compared without regard to case in `typeMatchingIgnoresExtraBlanksAndCase`.
+
+28. Is there a precision or range limit for deciding whether a decimal is whole? I assume the exact decimal value determines this, even beyond binary floating-point precision or the signed 64-bit range. `wholeDecimalsKeepDigitsBeyondDoubleAndLongPrecision` and `fractionalDecimalsKeepTheirExactSpelling` rely on this.
+
+29. Are trailing spaces removed before type-specific formatting? I assume the exporter drops final U+0020 characters before parsing numbers and dates, encoding attachment names or interpreting selections. A spaces-only selection is present but blank. This affects `trailingSpacesDoNotPreventTypeFormatting`, `attachmentNamesLoseTrailingSpacesBeforeUrlEncoding` and `eachRepeatValueIsFormattedInItsWideColumnAndLongRow`.

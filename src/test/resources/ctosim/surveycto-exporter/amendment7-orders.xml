@@ -1,0 +1,27 @@
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>Orders</h:title>
+    <model>
+      <instance>
+        <data id="export_test">
+          <line jr:template=""><amount/><memo/><tags/></line>
+          <meta><instanceID/></meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/line/amount" type="decimal"/>
+      <bind nodeset="/data/line/memo" type="string"/>
+      <bind nodeset="/data/line/tags" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <repeat nodeset="/data/line">
+      <input ref="/data/line/amount"><label>Amount</label></input>
+      <input ref="/data/line/memo"><label>Memo</label></input>
+      <select ref="/data/line/tags"><label>Tags</label>
+        <item><label>A</label><value>a</value></item>
+        <item><label>B</label><value>b</value></item>
+      </select>
+    </repeat>
+  </h:body>
+</h:html>
