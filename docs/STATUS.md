@@ -569,7 +569,8 @@ Same day, evening, **after the "suivi" and "suivi2" trials** (specs 07 A28, 10 A
   not a relevance on `begin repeat`, which loses the instances after a hidden one.
 - New section `REPEAT INSTANCES THAT MAY NEVER BE ASKED`, and `r(neverasked)` in Stata.
 - The report no longer says that a choice is missing from its list when the filter uses no column.
-- The `once()` protection that the report advises is not tried on SurveyCTO.
+- The `once()` protection that the report advises holds on SurveyCTO, phone and web (tried on 2027-01-01,
+  `ctosim_essai_once.xlsx`).
 
 On 64 forms (two others are invalid as published), data identical before and after, except the two trial forms, as expected.
 

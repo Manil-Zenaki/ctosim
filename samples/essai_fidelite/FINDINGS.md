@@ -204,7 +204,7 @@ One pass on the phone, one on the web, 2026-12-31. Both give the same.
 
 ## once() in a choice filter (`ctosim_essai_once.xlsx`)
 
-One pass on the phone, one on the web, 2027-01-01, from the screenshots; the exports are awaited. The form was
+One pass on the phone, one on the web, 2027-01-01: screenshots, export and text audits agree. The form was
 saved and opened again on the phone only.
 
 | Filter | Return a minute later | Last screen | After saving and opening again |
@@ -219,3 +219,7 @@ saved and opened again on the phone only.
   same on the last screen at each step.
 - **With `random()`, one visit can keep the answer and the next one lose it:** on the phone, the answer was ticked on the
   way back and blank on the last screen, after going forward again.
+- **The export:** in both submissions the three protected answers and the three kept values are there, as on
+  the last screen, and the two others are blank. Both forms were finalised at another minute than the kept one.
+- **Text audit:** every visit has the choices of the last display of its question, also after the form is opened
+  again, as in spec 16.
