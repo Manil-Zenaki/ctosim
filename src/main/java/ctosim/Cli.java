@@ -819,6 +819,9 @@ public final class Cli {
         for (String text : found.filters()) {
             line(r, text);
         }
+        for (String text : found.conditions()) {
+            line(r, text);
+        }
         if (!fakeNames.isEmpty()) {
             line(r, "Fictitious attachments: " + String.join(", ", fakeNames));
         }

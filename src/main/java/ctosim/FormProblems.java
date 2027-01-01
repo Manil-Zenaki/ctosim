@@ -98,7 +98,8 @@ final class FormProblems {
     /** Every section, each title after {@code prefix}. */
     List<String> all(String prefix) {
         List<String> all = new ArrayList<>();
-        for (List<String> section : List.of(blocking(), choices(), notes(), risks(), hidden(), blanks(), filters(), constraints(), repairs())) {
+        for (List<String> section : List.of(blocking(), choices(), notes(), risks(), hidden(), blanks(), filters(), conditions(),
+                constraints(), repairs())) {
             section.forEach(line -> all.add(line.startsWith(" ") ? line : prefix + line));
         }
         return all;
@@ -210,6 +211,94 @@ final class FormProblems {
             section.add(advice(String.join("; ", advice)));
         }
         return lines(section);
+    }
+
+    /** The four sections on what the form accepts and that does not do what it says (Amendment 21). */
+    List<String> conditions() {
+        List<String> section = new ArrayList<>();
+        FormConditions conditions = expressions.conditions();
+        if (!conditions.never().isEmpty()) {
+            section.add("QUESTIONS THAT CAN NEVER BE DISPLAYED: " + conditions.never().size());
+        }
+        for (FormConditions.Never element : conditions.never()) {
+            section.add(title(name(element.path()), element.path()) + ": its relevance is never true");
+            section.add(INDENT + "relevance: " + element.relevance());
+            List<String> advice = new ArrayList<>();
+            for (FormConditions.Missing missing : element.missing()) {
+                section.add(INDENT + "no choice " + missing.value() + " in " + place(missing.question()) + ": its choices are "
+                        + String.join(", ", missing.choices().subList(0, Math.min(10, missing.choices().size())))
+                        + (missing.choices().size() > 10 ? ", ..." : ""));
+                if (missing.instead() != null) {
+                    advice.add(missing.value() + " is the label of a choice, whose value is " + missing.instead()
+                            + ": use " + missing.instead() + " instead");
+                }
+            }
+            advice.add("correct the value, or the question, in the relevance, or add the missing choice to the list");
+            section.add(advice(String.join("; ", advice)));
+        }
+
+        if (!conditions.shared().isEmpty()) {
+            section.add("CHOICES THAT SHARE A VALUE: " + conditions.shared().size());
+        }
+        for (FormConditions.Shared list : conditions.shared()) {
+            List<String> questions = list.questions().stream().limit(5).map(this::place).collect(Collectors.toList());
+            if (list.questions().size() > 5) {
+                questions.add("and " + (list.questions().size() - 5) + " more");
+            }
+            section.add("  " + list.list() + ", used by " + String.join("; ", questions));
+            boolean different = false;
+            boolean repeated = false;
+            for (Map.Entry<String, List<String>> value : list.labels().entrySet()) {
+                List<String> labels = value.getValue();
+                boolean same = new HashSet<>(labels).size() == 1;
+                section.add(INDENT + "value " + value.getKey() + ": " + (same ? labels.get(0) + " (" + labels.size() + " times)"
+                        : String.join(" | ", labels)));
+                repeated |= new HashSet<>(labels).size() < labels.size();
+                different |= !same;
+            }
+            List<String> advice = new ArrayList<>();
+            if (different) {
+                advice.add("answers with the same value cannot be told apart in the data: give each choice its own value");
+            }
+            if (repeated) {
+                advice.add("a choice written several times is displayed several times: remove the extra rows from the choices "
+                        + "sheet, or give the two lists different names");
+            }
+            section.add(advice(String.join("; ", advice)));
+        }
+
+        if (!conditions.later().isEmpty()) {
+            section.add("RELEVANCES THAT DEPEND ON A LATER QUESTION: " + conditions.later().size());
+        }
+        for (FormConditions.Later element : conditions.later()) {
+            section.add(title(name(element.path()), element.path()) + ": decided by an answer that is given after it");
+            section.add(INDENT + "relevance: " + element.relevance());
+            section.add(dependsOn(element.questions()));
+            section.add(advice("the enumerator passes " + name(element.path()) + " before the answer is known: move it after "
+                    + "the questions that it depends on, or correct the relevance"));
+        }
+
+        if (!conditions.single().isEmpty()) {
+            section.add("CONDITIONS THAT EXPECT A SINGLE TICKED CHOICE: " + conditions.single().size());
+        }
+        for (FormConditions.Single element : conditions.single()) {
+            section.add(title(name(element.path()), element.path()) + ": compares a select_multiple question with one value");
+            section.add(INDENT + "relevance: " + element.relevance());
+            section.add(dependsOn(element.questions()));
+            element.instead().forEach((written, selected) -> section.add(INDENT + "instead of " + written + ": " + selected));
+            section.add(advice("as soon as another choice is ticked too, a comparison with = is false and one with != is true: "
+                    + "use selected(), or keep the comparison if this choice must be the only one ticked and this is what "
+                    + "you want"));
+        }
+        return lines(section);
+    }
+
+    private String place(String path) {
+        return name(path) + row(rows.get(path));
+    }
+
+    private String dependsOn(List<String> questions) {
+        return INDENT + "depends on: " + questions.stream().map(this::place).collect(Collectors.joining("; "));
     }
 
     /** What the form always leaves blank without a word (Amendment 16). */

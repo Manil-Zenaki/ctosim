@@ -64,7 +64,7 @@ final class FormExpressions {
             + "[\\p{L}\\p{N}_.\\-]+(?:/[\\p{L}\\p{N}_.\\-]+)*)\\s*\\[\\s*(?:\\d+|[\\p{L}_][\\p{L}\\p{N}_.\\-]*)\\s*]");
     /** A name that a filter uses as a column: neither a step of a path nor a function. */
     private static final Pattern COLUMN = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:/$])[\\p{L}_][\\p{L}\\p{N}_.\\-:]*+(?!\\s*[(/])");
-    private static final Pattern LIST = Pattern.compile("^\\s*(?:randomize\\s*\\(\\s*)?instance\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)");
+    static final Pattern LIST = Pattern.compile("^\\s*(?:randomize\\s*\\(\\s*)?instance\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)");
     private static final Pattern SELECTED_AT = Pattern.compile("(?<![\\p{L}\\p{N}_.\\-:])selected-at\\s*\\(");
     private static final Pattern CHOICE_NAME = Pattern.compile("jr:choice-name\\s*\\(");
 
@@ -85,6 +85,7 @@ final class FormExpressions {
     /** The paths that are not in the survey sheet: the converter puts the counts of repeats there. */
     private final Set<String> generated = new HashSet<>();
     private final Set<String> repeats = new HashSet<>();
+    private final FormConditions conditions;
 
     /**
      * A field that is always blank: never displayed, with that {@code appearance}, or whose
@@ -191,6 +192,37 @@ final class FormExpressions {
                         listed(select, model)));
             }
         }
+        conditions = new FormConditions(doc, this);
+    }
+
+    /** The relevances and lists that do not do what they say (spec 10, Amendment 21). */
+    FormConditions conditions() {
+        return conditions;
+    }
+
+    /** Whether nothing of the element at {@code path} is displayed: a hidden question, or a calculated field. */
+    boolean hidden(String path) {
+        return undisplayed.containsKey(path) || binds.getOrDefault(path, Map.of()).containsKey(FormLoader.CALCULATE_HERE);
+    }
+
+    /** The relevance of the element at {@code path} as the form has it, or an empty text. */
+    String relevance(String path) {
+        return binds.getOrDefault(path, Map.of()).getOrDefault("relevant", "");
+    }
+
+    /** Whether the enumerator can answer the question at {@code path}. */
+    boolean answerable(String path) {
+        return answerable.contains(path);
+    }
+
+    boolean calculated(String path) {
+        return !calculations(path).isEmpty();
+    }
+
+    /** The calculations of the field at {@code path}. */
+    List<String> calculations(String path) {
+        Map<String, String> bind = binds.getOrDefault(path, Map.of());
+        return java.util.stream.Stream.of("calculate", FormLoader.CALCULATE_HERE).filter(bind::containsKey).map(bind::get).toList();
     }
 
     /** The questions and repeats that do not follow a correction, in form order. */
@@ -325,7 +357,7 @@ final class FormExpressions {
         return found;
     }
 
-    private List<String> ordered(Set<String> paths) {
+    List<String> ordered(Set<String> paths) {
         return paths.stream().sorted(Comparator.comparingInt(this::place)).toList();
     }
 
@@ -446,18 +478,13 @@ final class FormExpressions {
                 }
                 continue;
             }
-            Map<String, String> bind = binds.getOrDefault(at, Map.of());
-            for (String name : List.of("calculate", FormLoader.CALCULATE_HERE)) {
-                if (bind.containsKey(name)) {
-                    pending.addAll(references(bind.get(name), at));
-                }
-            }
+            calculations(at).forEach(calculation -> pending.addAll(references(calculation, at)));
         }
         return found.stream().sorted(Comparator.comparingInt(q -> places.getOrDefault(q, Integer.MAX_VALUE))).toList();
     }
 
     /** The paths that {@code expression}, at {@code path}, refers to, those read with jr:choice-name included. */
-    private static List<String> references(String expression, String path) {
+    static List<String> references(String expression, String path) {
         List<String> paths = new ArrayList<>(read(expression, path));
         List<TreeReference> references = new ArrayList<>();
         try {
@@ -469,10 +496,15 @@ final class FormExpressions {
             if (reference.getInstanceName() != null) {
                 continue;
             }
-            String steps = reference.genericize().toString(false);
-            paths.add(reference.isAbsolute() ? steps : absolute(steps.startsWith("./") ? steps.substring(2) : steps, path));
+            paths.add(absolute(reference, path));
         }
         return paths;
+    }
+
+    /** The path, without indices, of what {@code reference} is at {@code path}. */
+    static String absolute(TreeReference reference, String path) {
+        String steps = reference.genericize().toString(false);
+        return reference.isAbsolute() ? steps : absolute(steps.startsWith("./") ? steps.substring(2) : steps, path);
     }
 
     /** What decides the choices of the select question at {@code path} (without indices), or null. */
@@ -569,7 +601,7 @@ final class FormExpressions {
     }
 
     /** The same expressions, as the form has them. */
-    private Map<String, String> written(String path) {
+    Map<String, String> written(String path) {
         Map<String, String> result = new LinkedHashMap<>();
         Map<String, String> bind = binds.getOrDefault(path, Map.of());
         put(result, "calculation", bind.get("calculate"));
@@ -655,7 +687,7 @@ final class FormExpressions {
     }
 
     /** The same text with the content of its string literals replaced, so that nothing is found there. */
-    private static String maskLiterals(String expression) {
+    static String maskLiterals(String expression) {
         char[] masked = expression.toCharArray();
         char quote = 0;
         for (int i = 0; i < masked.length; i++) {
