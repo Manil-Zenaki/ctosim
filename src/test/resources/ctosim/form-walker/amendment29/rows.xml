@@ -1,0 +1,29 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:cto="urn:ctosim:xforms">
+  <h:head><h:title>Adding rows</h:title><model>
+    <instance>
+      <data id="adding-rows">
+        <before/>
+        <row jr:template=""><origin>Été 東京</origin><entry/><reminder/></row>
+        <row><origin>Initial row</origin><entry>Old answer</entry><reminder/></row>
+        <after/><total/><elapsed/>
+      </data>
+    </instance>
+    <bind nodeset="/data/before" type="int" cto:calculate-here="count(/data/row)"/>
+    <bind nodeset="/data/row/origin" type="string"/>
+    <bind nodeset="/data/row/entry" type="string" required="true()" cto:minimum-seconds="90"/>
+    <bind nodeset="/data/row/reminder" type="string" readonly="true()"/>
+    <bind nodeset="/data/after" type="int" cto:calculate-here="count(/data/row)"/>
+    <bind nodeset="/data/total" type="int" calculate="count(/data/row)"/>
+    <bind nodeset="/data/elapsed" type="int" calculate="duration()"/>
+  </model></h:head>
+  <h:body>
+    <input ref="/data/before"><label>Rows before adding</label></input>
+    <repeat nodeset="/data/row">
+      <input ref="/data/row/origin"><label>Origin</label></input>
+      <input ref="/data/row/entry"><label>Entry</label></input>
+      <input ref="/data/row/reminder"><label>Check this entry</label></input>
+    </repeat>
+    <input ref="/data/after"><label>Rows after adding</label></input>
+  </h:body>
+</h:html>

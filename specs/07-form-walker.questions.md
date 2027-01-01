@@ -1900,3 +1900,7 @@ stays after a reopening (119).
 149. When does the correction screen first evaluate a filter? The correction tests in `FormWalkerAmendment28VisitsTest` assume that the 30–180 seconds spent reopening and finding the question have already accrued in `duration()` when the new choices are offered.
 
 150. How should the warning express the risk of erasure? `onlyDirectRandomCallsWarnOncePerQuestionAfterOtherWarningsInBodyOrder` accepts common English terms for losing answers at finalisation and rejects the former unchecked wording, without requiring an exact sentence.
+
+151. Which template counts for “without a template”? `withoutAnExplicitTemplateTheExistingRowIsStillAskedAtZero` uses the source XML as the criterion. With no explicit `jr:template`, it assumes the original first row is kept and visited at target zero even if the engine infers a template.
+
+152. Are the targets for different parents independent? `eitherHomeCanHaveNoChildrenWhileTheOtherHasOne` interprets a separate uniform draw per parent as independent, so two homes with targets from 0 to 1 give four equally likely pairs.

@@ -1,0 +1,39 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:cto="urn:ctosim:xforms">
+  <h:head><h:title>Children by household</h:title><model>
+    <instance>
+      <data id="children">
+        <home jr:template="">
+          <area>North</area><before/>
+          <child jr:template=""><language>Français</language><name/></child>
+          <child><language>Placeholder</language><name>Unused</name></child>
+          <after/>
+        </home>
+        <home>
+          <area>South</area><before/>
+          <child><language>Initial</language><name>Old</name></child>
+          <after/>
+        </home>
+        <done/>
+      </data>
+    </instance>
+    <bind nodeset="/data/home/area" type="string"/>
+    <bind nodeset="/data/home/before" type="int" cto:calculate-here="count(../child)"/>
+    <bind nodeset="/data/home/child/language" type="string"/>
+    <bind nodeset="/data/home/child/name" type="string" required="true()" cto:minimum-seconds="90"/>
+    <bind nodeset="/data/home/after" type="int" cto:calculate-here="count(../child)"/>
+    <bind nodeset="/data/done" type="string" cto:minimum-seconds="70"/>
+  </model></h:head>
+  <h:body>
+    <repeat nodeset="/data/home">
+      <input ref="/data/home/area"><label>Area</label></input>
+      <input ref="/data/home/before"><label>Children before adding</label></input>
+      <repeat nodeset="/data/home/child">
+        <input ref="/data/home/child/language"><label>Language</label></input>
+        <input ref="/data/home/child/name"><label>Name</label></input>
+      </repeat>
+      <input ref="/data/home/after"><label>Children after adding</label></input>
+    </repeat>
+    <input ref="/data/done"><label>Finish</label></input>
+  </h:body>
+</h:html>

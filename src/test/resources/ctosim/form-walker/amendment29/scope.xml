@@ -1,0 +1,46 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
+        xmlns:jr="http://openrosa.org/javarosa">
+  <h:head><h:title>Repeat types</h:title><model>
+    <instance>
+      <data id="repeat-types">
+        <blank jr:template=""><item/></blank>
+        <blank><item/></blank>
+        <fresh jr:template=""><kind>New</kind></fresh>
+        <legacy><source>Original</source><response/></legacy>
+        <size>2</size>
+        <team jr:template="">
+          <leader/>
+          <member jr:template=""><person/></member>
+          <member><person>Initial</person></member>
+          <members/>
+        </team>
+      </data>
+    </instance>
+    <bind nodeset="/data/blank/item" type="string"/>
+    <bind nodeset="/data/fresh/kind" type="string"/>
+    <bind nodeset="/data/legacy/source" type="string"/>
+    <bind nodeset="/data/legacy/response" type="string"/>
+    <bind nodeset="/data/size" type="int"/>
+    <bind nodeset="/data/team/leader" type="string"/>
+    <bind nodeset="/data/team/member/person" type="string"/>
+    <bind nodeset="/data/team/members" type="int" calculate="count(../member)"/>
+  </model></h:head>
+  <h:body>
+    <repeat nodeset="/data/blank">
+      <input ref="/data/blank/item"><label>Item</label></input>
+    </repeat>
+    <repeat nodeset="/data/fresh">
+      <input ref="/data/fresh/kind"><label>Kind</label></input>
+    </repeat>
+    <repeat nodeset="/data/legacy">
+      <input ref="/data/legacy/source"><label>Source</label></input>
+      <input ref="/data/legacy/response"><label>Response</label></input>
+    </repeat>
+    <repeat nodeset="/data/team" jr:count="/data/size">
+      <input ref="/data/team/leader"><label>Leader</label></input>
+      <repeat nodeset="/data/team/member">
+        <input ref="/data/team/member/person"><label>Member</label></input>
+      </repeat>
+    </repeat>
+  </h:body>
+</h:html>
