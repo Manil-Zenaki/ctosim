@@ -201,3 +201,20 @@ One pass on the phone, one on the web, 2026-12-31. Both give the same.
   that offers it again would. ctosim does not check these filters and always keeps the answer.
 - **Export:** with products 1 and 3, `suivi_p_count` is 3 but only the columns `p_..._1` exist; the group
   version has the three instances, `g_kg_2` blank.
+
+## once() in a choice filter (`ctosim_essai_once.xlsx`)
+
+Phone pass, 2027-01-01, from the screenshots; the export and the web pass are awaited.
+
+| Filter | Return a minute later | Last screen | After saving and opening again |
+|---|---|---|---|
+| `now()` | other minute, not ticked | blank | blank |
+| `once(now())` in a `calculate` | kept | kept | kept |
+| `once(now())` in a `calculate_here` | kept | kept | kept |
+| `random()` | other numbers, still ticked | blank | blank |
+| `once(random())` in a `calculate` | kept, same list | kept | kept, same list |
+
+- **The protection that the report advises holds on the phone:** the values kept by `once()` are the
+  same on the last screen at each step.
+- **With `random()`, one visit can keep the answer and the next one lose it:** the answer was ticked on the
+  way back and blank on the last screen, after going forward again.
