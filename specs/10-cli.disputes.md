@@ -989,3 +989,20 @@ Added `<meta><instanceID/></meta>` as the last child of the primary
 `paths` for the back-check. A read-only `uid` preload bind supplies
 the simulated identifier under spec 06. All 16 tests keep their
 original assertions.
+
+## Dispute: Amendment 21, earlier tests whose forms have a relevance on a later question
+
+Four tests written before Amendment 21 compare the report line by line and do not expect its sections:
+
+- `CliBlockingNotesTest`: `finalVisibilityOwnRelevanceAndInheritedReferencesDetermineTheDetails`,
+  `notesAloneOnTheBackCheckTriggerExactlyOneNoticeAndUseItsOwnCountsAndRows` and
+  `mainAndBackCheckHaveIndependentSectionsAndTheCheckNoticePrecedesMainNotes`. In `blocking-details`,
+  `alert` (row 8) and `temporary` (row 14) have relevances on `finish` (row 17), which is asked after them.
+- `CliExportNotesTest.oneSubmissionListsEveryNoteInCatalogOrderEvenWhenNeverReached`. The two notes named
+  `alert` (rows 6 and 10) have relevances on `reply` (row 16).
+
+Under Amendment 21 these reports have `RELEVANCES THAT DEPEND ON A LATER QUESTION: 2` (with the prefix for
+the back-check's form). The forms need the later question for what these tests check, so the
+expectations are out of date, not the fixtures.
+
+Requested change: accept this section, at its place, in these four tests. Nothing else is disputed.
