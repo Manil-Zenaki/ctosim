@@ -134,6 +134,10 @@ and the same for the back-check's form (`Back-check form: ...`):
 | `REPEAT INSTANCES THAT MAY NEVER BE ASKED` | a relevance on `begin repeat` that can hide an instance before others: SurveyCTO stops there (spec 10, Amendment 19) |
 | `WHAT ALWAYS STAYS BLANK` | a `background` date or time, one instance taken with brackets (spec 10, Amendment 16) |
 | `CHOICE FILTERS ON AN UNKNOWN COLUMN` | a filter on `value`, or on a column that the list does not have (spec 10, Amendment 17) |
+| `QUESTIONS THAT CAN NEVER BE DISPLAYED` | a relevance that expects a choice missing from the list (spec 10, Amendment 21, for this section and the next three) |
+| `CHOICES THAT SHARE A VALUE` | several rows of a list with the same value, where a question shows them together |
+| `RELEVANCES THAT DEPEND ON A LATER QUESTION` | a question passed before the answer that decides it is known |
+| `CONDITIONS THAT EXPECT A SINGLE TICKED CHOICE` | `=` or `!=` between a `select_multiple` question and one value |
 | `Unsatisfied constraints` | a constraint that no answer met |
 | `Repaired blocks` | a constraint met by changing earlier answers |
 
@@ -147,7 +151,8 @@ choices during the walk and `FormWalker` does what a phone does with them
 that changes by itself (`now()`, `today()`, `duration()`, `random()`, `uuid()`) is made
 again each time the question is asked and at finalisation (spec 07, Amendment 28); a warning
 names the questions that use `random()`. `FormExpressions` gives
-back the expressions of the XLSForm. At a finalisation, `FormWalker` goes back from a
+back the expressions of the XLSForm. `FormConditions` reads the
+relevances and the choice lists of the form, without any submission, for the four sections of Amendment 21. At a finalisation, `FormWalker` goes back from a
 blocking note to the `search()` questions it is about; other blocking notes change the
 data only with a rule in `repairs` (spec 07, Amendment 21). Before suggesting a
 `pulldata()` constraint, `FormProblems` checks in the attached file that each code has
