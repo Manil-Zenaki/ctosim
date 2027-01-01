@@ -576,6 +576,17 @@ On 64 forms (two others are invalid as published), data identical before and aft
 
 Java 17907, Stata 376 and Python 1176 tests green (disputes 07, 10 and 11 upheld).
 
+2027-01-01, **conditions that do not do what they say** (specs 10 A21, 11 A38): four new sections of the
+report, read from the form itself and not counted as problems: questions that can never be displayed,
+choices that share a value, relevances that depend on a later question, conditions that expect a
+single ticked choice. In Stata: one line each, `r(neverdisplayed)`, `r(sharedvalues)`,
+`r(laterquestions)`, `r(singlechoice)`. On 67 forms (two of them are invalid as published), the data are
+identical before and after, and the sections agree with a separate inventory of the XLSForms.
+Not settled: a required question that becomes relevant through a later answer is exported blank;
+SurveyCTO probably sends the enumerator back to it at finalisation (to be tried).
+
+Java 17923, Stata 394 and Python 1176 tests green (two disputes on spec 10 upheld).
+
 ## Waiting on the project owner
 
 - **Published** on 2026-10-11: https://github.com/Manil-Zenaki/ctosim
