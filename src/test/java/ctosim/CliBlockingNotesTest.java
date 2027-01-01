@@ -17,8 +17,7 @@ class CliBlockingNotesTest extends CliProtectionSupport {
     void finalVisibilityOwnRelevanceAndInheritedReferencesDetermineTheDetails() throws Exception {
         Run run = simulateForm("blocking-details", 1, null);
         Lines lines = run.problems();
-        lines.expect(NOTES + ": 4");
-        details(lines, "    submissions (1 of 1): 1");
+        details(lines, "", "    submissions (1 of 1): 1");
         lines.expect("Files:");
         assertFalse(report(output()).contains("\r"), "Even embedded CRs must be flattened");
         assertEquals(3, run.out().size(), run.out().toString());
@@ -28,9 +27,11 @@ class CliBlockingNotesTest extends CliProtectionSupport {
         }
     }
 
-    private static void details(Lines lines, String submissions) {
+    private static void details(Lines lines, String prefix, String submissions) {
+        String alertRelevance = "${district} = 'Côte' and ${empty} = '' and ${finish} = 'yes'";
+        lines.expect(prefix + NOTES + ": 4");
         lines.expect("  alert, row 8" + REASON, submissions,
-                "    relevance: ${district} = 'Côte' and ${empty} = '' and ${finish} = 'yes'",
+                "    relevance: " + alertRelevance,
                 "    in submission 1: district = Côte; empty = (blank); finish = yes; open = yes; origin = Île de Ré");
         lines.advice("alert");
         lines.expect("  inherited, row 9" + REASON, submissions,
@@ -40,6 +41,10 @@ class CliBlockingNotesTest extends CliProtectionSupport {
         lines.advice("constant");
         lines.expect("  unlisted" + REASON, submissions);
         lines.advice("unlisted");
+
+        lines.expect(prefix + CliConditionSupport.LATER + "2");
+        CliConditionSupport.later(lines, "alert, row 8", alertRelevance, "finish, row 17");
+        CliConditionSupport.later(lines, "temporary, row 14", "${finish} != 'yes'", "finish, row 17");
     }
 
     @Test
@@ -155,8 +160,7 @@ class CliBlockingNotesTest extends CliProtectionSupport {
         Run run = simulateForm("clean", 5, "blocking-check", "--backcheck",
                 form("blocking-details").form().toString());
         Lines lines = run.after("  differences: ");
-        lines.expect(CHECK + NOTES + ": 4");
-        details(lines, "    submissions (2 of 2): 1, 2");
+        details(lines, CHECK, "    submissions (2 of 2): 1, 2");
         lines.expect("Files:");
         assertFalse(run.report().stream().anyMatch(line -> line.startsWith(NOTES)));
         assertEquals(4, run.out().size(), run.out().toString());
@@ -180,8 +184,7 @@ class CliBlockingNotesTest extends CliProtectionSupport {
         Run run = simulateForm("blocking-details", 5, "blocking-check", "--backcheck",
                 form("blocking-order").form().toString());
         Lines lines = run.problems();
-        lines.expect(NOTES + ": 4");
-        details(lines, "    submissions (5 of 5): 1, 2, 3, 4, 5");
+        details(lines, "", "    submissions (5 of 5): 1, 2, 3, 4, 5");
         lines.starting("Back-check: 2 of 5 ");
         mixedSection(run, CHECK, "    submissions (2 of 2): 1, 2");
         assertEquals(5, run.out().size(), run.out().toString());

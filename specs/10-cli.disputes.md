@@ -1006,3 +1006,23 @@ the back-check's form). The forms need the later question for what these tests c
 expectations are out of date, not the fixtures.
 
 Requested change: accept this section, at its place, in these four tests. Nothing else is disputed.
+
+## Adjudication of the Amendment 21 dispute on earlier note reports
+
+1. **Accept all three `CliBlockingNotesTest` corrections.** In
+   `blocking-details`, the relevance expressions on `alert` (row 8) and
+   `temporary` (row 14) both read `finish` (row 17). The enumerator
+   answers it later and none of Amendment 21's exclusions apply.
+   `temporary` qualifies even though it no longer blocks finalisation.
+   Expect both entries in form order immediately after the blocking notes,
+   before `Files:` or the `Back-check:` section.
+   When this is the back-check form, prefix the new heading with
+   `Back-check form: `. Keep the console checks because this section
+   adds no notice.
+
+2. **Accept the `CliExportNotesTest` correction.** In `visibility`, both
+   `alert` notes depend on the later answer `reply` (row 16). Their paths
+   are distinct. Amendment 21 lists west (row 6) before east (row 10)
+   in form order, between `Enumerators:` and `Notes:`. Amendment 7 still
+   lists east before west in catalog order. Keep all five notes, their
+   visibility counts and the following `Files:` heading.

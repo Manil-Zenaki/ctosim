@@ -92,11 +92,16 @@ class CliExportNotesTest {
 
     @Test
     void oneSubmissionListsEveryNoteInCatalogOrderEvenWhenNeverReached() throws Exception {
-        // The catalog puts east before west, opposite both control order and row order.
-        success(simulate(visibility(), output(), "-n", "1", "-s", "32", FLAG));
-        String text = report(output());
-        String enumerators = text.lines().filter(line -> line.startsWith("Enumerators: ")).findFirst().orElseThrow();
-        assertEquals(enumerators + "\n" + """
+        var result = simulate(visibility(), output(), "-n", "1", "-s", "32", FLAG);
+        success(result);
+        var run = new CliCorrectionSupport.Run(List.of(report(output()).split("\n", -1)),
+                result.out().lines().toList());
+        var lines = run.problems();
+        // Dependencies follow form order (west, east), notes follow catalog order (east, west).
+        lines.expect(CliConditionSupport.LATER + "2");
+        CliConditionSupport.later(lines, "alert, row 6", "string-length(${reply}) = 0", "reply, row 16");
+        CliConditionSupport.later(lines, "alert, row 10", "string-length(${reply}) > 0", "reply, row 16");
+        lines.expect("""
                 Notes: 5
                   welcome, row 2
                     interview: shown in 1 of 1 submissions: 1
@@ -113,8 +118,9 @@ class CliExportNotesTest {
                   absent, row 14
                     interview: shown in 0 of 1 submissions
                     final form: shown in 0 of 1 submissions
-                """, text.substring(text.indexOf(enumerators), text.indexOf("Files:\n")));
-        assertEquals(1, text.lines().filter(line -> line.startsWith("Notes:")).count());
+                Files:
+                """.split("\n"));
+        assertEquals(1, run.report().stream().filter(line -> line.startsWith("Notes:")).count());
     }
 
     @Test
