@@ -1017,3 +1017,7 @@ to the final message in red. The lines come after the one of Amendment 36, in th
 The help file documents the four results and explains the cases, each with its correction: correct the
 value in the relevance or add the choice; give each choice its own value; move the question after the
 one that decides; write `selected(${question}, '8')` instead of `${question} = 8`.
+
+Clarification (Amendment 38): AL1 is confirmed: one entry keeps the same words, and the message in red is
+the one of a run without these sections. AL2 is confirmed: the prose of the help is free, with the cases and
+corrections above; the example `${question} = 8` and its replacement are given as written there.
