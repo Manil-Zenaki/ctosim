@@ -1,0 +1,32 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>screens</h:title>
+    <model>
+      <instance><data id="screens"><outside/><page><onPage/><both/><local/></page><grid><onGrid/><other/></grid><ordinary><inside/><nextOne/></ordinary></data></instance>
+      <bind nodeset="/data/outside" type="string" relevant=" /data/page/local  = 1" readonly="true()"/>
+      <bind nodeset="/data/page/onPage" type="string" relevant=" ../local  = 1"/>
+      <bind nodeset="/data/page/both" type="string" relevant=" ../local  = 2 or  /data/grid/other  = 4" readonly="true()"/>
+      <bind nodeset="/data/page/local" type="int"/>
+      <bind nodeset="/data/grid/onGrid" type="string" relevant=" /data/grid/other  = 3"/>
+      <bind nodeset="/data/grid/other" type="int"/>
+      <bind nodeset="/data/ordinary/inside" type="string" relevant=" ../nextOne  = 9"/>
+      <bind nodeset="/data/ordinary/nextOne" type="int"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/outside"><label>outside</label></input>
+    <group ref="/data/page" appearance="field-list"><label>page</label>
+      <input ref="/data/page/onPage"><label>onPage</label></input>
+      <input ref="/data/page/both"><label>both</label></input>
+      <input ref="/data/page/local"><label>local</label></input>
+    </group>
+    <group ref="/data/grid" appearance="table-list"><label>grid</label>
+      <input ref="/data/grid/onGrid"><label>onGrid</label></input>
+      <input ref="/data/grid/other"><label>other</label></input>
+    </group>
+    <group ref="/data/ordinary"><label>ordinary</label>
+      <input ref="/data/ordinary/inside"><label>inside</label></input>
+      <input ref="/data/ordinary/nextOne"><label>nextOne</label></input>
+    </group>
+  </h:body>
+</h:html>

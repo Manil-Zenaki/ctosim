@@ -1,0 +1,50 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>logic</h:title>
+    <model>
+      <instance><data id="logic"><answer/><tagsChosen/><age/><either/><both/><negated/><nested/><precedence/><parentheses/><denied/><literal/><unequal/><reused/><unknownArm/><negatedEither/><negative/></data></instance>
+      <instance id="codes"><root>
+        <item><name>1</name><label>1</label></item>
+        <item><name>2</name><label>2</label></item>
+      </root></instance>
+      <instance id="tags"><root>
+        <item><name>blue</name><label>blue</label></item>
+        <item><name>red</name><label>red</label></item>
+      </root></instance>
+      <bind nodeset="/data/answer" type="select1"/>
+      <bind nodeset="/data/tagsChosen" type="select"/>
+      <bind nodeset="/data/age" type="int"/>
+      <bind nodeset="/data/either" type="string" relevant=" /data/answer  = 9 or  /data/answer  = 1"/>
+      <bind nodeset="/data/both" type="string" relevant=" /data/age  > 1 and (9 =  /data/answer  or selected( /data/tagsChosen , 'green'))" readonly="true()"/>
+      <bind nodeset="/data/negated" type="string" relevant="not( /data/answer  = 9)"/>
+      <bind nodeset="/data/nested" type="string" relevant="not(not(selected( /data/answer , '7')) or  /data/age  = 2)"/>
+      <bind nodeset="/data/precedence" type="string" relevant=" /data/age  = 3 or  /data/answer  = 9 and  /data/answer  = 8" readonly="true()"/>
+      <bind nodeset="/data/parentheses" type="string" relevant="( /data/age  = 3 or  /data/answer  = 9) and  /data/answer  = 8" readonly="true()"/>
+      <bind nodeset="/data/denied" type="string" relevant="not( /data/answer  = 9 and  /data/age  > 3)"/>
+      <bind nodeset="/data/literal" type="string" relevant="false()"/>
+      <bind nodeset="/data/unequal" type="string" relevant="1 = 2" readonly="true()"/>
+      <bind nodeset="/data/reused" type="string" relevant="selected( /data/tagsChosen , '9') or  /data/answer  = 9 or &quot;9&quot; =  /data/tagsChosen  or  /data/answer  = -3 or selected( /data/answer , '9')"/>
+      <bind nodeset="/data/unknownArm" type="string" relevant="selected( /data/answer , '8') or  /data/age  > 10"/>
+      <bind nodeset="/data/negatedEither" type="string" relevant="not( /data/age  = 1 or not( /data/answer  = 7))" readonly="true()"/>
+      <bind nodeset="/data/negative" type="string" relevant=" /data/answer  != 9" readonly="true()"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/answer"><label>answer</label><itemset nodeset="instance('codes')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+    <select ref="/data/tagsChosen"><label>tagsChosen</label><itemset nodeset="instance('tags')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+    <input ref="/data/age"><label>age</label></input>
+    <input ref="/data/either"><label>either</label></input>
+    <input ref="/data/both"><label>both</label></input>
+    <input ref="/data/negated"><label>negated</label></input>
+    <input ref="/data/nested"><label>nested</label></input>
+    <input ref="/data/precedence"><label>precedence</label></input>
+    <input ref="/data/parentheses"><label>parentheses</label></input>
+    <input ref="/data/denied"><label>denied</label></input>
+    <input ref="/data/literal"><label>literal</label></input>
+    <input ref="/data/unequal"><label>unequal</label></input>
+    <input ref="/data/reused"><label>reused</label></input>
+    <input ref="/data/unknownArm"><label>unknownArm</label></input>
+    <input ref="/data/negatedEither"><label>negatedEither</label></input>
+    <input ref="/data/negative"><label>negative</label></input>
+  </h:body>
+</h:html>

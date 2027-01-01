@@ -1,0 +1,28 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>overview</h:title>
+    <model>
+      <instance><data id="overview"><identifier/><unvisited><filtered/><basket/><reminder/><amount/></unvisited></data></instance>
+      <instance id="fruit"><root>
+        <item><name>a</name><label>First</label></item>
+        <item><name>b</name><label>Second</label></item>
+        <item><name>a</name><label>Third</label></item>
+      </root></instance>
+      <bind nodeset="/data/identifier" type="int"/>
+      <bind nodeset="/data/unvisited" relevant="false()"/>
+      <bind nodeset="/data/unvisited/filtered" type="select1"/>
+      <bind nodeset="/data/unvisited/basket" type="select"/>
+      <bind nodeset="/data/unvisited/reminder" type="string" relevant=" /data/unvisited/basket  = 'ghost' and&#10; /data/unvisited/amount  > 0 and  /data/unvisited/basket  = 'b'" readonly="true()"/>
+      <bind nodeset="/data/unvisited/amount" type="int"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/identifier"><label>identifier</label></input>
+    <group ref="/data/unvisited"><label>unvisited</label>
+      <select1 ref="/data/unvisited/filtered"><label>filtered</label><itemset nodeset="instance('fruit')/root/item[absent = '']"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select ref="/data/unvisited/basket"><label>basket</label><itemset nodeset="instance('fruit')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+      <input ref="/data/unvisited/reminder"><label>reminder</label></input>
+      <input ref="/data/unvisited/amount"><label>amount</label></input>
+    </group>
+  </h:body>
+</h:html>

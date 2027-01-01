@@ -1,0 +1,38 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>alone</h:title>
+    <model>
+      <instance><data id="alone"><byNumber/><byText/><byLiteral/><noCount/><quantity/><plain/><omit/><mixed/><textOnly/><countOnly/><other/></data></instance>
+      <instance id="options"><root>
+        <item><name>1</name><label>1</label></item>
+        <item><name>10</name><label>10</label></item>
+        <item><name>99</name><label>99</label></item>
+        <item><name>none</name><label>none</label></item>
+      </root></instance>
+      <bind nodeset="/data/byNumber" type="select" constraint="not(selected(., '99')) or count-selected(.) = 1"/>
+      <bind nodeset="/data/byText" type="select" constraint="not(selected(., 'none')) or count-selected(.) = 1"/>
+      <bind nodeset="/data/byLiteral" type="select" constraint=". != 99 or count-selected(.) = 1"/>
+      <bind nodeset="/data/noCount" type="select" constraint=". = 'none' or string-length(.) > 0"/>
+      <bind nodeset="/data/quantity" type="select" constraint="count-selected(.) &lt;= 3"/>
+      <bind nodeset="/data/plain" type="select"/>
+      <bind nodeset="/data/omit" type="string" relevant=" /data/byNumber  = 99 or 'none' !=  /data/byText  or  /data/byLiteral  = '99'" readonly="true()"/>
+      <bind nodeset="/data/mixed" type="string" relevant=" /data/byNumber  = '99' or  /data/byNumber  = 10 or  /data/byText  != 'none'"/>
+      <bind nodeset="/data/textOnly" type="string" relevant=" /data/noCount  = 'none'" readonly="true()"/>
+      <bind nodeset="/data/countOnly" type="string" relevant=" /data/quantity  = 99"/>
+      <bind nodeset="/data/other" type="string" relevant=" /data/plain  != 'none'" readonly="true()"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select ref="/data/byNumber"><label>byNumber</label><itemset nodeset="instance('options')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+    <select ref="/data/byText"><label>byText</label><itemset nodeset="instance('options')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+    <select ref="/data/byLiteral"><label>byLiteral</label><itemset nodeset="instance('options')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+    <select ref="/data/noCount"><label>noCount</label><itemset nodeset="instance('options')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+    <select ref="/data/quantity"><label>quantity</label><itemset nodeset="instance('options')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+    <select ref="/data/plain"><label>plain</label><itemset nodeset="instance('options')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+    <input ref="/data/omit"><label>omit</label></input>
+    <input ref="/data/mixed"><label>mixed</label></input>
+    <input ref="/data/textOnly"><label>textOnly</label></input>
+    <input ref="/data/countOnly"><label>countOnly</label></input>
+    <input ref="/data/other"><label>other</label></input>
+  </h:body>
+</h:html>

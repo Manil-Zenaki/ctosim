@@ -1,0 +1,11 @@
+{
+  "form_id": "review", "title": "review", "version": null,
+  "fields": [
+    {"name":"identifier","type":"integer","xpath":"/data/identifier","row":2},
+    {"name":"unvisited","type":"begin group","xpath":"/data/unvisited","row":3},
+    {"name":"filtered","type":"select_one colors","xpath":"/data/unvisited/filtered","row":25},
+    {"name":"palette","type":"select_multiple colors","xpath":"/data/unvisited/palette","row":27},
+    {"name":"verify","type":"note","xpath":"/data/unvisited/verify","row":30},
+    {"name":"total","type":"integer","xpath":"/data/unvisited/total","row":32}
+  ]
+}

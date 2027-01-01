@@ -1,0 +1,16 @@
+{
+  "form_id": "screens", "title": "screens", "version": null,
+  "fields": [
+    {"name":"outside","type":"note","xpath":"/data/outside","row":2},
+    {"name":"page","type":"begin group","xpath":"/data/page","row":3},
+    {"name":"onPage","type":"text","xpath":"/data/page/onPage","row":4},
+    {"name":"both","type":"note","xpath":"/data/page/both","row":5},
+    {"name":"local","type":"integer","xpath":"/data/page/local","row":6},
+    {"name":"grid","type":"begin group","xpath":"/data/grid","row":9},
+    {"name":"onGrid","type":"text","xpath":"/data/grid/onGrid","row":10},
+    {"name":"other","type":"integer","xpath":"/data/grid/other","row":11},
+    {"name":"ordinary","type":"begin group","xpath":"/data/ordinary","row":14},
+    {"name":"inside","type":"text","xpath":"/data/ordinary/inside","row":15},
+    {"name":"nextOne","type":"integer","xpath":"/data/ordinary/nextOne","row":17}
+  ]
+}

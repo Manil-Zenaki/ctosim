@@ -1,0 +1,44 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>elements</h:title>
+    <model>
+      <instance><data id="elements"><flags/><container><inheritOnly/><own/></container><visits jr:template=""><nested><info/></nested></visits><calculation/><secret/><internal><silent/></internal><logs jr:template=""><hiddenLog/></logs><laterValue/></data></instance>
+      <instance id="options"><root>
+        <item><name>yes</name><label>yes</label></item>
+        <item><name>no</name><label>no</label></item>
+      </root></instance>
+      <bind nodeset="/data/flags" type="select"/>
+      <bind nodeset="/data/container" relevant=" /data/flags  = 'lost' and  /data/laterValue  > 1 and  /data/flags  = 'yes'"/>
+      <bind nodeset="/data/container/inheritOnly" type="string"/>
+      <bind nodeset="/data/container/own" type="string" relevant=" /data/flags  = 'no'" readonly="true()"/>
+      <bind nodeset="/data/visits" relevant=" /data/flags  = 'lost' and  /data/laterValue  > 1 and  /data/flags  = 'yes'"/>
+      <bind nodeset="/data/visits/nested/info" type="string" readonly="true()"/>
+      <bind nodeset="/data/calculation" type="string" relevant=" /data/flags  = 'lost' and  /data/laterValue  > 1 and  /data/flags  = 'yes'" calculate="1"/>
+      <bind nodeset="/data/secret" type="string" relevant=" /data/flags  = 'lost' and  /data/laterValue  > 1 and  /data/flags  = 'yes'"/>
+      <bind nodeset="/data/internal" relevant=" /data/flags  = 'lost' and  /data/laterValue  > 1 and  /data/flags  = 'yes'"/>
+      <bind nodeset="/data/internal/silent" type="string" calculate="1"/>
+      <bind nodeset="/data/logs" relevant=" /data/flags  = 'lost' and  /data/laterValue  > 1 and  /data/flags  = 'yes'"/>
+      <bind nodeset="/data/logs/hiddenLog" type="string"/>
+      <bind nodeset="/data/laterValue" type="int"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select ref="/data/flags"><label>flags</label><itemset nodeset="instance('options')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+    <group ref="/data/container"><label>container</label>
+      <input ref="/data/container/inheritOnly"><label>inheritOnly</label></input>
+      <input ref="/data/container/own"><label>own</label></input>
+    </group>
+    <group ref="/data/visits"><label>visits</label><repeat nodeset="/data/visits">
+      <group ref="/data/visits/nested"><label>nested</label>
+        <input ref="/data/visits/nested/info"><label>info</label></input>
+      </group>
+    </repeat></group>
+    <group ref="/data/internal"><label>internal</label>
+
+    </group>
+    <group ref="/data/logs"><label>logs</label><repeat nodeset="/data/logs">
+
+    </repeat></group>
+    <input ref="/data/laterValue"><label>laterValue</label></input>
+  </h:body>
+</h:html>

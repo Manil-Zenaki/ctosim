@@ -1,0 +1,21 @@
+{
+  "form_id": "logic", "title": "logic", "version": null,
+  "fields": [
+    {"name":"answer","type":"select_one codes","xpath":"/data/answer","row":2},
+    {"name":"tagsChosen","type":"select_multiple tags","xpath":"/data/tagsChosen","row":4},
+    {"name":"age","type":"integer","xpath":"/data/age","row":5},
+    {"name":"either","type":"text","xpath":"/data/either","row":6},
+    {"name":"both","type":"note","xpath":"/data/both","row":7},
+    {"name":"negated","type":"text","xpath":"/data/negated","row":9},
+    {"name":"nested","type":"text","xpath":"/data/nested","row":10},
+    {"name":"precedence","type":"note","xpath":"/data/precedence","row":11},
+    {"name":"parentheses","type":"note","xpath":"/data/parentheses","row":12},
+    {"name":"denied","type":"text","xpath":"/data/denied","row":13},
+    {"name":"literal","type":"text","xpath":"/data/literal","row":14},
+    {"name":"unequal","type":"note","xpath":"/data/unequal","row":15},
+    {"name":"reused","type":"text","xpath":"/data/reused","row":18},
+    {"name":"unknownArm","type":"text","xpath":"/data/unknownArm","row":20},
+    {"name":"negatedEither","type":"note","xpath":"/data/negatedEither","row":21},
+    {"name":"negative","type":"note","xpath":"/data/negative","row":22}
+  ]
+}

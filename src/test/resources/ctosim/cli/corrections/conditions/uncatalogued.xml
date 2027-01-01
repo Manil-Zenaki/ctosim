@@ -1,0 +1,22 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>uncatalogued</h:title>
+    <model>
+      <instance><data id="uncatalogued"><many/><unlisted/><number/><ordinary/></data></instance>
+      <instance id="items"><root>
+        <item><name>red</name><label>red</label></item>
+        <item><name>blue</name><label>blue</label></item>
+      </root></instance>
+      <bind nodeset="/data/many" type="select"/>
+      <bind nodeset="/data/unlisted" type="string" relevant=" /data/many  = 'green' and  /data/many  != 'red' and  /data/number  = 5" readonly="true()"/>
+      <bind nodeset="/data/number" type="int"/>
+      <bind nodeset="/data/ordinary" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select ref="/data/many"><label>many</label><itemset nodeset="instance('items')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+    <input ref="/data/unlisted"><label>unlisted</label></input>
+    <input ref="/data/number"><label>number</label></input>
+    <input ref="/data/ordinary"><label>ordinary</label></input>
+  </h:body>
+</h:html>

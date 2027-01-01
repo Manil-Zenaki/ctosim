@@ -1,0 +1,25 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>indexed</h:title>
+    <model>
+      <instance><data id="indexed"><onlyIndexed/><indirect/><copy/><mixed/><visits jr:template=""><inVisit/><price/></visits><after/></data></instance>
+      <bind nodeset="/data/onlyIndexed" type="string" relevant="indexed-repeat( /data/visits/price ,  /data/visits , 1) = 3"/>
+      <bind nodeset="/data/indirect" type="string" relevant=" /data/copy  = 2" readonly="true()"/>
+      <bind nodeset="/data/copy" type="string" calculate="indexed-repeat( /data/visits/price ,  /data/visits , 1)"/>
+      <bind nodeset="/data/mixed" type="string" relevant="indexed-repeat( /data/visits/price ,  /data/visits , 1) = 2 or  /data/after  = 9" readonly="true()"/>
+      <bind nodeset="/data/visits/inVisit" type="string" relevant="indexed-repeat( /data/visits/price ,  /data/visits , 1) = 5 or  /data/visits/price  = 4"/>
+      <bind nodeset="/data/visits/price" type="int"/>
+      <bind nodeset="/data/after" type="int"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/onlyIndexed"><label>onlyIndexed</label></input>
+    <input ref="/data/indirect"><label>indirect</label></input>
+    <input ref="/data/mixed"><label>mixed</label></input>
+    <group ref="/data/visits"><label>visits</label><repeat nodeset="/data/visits">
+      <input ref="/data/visits/inVisit"><label>inVisit</label></input>
+      <input ref="/data/visits/price"><label>price</label></input>
+    </repeat></group>
+    <input ref="/data/after"><label>after</label></input>
+  </h:body>
+</h:html>

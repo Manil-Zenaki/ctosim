@@ -1,0 +1,27 @@
+{
+  "form_id": "exceptions", "title": "exceptions", "version": null,
+  "fields": [
+    {"name":"skipped","type":"begin group","xpath":"/data/skipped","row":2},
+    {"name":"choice","type":"select_one answers","xpath":"/data/skipped/choice","row":3},
+    {"name":"seeded","type":"select_one answers","xpath":"/data/skipped/seeded","row":4},
+    {"name":"derived","type":"select_multiple answers","xpath":"/data/skipped/derived","row":5},
+    {"name":"remote","type":"select_one lookup","xpath":"/data/skipped/remote","row":6},
+    {"name":"restrictedChoice","type":"select_multiple restricted","xpath":"/data/skipped/restrictedChoice","row":7},
+    {"name":"plain","type":"text","xpath":"/data/skipped/plain","row":8},
+    {"name":"number","type":"integer","xpath":"/data/skipped/number","row":9},
+    {"name":"numeric","type":"note","xpath":"/data/skipped/numeric","row":10},
+    {"name":"empty","type":"note","xpath":"/data/skipped/empty","row":11},
+    {"name":"outsideFilter","type":"text","xpath":"/data/skipped/outsideFilter","row":12},
+    {"name":"defaulted","type":"text","xpath":"/data/skipped/defaulted","row":13},
+    {"name":"calculated","type":"text","xpath":"/data/skipped/calculated","row":14},
+    {"name":"searched","type":"note","xpath":"/data/skipped/searched","row":15},
+    {"name":"dynamic","type":"note","xpath":"/data/skipped/dynamic","row":16},
+    {"name":"expression","type":"note","xpath":"/data/skipped/expression","row":17},
+    {"name":"free","type":"text","xpath":"/data/skipped/free","row":18},
+    {"name":"quoted","type":"text","xpath":"/data/skipped/quoted","row":19},
+    {"name":"different","type":"text","xpath":"/data/skipped/different","row":20},
+    {"name":"emptyMulti","type":"text","xpath":"/data/skipped/emptyMulti","row":21},
+    {"name":"constraintOnly","type":"text","xpath":"/data/skipped/constraintOnly","row":22},
+    {"name":"outside","type":"integer","xpath":"/data/outside","row":25}
+  ]
+}

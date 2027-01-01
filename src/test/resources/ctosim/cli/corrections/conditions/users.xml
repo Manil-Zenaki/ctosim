@@ -1,0 +1,71 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>users</h:title>
+    <model>
+      <instance><data id="users"><skipped><excluded/><secondList/><external/><plain/><firstList/><twins/><alphaTwo/><betaTwo/><alphaThree/><betaThree/><narrow/><alphaFour/><betaFour/><alphaFive/><betaFive/><alphaSix/><alphaSeven/></skipped><outside/></data></instance>
+      <instance id="alpha"><root>
+        <item><name>z</name><label>One</label><ok>1</ok></item>
+        <item><name>q</name><label>Same</label><ok>0</ok></item>
+        <item><name>z</name><ok>1</ok></item>
+        <item><name>q</name><label>Same</label><ok>0</ok></item>
+        <item><name>z</name><label>Three</label><ok>0</ok></item>
+      </root></instance>
+      <instance id="beta"><root>
+        <item><name>b</name><label>Left</label></item>
+        <item><name>a</name><label>Up</label></item>
+        <item><name>a</name><label>Down</label></item>
+        <item><name>b</name><label>Right</label></item>
+        <item><name>single</name><label>Single</label></item>
+      </root></instance>
+      <instance id="gamma"><root>
+        <item><name>a</name><label>a</label></item>
+        <item><name>a</name><label>a</label></item>
+      </root></instance>
+      <instance id="unique"><root>
+        <item><name>b</name><label>b</label></item>
+        <item><name>a</name><label>a</label></item>
+      </root></instance>
+      <bind nodeset="/data/skipped" relevant="false()"/>
+      <bind nodeset="/data/skipped/excluded" type="select1"/>
+      <bind nodeset="/data/skipped/secondList" type="select"/>
+      <bind nodeset="/data/skipped/external" type="select1"/>
+      <bind nodeset="/data/skipped/plain" type="select1"/>
+      <bind nodeset="/data/skipped/firstList" type="select1"/>
+      <bind nodeset="/data/skipped/twins" type="select"/>
+      <bind nodeset="/data/skipped/alphaTwo" type="select"/>
+      <bind nodeset="/data/skipped/betaTwo" type="select1"/>
+      <bind nodeset="/data/skipped/alphaThree" type="select1"/>
+      <bind nodeset="/data/skipped/betaThree" type="select"/>
+      <bind nodeset="/data/skipped/narrow" type="select"/>
+      <bind nodeset="/data/skipped/alphaFour" type="select1"/>
+      <bind nodeset="/data/skipped/betaFour" type="select1"/>
+      <bind nodeset="/data/skipped/alphaFive" type="select"/>
+      <bind nodeset="/data/skipped/betaFive" type="select1"/>
+      <bind nodeset="/data/skipped/alphaSix" type="select1"/>
+      <bind nodeset="/data/skipped/alphaSeven" type="select"/>
+      <bind nodeset="/data/outside" type="int"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/skipped"><label>skipped</label>
+      <select1 ref="/data/skipped/excluded"><label>excluded</label><itemset nodeset="instance('alpha')/root/item[ok = 1]"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select ref="/data/skipped/secondList"><label>secondList</label><itemset nodeset="instance('beta')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+      <select1 ref="/data/skipped/external" appearance="search('other')"><label>external</label><itemset nodeset="instance('alpha')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select1 ref="/data/skipped/plain"><label>plain</label><itemset nodeset="instance('unique')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select1 ref="/data/skipped/firstList"><label>firstList</label><itemset nodeset="instance('alpha')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select ref="/data/skipped/twins"><label>twins</label><itemset nodeset="instance('gamma')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+      <select ref="/data/skipped/alphaTwo"><label>alphaTwo</label><itemset nodeset="instance('alpha')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+      <select1 ref="/data/skipped/betaTwo"><label>betaTwo</label><itemset nodeset="instance('beta')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select1 ref="/data/skipped/alphaThree"><label>alphaThree</label><itemset nodeset="instance('alpha')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select ref="/data/skipped/betaThree"><label>betaThree</label><itemset nodeset="instance('beta')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+      <select ref="/data/skipped/narrow"><label>narrow</label><itemset nodeset="instance('alpha')/root/item[ok = 0]"><label ref="label"/><value ref="name"/></itemset></select>
+      <select1 ref="/data/skipped/alphaFour"><label>alphaFour</label><itemset nodeset="instance('alpha')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select1 ref="/data/skipped/betaFour"><label>betaFour</label><itemset nodeset="instance('beta')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select ref="/data/skipped/alphaFive"><label>alphaFive</label><itemset nodeset="instance('alpha')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+      <select1 ref="/data/skipped/betaFive"><label>betaFive</label><itemset nodeset="instance('beta')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select1 ref="/data/skipped/alphaSix"><label>alphaSix</label><itemset nodeset="instance('alpha')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select ref="/data/skipped/alphaSeven"><label>alphaSeven</label><itemset nodeset="instance('alpha')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+    </group>
+    <input ref="/data/outside"><label>outside</label></input>
+  </h:body>
+</h:html>

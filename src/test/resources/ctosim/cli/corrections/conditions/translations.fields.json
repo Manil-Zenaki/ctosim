@@ -1,0 +1,9 @@
+{
+  "form_id": "translations", "title": "translations", "version": null,
+  "fields": [
+    {"name":"city","type":"text","xpath":"/data/city","row":2},
+    {"name":"location","type":"select_one places","xpath":"/data/location","row":5},
+    {"name":"translated","type":"note","xpath":"/data/translated","row":7},
+    {"name":"primary","type":"text","xpath":"/data/primary","row":9}
+  ]
+}

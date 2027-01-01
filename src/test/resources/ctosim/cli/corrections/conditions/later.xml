@@ -1,0 +1,43 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>later</h:title>
+    <model>
+      <instance><data id="later"><prior/><first/><second/><link/><base/><earliest/><middle/><justBefore/><last/><afterAll/><omit/><seeded>42</seeded><fixed/><locked/><invisible/><constraintOnly/><literal/><finalAnswer/></data></instance>
+      <bind nodeset="/data/prior" type="int"/>
+      <bind nodeset="/data/first" type="string" relevant=" /data/last  = 4 or  /data/link  = 3 or  /data/middle  = 2 or  /data/last  = 1"/>
+      <bind nodeset="/data/second" type="string" relevant=" /data/link  > 0" readonly="true()"/>
+      <bind nodeset="/data/link" type="string" calculate=" /data/base  +  /data/prior  +  /data/last "/>
+      <bind nodeset="/data/base" type="string" calculate=" /data/middle  +  /data/earliest  +  /data/seeded "/>
+      <bind nodeset="/data/earliest" type="int"/>
+      <bind nodeset="/data/middle" type="int"/>
+      <bind nodeset="/data/justBefore" type="string" relevant=" /data/link  = 4"/>
+      <bind nodeset="/data/last" type="int"/>
+      <bind nodeset="/data/afterAll" type="string" relevant=" /data/link  = 2"/>
+      <bind nodeset="/data/omit" type="string" relevant=" /data/seeded  = 42 or  /data/fixed  = 1 or  /data/locked  = 5 or  /data/invisible  = 'a'"/>
+      <bind nodeset="/data/seeded" type="int"/>
+      <bind nodeset="/data/fixed" type="int" calculate="1" readonly="true()"/>
+      <bind nodeset="/data/locked" type="int" readonly="true()"/>
+      <bind nodeset="/data/invisible" type="string"/>
+      <bind nodeset="/data/constraintOnly" type="int" constraint="true() or  /data/finalAnswer  = 8"/>
+      <bind nodeset="/data/literal" type="string" relevant="contains(' /data/finalAnswer ', 'Answer')"/>
+      <bind nodeset="/data/finalAnswer" type="int"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/prior"><label>prior</label></input>
+    <input ref="/data/first"><label>first</label></input>
+    <input ref="/data/second"><label>second</label></input>
+    <input ref="/data/earliest"><label>earliest</label></input>
+    <input ref="/data/middle"><label>middle</label></input>
+    <input ref="/data/justBefore"><label>justBefore</label></input>
+    <input ref="/data/last"><label>last</label></input>
+    <input ref="/data/afterAll"><label>afterAll</label></input>
+    <input ref="/data/omit"><label>omit</label></input>
+    <input ref="/data/seeded"><label>seeded</label></input>
+    <input ref="/data/fixed"><label>fixed</label></input>
+    <input ref="/data/locked"><label>locked</label></input>
+    <input ref="/data/constraintOnly"><label>constraintOnly</label></input>
+    <input ref="/data/literal"><label>literal</label></input>
+    <input ref="/data/finalAnswer"><label>finalAnswer</label></input>
+  </h:body>
+</h:html>

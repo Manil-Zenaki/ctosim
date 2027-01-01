@@ -1,0 +1,19 @@
+{
+  "form_id": "elements", "title": "elements", "version": null,
+  "fields": [
+    {"name":"flags","type":"select_multiple options","xpath":"/data/flags","row":2},
+    {"name":"container","type":"begin group","xpath":"/data/container","row":4},
+    {"name":"inheritOnly","type":"text","xpath":"/data/container/inheritOnly","row":5},
+    {"name":"own","type":"note","xpath":"/data/container/own","row":6},
+    {"name":"visits","type":"begin repeat","xpath":"/data/visits","row":9},
+    {"name":"nested","type":"begin group","xpath":"/data/visits/nested","row":10},
+    {"name":"info","type":"note","xpath":"/data/visits/nested/info","row":11},
+    {"name":"calculation","type":"calculate","xpath":"/data/calculation","row":15},
+    {"name":"secret","type":"hidden","xpath":"/data/secret","row":16},
+    {"name":"internal","type":"begin group","xpath":"/data/internal","row":17},
+    {"name":"silent","type":"calculate","xpath":"/data/internal/silent","row":18},
+    {"name":"logs","type":"begin repeat","xpath":"/data/logs","row":21},
+    {"name":"hiddenLog","type":"hidden","xpath":"/data/logs/hiddenLog","row":22},
+    {"name":"laterValue","type":"integer","xpath":"/data/laterValue","row":26}
+  ]
+}

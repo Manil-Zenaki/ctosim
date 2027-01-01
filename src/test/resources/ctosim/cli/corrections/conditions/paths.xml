@@ -1,0 +1,40 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>paths</h:title>
+    <model>
+      <instance><data id="paths"><skipped><checkBoth/><west><pick/></west><east><pick/></east><compareBoth/><third/><fourth/><fifth/><sixth/></skipped><identifier/></data></instance>
+      <instance id="options"><root>
+        <item><name>b</name><label>Blue</label></item>
+        <item><name>r</name><label>Red</label></item>
+        <item><name>b</name><label>Black</label></item>
+      </root></instance>
+      <bind nodeset="/data/skipped" relevant="false()"/>
+      <bind nodeset="/data/skipped/checkBoth" type="string" relevant="selected( /data/skipped/east/pick , 'gold') or selected( /data/skipped/west/pick , 'gold')" readonly="true()"/>
+      <bind nodeset="/data/skipped/west/pick" type="select"/>
+      <bind nodeset="/data/skipped/east/pick" type="select"/>
+      <bind nodeset="/data/skipped/compareBoth" type="string" relevant=" /data/skipped/east/pick  = 'r' or  /data/skipped/west/pick  = 'b'"/>
+      <bind nodeset="/data/skipped/third" type="select1"/>
+      <bind nodeset="/data/skipped/fourth" type="select1"/>
+      <bind nodeset="/data/skipped/fifth" type="select"/>
+      <bind nodeset="/data/skipped/sixth" type="select1"/>
+      <bind nodeset="/data/identifier" type="int"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/skipped"><label>skipped</label>
+      <input ref="/data/skipped/checkBoth"><label>checkBoth</label></input>
+      <group ref="/data/skipped/west"><label>west</label>
+        <select ref="/data/skipped/west/pick"><label>pick</label><itemset nodeset="instance('options')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+      </group>
+      <group ref="/data/skipped/east"><label>east</label>
+        <select ref="/data/skipped/east/pick"><label>pick</label><itemset nodeset="instance('options')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+      </group>
+      <input ref="/data/skipped/compareBoth"><label>compareBoth</label></input>
+      <select1 ref="/data/skipped/third"><label>third</label><itemset nodeset="instance('options')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select1 ref="/data/skipped/fourth"><label>fourth</label><itemset nodeset="instance('options')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select ref="/data/skipped/fifth"><label>fifth</label><itemset nodeset="instance('options')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+      <select1 ref="/data/skipped/sixth"><label>sixth</label><itemset nodeset="instance('options')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+    </group>
+    <input ref="/data/identifier"><label>identifier</label></input>
+  </h:body>
+</h:html>

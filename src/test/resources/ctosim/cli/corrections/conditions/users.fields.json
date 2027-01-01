@@ -1,0 +1,24 @@
+{
+  "form_id": "users", "title": "users", "version": null,
+  "fields": [
+    {"name":"skipped","type":"begin group","xpath":"/data/skipped","row":2},
+    {"name":"excluded","type":"select_one alpha","xpath":"/data/skipped/excluded","row":3},
+    {"name":"secondList","type":"select_multiple beta","xpath":"/data/skipped/secondList","row":4},
+    {"name":"external","type":"select_one alpha","xpath":"/data/skipped/external","row":5},
+    {"name":"plain","type":"select_one unique","xpath":"/data/skipped/plain","row":7},
+    {"name":"firstList","type":"select_one alpha","xpath":"/data/skipped/firstList","row":8},
+    {"name":"twins","type":"select_multiple gamma","xpath":"/data/skipped/twins","row":9},
+    {"name":"alphaTwo","type":"select_multiple alpha","xpath":"/data/skipped/alphaTwo","row":10},
+    {"name":"betaTwo","type":"select_one beta","xpath":"/data/skipped/betaTwo","row":11},
+    {"name":"alphaThree","type":"select_one alpha","xpath":"/data/skipped/alphaThree","row":12},
+    {"name":"betaThree","type":"select_multiple beta","xpath":"/data/skipped/betaThree","row":13},
+    {"name":"narrow","type":"select_multiple alpha","xpath":"/data/skipped/narrow","row":14},
+    {"name":"alphaFour","type":"select_one alpha","xpath":"/data/skipped/alphaFour","row":15},
+    {"name":"betaFour","type":"select_one beta","xpath":"/data/skipped/betaFour","row":16},
+    {"name":"alphaFive","type":"select_multiple alpha","xpath":"/data/skipped/alphaFive","row":17},
+    {"name":"betaFive","type":"select_one beta","xpath":"/data/skipped/betaFive","row":18},
+    {"name":"alphaSix","type":"select_one alpha","xpath":"/data/skipped/alphaSix","row":19},
+    {"name":"alphaSeven","type":"select_multiple alpha","xpath":"/data/skipped/alphaSeven","row":20},
+    {"name":"outside","type":"integer","xpath":"/data/outside","row":22}
+  ]
+}

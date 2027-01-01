@@ -996,3 +996,11 @@ that gives the details (64); a question with `search()` shows only the search
 87. How should tests distinguish the two kinds of free advice in Amendment 20? `CliChoiceMembershipTest` looks for the missing value, a reference to the list or choices, and wording about absence and addition. For a listed value it checks for the cause (pre-fill, finalisation or calculation order) and rejects claims of absence or instructions to add the choice. It follows question 86 for changing filters. Equivalent prose may need review.
 
 88. Which value controls the advice when a multiple selection loses both listed and unlisted values? The basket and reverse cases in `CliChoiceMembershipTest` use the first lost value in answer order, as for the heading and choice details in Amendment 10.
+
+89. What goes on a `no choice` line for a quoted value or a multiword equality? `CliConditionChoicesTest` and `CliConditionReportTest` show the missing value without quotes and, for a multiword equality, only the absent word. The relevance keeps the original literal.
+
+90. What makes two comparisons different? `CliConditionDependenciesTest` treats reversed operands as the same comparison and keeps different operators distinct. It preserves the literal spelling on the left of the colon and single-quotes the value inside `selected()`.
+
+91. What identifies a question when names coincide or catalog rows are missing? `CliConditionReportTest` uses the full path for identity as in Amendment 14 and omits only the row suffix for an absent catalog entry as in Amendment 1, including on detail lines.
+
+92. How should tests recognise the freely worded advice? The three `CliCondition*Test` classes use `CliConditionSupport` to check for the main ideas with alternative English terms and check the actual suggested code for a matching label. Equivalent phrasing may need review.

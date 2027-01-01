@@ -1,0 +1,23 @@
+{
+  "form_id": "later", "title": "later", "version": null,
+  "fields": [
+    {"name":"prior","type":"integer","xpath":"/data/prior","row":2},
+    {"name":"first","type":"text","xpath":"/data/first","row":4},
+    {"name":"second","type":"note","xpath":"/data/second","row":6},
+    {"name":"link","type":"calculate","xpath":"/data/link","row":8},
+    {"name":"base","type":"calculate","xpath":"/data/base","row":10},
+    {"name":"earliest","type":"integer","xpath":"/data/earliest","row":13},
+    {"name":"middle","type":"integer","xpath":"/data/middle","row":14},
+    {"name":"justBefore","type":"text","xpath":"/data/justBefore","row":16},
+    {"name":"last","type":"integer","xpath":"/data/last","row":17},
+    {"name":"afterAll","type":"text","xpath":"/data/afterAll","row":18},
+    {"name":"omit","type":"text","xpath":"/data/omit","row":19},
+    {"name":"seeded","type":"integer","xpath":"/data/seeded","row":21},
+    {"name":"fixed","type":"integer","xpath":"/data/fixed","row":22},
+    {"name":"locked","type":"integer","xpath":"/data/locked","row":23},
+    {"name":"invisible","type":"hidden","xpath":"/data/invisible","row":24},
+    {"name":"constraintOnly","type":"integer","xpath":"/data/constraintOnly","row":25},
+    {"name":"literal","type":"text","xpath":"/data/literal","row":26},
+    {"name":"finalAnswer","type":"integer","xpath":"/data/finalAnswer","row":27}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "form_id": "overview", "title": "overview", "version": null,
+  "fields": [
+    {"name":"identifier","type":"integer","xpath":"/data/identifier","row":2},
+    {"name":"unvisited","type":"begin group","xpath":"/data/unvisited","row":3},
+    {"name":"filtered","type":"select_one fruit","xpath":"/data/unvisited/filtered","row":5},
+    {"name":"basket","type":"select_multiple fruit","xpath":"/data/unvisited/basket","row":7},
+    {"name":"reminder","type":"note","xpath":"/data/unvisited/reminder","row":10},
+    {"name":"amount","type":"integer","xpath":"/data/unvisited/amount","row":12}
+  ]
+}

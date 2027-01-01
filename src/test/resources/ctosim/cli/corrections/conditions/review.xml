@@ -1,0 +1,28 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>review</h:title>
+    <model>
+      <instance><data id="review"><identifier/><unvisited><filtered/><palette/><verify/><total/></unvisited></data></instance>
+      <instance id="colors"><root>
+        <item><name>a</name><label>First</label></item>
+        <item><name>b</name><label>Second</label></item>
+        <item><name>a</name><label>Third</label></item>
+      </root></instance>
+      <bind nodeset="/data/identifier" type="int"/>
+      <bind nodeset="/data/unvisited" relevant="false()"/>
+      <bind nodeset="/data/unvisited/filtered" type="select1"/>
+      <bind nodeset="/data/unvisited/palette" type="select"/>
+      <bind nodeset="/data/unvisited/verify" type="string" relevant=" /data/unvisited/palette  = 'ghost' and&#10; /data/unvisited/total  > 0 and  /data/unvisited/palette  = 'b'" readonly="true()"/>
+      <bind nodeset="/data/unvisited/total" type="int"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/identifier"><label>identifier</label></input>
+    <group ref="/data/unvisited"><label>unvisited</label>
+      <select1 ref="/data/unvisited/filtered"><label>filtered</label><itemset nodeset="instance('colors')/root/item[absent = '']"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select ref="/data/unvisited/palette"><label>palette</label><itemset nodeset="instance('colors')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+      <input ref="/data/unvisited/verify"><label>verify</label></input>
+      <input ref="/data/unvisited/total"><label>total</label></input>
+    </group>
+  </h:body>
+</h:html>

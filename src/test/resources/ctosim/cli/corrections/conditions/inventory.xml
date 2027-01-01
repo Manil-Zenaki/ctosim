@@ -1,0 +1,50 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>inventory</h:title>
+    <model>
+      <instance><data id="inventory"><tenItems/><longList/><atLimit/><pastLimit/><beyond/><word/><words/></data></instance>
+      <instance id="ten"><root>
+        <item><name>z</name><label>z</label></item>
+        <item><name>b</name><label>b</label></item>
+        <item><name>a</name><label>a</label></item>
+        <item><name>d</name><label>d</label></item>
+        <item><name>t</name><label>t</label></item>
+        <item><name>x</name><label>x</label></item>
+        <item><name>f</name><label>f</label></item>
+        <item><name>j</name><label>j</label></item>
+        <item><name>k</name><label>k</label></item>
+        <item><name>s</name><label>s</label></item>
+      </root></instance>
+      <instance id="lots"><root>
+        <item><name>8</name><label>L8</label><ok>1</ok></item>
+        <item><name>2</name><label>L2</label><ok>1</ok></item>
+        <item><name>8</name><label>L8</label><ok>1</ok></item>
+        <item><name>1</name><label>L1</label><ok>1</ok></item>
+        <item><name>5</name><label>L5</label><ok>1</ok></item>
+        <item><name>6</name><label>L6</label><ok>1</ok></item>
+        <item><name>4</name><label>L4</label><ok>1</ok></item>
+        <item><name>3</name><label>L3</label><ok>1</ok></item>
+        <item><name>7</name><label>L7</label><ok>1</ok></item>
+        <item><name>9</name><label>L9</label><ok>1</ok></item>
+        <item><name>0</name><label>L0</label><ok>1</ok></item>
+        <item><name>11</name><label>L11</label><ok>1</ok></item>
+      </root></instance>
+      <bind nodeset="/data/tenItems" type="select1"/>
+      <bind nodeset="/data/longList" type="select"/>
+      <bind nodeset="/data/atLimit" type="string" relevant="&quot;absent&quot; =  /data/tenItems "/>
+      <bind nodeset="/data/pastLimit" type="string" relevant="selected( /data/longList , '999')" readonly="true()"/>
+      <bind nodeset="/data/beyond" type="string" relevant="selected( /data/longList , '11')"/>
+      <bind nodeset="/data/word" type="string" relevant=" /data/longList  = '2 absent 1'"/>
+      <bind nodeset="/data/words" type="string" relevant=" /data/longList  = '2 11 1'" readonly="true()"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/tenItems"><label>tenItems</label><itemset nodeset="instance('ten')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+    <select ref="/data/longList"><label>longList</label><itemset nodeset="instance('lots')/root/item[ok = 1]"><label ref="label"/><value ref="name"/></itemset></select>
+    <input ref="/data/atLimit"><label>atLimit</label></input>
+    <input ref="/data/pastLimit"><label>pastLimit</label></input>
+    <input ref="/data/beyond"><label>beyond</label></input>
+    <input ref="/data/word"><label>word</label></input>
+    <input ref="/data/words"><label>words</label></input>
+  </h:body>
+</h:html>

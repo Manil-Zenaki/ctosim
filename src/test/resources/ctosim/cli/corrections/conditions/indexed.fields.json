@@ -1,0 +1,13 @@
+{
+  "form_id": "indexed", "title": "indexed", "version": null,
+  "fields": [
+    {"name":"onlyIndexed","type":"text","xpath":"/data/onlyIndexed","row":3},
+    {"name":"indirect","type":"note","xpath":"/data/indirect","row":4},
+    {"name":"copy","type":"calculate","xpath":"/data/copy","row":5},
+    {"name":"mixed","type":"note","xpath":"/data/mixed","row":6},
+    {"name":"visits","type":"begin repeat","xpath":"/data/visits","row":8},
+    {"name":"inVisit","type":"text","xpath":"/data/visits/inVisit","row":9},
+    {"name":"price","type":"integer","xpath":"/data/visits/price","row":10},
+    {"name":"after","type":"integer","xpath":"/data/after","row":12}
+  ]
+}

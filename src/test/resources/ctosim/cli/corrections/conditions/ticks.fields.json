@@ -1,0 +1,17 @@
+{
+  "form_id": "ticks", "title": "ticks", "version": null,
+  "fields": [
+    {"name":"codes","type":"select_multiple one","xpath":"/data/codes","row":3},
+    {"name":"colours","type":"select_multiple two","xpath":"/data/colours","row":6},
+    {"name":"single","type":"select_one two","xpath":"/data/single","row":8},
+    {"name":"testAll","type":"text","xpath":"/data/testAll","row":10},
+    {"name":"positive","type":"note","xpath":"/data/positive","row":12},
+    {"name":"negative","type":"text","xpath":"/data/negative","row":14},
+    {"name":"ignored","type":"text","xpath":"/data/ignored","row":15},
+    {"name":"part","type":"note","xpath":"/data/part","row":16},
+    {"name":"missingOnly","type":"note","xpath":"/data/missingOnly","row":17},
+    {"name":"noWord","type":"text","xpath":"/data/noWord","row":18},
+    {"name":"dynamic","type":"note","xpath":"/data/dynamic","row":20},
+    {"name":"literal","type":"note","xpath":"/data/literal","row":22}
+  ]
+}

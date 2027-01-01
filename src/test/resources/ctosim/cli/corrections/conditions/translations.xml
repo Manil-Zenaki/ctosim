@@ -1,0 +1,44 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>translations</h:title>
+    <model>
+      <itext>
+        <translation lang="French">
+          <text id="first"><value>Gare</value></text>
+          <text id="second"><value>Un</value></text>
+          <text id="third"><value>Gare</value></text>
+          <text id="fourth"><value>Deux</value></text>
+          <text id="fifth"><value>Trois</value></text>
+          <text id="sixth"><value>École</value></text>
+        </translation>
+        <translation lang="English" default="true()">
+          <text id="first"><value>North <output value=" /data/city "/></value></text>
+          <text id="second"><value>Café</value></text>
+          <text id="third"><value>South&#10;Station</value></text>
+          <text id="fourth"><value>Café</value></text>
+          <text id="fifth"><value>Café</value></text>
+          <text id="sixth"><value>Market</value></text>
+        </translation>
+      </itext>
+      <instance><data id="translations"><city/><location/><translated/><primary/></data></instance>
+      <instance id="places"><root>
+        <item><name>id77</name><itextId>first</itextId></item>
+        <item><name>id42</name><itextId>second</itextId></item>
+        <item><name>id77</name><itextId>third</itextId></item>
+        <item><name>id42</name><itextId>fourth</itextId></item>
+        <item><name>id42</name><itextId>fifth</itextId></item>
+        <item><name>id91</name><itextId>sixth</itextId></item>
+      </root></instance>
+      <bind nodeset="/data/city" type="string"/>
+      <bind nodeset="/data/location" type="select1"/>
+      <bind nodeset="/data/translated" type="string" relevant=" /data/location  = 'éCOLE'" readonly="true()"/>
+      <bind nodeset="/data/primary" type="string" relevant=" /data/location  = 'mArKeT'"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/city"><label>city</label></input>
+    <select1 ref="/data/location"><label>location</label><itemset nodeset="instance('places')/root/item"><label ref="jr:itext(itextId)"/><value ref="name"/></itemset></select1>
+    <input ref="/data/translated"><label>translated</label></input>
+    <input ref="/data/primary"><label>primary</label></input>
+  </h:body>
+</h:html>

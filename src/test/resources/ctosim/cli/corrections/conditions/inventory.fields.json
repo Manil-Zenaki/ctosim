@@ -1,0 +1,12 @@
+{
+  "form_id": "inventory", "title": "inventory", "version": null,
+  "fields": [
+    {"name":"tenItems","type":"select_one ten","xpath":"/data/tenItems","row":2},
+    {"name":"longList","type":"select_multiple lots","xpath":"/data/longList","row":3},
+    {"name":"atLimit","type":"text","xpath":"/data/atLimit","row":5},
+    {"name":"pastLimit","type":"note","xpath":"/data/pastLimit","row":6},
+    {"name":"beyond","type":"text","xpath":"/data/beyond","row":7},
+    {"name":"word","type":"text","xpath":"/data/word","row":8},
+    {"name":"words","type":"note","xpath":"/data/words","row":9}
+  ]
+}

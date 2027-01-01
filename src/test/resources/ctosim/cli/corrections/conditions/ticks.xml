@@ -1,0 +1,44 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>ticks</h:title>
+    <model>
+      <instance><data id="ticks"><codes/><colours/><single/><testAll/><positive/><negative/><ignored/><part/><missingOnly/><noWord/><dynamic/><literal/></data></instance>
+      <instance id="one"><root>
+        <item><name>1</name><label>1</label></item>
+        <item><name>2</name><label>2</label></item>
+        <item><name>3</name><label>3</label></item>
+      </root></instance>
+      <instance id="two"><root>
+        <item><name>red</name><label>red</label></item>
+        <item><name>blue</name><label>blue</label></item>
+        <item><name>vert</name><label>vert</label></item>
+      </root></instance>
+      <bind nodeset="/data/codes" type="select"/>
+      <bind nodeset="/data/colours" type="select"/>
+      <bind nodeset="/data/single" type="select1"/>
+      <bind nodeset="/data/testAll" type="string" relevant="'blue' !=  /data/colours  or  /data/codes  = 2 or  /data/colours  = &quot;red&quot; or 2 =  /data/codes  or  /data/colours  != 'blue' or  /data/codes  != 2 or  /data/codes  = 1"/>
+      <bind nodeset="/data/positive" type="string" relevant="'vert' =  /data/colours " readonly="true()"/>
+      <bind nodeset="/data/negative" type="string" relevant=" /data/codes  != '3'"/>
+      <bind nodeset="/data/ignored" type="string" relevant=" /data/single  = 'red' or  /data/colours  =  /data/single  or selected( /data/colours , 'red') or  /data/codes  = '1 2'"/>
+      <bind nodeset="/data/part" type="string" relevant=" /data/codes  = 5 or  /data/colours  = 'red' or  /data/colours  != 'missing'" readonly="true()"/>
+      <bind nodeset="/data/missingOnly" type="string" relevant=" /data/codes  = 5" readonly="true()"/>
+      <bind nodeset="/data/noWord" type="string" relevant=" /data/colours  = ''"/>
+      <bind nodeset="/data/dynamic" type="string" relevant=" /data/colours  = concat('r', 'ed')" readonly="true()"/>
+      <bind nodeset="/data/literal" type="string" relevant="contains(&quot; /data/colours  = 'red'&quot;, 'red')" readonly="true()"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select ref="/data/codes"><label>codes</label><itemset nodeset="instance('one')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+    <select ref="/data/colours"><label>colours</label><itemset nodeset="instance('two')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+    <select1 ref="/data/single"><label>single</label><itemset nodeset="instance('two')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+    <input ref="/data/testAll"><label>testAll</label></input>
+    <input ref="/data/positive"><label>positive</label></input>
+    <input ref="/data/negative"><label>negative</label></input>
+    <input ref="/data/ignored"><label>ignored</label></input>
+    <input ref="/data/part"><label>part</label></input>
+    <input ref="/data/missingOnly"><label>missingOnly</label></input>
+    <input ref="/data/noWord"><label>noWord</label></input>
+    <input ref="/data/dynamic"><label>dynamic</label></input>
+    <input ref="/data/literal"><label>literal</label></input>
+  </h:body>
+</h:html>

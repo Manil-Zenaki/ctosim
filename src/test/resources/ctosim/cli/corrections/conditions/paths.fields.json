@@ -1,0 +1,17 @@
+{
+  "form_id": "paths", "title": "paths", "version": null,
+  "fields": [
+    {"name":"skipped","type":"begin group","xpath":"/data/skipped","row":2},
+    {"name":"checkBoth","type":"note","xpath":"/data/skipped/checkBoth","row":3},
+    {"name":"west","type":"begin group","xpath":"/data/skipped/west","row":4},
+    {"name":"pick","type":"select_multiple options","xpath":"/data/skipped/west/pick","row":5},
+    {"name":"east","type":"begin group","xpath":"/data/skipped/east","row":8},
+    {"name":"pick","type":"select_multiple options","xpath":"/data/skipped/east/pick","row":9},
+    {"name":"compareBoth","type":"text","xpath":"/data/skipped/compareBoth","row":11},
+    {"name":"third","type":"select_one options","xpath":"/data/skipped/third","row":12},
+    {"name":"fourth","type":"select_one options","xpath":"/data/skipped/fourth","row":13},
+    {"name":"fifth","type":"select_multiple options","xpath":"/data/skipped/fifth","row":14},
+    {"name":"sixth","type":"select_one options","xpath":"/data/skipped/sixth","row":15},
+    {"name":"identifier","type":"integer","xpath":"/data/identifier","row":17}
+  ]
+}

@@ -1,0 +1,71 @@
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa">
+  <h:head>
+    <h:title>exceptions</h:title>
+    <model>
+      <instance><data id="exceptions"><skipped><choice/><seeded>other</seeded><derived/><remote/><restrictedChoice/><plain/><number/><numeric/><empty/><outsideFilter/><defaulted/><calculated/><searched/><dynamic/><expression/><free/><quoted/><different/><emptyMulti/><constraintOnly/></skipped><outside/></data></instance>
+      <instance id="answers"><root>
+        <item><name>1</name><label>Yes</label><ok>1</ok></item>
+        <item><name>2</name><label>No</label><ok>0</ok></item>
+      </root></instance>
+      <instance id="lookup"><root>
+        <item><name>code</name><label>title</label></item>
+        <item><name>code</name><label>title</label></item>
+      </root></instance>
+      <instance id="unused"><root>
+        <item><name>a</name><label>a</label></item>
+        <item><name>a</name><label>a</label></item>
+      </root></instance>
+      <instance id="restricted"><root>
+        <item><name>x</name><label>X</label><ok>1</ok></item>
+        <item><name>x</name><label>Y</label><ok>0</ok></item>
+      </root></instance>
+      <bind nodeset="/data/skipped" relevant="false()"/>
+      <bind nodeset="/data/skipped/choice" type="select1"/>
+      <bind nodeset="/data/skipped/seeded" type="select1"/>
+      <bind nodeset="/data/skipped/derived" type="select" calculate="'other'" readonly="true()"/>
+      <bind nodeset="/data/skipped/remote" type="select1"/>
+      <bind nodeset="/data/skipped/restrictedChoice" type="select"/>
+      <bind nodeset="/data/skipped/plain" type="string"/>
+      <bind nodeset="/data/skipped/number" type="int"/>
+      <bind nodeset="/data/skipped/numeric" type="string" relevant=" /data/skipped/choice  = 1.0" readonly="true()"/>
+      <bind nodeset="/data/skipped/empty" type="string" relevant=" /data/skipped/choice  = '' or selected( /data/skipped/choice , '')" readonly="true()"/>
+      <bind nodeset="/data/skipped/outsideFilter" type="string" relevant=" /data/skipped/choice  = 2"/>
+      <bind nodeset="/data/skipped/defaulted" type="string" relevant=" /data/skipped/seeded  = 'other'"/>
+      <bind nodeset="/data/skipped/calculated" type="string" relevant="selected( /data/skipped/derived , 'missing')"/>
+      <bind nodeset="/data/skipped/searched" type="string" relevant=" /data/skipped/remote  = 'unknown'" readonly="true()"/>
+      <bind nodeset="/data/skipped/dynamic" type="string" relevant=" /data/skipped/choice  =  /data/skipped/number " readonly="true()"/>
+      <bind nodeset="/data/skipped/expression" type="string" relevant="selected( /data/skipped/choice ,  /data/skipped/plain )" readonly="true()"/>
+      <bind nodeset="/data/skipped/free" type="string" relevant=" /data/skipped/plain  = 'missing' and  /data/skipped/number  = 999"/>
+      <bind nodeset="/data/skipped/quoted" type="string" relevant="contains(&quot; /data/skipped/choice  = 77&quot;, 'choice')"/>
+      <bind nodeset="/data/skipped/different" type="string" relevant=" /data/skipped/restrictedChoice  != 'absent'"/>
+      <bind nodeset="/data/skipped/emptyMulti" type="string" relevant=" /data/skipped/restrictedChoice  = ''"/>
+      <bind nodeset="/data/skipped/constraintOnly" type="string" constraint=" /data/skipped/choice  = 9 and  /data/skipped/restrictedChoice  = 'x'"/>
+      <bind nodeset="/data/outside" type="int"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/skipped"><label>skipped</label>
+      <select1 ref="/data/skipped/choice"><label>choice</label><itemset nodeset="instance('answers')/root/item[ok = 1]"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select1 ref="/data/skipped/seeded"><label>seeded</label><itemset nodeset="instance('answers')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select ref="/data/skipped/derived"><label>derived</label><itemset nodeset="instance('answers')/root/item"><label ref="label"/><value ref="name"/></itemset></select>
+      <select1 ref="/data/skipped/remote" appearance="minimal search('people')"><label>remote</label><itemset nodeset="instance('lookup')/root/item"><label ref="label"/><value ref="name"/></itemset></select1>
+      <select ref="/data/skipped/restrictedChoice"><label>restrictedChoice</label><itemset nodeset="instance('restricted')/root/item[ok = 1]"><label ref="label"/><value ref="name"/></itemset></select>
+      <input ref="/data/skipped/plain"><label>plain</label></input>
+      <input ref="/data/skipped/number"><label>number</label></input>
+      <input ref="/data/skipped/numeric"><label>numeric</label></input>
+      <input ref="/data/skipped/empty"><label>empty</label></input>
+      <input ref="/data/skipped/outsideFilter"><label>outsideFilter</label></input>
+      <input ref="/data/skipped/defaulted"><label>defaulted</label></input>
+      <input ref="/data/skipped/calculated"><label>calculated</label></input>
+      <input ref="/data/skipped/searched"><label>searched</label></input>
+      <input ref="/data/skipped/dynamic"><label>dynamic</label></input>
+      <input ref="/data/skipped/expression"><label>expression</label></input>
+      <input ref="/data/skipped/free"><label>free</label></input>
+      <input ref="/data/skipped/quoted"><label>quoted</label></input>
+      <input ref="/data/skipped/different"><label>different</label></input>
+      <input ref="/data/skipped/emptyMulti"><label>emptyMulti</label></input>
+      <input ref="/data/skipped/constraintOnly"><label>constraintOnly</label></input>
+    </group>
+    <input ref="/data/outside"><label>outside</label></input>
+  </h:body>
+</h:html>

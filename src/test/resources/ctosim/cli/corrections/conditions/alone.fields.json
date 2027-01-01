@@ -1,0 +1,16 @@
+{
+  "form_id": "alone", "title": "alone", "version": null,
+  "fields": [
+    {"name":"byNumber","type":"select_multiple options","xpath":"/data/byNumber","row":2},
+    {"name":"byText","type":"select_multiple options","xpath":"/data/byText","row":3},
+    {"name":"byLiteral","type":"select_multiple options","xpath":"/data/byLiteral","row":4},
+    {"name":"noCount","type":"select_multiple options","xpath":"/data/noCount","row":5},
+    {"name":"quantity","type":"select_multiple options","xpath":"/data/quantity","row":6},
+    {"name":"plain","type":"select_multiple options","xpath":"/data/plain","row":7},
+    {"name":"omit","type":"note","xpath":"/data/omit","row":10},
+    {"name":"mixed","type":"text","xpath":"/data/mixed","row":11},
+    {"name":"textOnly","type":"note","xpath":"/data/textOnly","row":12},
+    {"name":"countOnly","type":"text","xpath":"/data/countOnly","row":13},
+    {"name":"other","type":"note","xpath":"/data/other","row":14}
+  ]
+}
