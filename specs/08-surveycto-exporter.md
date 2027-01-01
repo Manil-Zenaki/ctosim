@@ -589,3 +589,9 @@ what becomes of them.
 
 The stored value itself does not change: the submission's XML, and what the form computes from
 it, keep the spaces.
+
+Clarification (Amendment 7): questions 28 and 29 were reviewed one by one. The exact decimal value
+decides whether a number is whole, beyond the precision of floating-point numbers and the range of
+64-bit integers (28, confirmed). The spaces are removed first, then the value is read as the
+field's type: a date, a number, a list of choices, the name of an attachment; a select_multiple
+that holds only spaces is a question left blank, whose dummies are 0 (29, confirmed).

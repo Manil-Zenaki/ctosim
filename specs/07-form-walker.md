@@ -1678,3 +1678,8 @@ nothing changes.
 
 The instance that the form's XML holds besides the template is not data: it goes even when it
 has default values. The instances that the walker adds have the defaults of the template.
+
+Clarification (Amendment 29): questions 151 and 152 were reviewed one by one. What counts is a
+`jr:template` written in the form's XML, not a template that the engine makes by itself (151,
+confirmed). Each parent instance has its own draw, independent of the others, as in "Repeats"
+(152, confirmed).
