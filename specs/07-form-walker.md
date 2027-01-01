@@ -1655,3 +1655,26 @@ reopening it and finding the question has already passed when the list is made (
 The wording of the warning is free as long as it names the question and `random()` and says that
 answers can be erased at finalisation (150, confirmed). When the enumerator is sent back from the
 end of the form to a question, it is another visit in the text audits, even on the last screen.
+
+## Amendment 29: a repeat to which the enumerator adds nothing
+
+From real submissions, on a phone and on the web: when the enumerator answers that there is
+nothing to add to a repeat without a count, the submission has **no instance** of this repeat.
+Until now a first instance was there from the start, and its questions were asked, even with a
+target of 0 ("Repeats" above).
+
+This amendment is about the repeats that the enumerator controls and that have a template
+(`jr:template`) in the form, as in all the forms that the converter writes. Without a template,
+nothing changes.
+
+- Such a repeat has no instance in a given parent before the enumerator adds one: the engine
+  offers the first instance like the following ones, and the walker adds it when the target is at
+  least 1.
+- With a target of 0, the submission's XML has no element of that repeat in that parent, none of
+  its questions is met, and no time passes on them. What the form computes sees no instance: a
+  `count()` of it is 0.
+- With a target of at least 1, the submission has the target number of instances, as before.
+- This applies in each parent separately, for repeats inside repeats too.
+
+The instance that the form's XML holds besides the template is not data: it goes even when it
+has default values. The instances that the walker adds have the defaults of the template.

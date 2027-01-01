@@ -563,3 +563,29 @@ been seen, and `sensor_statistic` fields stay as before.
 Clarification (Amendment 6): questions 26 and 27 were reviewed and confirmed: 0 is a
 period (one line per observation, in the documentation) and there is no upper limit (26);
 both words of the type are compared without regard to case (27).
+
+## Amendment 7: whole decimals, and spaces at the end of a value
+
+From the comparison of real exports with the same answers in ctosim (`docs/FIDELITY.md`).
+The wide and long layouts are both concerned. Everything not mentioned here is unchanged.
+
+### Whole numbers in `decimal` fields
+
+The cell of a field of type `decimal` whose stored value is a whole number is that number
+without a decimal part or an exponent: `500000.0` gives `500000`, `-13.0` gives `-13`, `0.0` and
+`-0.0` give `0`, and `1.2E7` gives `12000000`. Other values (`3.5`, or a text that is not a
+number) are written as stored.
+
+This is about the type `decimal` only: the four cells of a `geopoint` keep their `.0`
+(`0.0`, `74.0`), as in the real exports, and `calculate` fields are written as stored.
+
+### Spaces at the end of a value
+
+The spaces (U+0020) at the end of a stored value are not written, whatever the type of the field:
+a calculation that holds `Tomates Mangues ` on the form gives the cell `Tomates Mangues`, and a
+value made of spaces only gives an empty cell. Spaces at the beginning or inside a value, and
+other characters such as tabs and line breaks, are written as stored: no real export has shown
+what becomes of them.
+
+The stored value itself does not change: the submission's XML, and what the form computes from
+it, keep the spaces.
