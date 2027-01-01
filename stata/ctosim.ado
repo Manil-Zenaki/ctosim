@@ -217,6 +217,10 @@ program define ctosim, rclass
     local neverasked 0
     local alwaysblank 0
     local unknowncolumns 0
+    local neverdisplayed 0
+    local sharedvalues 0
+    local laterquestions 0
+    local singlechoice 0
     local bcproblems 0
     local fakefiles ""
     local injected ""
@@ -287,11 +291,31 @@ program define ctosim, rclass
             local unknowncolumns = ustrregexs(1) // likewise (spec 11, Amendment 36)
             local section ""
         }
+        else if ustrregexm(`"`macval(line)'"', "^QUESTIONS THAT CAN NEVER BE DISPLAYED: ([0-9]+)$") {
+            local neverdisplayed = ustrregexs(1) // likewise (spec 11, Amendment 38)
+            local section ""
+        }
+        else if ustrregexm(`"`macval(line)'"', "^CHOICES THAT SHARE A VALUE: ([0-9]+)$") {
+            local sharedvalues = ustrregexs(1) // likewise (spec 11, Amendment 38)
+            local section ""
+        }
+        else if ustrregexm(`"`macval(line)'"', "^RELEVANCES THAT DEPEND ON A LATER QUESTION: ([0-9]+)$") {
+            local laterquestions = ustrregexs(1) // likewise (spec 11, Amendment 38)
+            local section ""
+        }
+        else if ustrregexm(`"`macval(line)'"', "^CONDITIONS THAT EXPECT A SINGLE TICKED CHOICE: ([0-9]+)$") {
+            local singlechoice = ustrregexs(1) // likewise (spec 11, Amendment 38)
+            local section ""
+        }
         else if ustrregexm(`"`macval(line)'"', "^Back-check form: (.+): ([0-9]+)$") {
             * the same sections for the back-check's form (spec 11, Amendment 30)
             local section ""
             if !inlist(ustrregexs(1), "Repaired blocks", "ANSWERS THAT DO NOT FOLLOW A CORRECTION", ///
-                "REPEAT INSTANCES THAT MAY NEVER BE ASKED", "WHAT ALWAYS STAYS BLANK", "CHOICE FILTERS ON AN UNKNOWN COLUMN") {
+                "REPEAT INSTANCES THAT MAY NEVER BE ASKED", "WHAT ALWAYS STAYS BLANK", "CHOICE FILTERS ON AN UNKNOWN COLUMN", ///
+                "QUESTIONS THAT CAN NEVER BE DISPLAYED", ///
+                "CHOICES THAT SHARE A VALUE", ///
+                "RELEVANCES THAT DEPEND ON A LATER QUESTION", ///
+                "CONDITIONS THAT EXPECT A SINGLE TICKED CHOICE") {
                 local bcproblems = `bcproblems' + real(ustrregexs(2))
                 local section bcproblems
                 mata: _ctosim_line("err", st_local("line"))
@@ -353,6 +377,24 @@ program define ctosim, rclass
             " choice filters use an unknown column; corrections in " as result `"`report'"'
     }
 
+    * ---- conditions that do not do what they say (spec 11, Amendment 38) ----
+    if `neverdisplayed' > 0 {
+        display as text "ctosim: " as result "`neverdisplayed'" as text ///
+            " questions can never be displayed; corrections in " as result `"`report'"'
+    }
+    if `sharedvalues' > 0 {
+        display as text "ctosim: " as result "`sharedvalues'" as text ///
+            " choice lists have choices that share a value; corrections in " as result `"`report'"'
+    }
+    if `laterquestions' > 0 {
+        display as text "ctosim: " as result "`laterquestions'" as text ///
+            " relevances depend on a later question; corrections in " as result `"`report'"'
+    }
+    if `singlechoice' > 0 {
+        display as text "ctosim: " as result "`singlechoice'" as text ///
+            " conditions expect a single ticked choice; corrections in " as result `"`report'"'
+    }
+
     * ---- text audits (spec 11, Amendment 29) ----
     if "`textaudits'" != "" & `audits' > 0 {
         display as text "ctosim: " as result "`audits'" as text " text audit files in " as result `"`outdir'/media"'
@@ -412,6 +454,10 @@ program define ctosim, rclass
     return scalar neverasked = real("`neverasked'")
     return scalar alwaysblank = real("`alwaysblank'")
     return scalar unknowncolumns = real("`unknowncolumns'")
+    return scalar neverdisplayed = real("`neverdisplayed'")
+    return scalar sharedvalues = real("`sharedvalues'")
+    return scalar laterquestions = real("`laterquestions'")
+    return scalar singlechoice = real("`singlechoice'")
     return local fakepreload `"`fakefiles'"'
     return scalar seed = real("`runseed'")
     return local form_id `"`form_id'"'
