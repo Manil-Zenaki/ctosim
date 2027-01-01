@@ -85,6 +85,37 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
   answer, also after the form is saved and opened again (phone) and when it is finalised (`ctosim_essai_once.xlsx`).
 - Text audits, with `eventlog;choices` and without any appearance but `p=100`; corrections after finalisation (Android).
 
+## Same answers in SurveyCTO and in ctosim (2027-01-02)
+
+The answers of 47 submissions of 17 trial forms, all filled in by the project owner, were given to ctosim,
+question by question, with the main corrections made while filling them in. The wide exports were then
+compared, and the 35 text audits of these submissions (fields visited, choices offered; not the durations).
+
+- **Columns:** the same names in 16 forms of 17 (the other: gap 2 below).
+- **Cells:** 2,482 identical, 104 different. Left out: dates, keys, device ids and attachment addresses.
+- **Text audits:** the same fields and the same choices, but for paths through the form that were not replayed
+  and gap 2.
+
+Three gaps, **not corrected yet**:
+
+| | SurveyCTO | ctosim |
+|---|---|---|
+| 1. A whole number in a `decimal` question (10 cells of 10, 3 forms) | `500000` | `500000.0` |
+| 2. A repeat without `repeat_count` to which the enumerator adds nothing (web and phone, 2 forms) | no instance: no column, no visit | always a first, blank instance, even with `repeats` at 0 |
+| 3. Space at the end of a value: `join(' ', ...)` whose last item is blank is `Tomates Mangues ` on the screen | removed in the export | kept |
+
+Gap 3 had been seen with `instanceName`. None of the 4,118 cells of the real exports (wide and long) begins or ends with a
+space; at the beginning of a value, this was not tried. The altitude and accuracy of a `geopoint` keep their `.0`.
+
+The other differences are expected:
+
+- the draws of `random()` and `uuid()`, the clock, time on screen and what depends on them;
+- answers given in an order that was not replayed, or an instance removed in the middle (not simulated);
+- the web, which ctosim does not simulate: no audio audit, no sensor, no call log, browser name, and
+  `decimal-date-time()` of a text without the time zone;
+- the phone number, comments, speed violations and sensor values, `format-number()` on a phone in French
+  (`1 234 567,891`), and the version of the form.
+
 ## Next
 
 1. Corrected on 2026-12-31: audio audits, calculated questions, `search()` columns, count columns,
@@ -92,4 +123,4 @@ mentioned there, are not listed: `quick`, `new`, `annotate`, `placement-map`,
 2. Also corrected on 2026-12-31: what the doubtful settings showed, the protection of a repeat
    in the report, `version()`, the language of the interview, `coalesce()` with more arguments.
 3. The trial form `ctosim_essai_gps.xlsx`, to be filled in.
-4. Compare the same answers in SurveyCTO and in ctosim, question by question.
+4. Done on 2027-01-02: the same answers compared in SurveyCTO and in ctosim. Three gaps to correct (above).
