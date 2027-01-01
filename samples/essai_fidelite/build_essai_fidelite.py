@@ -8,7 +8,8 @@ points that the first trial left open (README_REPRISE.md). `ctosim_essai_roster.
 that the report suggests for a roster whose size goes down, and `ctosim_essai_roster2.xlsx` the same condition on the repeat itself
 (README_ROSTER2.md). `ctosim_essai_suivi.xlsx` tries one instance for each choice of a list, against one for each
 ticked choice (README_SUIVI.md). `ctosim_essai_once.xlsx` tries `once()` to keep the value of a filter that
-changes by itself (README_ONCE.md). Fill them in as README.md says. All values are
+changes by itself (README_ONCE.md). `ctosim_essai_obligatoire.xlsx` has required questions that a later answer
+reveals (README_OBLIGATOIRE.md). Fill them in as README.md says. All values are
 fictitious.
 
 Run:  .venv/Scripts/python samples/essai_fidelite/build_essai_fidelite.py
@@ -435,6 +436,34 @@ ONCE = [
 ONCE_CHOICES = [*SUIVI_CHOICES[3:], *[["groupe", k, f"Numéro {k}", None, (k - 1) % 4 + 1] for k in range(1, 13)]]
 
 
+# Required questions that only the answer to question 3 reveals, one case per submission: going forward from
+# one of them would otherwise show the next ones. The optional one comes first, to see whether it is skipped.
+OBLIGATOIRE = [
+    *SUIVI[:4],
+    calc("combien", "if(${cas} = '3', 2, 0)"),
+    dict(type="select_one appareil", name="appareil", label="1. Sur quoi remplissez-vous ce formulaire ?", required="yes"),
+    dict(type="integer", name="c_facultative", label="CACHÉE, FACULTATIVE. Laissez vide.", relevance="${cas} = '1'"),
+    dict(type="integer", name="c_simple", label="CACHÉE, OBLIGATOIRE (cas 1). Tapez 11.", relevance="${cas} = '1'",
+         required="yes"),
+    dict(type="begin group", name="c_groupe", label="Groupe caché", relevance="${cas} = '2'"),
+    dict(type="select_one ouinon", name="c_choix", label="CACHÉE, OBLIGATOIRE (cas 2). Cochez Oui.", required="yes"),
+    dict(type="end group", name="c_groupe"),
+    begin("c_roster", repeat_count="${combien}"),
+    dict(type="integer", name="c_ligne", label="CACHÉE, OBLIGATOIRE (cas 3). Tapez 30 plus le numéro de la ligne.",
+         required="yes"),
+    end("c_roster"),
+    dict(type="integer", name="milieu", label="2. Tapez 5."),
+    dict(type="select_one cas", name="cas", label="3. Quel cas essayez-vous ? (voir le mode d'emploi)", required="yes"),
+    dict(type="note", name="n_fin", label="4. DERNIER ÉCRAN<br>cas [${cas}] facultative [${c_facultative}] "
+         "simple [${c_simple}] groupe [${c_choix}] roster [${n_lignes}] total [${t_lignes}]"),
+]
+OBLIGATOIRE.insert(-1, calc("n_lignes", "count(${c_roster})"))
+OBLIGATOIRE.insert(-1, calc("t_lignes", "sum(${c_ligne})"))
+OBLIGATOIRE_CHOICES = [["appareil", "1", "Téléphone"], ["appareil", "2", "Web"],
+                       *[["cas", str(k), f"Cas {k}"] for k in (1, 2, 3)],
+                       ["ouinon", "1", "Oui"], ["ouinon", "0", "Non"]]
+
+
 def write(name, title, version, survey_rows, choice_rows):
     wb = Workbook()
     survey = wb.active
@@ -464,6 +493,7 @@ def main() -> None:
     write("ctosim_essai_suivi", "ctosim essai suivi", "2612310002", SUIVI, FIDELITE_CHOICES[:2] + SUIVI_CHOICES)
     write("ctosim_essai_suivi2", "ctosim essai suivi2", "2612310001", SUIVI2, FIDELITE_CHOICES[:2] + SUIVI_CHOICES)
     write("ctosim_essai_once", "ctosim essai once", "2612310001", ONCE, FIDELITE_CHOICES[:2] + ONCE_CHOICES)
+    write("ctosim_essai_obligatoire", "ctosim essai obligatoire", "2701020001", OBLIGATOIRE, OBLIGATOIRE_CHOICES)
 
 
 if __name__ == "__main__":
