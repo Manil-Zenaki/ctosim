@@ -49,13 +49,13 @@ class SurveyCtoExporterInstanceNameAmendment2Test {
     }
 
     @ParameterizedTest @EnumSource(Layout.class)
-    void trimmingIsLimitedToInstanceNameAndDoesNotAlterStoredTextOrKeys(Layout layout) throws Exception {
+    void instanceNameAndTextLoseTrailingSpacesWhileKeysStayIntact(Layout layout) throws Exception {
         var input = List.of(named(1, "uuid:a ", "<value>  ordinary text  </value>",
                 "<instanceName>  C3-A   </instanceName>"));
         var actual = row(main(exporter(), input, layout), 1);
         assertAll(
                 () -> assertEquals("  C3-A", actual.get("instanceName")),
-                () -> assertEquals("  ordinary text  ", actual.get("value")),
+                () -> assertEquals("  ordinary text", actual.get("value")),
                 () -> assertEquals("uuid:a ", actual.get("instanceID")),
                 () -> assertEquals("uuid:a ", actual.get("KEY")));
     }

@@ -147,10 +147,10 @@ class SurveyCtoExporterSensorStreamsAmendment6Test {
             "sensor_stream   sound_level", "sensor_stream sound_pitch",
             "sensor_statistic conversation", "sensor_statistic   light_level", "sensor_statistic"
     })
-    void otherSensorFieldsKeepStoredValuesIncludingEmptyText(String type) throws Exception {
+    void otherSensorFieldsLoseOnlyTrailingSpacesAndKeepEmptyCells(String type) throws Exception {
         var exporter = sensor(type, type.startsWith("sensor_stream") ? "period=9" : null);
-        String raw = "  003.50, \"caf\u00e9\" & file.csv  ";
-        assertAll(() -> assertValueBoth(exporter, value(raw), raw),
+        String expected = "  003.50, \"caf\u00e9\" & file.csv";
+        assertAll(() -> assertValueBoth(exporter, value(expected + "  "), expected),
                 () -> assertValueBoth(exporter, value(""), ""),
                 () -> assertValueBoth(exporter, submission(1, "uuid:abc", ""), ""));
     }

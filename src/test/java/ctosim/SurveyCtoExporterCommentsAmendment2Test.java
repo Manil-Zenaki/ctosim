@@ -37,9 +37,9 @@ class SurveyCtoExporterCommentsAmendment2Test {
                 BASE + "uuid%3A%C3%A9+%2F%2B%26%3F&file=Commentaires+%E6%9D%B1%E4%BA%AC%2C%2B%26%3F%2F%23%25%22.csv");
     }
 
-    @Test void commentsPreserveFilenameSpacesBeforeEncoding() throws Exception {
+    @Test void commentsRemoveOnlyTrailingFilenameSpacesBeforeEncoding() throws Exception {
         assertValueBoth(single(temp, "comments"), value(" Comments-abc.csv "),
-                BASE + "uuid%3Aabc&file=+Comments-abc.csv+");
+                BASE + "uuid%3Aabc&file=+Comments-abc.csv");
     }
 
     @ParameterizedTest @CsvSource({"uuid:abc,uuid%3Aabc", "abc,abc", "uuid:uuid:abc,uuid%3Auuid%3Aabc"})

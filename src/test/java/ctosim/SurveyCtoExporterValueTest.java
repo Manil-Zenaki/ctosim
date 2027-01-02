@@ -60,14 +60,15 @@ class SurveyCtoExporterValueTest {
     }
 
     @ParameterizedTest @MethodSource("invalidTemporalValues")
-    void unreadableAndEmptyTemporalValuesArePreserved(String type, String stored) throws Exception {
-        assertValueBoth(single(temp, type), value(stored), stored);
+    void unreadableAndEmptyTemporalValuesLoseOnlyTrailingSpaces(String type, String stored) throws Exception {
+        String expected = stored.equals("  garbage  ") ? "  garbage" : stored;
+        assertValueBoth(single(temp, type), value(stored), expected);
     }
 
     @ParameterizedTest @ValueSource(strings = {"text", "integer", "decimal", "select_one codes", "barcode", "geotrace", "geoshape", "calculate", "calculate_here", "speed violations limit=5", "sensor_statistic accelerometer", "deviceid", "unknown_extension", "TEXT"})
-    void otherTypesAreStoredVerbatimIncludingSpecialMultiwordTypes(String type) throws Exception {
-        String stored = " 2026-10-15T08:30:27+03:00, é & \"家庭\" \r\n ";
-        assertValueBoth(single(temp, type), value(stored), stored);
+    void otherTypesIncludingSpecialMultiwordTypesLoseOnlyTrailingSpaces(String type) throws Exception {
+        String expected = " 2026-10-15T08:30:27+03:00, é & \"家庭\" \r\n";
+        assertValueBoth(single(temp, type), value(expected + " "), expected);
     }
 
     @ParameterizedTest @ValueSource(strings = {"2026-10-07", "08:30:20", "2026-10-15T08:30:27.000+03:00", "0001.2300", "a.jpg"})
@@ -94,7 +95,7 @@ class SurveyCtoExporterValueTest {
 
     static Stream<Arguments> csvCells() {
         return Stream.of(Arguments.of("", ""), Arguments.of("plain", "plain"),
-                Arguments.of(" leading and trailing ", " leading and trailing "),
+                Arguments.of(" leading and trailing ", " leading and trailing"),
                 Arguments.of("a\tb", "a\tb"), Arguments.of("家庭 é 😀", "家庭 é 😀"),
                 Arguments.of("a,b", "\"a,b\""), Arguments.of("a\"b", "\"a\"\"b\""),
                 Arguments.of("a\rb", "\"a\rb\""), Arguments.of("a\nb", "\"a\nb\""),
@@ -110,9 +111,9 @@ class SurveyCtoExporterValueTest {
         assertEquals(expected, e.longFiles(submissions).get("Export.csv"));
     }
 
-    @Test void xmlTextContentDecodesEntitiesAndCdataWithoutTrimming() throws Exception {
+    @Test void xmlTextContentDecodesEntitiesAndCdataAndLosesOnlyTrailingSpaces() throws Exception {
         var s = submission(1, "uuid:abc", "<value>  &amp;&lt;<![CDATA[a,b\"é]]>&gt;  </value>");
-        assertValueBoth(single(temp, "text"), s, "  &<a,b\"é>  ");
+        assertValueBoth(single(temp, "text"), s, "  &<a,b\"é>");
     }
 
     static Stream<Arguments> points() {

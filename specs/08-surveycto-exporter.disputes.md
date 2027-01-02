@@ -287,3 +287,34 @@ unchanged") and Amendment 2 (only `instanceName`) then said. They fail in 32 cas
 
 The real exports have no cell that ends with a space, in 4,118 cells, including a calculation that
 ended with one on the screen. The expectations on spaces at the beginning still hold.
+
+## Adjudication of the Amendment 7 trailing spaces dispute (2027-01-02)
+
+Upheld for all seven tests. Amendment 7 removes trailing U+0020 spaces
+from every stored field value in both layouts. Clarification 29 puts
+this step before type-specific processing. The test inputs retain their
+spaces. The decisions below use the original method names.
+
+1. `unreadableAndEmptyTemporalValuesArePreserved` — expect `  garbage`
+   for all six temporal types. Failed parsing preserves the value left
+   after removing the two trailing spaces. Empty cells stay empty.
+2. `csvQuotesOnlyRequiredCellsDoublesQuotesAndUsesSingleLfBetweenRows` —
+   expect ` leading and trailing`. The leading space remains and does
+   not require CSV quotes.
+3. `otherTypesAreStoredVerbatimIncludingSpecialMultiwordTypes` — remove
+   only the space after the final CRLF. Amendment 7 preserves both line
+   break characters and the space before them, including for calculations.
+4. `xmlTextContentDecodesEntitiesAndCdataWithoutTrimming` — keep the
+   two leading spaces and decoded text through the final `>`. The two
+   spaces after it are trailing spaces in the element's text content.
+5. `trimmingIsLimitedToInstanceNameAndDoesNotAlterStoredTextOrKeys` —
+   expect `  ordinary text` alongside `  C3-A`. The rule now covers the
+   ordinary text field too. Keep the trailing space in `instanceID` and
+   `KEY` because both columns take the submission's instance id directly.
+6. `commentsPreserveFilenameSpacesBeforeEncoding` — expect
+   `file=+Comments-abc.csv`. Only the leading space reaches the URL
+   encoder, which writes it as `+`.
+7. `otherSensorFieldsKeepStoredValuesIncludingEmptyText` — the other
+   streams and sensor statistics still use stored text under Amendment 6.
+   Remove the two spaces after `file.csv` under Amendment 7, retaining
+   the leading spaces, punctuation and empty or absent field checks.
