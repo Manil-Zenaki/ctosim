@@ -152,7 +152,7 @@ setting.
 {synopt:{cmd:exportNotes}}{cmd:true} to export which notes were displayed, as option {opt exportnotes}; see {help ctosim##notes:Display of the notes}{p_end}
 {synopt:{cmd:language}}language of the interviews, as option {opt language()}: it changes the labels given by {cmd:choice-label()} and {cmd:jr:choice-name()}, not the answers{p_end}
 {synopt:{cmd:speedViolationRate}}probability of a speed violation on a field with a minimum time (default 0.1){p_end}
-{synopt:{cmd:repeats}}number of instances of repeats without a count (default 1 to 3){p_end}
+{synopt:{cmd:repeats}}number of instances of repeats without a count (default 1 to 3); with a minimum of 0, some stay empty{p_end}
 {synopt:{cmd:integerRange}, {cmd:decimalRange}}default bounds of numbers (0-100, 0-1000){p_end}
 {synopt:{cmd:profiles}}household profiles; one is drawn per submission, in proportion to its weight{p_end}
 {synopt:{cmd:area}}rectangle where GPS points are drawn ({cmd:minLatitude}, {cmd:maxLatitude}, {cmd:minLongitude}, {cmd:maxLongitude}){p_end}
