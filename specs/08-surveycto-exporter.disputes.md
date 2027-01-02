@@ -269,3 +269,21 @@ determine the wide blocks, long rows and `SET-OF` links.
    still no child instance columns or long data rows.
 
 Renamed the tests in points 1, 4 and 5 to reflect the amended rule.
+
+## Dispute: tests older than Amendment 7 keep the spaces at the end of a value (2027-01-02)
+
+Amendment 7 removes the spaces (U+0020) at the end of a stored value, "whatever the type of the
+field". Seven tests written before it expect them in the cells, as the base spec ("written
+unchanged") and Amendment 2 (only `instanceName`) then said. They fail in 32 cases:
+
+- `SurveyCtoExporterValueTest`: `unreadableAndEmptyTemporalValuesArePreserved` (`  garbage  `),
+  `csvQuotesOnlyRequiredCellsDoublesQuotesAndUsesSingleLfBetweenRows` (` leading and trailing `),
+  `otherTypesAreStoredVerbatimIncludingSpecialMultiwordTypes`,
+  `xmlTextContentDecodesEntitiesAndCdataWithoutTrimming`;
+- `SurveyCtoExporterInstanceNameAmendment2Test.trimmingIsLimitedToInstanceNameAndDoesNotAlterStoredTextOrKeys`
+  (`  ordinary text  `);
+- `SurveyCtoExporterCommentsAmendment2Test.commentsPreserveFilenameSpacesBeforeEncoding`;
+- `SurveyCtoExporterSensorStreamsAmendment6Test.otherSensorFieldsKeepStoredValuesIncludingEmptyText`.
+
+The real exports have no cell that ends with a space, in 4,118 cells, including a calculation that
+ended with one on the screen. The expectations on spaces at the beginning still hold.
