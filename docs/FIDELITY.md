@@ -91,14 +91,13 @@ The answers of 47 submissions of 17 trial forms, all filled in by the project ow
 question by question, with the main corrections made while filling them in. The wide exports were then
 compared, and the 35 text audits of these submissions (fields visited, choices offered; not the durations).
 
-- **Columns:** the same names in 16 forms of 17 (the other: gap 2 below).
-- **Cells:** 2,482 identical, 104 different. Left out: dates, keys, device ids and attachment addresses.
-- **Text audits:** the same fields and the same choices, but for paths through the form that were not replayed
-  and gap 2.
+- **Columns:** the same names in the 17 forms (16 before the corrections below).
+- **Cells:** 2,494 identical, 92 different (2,482 and 104 before the corrections). Left out: dates, keys, device ids and attachment addresses.
+- **Text audits:** the same fields and the same choices, but for paths through the form that were not replayed.
 
-Three gaps, **not corrected yet**:
+Three gaps were found and **corrected the same day** (spec 08, Amendment 7; spec 07, Amendment 29):
 
-| | SurveyCTO | ctosim |
+| | SurveyCTO, and now ctosim | ctosim before |
 |---|---|---|
 | 1. A whole number in a `decimal` question (10 cells of 10, 3 forms) | `500000` | `500000.0` |
 | 2. A repeat without `repeat_count` to which the enumerator adds nothing (web and phone, 2 forms) | no instance: no column, no visit | always a first, blank instance, even with `repeats` at 0 |
@@ -123,4 +122,4 @@ The other differences are expected:
 2. Also corrected on 2026-12-31: what the doubtful settings showed, the protection of a repeat
    in the report, `version()`, the language of the interview, `coalesce()` with more arguments.
 3. The trial form `ctosim_essai_gps.xlsx`, to be filled in.
-4. Done on 2027-01-02: the same answers compared in SurveyCTO and in ctosim. Three gaps to correct (above).
+4. Done on 2027-01-02: the same answers compared in SurveyCTO and in ctosim. The three gaps found are corrected (above).

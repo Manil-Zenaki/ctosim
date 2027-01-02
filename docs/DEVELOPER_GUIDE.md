@@ -226,7 +226,7 @@ A JSON file; every key is optional. Full rules: `specs/04-simulation-config.md`.
 | `missingRate` | 0.05 | probability that a relevant, non-required question is left blank |
 | `specialRate`, `specialValues` | 0.02, `-99 -98 ...` | probability of answering a select with a "don't know / refused" code, and which values are such codes |
 | `speedViolationRate` | 0.1 | probability of a speed violation on a field with a minimum time |
-| `repeats` | 1 to 3 | number of instances of repeats without a `repeat_count` |
+| `repeats` | 1 to 3 | number of instances of repeats without a `repeat_count`; with a `min` of 0, some stay empty |
 | `integerRange`, `decimalRange` | 0–100, 0–1000 | default bounds when a constraint gives none |
 | `fields` | none | per-field *overrides*: fixed `value`, `min`/`max`, choice `weights` (for a ranking made with the plug-in `custom-rankingchoices`, heavier choices tend to rank first), `texts`, own `missingRate`, and the realism keys below |
 | `profiles` | none | household profiles, one drawn per submission in proportion to its weight; `profile()` in rules and expressions |
@@ -553,6 +553,8 @@ checked byte for byte against two real exports (`samples/coverage/`,
 - dates as `Oct 7, 2026`, times as `8:30:20 AM`;
 - select_multiple: the value, then one 0/1 *dummy column* per choice
   (`assets__99` for `-99`);
+- whole numbers of `decimal` questions without `.0`, and no space at the
+  end of a value;
 - geopoints in four columns (`gps-Latitude`, ...);
 - repeats: wide columns suffixed by instance numbers (`job_days_6_1_2`),
   count columns for counted repeats (`member_count`, `child_count_1`);
@@ -682,7 +684,8 @@ and `deviceid`.
 
 **Enumerator-controlled repeat.** A repeat without a count: the
 enumerator decides how many instances to add; ctosim draws that number
-from `repeats` or the field's override.
+from `repeats` or the field's override. With 0, the submission has no
+instance, as in SurveyCTO.
 
 **Field catalog.** `form.fields.json`, written by the converter: every
 survey row's name, original SurveyCTO type, instance path and row. It

@@ -587,6 +587,13 @@ SurveyCTO probably sends the enumerator back to it at finalisation (to be tried)
 
 Java 17923, Stata 394 and Python 1176 tests green (two disputes on spec 10 upheld).
 
+2027-01-02, **47 real submissions replayed** (`docs/FIDELITY.md`), and the three gaps found corrected
+(specs 08 A7, 07 A29): whole numbers of `decimal` questions without `.0`, no space at the end of a
+value, no instance in a repeat to which the enumerator adds nothing (`repeats` with a `min` of 0). On
+67 forms with the default settings, only 122 cells change, all of the first two kinds.
+
+Java 18034, Stata 394 and Python 1176 tests green (one dispute on spec 08 upheld).
+
 ## Waiting on the project owner
 
 - **Published** on 2026-10-11: https://github.com/Manil-Zenaki/ctosim
