@@ -1163,7 +1163,7 @@ public final class FormWalker {
             this.enumerator = visit == null ? drawnEnumerator : visit.enumerator();
             this.place = enumerator - 1;
             this.version = versions.at(start.toLocalDate(), outdated.contains(enumerator));
-            this.session = form.newSimulatedSession(clock, seed(base, number, 1), Map.of(
+            this.session = form.newInterview(clock, seed(base, number, 1), Map.of(
                     "username", injection.guide != null ? injection.guide.username()
                             : username(enumerator, config.enumerators()),
                     "deviceid", deviceIds[enumerator - 1]), version, language);

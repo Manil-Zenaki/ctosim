@@ -56,7 +56,8 @@ import org.w3c.dom.NodeList;
  *   <li><b>Counted repeats.</b> The engine creates the instances of a repeat with a count
  *   ({@code jr:count}) as it needs them, but keeps the instance written in the form's primary
  *   instance, so a count of 0 still left one instance. That initial instance is removed when the
- *   repeat has a template ({@code jr:template}) to create instances from.</li>
+ *   repeat has a template ({@code jr:template}) to create instances from. For an interview, so are
+ *   those of the other repeats, see {@link #interview}.</li>
  *   <li><b>Dates stored by calculations.</b> Every {@code calculate} (except on time fields) is
  *   wrapped in {@code ctosim-store(...)}, which stores a date or date-time result as its date
  *   only, as SurveyCTO does. On a field of type {@code today} it is {@code ctosim-store-today(...)}, which
@@ -126,14 +127,26 @@ final class EngineExpressions {
         changed |= rewriteFilters(elements(doc, "itemset"));
         changed |= rewriteEverywhere(elements(doc, "output"), "value");
         changed |= prefilledQuestions(doc, binds);
-        changed |= dropCountedRepeatInstances(doc);
+        changed |= dropInitialInstances(doc, true);
         changed |= dropUndisplayedQuestions(doc, binds);
         if (!changed) {
             return original;
         }
+        return write(doc, original.length);
+    }
+
+    /**
+     * The engine form {@code xml} as an interview starts from it: the repeats that the enumerator
+     * controls have no instance yet (spec 07, Amendment 29). {@code xml} itself when there is none.
+     */
+    static byte[] interview(Document doc, byte[] xml) throws TransformerException {
+        return dropInitialInstances(doc, false) ? write(doc, xml.length) : xml;
+    }
+
+    private static byte[] write(Document doc, int length) throws TransformerException {
         Transformer transformer = TransformerFactory.newInstance().newTransformer();
         transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
-        ByteArrayOutputStream out = new ByteArrayOutputStream(original.length + 256);
+        ByteArrayOutputStream out = new ByteArrayOutputStream(length + 256);
         transformer.transform(new DOMSource(doc), new StreamResult(out));
         return supplementaryCharacters(out.toString(StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8);
     }
@@ -243,8 +256,11 @@ final class EngineExpressions {
                 && List.of(question.getAttribute("appearance").strip().split("\\s+")).contains("background");
     }
 
-    /** Removes the initial instances of counted repeats that have a template; true when any was removed. */
-    private static boolean dropCountedRepeatInstances(Document doc) {
+    /**
+     * Removes the initial instances of the repeats that have a template, either those with a count or
+     * those that the enumerator controls; true when any was removed.
+     */
+    private static boolean dropInitialInstances(Document doc, boolean counted) {
         Element primary = primaryInstance(doc);
         if (primary == null) {
             return false;
@@ -254,7 +270,10 @@ final class EngineExpressions {
         for (int i = 0; i < repeats.getLength(); i++) {
             Element repeat = (Element) repeats.item(i);
             String path = repeat.getAttribute("nodeset").strip();
-            if (repeat.getAttributeNS(JAVAROSA_NS, "count").isBlank() || !path.startsWith("/")) {
+            boolean hasCount = !repeat.getAttributeNS(JAVAROSA_NS, "count").isBlank();
+            // Without a count nor the right to add, the written instances are all there can be.
+            boolean fixed = !hasCount && !repeat.getAttributeNS(JAVAROSA_NS, "noAddRemove").isBlank();
+            if (hasCount != counted || fixed || !path.startsWith("/")) {
                 continue;
             }
             String[] steps = path.substring(1).split("/");

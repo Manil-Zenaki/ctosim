@@ -132,8 +132,10 @@ public final class FormLoader {
 
         // The engine works on a copy whose expressions are adapted to the engine (see EngineExpressions).
         byte[] engineXml;
+        byte[] interviewXml;
         try {
             engineXml = EngineExpressions.rewrite((Document) doc.cloneNode(true), xml);
+            interviewXml = EngineExpressions.interview(readXml(engineXml, source), engineXml);
         } catch (TransformerException e) {
             throw new FormLoadException(source + ": the form could not be prepared for the engine (" + e.getMessage() + ")", e);
         }
@@ -141,7 +143,7 @@ public final class FormLoader {
         FunctionReferences refs = functionReferences(doc, source);
         SortedSet<String> stubbed = stubbedFunctions(refs, probe);
 
-        LoadedForm form = new LoadedForm(engineXml, new FormExpressions(doc), source, formId, version, title,
+        LoadedForm form = new LoadedForm(engineXml, interviewXml, new FormExpressions(doc), source, formId, version, title,
                 Collections.unmodifiableSortedSet(stubbed), attachments,
                 attachments.missing(refs.pulldataSources()), durationCalculations(engineXml, source));
         try {

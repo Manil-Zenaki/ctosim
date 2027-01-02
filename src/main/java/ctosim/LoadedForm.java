@@ -20,6 +20,8 @@ import org.javarosa.form.api.FormEntryModel;
 public final class LoadedForm {
 
     private final byte[] xml;
+    /** The form as an interview starts from it: see {@link EngineExpressions#interview}. */
+    private final byte[] interviewXml;
     private final FormExpressions expressions;
     private final String sourceName;
     private final String formId;
@@ -30,10 +32,11 @@ public final class LoadedForm {
     private final SortedSet<String> missingAttachments;
     private final Map<String, String> durationCalculations;
 
-    LoadedForm(byte[] xml, FormExpressions expressions, String sourceName, String formId, String version, String title,
-               SortedSet<String> stubbedFunctions, Attachments attachments, SortedSet<String> missingAttachments,
+    LoadedForm(byte[] xml, byte[] interviewXml, FormExpressions expressions, String sourceName, String formId,
+               String version, String title, SortedSet<String> stubbedFunctions, Attachments attachments, SortedSet<String> missingAttachments,
                Map<String, String> durationCalculations) {
         this.xml = xml.clone();
+        this.interviewXml = interviewXml == xml ? this.xml : interviewXml.clone();
         this.expressions = expressions;
         this.sourceName = sourceName;
         this.formId = formId;
@@ -147,19 +150,25 @@ public final class LoadedForm {
      */
     public FormEntryController newSimulatedSession(SimulatedClock clock, long seed,
                                                    Map<String, String> properties) {
-        return newSimulatedSession(clock, seed, properties, version, null);
+        return simulated(xml, clock, seed, properties, version, null);
     }
 
     /**
-     * Opens a simulated session filled in with that {@code version} of the form and in that
+     * Opens the simulated session of an interview, whose repeats controlled by the enumerator are
+     * still empty (spec 07, Amendment 29), filled in with that {@code version} of the form and in that
      * {@code language}, one of the form's; null for the default one (spec 07, Amendment 27).
      */
-    FormEntryController newSimulatedSession(SimulatedClock clock, long seed, Map<String, String> properties,
-                                            String version, String language) {
+    FormEntryController newInterview(SimulatedClock clock, long seed, Map<String, String> properties,
+                                     String version, String language) {
+        return simulated(interviewXml, clock, seed, properties, version, language);
+    }
+
+    private FormEntryController simulated(byte[] source, SimulatedClock clock, long seed,
+                                          Map<String, String> properties, String version, String language) {
         Objects.requireNonNull(clock, "clock");
         Objects.requireNonNull(properties, "properties");
         Map<String, String> copy = Map.copyOf(properties); // rejects null keys and values
-        FormDef def = parse();
+        FormDef def = parse(source);
         SessionEnvironment.registerSimulated(def, clock, seed, copy);
         SessionEnvironment.registerVersion(def, version);
         if (language != null) {
@@ -173,7 +182,7 @@ public final class LoadedForm {
      * reparsed from the loaded bytes so that no state is shared between sessions.
      */
     public FormEntryController newEntryController() {
-        FormDef def = parse();
+        FormDef def = parse(xml);
         SessionEnvironment.registerVersion(def, version);
         return start(def);
     }
@@ -192,7 +201,8 @@ public final class LoadedForm {
 
     /**
      * The engine's definition, parsed once and kept serialised; empty when it cannot be serialised. One
-     * by time zone, since the dates written in the form are read in the default zone.
+     * for an interview and one for the other sessions, and one by time zone, since the dates written in
+     * the form are read in the default zone.
      */
     private final Map<String, byte[]> definitions = new java.util.HashMap<>();
 
@@ -201,18 +211,18 @@ public final class LoadedForm {
      * the first parse is serialised and every session reads its own copy from it, as ODK Collect
      * does with its form cache.
      */
-    private FormDef parse() {
+    private FormDef parse(byte[] source) {
         byte[] bytes;
         synchronized (this) {
-            String zone = java.util.TimeZone.getDefault().getID();
-            bytes = definitions.get(zone);
+            String key = (source == xml ? "" : "interview ") + java.util.TimeZone.getDefault().getID();
+            bytes = definitions.get(key);
             if (bytes == null) {
-                bytes = serialise(parseXml());
-                definitions.put(zone, bytes);
+                bytes = serialise(parseXml(source));
+                definitions.put(key, bytes);
             }
         }
         if (bytes.length == 0) {
-            return parseXml();
+            return parseXml(source);
         }
         try {
             FormDef def = new FormDef();
@@ -224,9 +234,9 @@ public final class LoadedForm {
         }
     }
 
-    private FormDef parseXml() {
+    private FormDef parseXml(byte[] source) {
         try {
-            return FormLoader.parseWithEngine(xml, sourceName, attachments);
+            return FormLoader.parseWithEngine(source, sourceName, attachments);
         } catch (FormLoadException e) {
             // The same bytes parsed successfully when the form was loaded.
             throw new IllegalStateException(e.getMessage(), e);
