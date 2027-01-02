@@ -2,6 +2,7 @@ package ctosim;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -58,8 +59,11 @@ public final class SurveyCtoExporter {
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
     private static final String[] GEOPOINT_PARTS = {"-Latitude", "-Longitude", "-Altitude", "-Accuracy"};
 
+    private static final Pattern DECIMAL_NUMBER = Pattern.compile("[+-]?([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?");
+    private static final int MAX_EXPONENT = 400;
+
     private enum Kind { GROUP, NOTE, REPEAT, DATE, TIME, DATETIME, SELECT_MULTIPLE, GEOPOINT, MEDIA, TEXT_AUDIT, AUDIO_AUDIT,
-        CONVERSATION, OTHER }
+        CONVERSATION, DECIMAL, OTHER }
 
     /** A field giving columns, or a repeat group, placed in its container's item list. */
     private interface Item { }
@@ -481,6 +485,7 @@ public final class SurveyCtoExporter {
             case "datetime", "start", "end" -> Kind.DATETIME;
             case "select_multiple" -> Kind.SELECT_MULTIPLE;
             case "geopoint" -> Kind.GEOPOINT;
+            case "decimal" -> Kind.DECIMAL;
             case "image", "audio", "video", "file", "comments" -> Kind.MEDIA;
             default -> Kind.OTHER;
         };
@@ -543,7 +548,7 @@ public final class SurveyCtoExporter {
         Element instanceName = meta == null ? null : child(meta, "instanceName");
         // SurveyCTO drops the trailing spaces of instance names.
         return new Parsed(root, instanceId(submission, root),
-                instanceName == null ? "" : instanceName.getTextContent().replaceAll(" +$", ""), notesOf(submission),
+                instanceName == null ? "" : withoutEndSpaces(instanceName.getTextContent()), notesOf(submission),
                 submission.number(), Duration.between(submission.start(), submission.end()).toSeconds(), loaded);
     }
 
@@ -747,7 +752,7 @@ public final class SurveyCtoExporter {
             return note == null ? List.of("", "") : List.of(note.shown() ? "1" : "0", note.atEnd() ? "1" : "0");
         }
         Element element = context == null ? null : resolve(context, c.rel());
-        String stored = element == null ? "" : element.getTextContent();
+        String stored = element == null ? "" : withoutEndSpaces(element.getTextContent());
         switch (c.kind()) {
             case SELECT_MULTIPLE -> {
                 List<String> cells = new ArrayList<>();
@@ -795,9 +800,35 @@ public final class SurveyCtoExporter {
                 return List.of(element == null ? "" : attachmentUrl(p.id(),
                         "CV_" + uuid(p.id()) + "_PERIOD_" + periods.get(c.xpath()) + ".csv"));
             }
+            case DECIMAL -> {
+                return List.of(formatDecimal(stored));
+            }
             default -> {
                 return List.of(stored);
             }
+        }
+    }
+
+    /** {@code text} without the spaces (U+0020 only) at its end, which SurveyCTO does not export (Amendment 7). */
+    private static String withoutEndSpaces(String text) {
+        int end = text.length();
+        while (end > 0 && text.charAt(end - 1) == ' ') {
+            end--;
+        }
+        return text.substring(0, end);
+    }
+
+    /** A whole number without decimal part or exponent, anything else as it is (Amendment 7). */
+    private static String formatDecimal(String stored) {
+        if (!DECIMAL_NUMBER.matcher(stored).matches()) {
+            return stored;
+        }
+        try {
+            BigDecimal number = new BigDecimal(stored).stripTrailingZeros();
+            // An exponent that no stored number can have must not give a text of millions of digits.
+            return number.scale() > 0 || number.scale() < -MAX_EXPONENT ? stored : number.toPlainString();
+        } catch (ArithmeticException | NumberFormatException e) {
+            return stored;
         }
     }
 
